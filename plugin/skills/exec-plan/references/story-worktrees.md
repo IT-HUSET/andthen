@@ -14,10 +14,12 @@ A worktree carries only what HEAD held when it branched, so commit the batch's s
 
 Create each worktree yourself – `git worktree add -b story/{id} {path} {BASE_BRANCH}` in the session temp directory – and dispatch the story into that root, with `FIS_PATH` and every other path absolute under it: a relative path resolves against the main checkout and silently edits it. Never let the agent host isolate the subagent in a worktree of its own making: its teardown removes that worktree and leaves the branch behind, outliving the merge.
 
-The dispatch carries the main checkout's root and `BASE_BRANCH`, and tells the story four things, since it reads no worktree rule and the host returns neither its branch nor its root:
+The dispatch carries the main checkout's root and `BASE_BRANCH`, and tells the story six things, since it reads no worktree rule and the host returns neither its branch nor its root:
 - Check first that `git rev-parse --show-toplevel` differs from that root and that `HEAD` is `BASE_BRANCH`'s tip, or on a resumed `story/{id}` that branch's own tip, since whatever merged after it failed has moved `BASE_BRANCH` past it. Failing either, stop, touching nothing, and return a `## Failed Story Report` saying so: the base is yours to place, and a story that resets its own hides the misplacement.
 - Edit only its own row's lines in `plan.json`, in place, leaving every other line byte-identical: a re-serialised file conflicts at merge with every sibling.
 - Keep its tidies to the files its change touches and list any other as `NOTICED BUT NOT TOUCHING`, because a tidy elsewhere can conflict with a sibling at merge and fail the story.
+- Work only in its worktree, whatever checkout a `sharedDecisions` entry or FIS line names.
+- Never run a proof against a server on a fixed port a sibling may hold: start its server on another where the project's commands allow, else record that proof as deferred to plan-final verification.
 - End the report with `git rev-parse HEAD` and `git rev-parse --show-toplevel`.
 
 A failed story keeps its branch and worktree, which hold its progress, so a rerun resumes on them, never beside them.

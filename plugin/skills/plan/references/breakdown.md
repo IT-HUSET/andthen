@@ -29,7 +29,7 @@ A story with no user-facing behavior (infrastructure, a migration) is cut by mod
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
-- `sharedDecisions`: one entry per real cross-story contract, an interface, name or abstraction two stories must agree on. Zero or one is normal, and an invented entry binds every story downstream.
+- `sharedDecisions`: one entry per real cross-story contract, an interface, name or abstraction two stories must agree on. Zero or one is normal, and an invented entry binds every story downstream. How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
 - `bindingConstraints`: a pointer to each at-risk "must" or "must not" span in the source, never its text.
 
 ### 4. Check the cut _(only under `--stories-only`)_
@@ -80,6 +80,7 @@ Integrate each answer yourself where it is owned:
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
+- An owner for a state stories need before they run → the owning task, named in the `sharedDecisions` entry stating the state, plus a `dependsOn` edge from every other story needing it, a new story through Steps 2, 3 and 5, or the named person's step in `sharedDecisions`.
 
 **Gate**: every item decided or assumed; every story has a FIS.
 
