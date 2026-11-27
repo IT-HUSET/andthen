@@ -99,7 +99,8 @@ Every FIS is `s{NN}-{name}.md` beside its plan: `NN` the zero-padded story numbe
 - A tracker item: the `issue-{number}-*` directory the `andthen:clarify` skill wrote under `Specs & Plans`, when one exists, so its `prd.md` is reused.
 - Otherwise: a feature directory under `Specs & Plans`, default `docs/specs/{feature-name}/`.
 
-Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item – a sign-off or manual check the source gives a person among them – written into the FIS as its conservative `ASSUMPTION:` line.
+Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative `ASSUMPTION:` line in the FIS.
+A sign-off or manual check the source assigns to a person belongs only in the report.
 
 ## Follow-up
 

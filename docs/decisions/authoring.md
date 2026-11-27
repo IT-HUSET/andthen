@@ -53,6 +53,10 @@ No revise-in-place, live-work guard, or regeneration that keeps story state. The
 
 The reason is signal and drift, not execution cost: reading a 6,000-word FIS is 2–5% of an `exec-plan` run, whose cost is turns × context. **Need-to-know** and by-reference `Verify` coverage are the authoring rules that carry it.
 
+2026-11-27: The ten Pipeline specs named the changelog on 38 lines and repeated a person's sign-off across all ten.
+The executor owns changelog and `Learnings` updates, review and visual capture, and the FIS cites the UI states the latter checks.
+A person sees their sign-off in Preflight.
+
 Also tried and dropped: a contradiction class in the self-review, lifting the Architecture Decision line cap (the section doubled).
 
 Reopens if an executor starts handing FIS excerpts to workers.

@@ -83,7 +83,10 @@ Before it, take one second opinion, once per run.
 Then run `preflight.md` once over the whole bundle, even when nothing is open.
 A batch `ASSUMPTION:` is a question the story subagent could not ask, not an answer: outside an unattended run, ask it like any other item.
 
-Integrate each answer yourself where it is owned:
+Keep report-only items in the Preflight reply.
+Use the pre-run state route below for any state they produce that a story needs before it runs.
+
+Integrate each other answer yourself where it is owned:
 
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.

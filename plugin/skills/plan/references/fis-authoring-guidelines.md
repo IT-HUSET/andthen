@@ -5,6 +5,7 @@ The craft rubric the author writes a FIS to and the self-review subagent checks 
 ## Principles
 
 **Need-to-know** – the executor is a frontier model that loads the project's instruction files, reads `Learnings` and every Project Document Index document its task triggers, and searches outward from every surface a task names. A line earns its place only if that executor would miss or misread the fact without it: a decision the source underdetermines, a trap the code does not show, wiring no outward search reaches (implicit registration, a generated or reflective call site, a consumer in another package). Never restate what those channels carry.
+Leave the executor's own review, visual capture and validation, and changelog and `Learnings` updates out of the FIS.
 
 **Single source of truth** – a fact stated in two sections drifts into a contradiction the executor reconciles silently. Each fact has one home, and every other section names it by ID, as in "scenario S01's readings".
 
@@ -21,6 +22,7 @@ A task adds only what none of those carries. **Intent** says why the feature exi
 ## Cross-Document References
 
 Prefer a durable, addressable artifact to a description or extract: a test over restated acceptance prose, a function over pseudocode, a mockup over a visual description. Cite a PRD's sections as Required Context.
+Use one Required Context entry for a UI story's design contract, naming the states the story owns.
 
 - **Anchors over line numbers.** Paths are repo-root-relative POSIX, anchored by heading, symbol or dotted key path, lines only where no stable identifier exists. Never comma-join fragments (`path#A,B`).
 - **Resolve at authoring time.** Open every reference and run every Proof binding; a Required source must be durable and available to the executor.
