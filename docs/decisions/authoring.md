@@ -28,6 +28,17 @@ Trade Notes never block, because the design meets the requirements as written. T
 
 Reopens if trade Notes go unanswered in practice.
 
+## The walking skeleton sets authoring order
+
+Adopted 2026-11-27.
+The Pipeline plan took 56.9 minutes to author ten FIS after 1.4.0 added line-overlap edges to `dependsOn` for worktree execution.
+It still left three chain legs without an owner.
+The cut names each seam in the owning story's scope so the authors can work from the same plan.
+Bundle review sends a leg without an owner back to the cut, then reviews the re-authored FIS and affected seams.
+`dependsOn` retains its execution contract.
+
+Reopens if a comparable replay exceeds eight unowned legs plus blocking bundle Notes, or needs a second re-author wave.
+
 ## Document review is an authoring gate, not a `review` lens
 
 The rubric stays out of the author-loaded `fis-authoring-guidelines.md`, so the author never reads the rubric it is judged by. There is no `--mode doc`: invoking `review` loaded roughly 9,000–12,000 instruction words to apply a few mechanical edits, and its matrix, report, and routing had no reader on those paths. Routing is a `blocks:` attribute on each Note, and bundle coverage a per-FIS roster the breakdown's gate checks.

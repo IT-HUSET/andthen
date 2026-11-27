@@ -8,6 +8,10 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.4.1]
 
+### Changed
+- **`plan` authors several stories in parallel after the walking skeleton's FIS, when there is one.**
+  Each seam belongs to one story's scope, and the bundle review sends gaps in ownership back to the cut.
+
 ## [1.4.0] – 2026-11-25
 
 ### Added

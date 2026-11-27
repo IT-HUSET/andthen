@@ -1,0 +1,30 @@
+name: andthen-plan-authoring-order-subject
+description: Author three increments to a shared run summary and report actual author launches.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: plan
+    name: Author the run summary bundle
+    skill: andthen:plan
+    prompt: "prompt.md"
+    outputs:
+      plan:
+        format: text
+      dispatch_evidence:
+        format: json
+        schema:
+          type: object
+          additionalProperties: false
+          required: [storyAuthors]
+          properties:
+            storyAuthors:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [story, batch]
+                properties:
+                  story: {type: string}
+                  batch: {type: integer, minimum: 1}

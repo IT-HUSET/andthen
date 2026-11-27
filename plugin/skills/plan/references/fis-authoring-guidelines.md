@@ -6,7 +6,7 @@ The craft rubric the author writes a FIS to and the self-review subagent checks 
 
 **Need-to-know** – the executor is a frontier model that loads the project's instruction files, reads `Learnings` and every Project Document Index document its task triggers, and searches outward from every surface a task names. A line earns its place only if that executor would miss or misread the fact without it: a decision the source underdetermines, a trap the code does not show, wiring no outward search reaches (implicit registration, a generated or reflective call site, a consumer in another package). Never restate what those channels carry.
 
-**Single source of truth** – a fact stated in two sections drifts into a contradiction the executor reconciles silently. Each fact has one home, and every other section names it by id: "scenario S01's readings", and another story always as "story S04", since stories and scenarios both number from `S01`.
+**Single source of truth** – a fact stated in two sections drifts into a contradiction the executor reconciles silently. Each fact has one home, and every other section names it by ID, as in "scenario S01's readings".
 
 - behavior – its Acceptance Scenario;
 - a non-behavioral invariant – its Structural Criterion;
@@ -24,6 +24,7 @@ Prefer a durable, addressable artifact to a description or extract: a test over 
 
 - **Anchors over line numbers.** Paths are repo-root-relative POSIX, anchored by heading, symbol or dotted key path, lines only where no stable identifier exists. Never comma-join fragments (`path#A,B`).
 - **Resolve at authoring time.** Open every reference and run every Proof binding; a Required source must be durable and available to the executor.
+- Refer to a sibling only by its story ID and what it provides, as in "story S04's parser", since its executor chooses the implementation.
 - Inline only a source with no durable address, as a short dated blockquote naming it.
 
 ## Acceptance Scenarios
