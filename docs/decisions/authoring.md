@@ -12,7 +12,11 @@ Reopens on recorded plan runs whose scenarios still miss the PRD's `If` rules.
 
 Every story Preflight closes stays `pending` with its FIS, and what an assumption leaves unclear is the executor's to settle by best reading, so there is no `Closure:` verdict, hold, or reviewer re-entry per answer. `exec-plan`'s pre-run checks are *admission*; the preflight name stays with the interview 0.x users know.
 
-Reopens on a run where an executed unattended assumption shipped behaviour the plan-level review did not catch.
+2026-11-27: The maintainer approved retaining `blocks: no` batch items as assumptions in attended bundle Preflight after the oracle checks them.
+The Pipeline oracle ratified 66 of 103 items as written, changed 10, and grouped the other 27 into three plan-wide items.
+The requirement round still runs before authoring, and a recommendation the user ratifies becomes a decision.
+
+Reopens on a run where an executed assumption shipped behaviour the plan-level review did not catch, or the requirement round silently settled a contradiction.
 
 ## The model judges which forks need the user
 

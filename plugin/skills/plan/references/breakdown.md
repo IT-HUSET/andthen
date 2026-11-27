@@ -39,7 +39,7 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 Spawn one fresh reviewer subagent as in the skill's step 7, its prompt naming `self-review.md` § Bundle by absolute path, `plan.json`, and the source as Intent Context.
 It applies that section's coherence and traceability checks to the story briefs: source coverage, overlapping scope, dependency gaps, and a cross-story contract `sharedDecisions` does not pin.
 
-Then run `preflight.md` once over the cut, every returned Note among its items.
+Then run `preflight.md` once over the cut, including the returned Notes whose `blocks:` is something other than `no`.
 Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`.
 The run takes none of Steps 5–7.
 
@@ -77,11 +77,12 @@ Before it, take one second opinion, once per run.
   Its prompt names `self-review.md` § The contract by absolute path for the shape of a Note.
 - It returns the answer it would give each item, with its evidence.
 - It returns as a Note each answer that differs from, splits, or widens its item, and each guess an executor would still make that changes what gets built and that no item or Note names.
-- A returned Note with `blocks: no` routes as the skill's step 7 routes one, and any other is a Preflight item.
+- Use an accepted replacement Note in place of the item it revises.
 - Close an item on a line it cites only after reading that line, and where you keep your answer over its, offer its as an alternative.
 
-Then run `preflight.md` once over the whole bundle, even when nothing is open.
-A batch `ASSUMPTION:` is a question the story subagent could not ask, not an answer: outside an unattended run, ask it like any other item.
+Record each remaining item or Note with `blocks: no` as an `ASSUMPTION:` where it bites, replacing its earlier line if present.
+Include these assumptions under `Assumed:` in the closing reply.
+Run `preflight.md` once over the remaining items, even when nothing is open.
 
 Keep report-only items in the Preflight reply.
 Use the pre-run state route below for any state they produce that a story needs before it runs.

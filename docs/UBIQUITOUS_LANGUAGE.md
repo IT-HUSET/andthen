@@ -48,7 +48,7 @@
 | Published plan | A plan whose parent issue carries the `## Stories` checklist `tracker publish` writes; `ship` keeps its issues current. | synced plan, tracked plan |
 | Proportionality | The `PRODUCT.md` section stating the facts a proposal is sized against: stage, scale, and standing technical non-goals. | lean mode, complexity score, simplicity principles |
 | Floor option | The smallest option that still satisfies the stated criteria – do nothing, or extend what exists – carried by every alternative set. | do-nothing baseline, minimal alternative, null option |
-| Preflight | Closing step of the `andthen:plan` skill: each open item asked in one sitting with a recommendation and answered into the FIS; exec-side pre-run checks are admission. | decision closure, convergence gate, closure verdict |
+| Preflight | Closing step of the `andthen:plan` skill. Asks outstanding decisions in one sitting and reports assumptions. Exec-side pre-run checks are admission. | decision closure, convergence gate, closure verdict |
 | Non-Goals | The `PRODUCT.md` section of product-level scope boundaries, firmly rejected concepts included as dated bullets – checked at the concept level before one is re-proposed. | Out of Scope Registry, rejection log |
 | Domain Map | The `docs/DOMAIN-MAP.md` document of subdomains, bounded contexts, and integration patterns, written by the `andthen:domain` skill's `subdomains` and `contexts` modes; it lists no terms. | context map file |
 | Subdomain | A part of the business classified core, supporting, or generic, recorded in the Domain Map's Subdomains section. | domain area, business module |

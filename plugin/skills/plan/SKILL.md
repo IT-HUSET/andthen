@@ -102,6 +102,13 @@ Every FIS is `s{NN}-{name}.md` beside its plan: `NN` the zero-padded story numbe
 Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative `ASSUMPTION:` line in the FIS.
 A sign-off or manual check the source assigns to a person belongs only in the report.
 
+Each `--batch` open item carries a `blocks: requirements | architecture | empirical | no` value.
+
+- `requirements` for a requirement the source leaves unsettled.
+- `architecture` for a design choice that binds beyond the story or is costly to reverse.
+- `empirical` for an unverified claim about how existing code or tools behave on the relevant path.
+- `no` for a defensible reading the brief leaves to the author.
+
 ## Follow-up
 
 Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies, never a menu: the FIS is the whole hand-off. An unattended run prints it too.

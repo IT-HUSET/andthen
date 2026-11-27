@@ -14,6 +14,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 - **`plan` leaves execution's review, captures and changelog to `exec-plan`.**
   UI specs cite the design states they own, and a person's sign-off appears in the plan's Preflight report.
+  Several-story Preflight reports defensible readings as assumptions and brings unresolved decisions to you.
 
 ## [1.4.0] – 2026-11-25
 
