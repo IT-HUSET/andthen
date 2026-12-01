@@ -7,7 +7,7 @@ Canon: Dodds' Testing Trophy, Farley's feedback economics, Fowler's pyramid crit
 1. **Read what the project already does** – its test tree, its `Key Dev Commands` Testing rows, the CI workflow, and the `Product` document's Proportionality facts. Stage and scale size the before-merge bar, so a prototype does not inherit a production one. With the facts absent or `unknown`, say the anchor was unavailable and size the bar from what the project already runs.
 2. **Ask the user, in one round, what none of those answer.** These are owner decisions, not facts in the code:
    - the areas and user journeys whose silent failure costs most – they get named tests and the few E2E journeys;
-   - where a scenario test enters. Recommend where its caller acts, with narrower tests only for the `testing` skill's step 2 reasons; the alternative is scenario tests alone;
+   - where a scenario test enters – recommend where its caller acts, with narrower tests only for the `testing` skill's step 2 reasons, the alternative being scenario tests alone;
    - whether test-first is required;
    - a coverage gate on changed lines, or none; and a mutation gate on changed files – none unless the project already runs a mutation tool, because a full run is slow;
    - the flaky-test quarantine policy – who approves, and for how long (never an agent's own call, per the Anti-Cheat Invariant);

@@ -40,16 +40,16 @@ Spawn one fresh reviewer subagent as in the skill's step 7, its prompt naming `s
 It applies that section's coherence and traceability checks to the story briefs: source coverage, overlapping scope, dependency gaps, and a cross-story contract `sharedDecisions` does not pin.
 
 Then run `preflight.md` once over the cut, including the returned Notes whose `blocks:` is something other than `no`.
-Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`.
+Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`, and lists each returned Note with `blocks: no` under `Assumed:`.
 The run takes none of Steps 5–7.
 
 **Gate**: every item decided or assumed and landed where Step 1 says.
 
 ### 5. Author the FIS
 
-- When this pass includes the walking skeleton, record its FIS before dispatching the others.
-- Dispatch all remaining authors in one parallel batch.
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
+- When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
+- Dispatch every other author in one parallel batch.
 
 The `--batch` report returns the FIS path, `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and open items.
 
@@ -82,10 +82,10 @@ Before it, take one second opinion, once per run.
 
 Record each remaining item or Note with `blocks: no` as an `ASSUMPTION:` where it bites, replacing its earlier line if present.
 Include these assumptions under `Assumed:` in the closing reply.
-Run `preflight.md` once over the remaining items, even when nothing is open.
+Run `preflight.md` once over every item and Note not recorded as an assumption, even when nothing is open.
 
-Keep report-only items in the Preflight reply.
-Use the pre-run state route below for any state they produce that a story needs before it runs.
+When a `--batch` report returns a sign-off or manual check, keep its answer in the Preflight reply, never in a FIS.
+Use the pre-run state route below for any state that answer produces and a story needs before it runs.
 
 Integrate each other answer yourself where it is owned:
 

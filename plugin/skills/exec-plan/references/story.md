@@ -22,7 +22,8 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
 - **A dispatched story runs only what proves its own Acceptance Scenarios and Structural Criteria**, in the fast tier and every `Verify`, `Proof`, and checklist item, because the plan run runs broad checks once on the combined revision.
   - Run the tests covering them, or the whole command where they cannot be isolated.
     Split a mixed command keeping its setup, selectors, and assertions.
-  - Every other part is a broad check, deferred even where the item's assertion names it ("the suite stays green") or it runs the changed code. A scenario's bound `Proof` runs whole.
+  - Every other part is a broad check, deferred even where the item's assertion names it ("the suite stays green") or it runs the changed code.
+    A scenario's bound `Proof` runs whole.
   - A scenario or criterion left with no local proof gets a focused one.
   - Record each deferred check under `## Implementation Observations` with its source item, exact command, and assertion, marked deferred to plan-final verification.
     Only what ran here counts toward completion.

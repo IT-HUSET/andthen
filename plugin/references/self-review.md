@@ -35,7 +35,8 @@ Two tokens or signatures the FIS keys or formats alike are attacked for confusio
 
 For each action the FIS gates by who may take it, every acting party – a person, a delegated or scheduled job acting for one, an external client – and every entry point reaching it has a scenario or a decided exclusion.
 
-A state the FIS, or a `sharedDecisions` entry it applies, needs before the story runs – a branch cut, a version pinned, a record seeded – has an owner: one of its tasks, a story in its `dependsOn`, or a person named with the step they take. With none it is a `blocks: requirements` Note, because every story needing it stops on the same blocker.
+A state the FIS, or a `sharedDecisions` entry it applies, needs before the story runs – a branch cut, a version pinned, a record seeded – has an owner: one of its tasks, a story in its `dependsOn`, or a person named with the step they take.
+With none it is a `blocks: requirements` Note, because every story needing it stops on the same blocker.
 
 **Scope trades.** The Architecture Decision's `**Why this over the floor**:` line says which requirement clause is buying the design. For each component the floor would not carry, return one Note naming that clause, the floor, the narrower reading that would drop it, and what the Target User loses against the Desired Outcome. "The design could be simpler" is not one: it gives the owner nothing to decide.
 

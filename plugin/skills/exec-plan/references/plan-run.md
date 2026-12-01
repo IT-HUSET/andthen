@@ -9,7 +9,10 @@ You are the orchestrator: you schedule stories and own the run's verification ga
    - Under `--worktree`, stop too when the bundle is untracked (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`): a worktree holds no copy of it to write, and a story's row reaches the main checkout only through the merge.
 2. **Read `plan.json`.** Stop when it is missing – the `andthen:plan` skill owns producing it – or not parseable JSON.
 3. **Resolve FIS files.** Every `pending` and `in-progress` story needs a canonical pointer resolving to a file. On failure, stop naming each such story and the `andthen:plan` skill as its route.
-4. **Preconditions.** A `sharedDecisions` entry naming or covering a dependency-ready story may require a state before that story runs – a branch cut, a version pinned, a record seeded. Check once, on `BASE_BRANCH`, each such state the entry gives no story or task to produce. Stop before any dispatch, naming each that does not hold and the step that sets it up, because every story dispatched would stop on it. Report as unchecked one the tree cannot show.
+4. **Preconditions.** A `sharedDecisions` entry naming or covering a dependency-ready story may require a state before that story runs – a branch cut, a version pinned, a record seeded.
+   Check once, on `BASE_BRANCH`, each such state the entry gives no story or task to produce.
+   Stop before any dispatch, naming each that does not hold and the step that sets it up, because every story dispatched would stop on it.
+   Report as unchecked one the tree cannot show.
 
 ## Step 2: Waves
 
