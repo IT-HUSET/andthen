@@ -18,11 +18,12 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
 
 **Baseline the tree before the first edit**, because the worktree may be shared. What `git status` shows then is foreign, except on a re-run of this story the changes implementing its FIS tasks. Never revert, stash, or stage a foreign change. Then set the row's `status` to `in-progress`, before the first task edit, so a reader of `plan.json` sees the story executing.
 
-- **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next.
-- **A dispatched story runs only what exercises its own change**, in the fast tier and every `Verify`, `Proof`, and checklist item, because the plan run runs broad checks once on the combined revision.
-  - Run the tests covering the story's assertions, or the whole command where they cannot be isolated.
+- **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next – in a dispatched story run, only the part the next bullet keeps.
+- **A dispatched story runs only what proves its own Acceptance Scenarios and Structural Criteria**, in the fast tier and every `Verify`, `Proof`, and checklist item, because the plan run runs broad checks once on the combined revision.
+  - Run the tests covering them, or the whole command where they cannot be isolated.
     Split a mixed command keeping its setup, selectors, and assertions.
-  - An assertion left with no local proof gets a focused one.
+  - Every other part is a broad check, deferred even where the item's assertion names it ("the suite stays green") or it runs the changed code. A scenario's bound `Proof` runs whole.
+  - A scenario or criterion left with no local proof gets a focused one.
   - Record each deferred check under `## Implementation Observations` with its source item, exact command, and assertion, marked deferred to plan-final verification.
     Only what ran here counts toward completion.
 - **Tests go through the `andthen:testing` skill** for every unbound scenario, each written before the code it proves wherever the `Testing Strategy` document or the request requires test-first. A task that fixes a defect, and any defect surfaced mid-run, takes a failing test that proves the defect: it precedes the fix and stays as the regression guard.
