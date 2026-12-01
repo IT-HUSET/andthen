@@ -1,4 +1,4 @@
-# FIS: Harden the session cookie
+# Harden the session cookie
 
 **Plan**: scripts/fixtures/renders/plan.json
 **Story-ID**: S01

@@ -30,6 +30,8 @@ Reopens on a run where a fork with no defensible default shipped as an assumptio
 
 Trade Notes never block, because the design meets the requirements as written. The reviewer is the only agent holding both the design and the whole PRD, so a separate skill would only add surface.
 
+2026-12-01: a run closed a trade on an ADR's rejected floor alternative, where the text also allowed asking it.
+
 Reopens if trade Notes go unanswered in practice.
 
 ## The walking skeleton sets authoring order

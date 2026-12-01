@@ -75,6 +75,14 @@ The FIS is the executable brief, and authoring polices its detail. The orchestra
 
 Reopens on a case a frontier model running in the repo cannot handle without it.
 
+## Plan-bundle paths start at the project root, not the git root
+
+The 2026-12-01 lab audit ran a project one directory below its git root: `plan`, `exec-plan` and `review` wrote project-root paths against "repo-root-relative", and a run that followed a git-root reading needed a FIS Constraint to tell document paths from `Verify` targets. "The code root is the git root" retired `--code-dir` (`17544a4`) and never set this base.
+
+Accepted: a sub-project bundle cannot cite a file outside its project root, and a `Plan:` trailer repeats across sub-projects that share a feature directory name and story id on one branch.
+
+Reopens on a trailer or tracker-identity collision seen in a run, or a plan that must cite across sub-projects.
+
 ## A plan run hands off the plan-level review
 
 The hand-off works because `implement-fix` already owns review → fix → closure, including findings the per-story review left open.

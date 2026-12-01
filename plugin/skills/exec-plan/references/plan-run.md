@@ -38,7 +38,7 @@ The FIS names its own plan, so no further argument passes. The subagent owns the
 Whenever at least one story is `done`, a partial or resumed run included, verify the combined revision after simplification, because each story ran only its focused checks:
 
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations. A `done` FIS you cannot read leaves its obligations outstanding.
-2. Run each once on that tree. A tier run covers each item whose command, configurations, and assertions it exercises. Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
+2. Run each once on that tree, from the project root. A tier run covers each item whose command, configurations, and assertions it exercises. Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
 3. Report the checked revision and, per obligation, its source and the command and result that covered it, or why it is outstanding, with the evidence fields of `verification-evidence.md`, then the integration result on two lines:
 
 - `Scope: complete` or `Scope: incomplete – {failed/skipped ids}`;

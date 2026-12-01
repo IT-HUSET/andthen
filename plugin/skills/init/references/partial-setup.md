@@ -6,7 +6,7 @@ Repairing a project that already has `CLAUDE.md` and/or `AGENTS.md`: the default
 
 If both `CLAUDE.md` and `AGENTS.md` exist without the thin import, the conversion to the Step 2a layout is an offer: merge any CLAUDE.md-only content into `AGENTS.md`, then rewrite `CLAUDE.md` to `@AGENTS.md` plus a `## Claude Code` section for genuinely Claude-specific instructions. Declined, preserve per-host ownership and apply only the choices confirmed for each host.
 
-If only one exists, repair that file, and offer the missing counterpart for cross-agent portability. Both offers go to Step 3.
+If only one exists, repair that file, and offer the missing counterpart when a host in play does not read the existing file.
 
 - an existing `AGENTS.md` gets a thin `CLAUDE.md` import;
 - an existing `CLAUDE.md` alone is promoted (`git mv CLAUDE.md AGENTS.md`), and the thin `CLAUDE.md` import is created.

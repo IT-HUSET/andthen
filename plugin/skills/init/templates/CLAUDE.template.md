@@ -69,7 +69,7 @@ _**TODO**: List niche or in-house CLI tools and MCP servers with a one-line desc
 
 ## Key Development Commands
 
-_**TODO**: build / run / test / lint / format, in inline backticks or a short bulleted list. Every command runs from the repo root and in any host shell (PowerShell and CMD included) – a story's execution runs them unattended. Fill this section only when the Index entry names it as the home._
+_**TODO**: build / run / test / lint / format, in inline backticks or a short bulleted list. Every command runs from the project root and in any host shell (PowerShell and CMD included) – a story's execution runs them unattended. Fill this section only when the Index entry names it as the home._
 
 Tests run in two tiers (`fast`, `full`) plus a run-one-test row, declared in the `Key Dev Commands` document.
 

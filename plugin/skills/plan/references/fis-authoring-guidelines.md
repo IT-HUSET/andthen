@@ -24,7 +24,7 @@ A task adds only what none of those carries. **Intent** says why the feature exi
 Prefer a durable, addressable artifact to a description or extract: a test over restated acceptance prose, a function over pseudocode, a mockup over a visual description. Cite a PRD's sections as Required Context.
 Use one Required Context entry for a UI story's design contract, naming the states the story owns.
 
-- **Anchors over line numbers.** Paths are repo-root-relative POSIX, anchored by heading, symbol or dotted key path, lines only where no stable identifier exists. Never comma-join fragments (`path#A,B`).
+- **Anchors over line numbers.** Paths are project-root-relative POSIX, anchored by heading, symbol or dotted key path, lines only where no stable identifier exists. Never comma-join fragments (`path#A,B`).
 - **Resolve at authoring time.** Open every reference and run every Proof binding; a Required source must be durable and available to the executor.
 - Refer to a sibling only by its story ID and what it provides, as in "story S04's parser", since its executor chooses the implementation.
   Write its ID as "story S04", never bare, since stories and scenarios both number from `S01`.

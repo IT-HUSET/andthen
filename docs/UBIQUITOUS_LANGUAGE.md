@@ -9,6 +9,7 @@
 |------|------------|-------|
 | AndThen | The lightweight agentic software engineering framework for AI coding agents, with spec-driven development as its main workflow – the product, plugin, and installed skill bundle as a whole. | workflow toolkit, agent framework |
 | Project Document Index | The list in a project's root agent instruction file that maps document types to locations. | docs table, path map |
+| Project root | The directory plan-bundle paths start from and `cmd:` proofs run in: the nearest directory above the bundle whose instruction file holds the Project Document Index, else the git root. | repo root |
 | Shard | A topic file beside an indexed document, pointed at by one index line (`learnings/<topic>.md`, an ADR in `adrs/`); the index is read whole, a shard when the task names its topic. | topic file, sub-document, split doc |
 | Key Dev Commands | The project's checks contract (Project Document Index; default `docs/KEY_DEVELOPMENT_COMMANDS.md`): the one source for build, format, lint/type, test, and run commands. | dev commands doc, command reference |
 | Testing Strategy | The project's testing contract (Project Document Index; default `docs/TESTING-STRATEGY.md`): levels in use, framework and fixture conventions, the before-merge bar, and known gotchas. | test plan, testing guide |

@@ -1,8 +1,8 @@
-# Feature Implementation Specification Template
+# {{Story name}}
 
 > Both provenance lines, always – a standalone feature has a one-story plan of its own. A partial pair is malformed.
 
-**Plan**: <repo-root-relative-posix-path-to-plan.json>
+**Plan**: <project-root-relative-posix-path-to-plan.json>
 **Story-ID**: <S##>
 
 ## Feature Overview and Goal
@@ -19,7 +19,7 @@
 
 > **Omit this section** when empty.
 
-- `{{repo/root/relative/path.md}}#{{heading-slug-or-id}}` – {{why it binds this FIS, one clause}}
+- `{{project/root/relative/path.md}}#{{heading-slug-or-id}}` – {{why it binds this FIS, one clause}}
 
 
 ## Acceptance Scenarios

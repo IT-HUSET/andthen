@@ -45,7 +45,8 @@ Loads beyond the mode's reference:
 
 2. **Read the context.** The project's documents, all per the **Project Document Index**:
    - `Learnings`, in every mode but `glossary`.
-   - `Decisions`, in every mode but `glossary` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at. A recommendation that reopens one names it and says what new evidence reopens it.
+   - `Decisions` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at, which `glossary` reads only as term sources.
+     A recommendation that reopens one names it and says what new evidence reopens it.
    - `Architecture` when present.
    - `Domain Map` and `Ubiquitous Language` when present.
    - `context-map.json` under `Models` when present, as migration input: each context's `subdomainType` seeds `subdomains`, its `team` and `codeLocation` the `contexts` Team and Code location columns, and each relationship's `direction` and `rationale` the peer orientation and Notes of its Integration Patterns row. Once `contexts` registers, the completion summary says the file may now be deleted. Never delete it.

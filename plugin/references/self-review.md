@@ -15,7 +15,7 @@ The rubric for the fresh reader an authoring skill spawns over the document it j
 **Return.** Return to the caller these blocks and nothing else – no report file, no readiness label:
 
 - `Applied:` – one line per edit, as section → change.
-- `Notes:` – each with location, finding, and `blocks: requirements | architecture | empirical | no`. `blocks: no` is an assumption the caller records; anything else is a decision it routes.
+- `Notes:` – each with location, finding, the `path:line` behind any claim about existing code, and `blocks: requirements | architecture | empirical | no`. `blocks: no` is an assumption the caller records; anything else is a decision it routes.
 - `Attacked:` – what was attacked, in one line, even when nothing survived.
 - `Scope trades:` – a FIS review only, in the shape § FIS gives.
 

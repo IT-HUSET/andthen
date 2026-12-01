@@ -39,7 +39,7 @@ The fields whose *meaning* prose has to state:
 
 | Field | Contract |
 |---|---|
-| `prd` | Repo-root-relative path of the `prd.md` or requirements file the plan came from (a PRD copied from a tracker item too), else `null`: a description, an intent doc, a bare tracker item. |
+| `prd` | Project-root-relative path of the `prd.md` or requirements file the plan came from (a PRD copied from a tracker item too), else `null`: a description, an intent doc, a bare tracker item. |
 | `fis` | Canonical `sNN-<slug>.md` basename beside the plan, or `null`; `done` requires a non-null FIS. |
 | `completedTaskIds` | Unique task IDs naming tasks of the FIS `fis` points at: empty while `fis` is `null`, and cleared when that pointer changes. |
 | `verified` | `{at, summary}`, written with `done` and never without it; `at` a UTC ISO-8601 minute. |
@@ -59,11 +59,13 @@ A pointer is accepted only in that exact form, derived from the story ID and nam
 The FIS records its plan and story between its H1 and `## Feature Overview and Goal`:
 
 ```
-**Plan**: <relative-posix-path-from-project-root-to-plan.json>
+**Plan**: <project-root-relative-posix-path-to-plan.json>
 **Story-ID**: <ID>
 ```
 
-The path is repo-root-relative POSIX, with no leading `./` or trailing slash, resolved from the project root holding the FIS and never from a working directory. `Story-ID` is uppercase `S` plus two digits (`S03`).
+The path is project-root-relative POSIX, with no leading `./` or trailing slash, never resolved from a working directory.
+The **project root** is the nearest directory above the plan bundle whose instruction file holds the Project Document Index, else the git root.
+`Story-ID` is uppercase `S` plus two digits (`S03`).
 
 ## State writers
 
@@ -86,4 +88,4 @@ An older plan runs as it stands: `spec-ready` and `blocked` read as `pending`, a
 - UTF-8 JSON, two-space indentation, one trailing newline.
 - Keys in the example's order, `verified` after `completedTaskIds`.
 - Preserve story and dependency source order, and completed tasks in the FIS's declared order.
-- Path-valued fields are repo-root-relative POSIX strings; no absolute paths, backslashes, dot/dot-dot components, or containment escapes. A `sourceRefs` entry is such a path with an optional `#anchor`, or – for a tracker-sourced plan – the item's URL.
+- Path-valued fields are project-root-relative POSIX strings; no absolute paths, backslashes, dot/dot-dot components, or containment escapes. A `sourceRefs` entry is such a path with an optional `#anchor`, or – for a tracker-sourced plan – the item's URL.

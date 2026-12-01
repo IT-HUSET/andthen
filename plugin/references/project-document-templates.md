@@ -2,7 +2,8 @@
 
 Canonical **Project Document Index** entries and starter templates for the project documents. Read the section you need (see Contents), not the whole file.
 
-A template's `>` note sits above its fenced block, states who owns that document, and does not ship. Everything inside a fenced block is emitted verbatim into the created file, HTML comments included, because they guide whoever maintains the document later.
+A template's `>` note sits above its fenced block, states who owns that document, and does not ship.
+Everything inside a fenced block, except a row or bullet holding only `...`, is emitted verbatim into the created file, HTML comments included, because they guide whoever maintains the document later.
 
 ## Contents
 - Index entries – one line per document, with its default location
@@ -280,7 +281,7 @@ _No tech debt recorded yet._
 
 | Error | Type | Conclusion |
 |-------|------|------------|
-| ...   | Deterministic / Infrastructure | ... |
+| ...   | ...  | ...        |
 
 ## Process & Tooling
 <!-- Non-code knowledge: deploy steps, test prerequisites, CI quirks, agent workflow patterns. -->
@@ -306,7 +307,7 @@ _No tech debt recorded yet._
      because these rows run unattended inside a story's execution:
      - Config discovery is relative to the working directory. A row that only
        works from one directory says so; otherwise write it to run from the
-       repo root.
+       project root.
      - These rows execute in the host's shell, including PowerShell and CMD on
        Windows. Keep POSIX-only idioms (`$(...)`, backticks, `2>/dev/null`,
        shell globs) out of them, or the row fails for reasons unrelated to the
