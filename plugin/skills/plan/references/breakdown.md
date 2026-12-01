@@ -25,6 +25,8 @@ A story with no user-facing behavior (infrastructure, a migration) is cut by mod
   Cut so the second kind is rare: one list or registry that every story edits orders them all.
 - A story entry is a brief its authoring subagent reads once before the FIS supersedes it. Keep out what the FIS will state (scenarios, criteria, approach, file paths) and the source's rationale. Cite the source through `sourceRefs`; a story no source covers carries `provenance` saying why.
 
+**Gate**: each seam is named once in domain terms in the owning story's `scope`.
+
 ### 3. Write `plan.json`
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
@@ -37,7 +39,7 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 Spawn one fresh reviewer subagent as in the skill's step 7, its prompt naming `self-review.md` § Bundle by absolute path, `plan.json`, and the source as Intent Context.
 It applies that section's coherence and traceability checks to the story briefs: source coverage, overlapping scope, dependency gaps, and a cross-story contract `sharedDecisions` does not pin.
 
-Then run `preflight.md` once over the cut, every returned Note among its items.
+Then run `preflight.md` once over the cut, including the returned Notes whose `blocks:` is something other than `no`.
 Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`.
 The run takes none of Steps 5–7.
 
@@ -45,7 +47,11 @@ The run takes none of Steps 5–7.
 
 ### 5. Author the FIS
 
-Launch, in source order, stories whose `dependsOn` stories already have their FIS, about five per batch so one re-read verifies it, and recompute after each batch. For each story, spawn a fresh implementer subagent that invokes the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`, `--auto` because nobody watches a story subagent. It returns the `--batch` report: the FIS path, `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and its open items.
+- When this pass includes the walking skeleton, record its FIS before dispatching the others.
+- Dispatch all remaining authors in one parallel batch.
+- Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
+
+The `--batch` report returns the FIS path, `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and open items.
 
 **Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 7, and author the resulting stories in its place.
 
@@ -57,25 +63,31 @@ A reported path is model output. Await every return, since a turn ended mid-batc
 
 Spawn one fresh reviewer subagent as in the skill's step 7. Its prompt names `self-review.md` § FIS and § Bundle, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, `plan.json`, every FIS path, and the source as Intent Context.
 
-A chain leg no story owns opens a story through Steps 2, 3 and 5. Anything else the review leaves open – residual Notes, `Scope trades:`, a cross-story contract change – is a Step 7 item naming its stories.
+- Return an unowned chain leg the source requires to Steps 2 and 3 to assign it to a story or cut one.
+- Author the new or changed briefs through Step 5, then have one fresh reviewer check those FIS and their seams.
+- Send remaining Notes, `Scope trades:`, and cross-story contract changes to Step 7 with their story IDs.
 
-**Gate**: every `stories[].fis` is on the returned per-FIS roster. A FIS the roster omits went unreviewed, whatever the return says.
+**Gate**: the per-FIS rosters cover the latest version of every `stories[].fis`.
 
 ### 7. Preflight
 
 Before it, take one second opinion, once per run.
 
-- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 6's return, and the items so far: Step 1's unasked gaps, every open item a `--batch` report returned, and Step 6's residue.
+- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 6's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 6's residue.
   Its prompt names `self-review.md` § The contract by absolute path for the shape of a Note.
 - It returns the answer it would give each item, with its evidence.
 - It returns as a Note each answer that differs from, splits, or widens its item, and each guess an executor would still make that changes what gets built and that no item or Note names.
-- A returned Note with `blocks: no` routes as the skill's step 7 routes one, and any other is a Preflight item.
+- Use an accepted replacement Note in place of the item it revises.
 - Close an item on a line it cites only after reading that line, and where you keep your answer over its, offer its as an alternative.
 
-Then run `preflight.md` once over the whole bundle, even when nothing is open.
-A batch `ASSUMPTION:` is a question the story subagent could not ask, not an answer: outside an unattended run, ask it like any other item.
+Record each remaining item or Note with `blocks: no` as an `ASSUMPTION:` where it bites, replacing its earlier line if present.
+Include these assumptions under `Assumed:` in the closing reply.
+Run `preflight.md` once over the remaining items, even when nothing is open.
 
-Integrate each answer yourself where it is owned:
+Keep report-only items in the Preflight reply.
+Use the pre-run state route below for any state they produce that a story needs before it runs.
+
+Integrate each other answer yourself where it is owned:
 
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.

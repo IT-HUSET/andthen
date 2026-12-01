@@ -53,11 +53,13 @@ Accepted: only projects or users that adopted the rules get either line, and on 
 
 Reopens if users ask to run a hand-off that is not a review in the same session, or on a run that puts an offer in its reply.
 
-## An assumption is reachable only from a question
+## An assumption records a choice left to the run
 
 The old wording keyed an assumption on a question "nobody answered", which the run certifies about itself: Codex closed the `plan` case with "Unanswered choices … are recorded as assumptions in the specs", having asked nothing. Asked-then-unanswered is a fact about the transcript, so it can be checked, but only if "asked" means the run stopped for the answer: a question sent down a channel the run continued past satisfied the weaker reading, which is how six Codex cells wrote their own choice into the specs.
 
-The canonical rule in `unattended-runs.md` already said "one it continued past was not asked, however the question was sent", but that file loads only under `--auto`, so attended runs read `preflight.md`'s weaker restatement; the two are now one clause pinned in both files. `preflight.md` gates its fallback the same way; its asking reply answers nothing because a question behind its own recorded answer reads as settled.
+Both `unattended-runs.md` and `preflight.md` tie an unanswered question to the run stopping for it.
+Preflight's asking reply answers nothing because a question behind its own recorded answer reads as settled.
+The separate route for nonblocking bundle items is recorded under [Preflight closes, never holds](authoring.md#preflight-closes-never-holds).
 
 ## A decision never stops a run
 
@@ -177,7 +179,8 @@ Rejected: rows in the Read closely table, which conflates where it could be wron
 
 Known limits:
 
-- A `plan` `Decided:` line settled by the agent's own reading exists only in `plan`'s reply. An `ASSUMPTION:` for it is barred ("An assumption is reachable only from a question"), and the person saw it when it was made.
+- A `plan` `Decided:` line settled by the agent's own reading exists only in `plan`'s reply.
+  A bundle's `blocks: no` readings appear under `Assumed:` and stay visible to ship wherever the FIS records them.
 - Completeness rests on the run having recorded the choice.
 - An assumption that a dispatched quick review, simplify pass, or triage repair only returned in its reply reaches the story or plan report, and reaches the pull request only where the story recorded it in its FIS.
 - Other unattended skills' closing reports are unchanged.

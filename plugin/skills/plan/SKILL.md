@@ -34,8 +34,14 @@ Read what the request points to. Fetch a tracker item as the `Issue Tracker` doc
 A story's hidden `andthen-projection <id> <source>` line in the body makes the request `story <id> of` its `<source>`'s plan, never a new plan.
 A PRD the `andthen:tracker` skill published below a parent's `andthen-projection <source>` line, up to any `## Stories` checklist, is the input PRD: copy it into the plan's directory as `prd.md` unless one is there, because the branch's bundle is the active plan's truth.
 Under `--auto`, an item neither resolves stops on `BLOCKED:` naming the `andthen:tracker` skill's `setup` and the `Backend:` line to set.
-A plan story, `story {story_id} of {plan.json}`, takes as the request its brief (`scope`, `sourceRefs`, optional `provenance`, `assetRefs`, `sequencing`) and `dependsOn`: cite its `sourceRefs`, read its `assetRefs`, and apply the plan's `sharedDecisions` and `bindingConstraints`.
-Where stories of its plan are `done`, also read each one's `## Discovered Requirements` and `## Implementation Observations`: a note there that narrows this story, or a cross-story contract, is a Preflight item.
+For `story {story_id} of {plan.json}`, take the request from its brief (`scope`, `sourceRefs`, optional `provenance`, `assetRefs`, `sequencing`) and `dependsOn` in the plan.
+
+- Read the other briefs for seam ownership.
+- Cite the story's `sourceRefs` and read its `assetRefs`.
+- Apply the plan's `sharedDecisions` and `bindingConstraints`.
+- Under `--batch`, read only the walking skeleton's FIS among siblings, when it exists.
+- Outside `--batch`, read `## Discovered Requirements` and `## Implementation Observations` in each `done` story.
+  A note there that narrows this story or a cross-story contract is a Preflight item.
 
 ### 2. Orient
 
@@ -93,7 +99,15 @@ Every FIS is `s{NN}-{name}.md` beside its plan: `NN` the zero-padded story numbe
 - A tracker item: the `issue-{number}-*` directory the `andthen:clarify` skill wrote under `Specs & Plans`, when one exists, so its `prd.md` is reused.
 - Otherwise: a feature directory under `Specs & Plans`, default `docs/specs/{feature-name}/`.
 
-Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item – a sign-off or manual check the source gives a person among them – written into the FIS as its conservative `ASSUMPTION:` line.
+Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative `ASSUMPTION:` line in the FIS.
+A sign-off or manual check the source assigns to a person belongs only in the report.
+
+Each `--batch` open item carries a `blocks: requirements | architecture | empirical | no` value.
+
+- `requirements` for a requirement the source leaves unsettled.
+- `architecture` for a design choice that binds beyond the story or is costly to reverse.
+- `empirical` for an unverified claim about how existing code or tools behave on the relevant path.
+- `no` for a defensible reading the brief leaves to the author.
 
 ## Follow-up
 
