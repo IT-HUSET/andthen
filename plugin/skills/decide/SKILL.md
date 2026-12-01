@@ -85,4 +85,5 @@ Close on one `Next (fresh session):` line for the first case that applies, never
 - **The run served a plan or FIS** – the `andthen:plan` skill on the FIS, or on `story <id> of <plan.json>` for a story the decisions change (never the plan directory, which re-plans whole), with the recorded decisions as what changed.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.
+- **The run served a `decisions-discovered.md`** – the `andthen:plan` skill on the `requirements-discovered.md` beside it.
 - **Otherwise** – the recorded paths, and no line.

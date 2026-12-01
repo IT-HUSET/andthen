@@ -35,4 +35,4 @@ Close on one `Next (fresh session):` line for the first case that applies, never
 
 - **`MODEL_ONLY`** – no line.
 - **`MODEL` and no Bounded Contexts rows in the `Domain Map`** – the `andthen:domain` skill in `--mode contexts`.
-- **Otherwise** – the `andthen:plan` skill on `OUTPUT_DIR/requirements-discovered.md`.
+- **Otherwise** – the `andthen:decide` skill on `OUTPUT_DIR/decisions-discovered.md`.
