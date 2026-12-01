@@ -34,5 +34,4 @@ Describe documents what a project already is and never modifies its code.
 Close on one `Next (fresh session):` line for the first case that applies, never a menu.
 
 - **`MODEL_ONLY`** – no line.
-- **`MODEL` and no Bounded Contexts rows in the `Domain Map`** – the `andthen:domain` skill in `--mode contexts`.
 - **Otherwise** – the `andthen:decide` skill on `OUTPUT_DIR/decisions-discovered.md`.

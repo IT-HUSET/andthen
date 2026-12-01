@@ -424,7 +424,7 @@ Documents what a project already is, without modifying code. A glossary request 
 
 - **You get**: the repository mapped into the `Architecture` and `Key Dev Commands` documents, `requirements-discovered.md` and `decisions-discovered.md` for team review, and a `## Conventions` section in `CLAUDE.md` / `AGENTS.md`. A monorepo also gets a short instruction file per sub-project. Existing documents are merged into, never overwritten. The run closes on `decide` over `decisions-discovered.md`, which promotes the decisions you confirm into `DECISIONS.md` and then closes on `plan` over `requirements-discovered.md`.
 - **Options**:
-  - `--model` also writes the typed model, `architecture-model.json`, under the `Models` location. A bounded context takes its `id` and `name` from the Domain Map's Bounded Contexts section when it has one. With no bounded contexts in the Domain Map yet, the run closes on `domain --mode contexts` instead, whose registration recommends a `--model-only` refresh.
+  - `--model` also writes the typed model, `architecture-model.json`, under the `Models` location. A bounded context takes its `id` and `name` from the Domain Map's Bounded Contexts section when it has one, so on a domain-heavy project, run `domain --mode contexts` before the first `--model` run.
   - `--model-only` writes just the model, no documentation. It is the refresh path.
 - **Good to know**: `plan`, `domain --mode contexts`, and `visualize` read the architecture model.
 
