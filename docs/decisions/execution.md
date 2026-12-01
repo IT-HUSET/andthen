@@ -36,11 +36,15 @@ Asked for on 2026-11-24, so a person need not know a skill's arguments or paste 
 A per-skill version was built first: a flag offer in each `## Input`, and the `Next` offer in each `## Follow-up`.
 It passed an `oracle` second opinion and two skill-reviews, then gave way to two lines in the starter, because the behaviour is one cross-skill rule.
 Per skill it was a no-op in five skills, and in four it was a second rule beside Step 1's mode ask.
-The trigger is a run the user starts without arguments; a request in the user's own words, such as "review the auth diff", counts as arguments even where the host passes none, as Codex never does.
-It never fires under `--auto`, in a subagent, in an eval cell, or on a run a `Next` line starts, whose prompts carry their arguments, nor where another skill invokes it, as `now-what` does after its own `Run it?`.
-The per-skill trigger, flags the request left open, fired on every such run.
+The trigger is a run the user starts by name, a slash command or a `$` mention, with no flag or mode chosen, so a path alone, as in the `exec-plan <plan.json>` a `plan` run's `Next` line prints, still asks; naming any flag, `--auto` included, marks the run as configured, and a mode or flag the request names in words counts as one.
+A skill the agent picks from a request's wording, such as "review the auth diff", does not ask, because the words already carry the user's intent.
+It never fires in a subagent, which reads its dispatch prompt as the user's turn, in an eval cell, which loads no starter, or where another skill invokes it, as `now-what` does after its own `Run it?`.
+A scripted attended run, such as `claude -p "/andthen:review src/"`, now stops on the question, because `--auto` is the only unattended signal.
 The first starter trigger, an input with no default, fired only where the skill asked anyway, because `review`, `testing`, `describe`, and `simplify-code` default their mode or input; it gave way on 2026-11-25, because the user wants a skill to ask rather than take a default.
-Modes and main flags are offered with each default recommended, so the default stays one choice away; an input with a default is not asked for, so `init`, `ship`, and `handoff`, which have nothing to choose, still run without a question.
+The second, a run without arguments, gave way on 2026-11-26, because a path counts as an argument, so `exec-plan <plan.json>` never offered `--worktree` (oracle, 2026-11-26).
+Only a mode or flag that applies to the input is offered, so a single FIS is not offered `--worktree`, a plan-run flag, and a skill with nothing to choose, such as `handoff`, runs without a question.
+Each default is recommended, so it stays one choice away, and an input with a default is not asked for.
+In a session that already did other work, the fresh-session offer below comes before this question, so a restarted run asks it once, in the new session.
 A skill with its own opening question, as `init`, `now-what`, `architecture`, `domain`, and `ui-ux-design` have, keeps it, so the run asks once (oracle, 2026-11-25).
 The `Next` offer stays out of subagents, because a review a subagent runs hands its next step to its orchestrator and Claude Code filters its question tool out of them.
 There is no "here" option: `simplify-code`, `implement-fix`, `review --fix`, and a plan run hand off to a reader who did not write the change, and their lines are printed, never invoked.

@@ -64,10 +64,10 @@ These rules override harness defaults and habits where they conflict.
 - **Harness auto-memory holds user preferences and machine-local facts only**; durable project knowledge goes to committed docs, such as Learnings, Decisions, and guidelines.
 - **A subagent runs what it must await in the foreground**, because its ended turn is its hand-back and nothing wakes it.
 - **`AGENTS.md` and `CLAUDE.md` are auto-loaded**, so never write instructions to read them.
-- **A skill the user runs without arguments asks first**, in a choice question, for any required input, mode, and main flags, recommending the defaults, unless the skill has its own opening question.
-- **A skill the user runs on a spec, plan, report, or issue starts fresh**: in a session that already did other work, it first offers a choice to restart in a new one, unless the run is unattended.
+- **Outside a subagent, a skill the user runs by name without choosing a flag or mode asks before it starts**, in a choice question, for any required input it lacks and each mode or main flag that applies to that input, recommending the defaults, unless the skill has its own opening question.
+- **A skill the user runs on a spec, plan, report, or issue starts fresh**: in a session that already did other work, it offers a choice to restart in a new one before any other question, unless the run is unattended.
 - **A skill's closing `Next (fresh session):` line is binding**: never run it here, skip it, or swap it for your own question unless the user says so.
-  Where the host can start a new session, offer a closing `Next` line as a choice that starts it there, unless the run is unattended.
+  Outside a subagent, where the host can start a new session, offer a closing `Next` line as a choice that starts it there, unless the run is unattended.
 
 ## Subagent Model Policy
 
