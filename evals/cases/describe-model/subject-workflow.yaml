@@ -1,0 +1,14 @@
+name: andthen-describe-model-subject
+description: Refresh the architecture model alone.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: describe
+    name: Write the architecture model
+    skill: andthen:describe
+    prompt: "prompt.md"
+    outputs:
+      model:
+        format: text

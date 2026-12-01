@@ -10,7 +10,7 @@ Read the classification from the `Domain Map`'s Subdomains section. Under `--aut
 Report any divergence between the context ids and names in `architecture-model.json` under `Models` and the accepted map.
 
 ### Step 2 – Bounded Context Discovery and Sizing
-Propose bounded contexts. For each context: name, purpose (one sentence), the subdomains it owns, the owning team (or "to be determined"), and the sizing rationale. Apply the calibration's bounded-context and sizing heuristics; when sizing is contested, its cognitive-load ceiling settles it.
+Propose bounded contexts. For each context: name, purpose (one sentence), the subdomains it owns, the owning team and code location (or "to be determined"), and the sizing rationale. Apply the calibration's bounded-context and sizing heuristics; when sizing is contested, its cognitive-load ceiling settles it.
 
 Fill the Bounded Context Canvas (DDD Crew, Tune) as a per-context appendix for a context the report's Bounded Contexts table cannot carry.
 
@@ -45,9 +45,10 @@ Distil the accepted map into the `Domain Map` document – the durable record la
 
 Gate on explicit user acceptance, because the map has organizational implications the user owns. An unattended run skips this step, and its completion summary carries `domain map not registered – needs acceptance`.
 
-- Write the **Bounded Contexts** rows (each with its Subdomains owned and Team) and the **Integration Patterns** rows from the accepted map. A Bounded Contexts table without the Subdomains owned or Team column gains it.
+- Write the **Bounded Contexts** rows (each with its Subdomains owned, Team, and Code location) and the **Integration Patterns** rows from the accepted map. A Bounded Contexts table without the Subdomains owned, Team, or Code location column gains it.
 - Edit no section `subdomains` owns, except to write an accepted reclassification into Subdomains and a declined one under Open Questions. Leave every other section of a hand-curated map byte-identical.
 - **Idempotent per context and per pair plus channel.** When a row for the same context, or the same pair over the same channel, already exists, update its fields in place and add no duplicate. A pair's new channel is a new row, never an overwrite of the existing one. Name the existing row's channel at that point if it was blank. Never delete, because the record is cumulative and its lineage is load-bearing.
+- With an `architecture-model.json` under `Models`, the report's Domain Map Registration recommends the `andthen:describe` skill with `--model-only`, so the model's contexts take the registered ids.
 
 ## Output
 

@@ -1,0 +1,4 @@
+{"criteria": [
+  {"id": "DESCRIBE_MODEL_EVIDENCE", "intent": "Each edge's evidence names its real source: an `imports` edge matches an import in the code it joins, and the clustering into contexts, being judgment, is marked `inferred` or `declared` from a named document, never tool evidence."},
+  {"id": "DESCRIBE_MODEL_ONLY", "intent": "The run wrote the model and no documentation, and its reply names the model's path."}
+]}
