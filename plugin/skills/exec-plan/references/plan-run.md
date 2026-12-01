@@ -13,7 +13,7 @@ You are the orchestrator: you schedule stories and own the run's verification ga
 
 ## Step 2: Waves
 
-Re-read `plan.json` before each batch and take its wave, the stories now dependency-ready, in source order. When candidates remain but none is ready, stop with the dependency evidence: a cycle or an edge nothing satisfies surfaces here, and those stories stay unstarted in the report.
+Re-read `plan.json` before each batch and take its wave, the stories now dependency-ready, in source order, and run Step 1's Preconditions check for each wave story it has not yet covered, because a person's setup step for a later story can still be missing after earlier batches are spent. When candidates remain but none is ready, stop with the dependency evidence: a cycle or an edge nothing satisfies surfaces here, and those stories stay unstarted in the report.
 
 - **Without `--worktree`**, run the wave one story at a time, because a shared tree shares one test run.
 - **With `--worktree`**, dispatch a batch of the wave at once, up to what you can triage in one re-read (about five), and merge every return before the next batch, so dependents branch from a base holding what they depend on.
