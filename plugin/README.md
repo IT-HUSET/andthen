@@ -341,12 +341,13 @@ Investigates, diagnoses, and fixes build failures, configuration errors, runtime
 
 Test strategy, coverage, and test authoring. With no mode it writes tests for the scope.
 
-- **You get**: tests at any level, E2E included, following the conventions in your `Testing Strategy` document.
+- **You get**: tests at any level, E2E included, following the conventions in your `Testing Strategy` document. By default each test enters where its caller acts (the route, command, public function, or UI component a scenario's When names), through the real wiring; a narrower test is kept only for dense rules, a branch the outer entry cannot reach cheaply, or a bug reproduced where it lives, and says which.
 - **Options**:
   - `strategy` writes `docs/TESTING-STRATEGY.md`, sized to your product's stage and scale. It asks the decisions code cannot answer, such as high-risk areas, E2E journeys, and coverage gates, each with a recommendation. It writes no tests.
   - `prove-it` is the bugfix flow: a failing test reproduces the defect before any production change.
 - **Good to know**:
   - Test-first applies wherever your `Testing Strategy` document or your request requires it, and each test is shown failing for the missing behavior before the code that passes it. `exec-plan` stories follow it too, and a plan run's stories take it only from the `Testing Strategy` document.
+  - A test the run wrote only to drive its own implementation is deleted before it finishes, once a test entering where the caller acts was seen to fail on the same break; the report names both.
   - A test is never deleted, disabled, or weakened to make a build green. A test a FIS scenario's proof already ran changes what it asserts only to match the scenario's text, never the code, and `review` flags one moved toward the code.
 
 ```bash

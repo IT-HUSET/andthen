@@ -376,8 +376,10 @@ Commands: see `docs/KEY_DEVELOPMENT_COMMANDS.md` § Testing (`fast`, `full`, run
 
 ## Levels In Use
 <!-- Place a behavior by the trust boundary it crosses, not by file count. Say
-     whether each boundary runs real (a container, a temp dir) or a fake. Drop
-     a row this project does not run rather than leaving it TODO. -->
+     whether each boundary runs real (a container, a temp dir) or a fake. Say
+     where a scenario test enters (default: where its caller acts) and how a
+     test reaches that entry in-process. Drop a row this project does not run
+     rather than leaving it TODO. -->
 | Level | Applies to | Lives in |
 |-------------|------------|----------|
 | Unit        | `TODO`     | `TODO`   |

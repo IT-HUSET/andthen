@@ -99,6 +99,7 @@
 | Proof-of-Work | `fis-contract.md` rule: a scenario's title plus any Given/When/Then is its whole contract, and its `Proof` is executable evidence that never owns acceptance semantics. | proof note |
 | Prove-It Pattern | Test-first bugfix flow where a failing test proves the defect before the fix makes it pass. | regression test after fix |
 | Anti-Cheat Invariant | Testing rule, every mode, that a proof test cannot be deleted, disabled, or weakened to make the build green. | weaken the test |
+| Scaffolding test | A test a run wrote to drive or observe its own implementation; the `testing` skill deletes it while green once a test entering where the caller acts is seen to catch the same break. | throwaway test, temporary test |
 | Falsifiability | Testing rule that each test goes red with its behavior removed; the `testing` skill names what breaks it, and the review skill's code lens checks it. | Wrong-Reason Green, Non-Vacuous Sentinel |
 
 ## Distribution

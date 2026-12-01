@@ -5,7 +5,7 @@ argument-hint: "[--mode strategy|prove-it] [target/scope]"
 
 # Testing
 
-Prove behavior with the smallest tests that prove it.
+Prove each behavior where its caller acts, with no more tests than the proof needs.
 
 ## Input
 
@@ -35,7 +35,8 @@ Read and follow:
   - **Tautological assertion** – the expected value comes from the code under test: its output, its logic re-derived, or a stub's canned value asserted back. Take it from the requirement or a hand-worked example; a characterization test (`prove-it-pattern.md`) pins current output on purpose and goes once the fix lands.
   - **Vacuous assertion** – it never runs (an un-awaited async test, a callback never called, a loop over an empty collection, a swallowed assertion error) or checks nothing a bug would change (a not-null where any value passes, an absence check on a fixture without the value).
   - **Success-only double** – a mock or fake that only succeeds, so the caller's error paths never run. Give it the real dependency's failure modes – errors, timeouts, empty or partial results, constraint violations – or use the real dependency.
-- **Anti-Cheat Invariant.** Tests guard against agent-introduced regressions only while they keep telling the truth. Never delete a test except with the whole surface it covers, disable it (`.skip`, `xit`, `@Disabled`, equivalents), or pass by weakening assertions. A flaky test is reported, never skipped on your own call: quarantine happens only on a person's decision, per the `Testing Strategy` document. A wrong test is rewritten – wrong against its requirement, never because the code disagrees – and a test whose subject was intentionally removed is replaced with a test for the new behavior. A test a FIS `Proof` runs changes its assertions only to match its scenario's text, quoting the clause, or to follow a scenario amendment or a decision that outranks the text, recorded as a `spec-stale` DRIFT line naming the test.
+- **Scaffolding goes.** A test this run wrote to drive or observe its implementation is scaffolding once a test entering where the caller acts catches the same break, because a suite of them reads as verification and catches nothing more. Delete it before the work completes, while it is green and only after watching that covering test go red for the break, and name each deleted test with its covering test in the report. A test a FIS `Proof` or `Verify` names, and a defect's regression test, is never scaffolding.
+- **Anti-Cheat Invariant.** Tests guard against agent-introduced regressions only while they keep telling the truth. Never delete a test except with the whole surface it covers, as scaffolding, or as a characterization test once its fix lands. Never disable it (`.skip`, `xit`, `@Disabled`, equivalents) or pass by weakening assertions. A flaky test is reported, never skipped on your own call: quarantine happens only on a person's decision, per the `Testing Strategy` document. A wrong test is rewritten – wrong against its requirement, never because the code disagrees – and a test whose subject was intentionally removed is replaced with a test for the new behavior. A test a FIS `Proof` runs changes its assertions only to match its scenario's text, quoting the clause, or to follow a scenario amendment or a decision that outranks the text, recorded as a `spec-stale` DRIFT line naming the test.
 
 ## Workflow
 
@@ -43,7 +44,9 @@ Read and follow:
 
 1. **Read the `Testing Strategy` document and the `Key Dev Commands` rows**, per `verification-evidence.md`. Gate: each level, convention, and command the work binds to is stated there or named missing.
 
-2. **Choose the level.** Level follows trust boundaries, not file count. A **trust boundary** is a line you do not own the other side of at runtime – filesystem, DB engine, third-party API, browser event loop, OS. Crossing none is a unit test, one at a time is integration, many (usually with a browser or the full stack) is E2E. Pick the lowest effective level the `Testing Strategy` document allows.
+2. **Choose the entry, then the level.** A test enters where its caller acts – for an Acceptance Scenario, where its When is performed: the route, command, public function, or UI component the user acts on – and runs the real wiring from there. A narrower entry is the exception, and the test's name or a one-line comment gives its reason: rules too dense to enumerate from the outer entry (pricing, parsing, date arithmetic), a branch the outer entry cannot reach cheaply (a partial failure, a race), or a defect reproduced where it lives.
+
+   Level follows trust boundaries, not entry or file count. A **trust boundary** is a line you do not own the other side of at runtime – filesystem, DB engine, third-party API, browser event loop, OS. Crossing none is a unit test, so an in-process test entering at a route with fakes at its trust boundaries is one; one at a time is integration, many (usually with a browser or the full stack) is E2E. Of the levels the `Testing Strategy` document allows, pick the one crossing only the boundaries the behavior lives at: a UI scenario enters at its component in-process and adds a browser only for behavior that lives in the browser.
 
    The default is the sociable test: real collaborators, doubles only at trust boundaries. Behavior that lives at a boundary (a query, a file format) is proved against the real dependency, and an HTTP API through a contract test, since a fake of it proves the fake. E2E is reserved for journeys the business cannot ship without, because they cost minutes and rot fastest.
 
@@ -51,7 +54,7 @@ Read and follow:
    - **"Integration" that is E2E** – crosses services, a browser, or a queue. Split it into contract tests at each boundary plus per-service integration.
    - **"E2E" that is unit** – asserts a value that never leaves the backend. Demote it.
 
-   Rank what to cover by the blast radius of a silent failure and by change frequency. A global coverage percentage as a target is a vanity metric; uncovered changed lines are a real signal. Gate: each planned test names its level, and no label disagrees with its boundaries.
+   Rank what to cover by the blast radius of a silent failure and by change frequency. A global coverage percentage as a target is a vanity metric; uncovered changed lines are a real signal. Gate: each planned test names its entry and level, each narrower entry its reason, and no label disagrees with its boundaries.
 
 3. **Author**, following the mode's reference where it has one. Every mode follows the design below. Canon, assumed known: GOOS (Freeman & Pryce), Dodds' Testing Trophy, Farley's diagnosability and friction-as-feedback, Beck's Test Desiderata.
 
@@ -78,4 +81,4 @@ Read and follow:
 
 ## Output
 
-Behavior covered, the level chosen and why, key tests added or updated, the red failure quoted for each test written test-first and for `prove-it`, each tidy with its file, the document path and sections written for `strategy`, pass/fail counts where available, and remaining critical gaps.
+Behavior covered, the entry and level chosen and why, key tests added or updated, each deleted scaffolding test with its covering test, the red failure quoted for each test written test-first and for `prove-it`, each tidy with its file, the document path and sections written for `strategy`, pass/fail counts where available, and remaining critical gaps.

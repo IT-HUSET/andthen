@@ -30,7 +30,7 @@ A reader resolves a `Required Context` path against the repo root, then the FIS 
 
 ## Runnable Proof Forms
 
-Choose the smallest target that proves the whole story assertion, keeping a focused browser journey, E2E boundary, or regression test where only it observes the behavior.
+Choose a target that proves the whole story assertion where the scenario's When is performed; the `andthen:testing` skill's step 2 names when a narrower entry holds. Keep a focused browser journey, E2E boundary, or regression test where only it observes the behavior.
 Leave project-wide sweeps to the full tier, and record a required integrated check outside it once, in the Final Validation Checklist of the story that makes it runnable.
 
 Every `Proof` and `Verify` value opens with a backticked target in one of exactly three forms. A form the executing skill cannot act on is an authoring defect: execution derives a runnable proof for it and records the gap.

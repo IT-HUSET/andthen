@@ -151,6 +151,16 @@ Reopens if a review or eval shows a tidy hiding a regression.
 
 Reopens on a measured gain from a TDD prompt that carries a test list.
 
+## Tests enter where the caller acts, and a run deletes its own scaffolding
+
+Adopted 2026-11-26 from `docs/temp/research/2026-11-20-testing-strategy.md` (F2, F8, F9). Agents over-produce narrow, weakly asserting tests: 80.2% of 86,156 agent test patches carry weak or no oracle (arXiv 2606.18168), and agents add mocks in 36% of commits against 26% (arXiv 2602.00409). Searls, Farley, Martin and Vaccari converge on an outer behaviour test with narrow tests under it only where they pay; no source measured a shift in test level, and none recommends more E2E.
+
+- **Entry is not level.** "Pick the lowest effective level" read as "test the innermost function"; the level still counts trust boundaries crossed.
+- **One exception to the Anti-Cheat Invariant, not a narrowed invariant**, because an enumerated protected class fails open and test edits are agents' main cheating route (ImpossibleBench). The exception is checkable: deleted while green, the covering test seen red for the same break, both named in the report. It covers only tests the run itself wrote, so `story.md`'s deleted-test gate stays whole: a test written and deleted before the story commit never reaches the diff, and an exception there could match only an older test.
+- **Rejected**: scenario tests only (breaks dense-rule code and libraries, left to a project's `Testing Strategy`); a higher default level (E2E is slow, and agent-run E2E is unreliable); a `lens-code` clause routing scaffolding to `Fix` (in a shared worktree a reviewer cannot tell this change's tests from another session's, and it would add a third deleter); rewording the fast and full tiers (1.4.0 already did, and `full` must stay a superset).
+
+Reopens if an eval shows deleted scaffolding hiding a regression a kept test missed, or a measured gain from narrow tests written alongside.
+
 ## What a run decided without asking is rolled up from the records that exist
 
 Adopted 2026-11-19. The need rests on analysis under the Decision Rule, not on a failing run: `ASSUMPTION:` lines, best readings, Drift Notes, and Interpretations had no index, and the pull request is the only record left once `ship` deletes the bundle. A person who answers for the change could not find those choices short of reading it.
