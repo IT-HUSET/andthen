@@ -20,7 +20,7 @@ Interview the user over the technical decisions a solution needs until each is m
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **Cite, then ask.** A decision the code, an `Accepted` ADR, a Still Current line, or a Preflight answer of the `andthen:plan` skill that the FIS states and `INPUT` quotes to record already settles is cited, never asked. A recommendation that reopens one names it and the new evidence. A `Proposed` ADR or a **Pending** entry is a recommendation, never a settled source: ask it.
+- **Cite, then ask.** A decision the code, an `Accepted` ADR, a Still Current line, or a Preflight answer of the `andthen:plan` skill that the FIS states and `INPUT` quotes to record already settles is cited, never asked. A recommendation that reopens one names it and the new evidence. A `Proposed` ADR, a **Pending** entry, or a line of the `andthen:describe` skill's `decisions-discovered.md` is a recommendation, never a settled source: ask it.
 - **Recommend, don't decide.** One decision per question: the recommendation first with a one-line rationale, the real alternatives with their observable consequence, and room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them.
 - A suggested or preselected answer is not confirmation, and neither is detailed `INPUT`: recording assumptions because the prompt seemed complete is the *implicit confirmation from detailed input* failure mode.
 - **Fit over fashion.** Recommend from fit for this project, never popularity or novelty. Every alternative set includes the floor option per [`design-tree.md`](../../references/design-tree.md).
@@ -41,6 +41,8 @@ Read `Decisions`, `Learnings`, `Architecture` and `Domain Map` where present, an
 - **local to one story** – left to the `andthen:plan` skill's Preflight.
 
 The first round of questions opens with the list and its sorting, so the user can add, drop, or move a point.
+
+A `decisions-discovered.md` `INPUT`'s Still Current lines go in that round as one confirm-or-reopen question, and a confirmed line is recorded as written.
 
 **Gate**: every decision point sorted, settled ones cited.
 
@@ -68,7 +70,7 @@ Record each decision at its weight:
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for a decision parked as open, and in an unattended run for a choice with no real alternative, since nobody settled it.
 
-Register each ADR in `Decisions` with a **Current ADRs** row – `ID` linked to the file, `Title`, `Status`, `Scope` (one phrase) – idempotent on ID, updating an existing row in place. When it supersedes a prior decision, move the prior row to **Superseded** with `Prior Decision` (linked), `Superseded By` (linked to the new ADR), and `Notes` (one-line reason).
+Register each ADR, and each in-tree ADR a `decisions-discovered.md` lists, in `Decisions` with a **Current ADRs** row – `ID` linked to the file, `Title`, `Status`, `Scope` (one phrase) – idempotent on ID, updating an existing row in place. When it supersedes a prior decision, move the prior row to **Superseded** with `Prior Decision` (linked), `Superseded By` (linked to the new ADR), and `Notes` (one-line reason).
 
 A PRD among the inputs: each `Open Questions` or `Decisions Log` row this run settled keeps its text and names the ADR or Still Current line that settles it, so it no longer reads as parked. Nothing else in the PRD changes.
 

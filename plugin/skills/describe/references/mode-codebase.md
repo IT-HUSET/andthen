@@ -99,8 +99,4 @@ In a monorepo, write a lightweight agent instruction file, matching the root cho
 
 Print each output file's path relative to the project root, the Architecture Model JSON included when emitted; under `MODEL_ONLY`, print only the model's path.
 
-`decisions-discovered.md` is promoted into `DECISIONS.md` once the team confirms it.
-
-## Follow-up
-
-Suggest the `andthen:plan` skill on `OUTPUT_DIR/requirements-discovered.md`.
+Except under `MODEL_ONLY`, print the `andthen:decide` skill on `OUTPUT_DIR/decisions-discovered.md`, which promotes it into `Decisions`.
