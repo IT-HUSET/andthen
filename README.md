@@ -193,6 +193,14 @@ Every other document is created by the first skill that needs it. The closing su
 
 To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/templates/CLAUDE.template.md).
 
+### What describes your project
+
+<p align="center">
+  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/records-and-models.svg"><img src="assets/records-and-models.svg" width="780" alt="What describes your project – five records, the skill that writes each and the skills that read it. domain writes the event-storm board, the Domain Map and the Ubiquitous Language; describe writes the Architecture document and the architecture model. The board seeds the Domain Map's subdomains, the Architecture document is where the map starts on existing code, and the map groups the glossary's terms and names the model's bounded contexts. Markdown records are kept by people and skills, the board is a JSON record a later run resumes, and the architecture model is a JSON projection of the code, regenerated and never hand-edited."></a>
+</p>
+
+`domain` and `describe` write these records, and the other skills read them before they plan, decide, or review. None is required: a library or a CRUD tool skips the domain records. The [skill reference](plugin/README.md#how-andthen-describes-a-project) says which record is the source of truth for each aspect.
+
 
 ## Permissions, sandboxing, and hooks
 

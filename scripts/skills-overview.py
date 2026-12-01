@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Emit the README figures: assets/skills-overview.svg and assets/choose-path.svg.
+"""Emit the README figures: assets/skills-overview.svg, assets/choose-path.svg and
+assets/records-and-models.svg.
 
 The overview serves two roles: GitHub's README renders it through <img> (static,
 dark-mode aware via prefers-color-scheme); opened directly from raw GitHub
 (image/svg+xml, inline styles allowed, scripts blocked) the CSS-only
 hover/focus hotspots show each skill's purpose in the bottom panel.
-choose-path, the which-skill-starts-the-work flowchart, is static.
+choose-path, the which-skill-starts-the-work flowchart, and records-and-models, who
+writes and reads the records that describe a project, are static.
 
 Rerun after a skill is added, renamed, or removed – the layout is computed,
 the inventory, the one-line purposes, and the routing questions are the tables below.
@@ -169,6 +171,7 @@ STYLE = '''<style>
 .pill{fill:none;stroke:#A84F18;stroke-width:2}.pill-t,.pill-s{fill:#A84F18}
 .cp{fill:#A84F18}.cp-t{fill:#FFFFFF}.cp-ring{fill:none;stroke:#A84F18;stroke-width:2}
 .card{fill:#FBF8F3;stroke:#D4C9B3;stroke-width:1.5;stroke-linejoin:round}.card-t{fill:#1A140E}.card-s{fill:#5E564C}
+.rec{fill:#FBF8F3;stroke:#A84F18;stroke-width:1.5}.rec-t{fill:#1A140E}.rec-s{fill:#5E564C}
 .fold{fill:#E9E1D2;stroke:#D4C9B3;stroke-width:1.5;stroke-linejoin:round}
 .arrow{stroke:#5E564C;stroke-width:1.8;fill:none}.ah{fill:#5E564C}
 .link{stroke:#8A8075;stroke-width:1.3}.dot{fill:#8A8075}
@@ -194,6 +197,7 @@ STYLE = '''<style>
 .pill{stroke:#E29A63}.pill-t,.pill-s{fill:#E29A63}
 .cp{fill:#E29A63}.cp-t{fill:#11251A}.cp-ring{stroke:#E29A63}
 .card{fill:#1A211C;stroke:#3D362E}.card-t{fill:#FBF8F3}.card-s{fill:#C9C0B2}.fold{fill:#3D362E;stroke:#3D362E}
+.rec{fill:#1A211C;stroke:#E29A63}.rec-t{fill:#FBF8F3}.rec-s{fill:#C9C0B2}
 .arrow{stroke:#C9C0B2}.ah{fill:#C9C0B2}
 .panel{fill:#21452C}
 .hot:hover>rect,.hot:focus>rect,.hot:hover>.card,.hot:focus>.card{stroke:#E29A63}
@@ -479,3 +483,104 @@ w = (C_BW - 44 - (len(anytime) - 1) * g) // len(anytime)   # whole pixels, so bo
 for j, (label, sub) in enumerate(anytime):
     node(C_BX + 22 + j * (w + g), B3_Y + 40, w, 46, label, "core", sub=sub, size=12, rx=7)
 write("choose-path.svg")
+
+# ================================================================ records-and-models.svg
+# Static. The rows are the Project Document Index entries that describe the project (ADR-029's
+# document set, less Product and Decisions): who writes each, what it answers, who reads it.
+# Rerun when a skill starts or stops writing or reading one of them.
+RW = 960
+R_BX, R_BW = 24, RW - 48
+WX, WW, WH = 46, 196, 50          # the writing skill
+CX, CWD, CH = 282, 330, 68        # the record
+RX = CX + CWD + 34                # the readers
+RDW = R_BX + R_BW - 22 - RX       # their box runs to the band's inner edge
+RPITCH = CH + 18
+
+# (record, file, question, card class, writer, writer line, readers)
+records = [
+    ("Event-storm board", "event-storms/<slug>.json", "What happens in the domain, and what is still open?",
+     "rec", "domain", "--mode event-storming", ["domain", "visualize"]),
+    ("Domain Map", "DOMAIN-MAP.md", "Which parts matter, and which boundary owns each?",
+     "core", "domain", "--mode subdomains,contexts",
+     ["clarify", "decide", "plan", "architecture", "describe", "domain", "now-what", "visualize"]),
+    ("Ubiquitous Language", "UBIQUITOUS_LANGUAGE.md", "What do we call things?",
+     "core", "domain", "--mode glossary · clarify adds terms",
+     ["clarify", "plan", "review", "handoff", "domain", "visualize"]),
+    ("Architecture", "ARCHITECTURE.md", "What is built?",
+     "core", "describe", "mapped from the code",
+     ["architecture", "clarify", "decide", "domain", "review", "triage", "simplify-code"]),
+    ("Architecture model", "architecture-model.json", "What does the code measurably look like?",
+     "pre", "describe", "--model · --model-only refreshes", ["plan", "domain --mode contexts", "visualize"]),
+]
+# (from, to, what flows)
+feeds = [
+    ("Event-storm board", "Domain Map", "a Big Picture session's subdomain candidates seed subdomains"),
+    ("Architecture", "Domain Map", "on existing code, subdomains and contexts start from the built shape"),
+    ("Domain Map", "Ubiquitous Language", "glossary groups its terms by the map's bounded contexts"),
+    ("Domain Map", "Architecture model", "a bounded context in the model takes its id and name from the map"),
+]
+legend = [("core", "Markdown record", "kept by people and skills"),
+          ("rec", "JSON record", "the session's board; a later run resumes it"),
+          ("pre", "JSON projection", "of the code; regenerated, never hand-edited")]
+
+def wrap(items, chars):
+    lines, cur = [], ""
+    for it in items:
+        nxt = f"{cur}, {it}" if cur else it
+        if len(nxt) > chars and cur:
+            lines.append(cur + ",")
+            cur = it
+        else:
+            cur = nxt
+    return lines + [cur]
+
+RB1_Y = 84
+RROW0 = RB1_Y + 122
+RB1_H = RROW0 - RB1_Y + len(records) * RPITCH + 4
+RB2_Y = RB1_Y + RB1_H + 16
+RB2_H = 74 + len(feeds) * 24
+RB3_Y = RB2_Y + RB2_H + 16
+RB3_H = 112
+RH = RB3_Y + RB3_H + 24
+
+begin(RW, RH, "What describes your project – the event-storm board, the Domain Map, the Ubiquitous Language, the Architecture document and the architecture model, the skill that writes each, the skills that read it, and how they feed each other")
+text(R_BX, 40, "What describes your project", "t1", 26, weight="700")
+text(R_BX, 62, "Five records under the document index, each answering one question. None of them is required.", "t2", 13)
+
+band(R_BX, RB1_Y, R_BW, RB1_H, "band-flow", "THE RECORDS", "Who writes each one, and who reads it",
+     "domain and describe write them; architecture and decide only read them.")
+for x, label in [(WX, "WRITTEN BY"), (CX, "THE RECORD"), (RX, "READ BY")]:
+    text(x, RROW0 - 14, label, "kick", 10.5, family=MONO, spacing="0.1em")
+for i, (name, path, q, cls, writer, wline, readers) in enumerate(records):
+    y = RROW0 + i * RPITCH
+    mid = y + CH / 2
+    node(WX, mid - WH / 2, WW, WH, writer, "step", sub=wline)
+    arrow(WX + WW + 6, mid, CX - 6, mid)
+    out.append(f'<rect x="{CX}" y="{y}" width="{CWD}" height="{CH}" rx="9" class="{cls}"/>')
+    text(CX + 16, y + 23, name, cls + "-t", 14, weight="600")
+    text(CX + 16, y + 41, path, cls + "-s", 11.5, family=MONO)
+    text(CX + 16, y + 58, q, cls + "-s", 12)
+    arrow(CX + CWD + 6, mid, RX - 6, mid)
+    out.append(f'<rect x="{RX}" y="{y}" width="{RDW}" height="{CH}" rx="9" class="card"/>')
+    lines = wrap(readers, 30)
+    for j, ln in enumerate(lines):
+        text(RX + 14, mid + 4 + (j - (len(lines) - 1) / 2) * 17, ln, "card-t", 12.5, family=MONO)
+
+band(R_BX, RB2_Y, R_BW, RB2_H, "band-core", "HOW THEY FEED EACH OTHER", "One record is input to the next", [])
+for i, (src, dst, what) in enumerate(feeds):
+    y = RB2_Y + 84 + i * 24
+    text(WX, y, src, "core-t", 12.5, family=MONO, weight="600")
+    arrow(WX + 142, y - 4, WX + 166, y - 4)
+    text(WX + 176, y, dst, "core-t", 12.5, family=MONO, weight="600")
+    text(WX + 342, y, what, "t2", 12.5)
+
+out.append(f'<rect x="{R_BX}" y="{RB3_Y}" width="{R_BW}" height="{RB3_H}" rx="14" class="band-roles"/>')
+text(R_BX + 22, RB3_Y + 26, "THREE KINDS OF RECORD", "kick", 11, family=MONO, spacing="0.12em")
+lw = (R_BW - 44 - 2 * 14) // 3
+for j, (cls, title, sub) in enumerate(legend):
+    x = R_BX + 22 + j * (lw + 14)
+    out.append(f'<rect x="{x}" y="{RB3_Y + 40}" width="22" height="16" rx="4" class="{cls}"/>')
+    text(x + 32, RB3_Y + 53, title, "t1", 13, weight="600")
+    text(x, RB3_Y + 76, sub, "t2", 12)
+text(R_BX + 22, RB3_Y + 98, "visualize draws any of them as one HTML page.", "t2", 12)
+write("records-and-models.svg")
