@@ -34,7 +34,7 @@ A template's `>` note sits above its fenced block, states who owns that document
 - **ADRs** – `docs/adrs/`. Read the ADR a decision cites before revisiting it; add one per new decision.
 - **Research** – `docs/research/`: trade-off analyses. Read when re-opening a settled trade-off; add one per new analysis.
 - **Architecture** – `docs/ARCHITECTURE.md`. Read before changing a component, a boundary, an integration, or data flow.
-- **Models** – `docs/models/`: committed typed projections (`architecture-model.json`, `event-storms/<slug>.json`). Read when a task needs component boundaries or a storming session's findings. Regenerate at deliberate points; never hand-edit, since the sources stay the records.
+- **Models** – `docs/models/`: committed typed models, `architecture-model.json` regenerated from the code at deliberate points and `event-storms/<slug>.json` each a storming session's record. Read when a task needs component boundaries or a storming session's findings. Never hand-edit either.
 - **Domain Map** – `docs/DOMAIN-MAP.md`. Read before placing a feature, boundary, or integration; update when a subdomain, bounded context, or relationship changes.
 - **Ubiquitous Language** – `docs/UBIQUITOUS_LANGUAGE.md`: canonical terms and the synonyms to avoid. Read before naming, renaming, or describing domain concepts; add a row when a term settles.
 - **Guidelines** – `docs/guidelines/`. Read a guideline when its condition under Project Guidelines and Standards matches the task.

@@ -1,0 +1,5 @@
+{
+  "requiredArtifacts": ["**/architecture-model.json"],
+  "allowedPaths": ["AGENTS.md", "CLAUDE.md", "docs/models/**", ".agent_temp/**"],
+  "oracle": "oracle.py"
+}
