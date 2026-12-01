@@ -19,7 +19,7 @@ When you use both tools, `AGENTS.md` holds the content and `CLAUDE.md` is a thin
 
 ### How AndThen describes a project
 
-Markdown documents are the sources of truth. Typed models (JSON) are committed projections of them, regenerated at deliberate points. A projection that disagrees with its source is stale.
+Each aspect has one source of truth: a Markdown document, the code, or an event-storm board. A committed projection (JSON) is regenerated from its source at deliberate points, and one that disagrees with its source is stale. Neither a projection nor a board is hand-edited.
 
 | Aspect | Source of truth | Committed projection |
 |---|---|---|
@@ -27,8 +27,9 @@ Markdown documents are the sources of truth. Typed models (JSON) are committed p
 | Domain structure | `DOMAIN-MAP.md`: subdomains, bounded contexts, integration patterns, no terms | none |
 | Domain language | `UBIQUITOUS_LANGUAGE.md` (glossary only) | none |
 | System structure | the code (`ARCHITECTURE.md` is prose orientation) | `architecture-model.json` via `describe --model` |
+| Domain discovery | `event-storms/<slug>.json`, the board `domain --mode event-storming` writes as its session's record and a later run on the same scope resumes | none |
 
-Projections live under the `Models` Index location (default `docs/models/`) and record the commit they describe in `meta.revision`, suffixed `-dirty` when the working tree differs.
+Projections and boards live under the `Models` Index location (default `docs/models/`) and record the commit they describe in `meta.revision`, suffixed `-dirty` when the working tree differs.
 
 ### Foundational Rules and Conversation Style
 
@@ -419,7 +420,7 @@ Documents what a project already is, without modifying code. A glossary request 
 - **Options**:
   - `--model` also writes the typed model, `architecture-model.json`, under the `Models` location. A bounded context takes its `id` and `name` from the Domain Map's Bounded Contexts section when it has one.
   - `--model-only` writes just the model, no documentation. It is the refresh path.
-- **Good to know**: `plan`, `architecture`, and `domain --mode contexts` read the architecture model.
+- **Good to know**: `plan`, `domain --mode contexts`, and `visualize` read the architecture model.
 
 ```bash
 /andthen:describe                                        # map the codebase
