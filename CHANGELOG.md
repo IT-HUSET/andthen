@@ -6,6 +6,14 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
+## [1.4.1]
+
+### Changed
+- **`testing` writes tests outside-in, and deletes the ones it wrote only to drive the code.** A test enters where its caller acts, such as the route, command, or component a scenario's When names, through the real wiring, and a narrower test stays only for dense rules, a branch the outer entry cannot reach cheaply, or a bug reproduced where it lives, saying which; FIS `Proof` and `Verify` targets follow the same rule. Before a run completes it deletes each test it added that a caller-entry test was seen to fail alongside, naming both, and `testing --mode strategy` asks where your scenario tests enter, scenario tests only being the alternative.
+
+### Fixed
+- **`plan` and `exec-plan` catch a setup step no story owns, and a plan no longer says how its stories execute.** `plan`'s self-review flags, and Preflight asks you, who produces a state a story needs before it runs (a cut branch, a version pin, a seeded record) when no task, earlier story, or named person does, and a plan run stops before dispatching a story whose state in `sharedDecisions` does not hold, instead of every parallel story stopping on it. `sharedDecisions` never pins checkout, parallelism, or ports, and under `--worktree` a story's own worktree wins over a checkout the plan names.
+
 ## [1.4.0] – 2026-11-25
 
 ### Added
