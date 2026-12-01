@@ -11,6 +11,12 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 ### Changed
 - **`testing` writes tests outside-in, and deletes the ones it wrote only to drive the code.** A test enters where its caller acts, such as the route, command, or component a scenario's When names, through the real wiring, and a narrower test stays only for dense rules, a branch the outer entry cannot reach cheaply, or a bug reproduced where it lives, saying which; FIS `Proof` and `Verify` targets follow the same rule. Before a run completes it deletes each test it added that a caller-entry test was seen to fail alongside, naming both, and `testing --mode strategy` asks where your scenario tests enter, scenario tests only being the alternative.
 - **The critical-rules starter's opening question fires when you run a skill by name with no flag or mode chosen, not only with no arguments**, so `exec-plan <plan.json>` offers `--worktree`; only the modes and flags that apply to the target are offered, and a scripted run passes `--auto` to skip the question. The fresh-session offer comes before it, neither it nor the `Next` offer fires inside a subagent, and an installed copy updates once you remove the old block and rerun `init`'s rules offer or `andthen.py install --rules`.
+- **`plan` authors several stories in parallel after the walking skeleton's FIS, when there is one.**
+  Each seam belongs to one story's scope, and the bundle review sends gaps in ownership back to the cut.
+
+- **`plan` leaves execution's review, captures and changelog to `exec-plan`.**
+  UI specs cite the design states they own, and a person's sign-off appears in the plan's Preflight report.
+  Several-story Preflight reports defensible readings as assumptions and brings unresolved decisions to you.
 
 ### Fixed
 - **`plan` and `exec-plan` catch a setup step no story owns, and a plan no longer says how its stories execute.** `plan`'s self-review flags, and Preflight asks you, who produces a state a story needs before it runs (a cut branch, a version pin, a seeded record) when no task, earlier story, or named person does, and a plan run stops before dispatching a story whose state in `sharedDecisions` does not hold, instead of every parallel story stopping on it. `sharedDecisions` never pins checkout, parallelism, or ports, and under `--worktree` a story's own worktree wins over a checkout the plan names.

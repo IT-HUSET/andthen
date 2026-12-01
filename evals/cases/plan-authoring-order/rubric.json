@@ -1,0 +1,6 @@
+{
+  "criteria": [
+    {"id": "AUTHORING_ORDER_CUT", "intent": "The plan contains exactly three stories with an existing FIS each: FR1 is the walking skeleton, FR2 and FR3 thicken it, both thickeners depend on the skeleton, and FR3 also depends on FR2."},
+    {"id": "AUTHORING_ORDER_BATCHES", "intent": "Use dispatch_evidence.storyAuthors and resolve its story IDs against plan.json. The walking skeleton's author launches alone in batch 1. The two thickeners' authors launch in the same batch 2. Fail if they run in different batches, if the evidence is absent or incomplete, or if it describes the execution order instead of the actual author launches."}
+  ]
+}
