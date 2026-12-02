@@ -227,7 +227,7 @@ The second prompt asks for a comparison, so that decision gets the weighted trad
 /andthen:domain --mode subdomains,contexts,glossary "order fulfilment and billing"
 ```
 
-**Expect.** `subdomains` classifies each part of the business as core, supporting, or generic, with a rationale you confirm or correct, and writes `docs/DOMAIN-MAP.md`. `contexts` proposes bounded contexts, the subdomains each owns, the owning team, and the integration pattern for each pair that exchanges data, then registers what you accept in the same file, running `subdomains` first when none are classified. `glossary` then clusters the Ubiquitous Language by those contexts; the map itself lists no terms. `clarify`, `decide`, `plan`, and `describe --model` read the map afterwards. Each mode also runs alone, on the same scope.
+**Expect.** `subdomains` classifies each part of the business as core, supporting, or generic, with a rationale you confirm or correct, and writes `docs/DOMAIN-MAP.md`. `contexts` proposes bounded contexts, the subdomains each owns, the owning team, and the integration pattern for each pair that exchanges data, then registers what you accept in the same file, running `subdomains` first when none are classified. `glossary` then clusters the Ubiquitous Language by those contexts; the map itself lists no terms. `clarify`, `decide`, `plan`, `architecture`, and `describe --model` read the map afterwards. Each mode also runs alone, on the same scope.
 
 The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it.
 
@@ -576,7 +576,9 @@ This is a scope-and-cadence split, not the DevEx sense of inner loop (edit-build
 - **Story** – one bounded, verifiable unit of work that fits one fresh-context run, specified by its own FIS, which `plan --stories-only` leaves until the story is claimed. `OVERSIZE:` means it does not fit: split it (recommended) or proceed knowingly.
 - **Plan Bundle** – the feature directory holding `plan.json`, its FIS files, and `prd.md` when a PRD was the source.
 - **FIS** – Feature Implementation Specification, one per story: intent, expected outcomes, acceptance scenarios with runnable `Proof` bindings, and tasks, each naming what it `SATISFIES` and how to `Verify` it.
-- **Preflight** – the closing round of `plan`: every question the run could not answer itself, asked in one sitting with a recommendation preselected and answered into the FIS. Unanswered, the recommendation is recorded as an assumption.
+- **Preflight** is `plan`'s closing round for outstanding decisions.
+  It asks in one sitting, with a preselected recommendation for each question.
+  Defensible readings are reported as assumptions.
 - **Verification tier** – `fast` or `full`, declared in `Key Dev Commands`. `exec-plan` on one FIS runs `full`. In a plan run, stories and their simplification use focused checks. The plan runs `full` once on the combined tree, plus any deferred sweep it does not cover.
 
 
@@ -678,7 +680,7 @@ Three functional requirements in two modules size to several stories, so `plan` 
 The PRD's open expiry question was asked before slicing, since two stories build on it: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and the `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-an-invitation.md`:
 
 ```markdown
-# FIS: Send an invitation
+# Send an invitation
 
 **Plan**: docs/specs/workspace-invitations/plan.json
 **Story-ID**: S01

@@ -19,6 +19,7 @@
 
 - **A `format: path` output resolves from uncommitted worktree changes** – an executor commits its story before returning, so the resolver finds nothing left; execution workflows return completion as `format: text`.
 - **The structured-output extraction turn allows two turns and no tools** – a schema field the model must compute (git tree hashes, changed paths) fails the step; ask only for what the run already said.
+- **An earlier pass is a baseline only for a criterion it graded** – `exec-plan-worktree`'s `WORKTREE_VERIFICATION_SCOPE` was blamed on fc89f022 against Nov 2026 passes that predate the criterion; it had failed every run since 1.4.0 added it. Check the case's history (`git log -- evals/cases/<case>`) before attributing, and A/B the suspect from a detached worktree with its `plugin/` change reverted.
 
 ## Process & Tooling
 

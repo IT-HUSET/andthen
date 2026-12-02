@@ -130,7 +130,7 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 **On completion**, print the report path relative to the project root, absolute in an unattended run. Then close on one `Next` line for the first case that applies, never a menu: a command prints as `Next (fresh session):`. It is printed, never invoked: the next run is the orchestrator's to spend. A run another skill invoked prints none, because its caller owns the next step.
 
 - **`--fix` fixed a CRITICAL or HIGH finding, or left a Fix finding PARTIALLY RESOLVED** – this skill again on the same target with `--fix`, as a follow-up to `<report-path>`: that one round re-checked each finding, not what its fixes broke, and this session applied them, so the follow-up must not be its own reading.
-- **A PRD-side outcome finding** – the `andthen:clarify` skill on the PRD with: `<the listed gaps>`.
+- **A PRD-side outcome finding, unless a `plan.json` target is ready under `plan-schema.md` § Shipping** – the `andthen:clarify` skill on the PRD with: `<the listed gaps>`.
 - **A reconciliation finding for the `andthen:decide` skill** – that skill on `<report-path>`.
 - **Fix-routed findings, without `--fix`** – the `andthen:implement-fix` skill on `<report-path>`.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.

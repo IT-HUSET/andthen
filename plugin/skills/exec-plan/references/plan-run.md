@@ -9,10 +9,14 @@ You are the orchestrator: you schedule stories and own the run's verification ga
    - Under `--worktree`, stop too when the bundle is untracked (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`): a worktree holds no copy of it to write, and a story's row reaches the main checkout only through the merge.
 2. **Read `plan.json`.** Stop when it is missing – the `andthen:plan` skill owns producing it – or not parseable JSON.
 3. **Resolve FIS files.** Every `pending` and `in-progress` story needs a canonical pointer resolving to a file. On failure, stop naming each such story and the `andthen:plan` skill as its route.
+4. **Preconditions.** A `sharedDecisions` entry naming or covering a dependency-ready story may require a state before that story runs – a branch cut, a version pinned, a record seeded.
+   Check once, on `BASE_BRANCH`, each such state the entry gives no story or task to produce.
+   Stop before any dispatch, naming each that does not hold and the step that sets it up, because every story dispatched would stop on it.
+   Report as unchecked one the tree cannot show.
 
 ## Step 2: Waves
 
-Re-read `plan.json` before each batch and take its wave, the stories now dependency-ready, in source order. When candidates remain but none is ready, stop with the dependency evidence: a cycle or an edge nothing satisfies surfaces here, and those stories stay unstarted in the report.
+Re-read `plan.json` before each batch and take its wave, the stories now dependency-ready, in source order, and run Step 1's Preconditions check for each wave story it has not yet covered, because a person's setup step for a later story can still be missing after earlier batches are spent. When candidates remain but none is ready, stop with the dependency evidence: a cycle or an edge nothing satisfies surfaces here, and those stories stay unstarted in the report.
 
 - **Without `--worktree`**, run the wave one story at a time, because a shared tree shares one test run.
 - **With `--worktree`**, dispatch a batch of the wave at once, up to what you can triage in one re-read (about five), and merge every return before the next batch, so dependents branch from a base holding what they depend on.
@@ -34,7 +38,7 @@ The FIS names its own plan, so no further argument passes. The subagent owns the
 Whenever at least one story is `done`, a partial or resumed run included, verify the combined revision after simplification, because each story ran only its focused checks:
 
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations. A `done` FIS you cannot read leaves its obligations outstanding.
-2. Run each once on that tree. A tier run covers each item whose command, configurations, and assertions it exercises. Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
+2. Run each once on that tree, from the project root. A tier run covers each item whose command, configurations, and assertions it exercises. Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
 3. Report the checked revision and, per obligation, its source and the command and result that covered it, or why it is outstanding, with the evidence fields of `verification-evidence.md`, then the integration result on two lines:
 
 - `Scope: complete` or `Scope: incomplete – {failed/skipped ids}`;

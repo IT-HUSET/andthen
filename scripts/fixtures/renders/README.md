@@ -23,7 +23,7 @@ notes go** is what that owner does with them.
 | `contexts` | `contexts.md` | `andthen:domain` | the next `andthen:domain` run in `--mode contexts` |
 | `fitness` | `fitness.md` | `andthen:architecture` | the next `andthen:architecture` run in `--mode fitness` |
 | `decompose` | `decompose.md` | `andthen:architecture` | the next `andthen:architecture` run in `--mode decompose` |
-| `event-storming` | `event-storming.md` | `andthen:domain` | `andthen:domain --mode subdomains` (Big Picture) or `andthen:plan` on the board (Design Level) |
+| `event-storming` | `event-storming.md` | `andthen:domain` | `andthen:domain --mode subdomains` (Big Picture), or `andthen:plan` on its source PRD with the board's path (Design Level), else `andthen:clarify` on the report |
 | `event-storm` | `event-storm.json` | `andthen:domain` | the next `andthen:domain` run in `--mode event-storming` |
 | `architecture-model` | `architecture-model.json` | `andthen:describe` | `andthen:domain --mode contexts` or `andthen:architecture --mode review`, or `andthen:describe --model` for model corrections and regeneration |
 | `ubiquitous-language` | `ubiquitous-language.md` | `andthen:domain` | `andthen:domain --mode glossary`, which merges glossary corrections into the document |

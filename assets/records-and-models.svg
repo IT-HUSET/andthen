@@ -1,0 +1,155 @@
+<svg viewBox="0 0 960 978" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ttl" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ttl">What describes your project – the event-storm board, the Domain Map, the Ubiquitous Language, the Architecture document and the architecture model, the skill that writes each, the skills that read it, and how they feed each other</title>
+<style>
+.bg{fill:#FBF8F3}
+.t1{fill:#1A140E}.t2{fill:#5E564C}.t3{fill:#6F665B}
+.kick{fill:#2C5738}
+.band-flow{fill:#F2F6F3;stroke:#B9D0BD;stroke-width:1.5}
+.band-art{fill:#FFFFFF;stroke:#D4C9B3;stroke-width:1.5;stroke-dasharray:6,5}
+.band-core{fill:#FFFFFF;stroke:#B9D0BD;stroke-width:1.5}
+.band-roles{fill:#F5F0E7;stroke:#D4C9B3;stroke-width:1.5}
+.step{fill:#21452C}.step-t{fill:#FBF8F3}.step-s{fill:#B9D0BD}
+.exec{fill:#11251A}.exec-t{fill:#FBF8F3}.exec-s{fill:#8DB294}
+.tail{fill:#3E6E48}.tail-t{fill:#FBF8F3}.tail-s{fill:#DFEAE1}
+.pre{fill:#FFFFFF;stroke:#8DB294;stroke-width:1.5;stroke-dasharray:5,4}.pre-t{fill:#21452C}.pre-s{fill:#5E564C}
+.core{fill:#FBF8F3;stroke:#8DB294;stroke-width:1.5}.core-t{fill:#21452C}.core-s{fill:#5E564C}
+.role{fill:#E9E1D2}.role-t{fill:#1A140E}.role-s{fill:#5E564C}
+.pill{fill:none;stroke:#A84F18;stroke-width:2}.pill-t,.pill-s{fill:#A84F18}
+.cp{fill:#A84F18}.cp-t{fill:#FFFFFF}.cp-ring{fill:none;stroke:#A84F18;stroke-width:2}
+.card{fill:#FBF8F3;stroke:#D4C9B3;stroke-width:1.5;stroke-linejoin:round}.card-t{fill:#1A140E}.card-s{fill:#5E564C}
+.rec{fill:#FBF8F3;stroke:#A84F18;stroke-width:1.5}.rec-t{fill:#1A140E}.rec-s{fill:#5E564C}
+.fold{fill:#E9E1D2;stroke:#D4C9B3;stroke-width:1.5;stroke-linejoin:round}
+.arrow{stroke:#5E564C;stroke-width:1.8;fill:none}.ah{fill:#5E564C}
+.link{stroke:#8A8075;stroke-width:1.3}.dot{fill:#8A8075}
+.panel{fill:#11251A}.dk{fill:#E29A63}.db{fill:#FBF8F3}.dh{fill:#8DB294}
+.hot{cursor:pointer}.hot:focus{outline:none}
+.hot:hover>rect,.hot:focus>rect,.hot:hover>.card,.hot:focus>.card{stroke:#C46326;stroke-width:2.5;stroke-dasharray:none}
+.d{display:none;pointer-events:none}.hot:hover .d,.hot:focus .d{display:block}
+:root:has(.hot:hover) .hot:focus:not(:hover) .d{display:none}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0F1A13}
+.t1{fill:#FBF8F3}.t2{fill:#C9C0B2}.t3{fill:#A39A8D}
+.kick{fill:#8DB294}
+.band-flow{fill:#172A1D;stroke:#2C5738}
+.band-art{fill:#131C16;stroke:#3D362E}
+.band-core{fill:#142218;stroke:#2C5738}
+.band-roles{fill:#1C1A15;stroke:#3D362E}
+.step{fill:#3E6E48}.step-s{fill:#DFEAE1}
+.exec{fill:#2C5738}.exec-s{fill:#B9D0BD}
+.tail{fill:#5F8E69}.tail-t,.tail-s{fill:#0F1A13}
+.pre{fill:#142218;stroke:#5F8E69}.pre-t{fill:#DFEAE1}.pre-s{fill:#C9C0B2}
+.core{fill:#1B2A1F;stroke:#3E6E48}.core-t{fill:#DFEAE1}.core-s{fill:#C9C0B2}
+.role{fill:#3D362E}.role-t{fill:#F5F0E7}.role-s{fill:#C9C0B2}
+.pill{stroke:#E29A63}.pill-t,.pill-s{fill:#E29A63}
+.cp{fill:#E29A63}.cp-t{fill:#11251A}.cp-ring{stroke:#E29A63}
+.card{fill:#1A211C;stroke:#3D362E}.card-t{fill:#FBF8F3}.card-s{fill:#C9C0B2}.fold{fill:#3D362E;stroke:#3D362E}
+.rec{fill:#1A211C;stroke:#E29A63}.rec-t{fill:#FBF8F3}.rec-s{fill:#C9C0B2}
+.arrow{stroke:#C9C0B2}.ah{fill:#C9C0B2}
+.panel{fill:#21452C}
+.hot:hover>rect,.hot:focus>rect,.hot:hover>.card,.hot:focus>.card{stroke:#E29A63}
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect width="960" height="978" class="bg"/>
+<text x="24" y="40" class="t1" font-size="26" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700">What describes your project</text>
+<text x="24" y="62" class="t2" font-size="13" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Five records under the document index, each answering one question. None of them is required.</text>
+<rect x="24" y="84" width="912" height="556" rx="14" class="band-flow"/>
+<text x="46" y="110" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">THE RECORDS</text>
+<text x="46" y="134" class="t1" font-size="16" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Who writes each one, and who reads it</text>
+<text x="46" y="153" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">domain and describe write them; architecture and decide only read them.</text>
+<text x="46" y="192" class="kick" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.1em">WRITTEN BY</text>
+<text x="282" y="192" class="kick" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.1em">THE RECORD</text>
+<text x="646" y="192" class="kick" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.1em">READ BY</text>
+<rect x="46" y="215" width="196" height="50" rx="9" class="step"/>
+<text x="144" y="238" class="step-t" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">domain</text>
+<text x="144" y="253" class="step-s" font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">--mode event-storming</text>
+<line x1="248" y1="240" x2="276" y2="240" class="arrow" marker-end="url(#ah)"/>
+<rect x="282" y="206" width="330" height="68" rx="9" class="rec"/>
+<text x="298" y="229" class="rec-t" font-size="14" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Event-storm board</text>
+<text x="298" y="247" class="rec-s" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">event-storms/&lt;slug&gt;.json</text>
+<text x="298" y="264" class="rec-s" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">What happens in the domain, and what is still open?</text>
+<line x1="618" y1="240" x2="640" y2="240" class="arrow" marker-end="url(#ah)"/>
+<rect x="646" y="206" width="268" height="68" rx="9" class="card"/>
+<text x="660" y="244" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">domain, visualize</text>
+<rect x="46" y="301" width="196" height="50" rx="9" class="step"/>
+<text x="144" y="324" class="step-t" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">domain</text>
+<text x="144" y="339" class="step-s" font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">--mode subdomains,contexts</text>
+<line x1="248" y1="326" x2="276" y2="326" class="arrow" marker-end="url(#ah)"/>
+<rect x="282" y="292" width="330" height="68" rx="9" class="core"/>
+<text x="298" y="315" class="core-t" font-size="14" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Domain Map</text>
+<text x="298" y="333" class="core-s" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">DOMAIN-MAP.md</text>
+<text x="298" y="350" class="core-s" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Which parts matter, and which boundary owns each?</text>
+<line x1="618" y1="326" x2="640" y2="326" class="arrow" marker-end="url(#ah)"/>
+<rect x="646" y="292" width="268" height="68" rx="9" class="card"/>
+<text x="660" y="313" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">clarify, decide, plan,</text>
+<text x="660" y="330" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">architecture, describe, domain,</text>
+<text x="660" y="347" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">now-what, visualize</text>
+<rect x="46" y="387" width="196" height="50" rx="9" class="step"/>
+<text x="144" y="410" class="step-t" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">domain</text>
+<text x="144" y="425" class="step-s" font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">--mode glossary · clarify adds terms</text>
+<line x1="248" y1="412" x2="276" y2="412" class="arrow" marker-end="url(#ah)"/>
+<rect x="282" y="378" width="330" height="68" rx="9" class="core"/>
+<text x="298" y="401" class="core-t" font-size="14" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Ubiquitous Language</text>
+<text x="298" y="419" class="core-s" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">UBIQUITOUS_LANGUAGE.md</text>
+<text x="298" y="436" class="core-s" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">What do we call things?</text>
+<line x1="618" y1="412" x2="640" y2="412" class="arrow" marker-end="url(#ah)"/>
+<rect x="646" y="378" width="268" height="68" rx="9" class="card"/>
+<text x="660" y="408" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">clarify, plan, review, handoff,</text>
+<text x="660" y="424" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">domain, visualize</text>
+<rect x="46" y="473" width="196" height="50" rx="9" class="step"/>
+<text x="144" y="496" class="step-t" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">describe</text>
+<text x="144" y="511" class="step-s" font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">mapped from the code</text>
+<line x1="248" y1="498" x2="276" y2="498" class="arrow" marker-end="url(#ah)"/>
+<rect x="282" y="464" width="330" height="68" rx="9" class="core"/>
+<text x="298" y="487" class="core-t" font-size="14" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Architecture</text>
+<text x="298" y="505" class="core-s" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ARCHITECTURE.md</text>
+<text x="298" y="522" class="core-s" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">What is built?</text>
+<line x1="618" y1="498" x2="640" y2="498" class="arrow" marker-end="url(#ah)"/>
+<rect x="646" y="464" width="268" height="68" rx="9" class="card"/>
+<text x="660" y="485" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">architecture, clarify, decide,</text>
+<text x="660" y="502" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">domain, review, triage,</text>
+<text x="660" y="519" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">simplify-code</text>
+<rect x="46" y="559" width="196" height="50" rx="9" class="step"/>
+<text x="144" y="582" class="step-t" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">describe</text>
+<text x="144" y="597" class="step-s" font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">--model · --model-only refreshes</text>
+<line x1="248" y1="584" x2="276" y2="584" class="arrow" marker-end="url(#ah)"/>
+<rect x="282" y="550" width="330" height="68" rx="9" class="pre"/>
+<text x="298" y="573" class="pre-t" font-size="14" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Architecture model</text>
+<text x="298" y="591" class="pre-s" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">architecture-model.json</text>
+<text x="298" y="608" class="pre-s" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">What does the code measurably look like?</text>
+<line x1="618" y1="584" x2="640" y2="584" class="arrow" marker-end="url(#ah)"/>
+<rect x="646" y="550" width="268" height="68" rx="9" class="card"/>
+<text x="660" y="580" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">plan, domain --mode contexts,</text>
+<text x="660" y="596" class="card-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">visualize</text>
+<rect x="24" y="656" width="912" height="170" rx="14" class="band-core"/>
+<text x="46" y="682" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">HOW THEY FEED EACH OTHER</text>
+<text x="46" y="706" class="t1" font-size="16" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">One record is input to the next</text>
+<text x="46" y="740" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Event-storm board</text>
+<line x1="188" y1="736" x2="212" y2="736" class="arrow" marker-end="url(#ah)"/>
+<text x="222" y="740" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Domain Map</text>
+<text x="388" y="740" class="t2" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">a Big Picture session's subdomain candidates seed subdomains</text>
+<text x="46" y="764" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Architecture</text>
+<line x1="188" y1="760" x2="212" y2="760" class="arrow" marker-end="url(#ah)"/>
+<text x="222" y="764" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Domain Map</text>
+<text x="388" y="764" class="t2" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">on existing code, subdomains and contexts start from the built shape</text>
+<text x="46" y="788" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Domain Map</text>
+<line x1="188" y1="784" x2="212" y2="784" class="arrow" marker-end="url(#ah)"/>
+<text x="222" y="788" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Ubiquitous Language</text>
+<text x="388" y="788" class="t2" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">glossary groups its terms by the map's bounded contexts</text>
+<text x="46" y="812" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Domain Map</text>
+<line x1="188" y1="808" x2="212" y2="808" class="arrow" marker-end="url(#ah)"/>
+<text x="222" y="812" class="core-t" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">Architecture model</text>
+<text x="388" y="812" class="t2" font-size="12.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">a bounded context in the model takes its id and name from the map</text>
+<rect x="24" y="842" width="912" height="112" rx="14" class="band-roles"/>
+<text x="46" y="868" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">THREE KINDS OF RECORD</text>
+<rect x="46" y="882" width="22" height="16" rx="4" class="core"/>
+<text x="78" y="895" class="t1" font-size="13" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">Markdown record</text>
+<text x="46" y="918" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">kept by people and skills</text>
+<rect x="340" y="882" width="22" height="16" rx="4" class="rec"/>
+<text x="372" y="895" class="t1" font-size="13" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">JSON record</text>
+<text x="340" y="918" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">the session's board; a later run resumes it</text>
+<rect x="634" y="882" width="22" height="16" rx="4" class="pre"/>
+<text x="666" y="895" class="t1" font-size="13" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">JSON projection</text>
+<text x="634" y="918" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">of the code; regenerated, never hand-edited</text>
+<text x="46" y="940" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">visualize draws any of them as one HTML page.</text>
+</svg>

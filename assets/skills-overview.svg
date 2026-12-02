@@ -17,6 +17,7 @@
 .pill{fill:none;stroke:#A84F18;stroke-width:2}.pill-t,.pill-s{fill:#A84F18}
 .cp{fill:#A84F18}.cp-t{fill:#FFFFFF}.cp-ring{fill:none;stroke:#A84F18;stroke-width:2}
 .card{fill:#FBF8F3;stroke:#D4C9B3;stroke-width:1.5;stroke-linejoin:round}.card-t{fill:#1A140E}.card-s{fill:#5E564C}
+.rec{fill:#FBF8F3;stroke:#A84F18;stroke-width:1.5}.rec-t{fill:#1A140E}.rec-s{fill:#5E564C}
 .fold{fill:#E9E1D2;stroke:#D4C9B3;stroke-width:1.5;stroke-linejoin:round}
 .arrow{stroke:#5E564C;stroke-width:1.8;fill:none}.ah{fill:#5E564C}
 .link{stroke:#8A8075;stroke-width:1.3}.dot{fill:#8A8075}
@@ -42,6 +43,7 @@
 .pill{stroke:#E29A63}.pill-t,.pill-s{fill:#E29A63}
 .cp{fill:#E29A63}.cp-t{fill:#11251A}.cp-ring{stroke:#E29A63}
 .card{fill:#1A211C;stroke:#3D362E}.card-t{fill:#FBF8F3}.card-s{fill:#C9C0B2}.fold{fill:#3D362E;stroke:#3D362E}
+.rec{fill:#1A211C;stroke:#E29A63}.rec-t{fill:#FBF8F3}.rec-s{fill:#C9C0B2}
 .arrow{stroke:#C9C0B2}.ah{fill:#C9C0B2}
 .panel{fill:#21452C}
 .hot:hover>rect,.hot:focus>rect,.hot:hover>.card,.hot:focus>.card{stroke:#E29A63}

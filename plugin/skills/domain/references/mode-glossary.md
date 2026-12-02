@@ -34,7 +34,7 @@ Write each `## Overloaded Terms` context exactly as a cluster heading or `Bounde
 
 Write the `Ubiquitous Language` document keeping its shape: cluster tables, then `## Overloaded Terms`.
 
-**Gate**: the glossary is written with every cluster table and `## Overloaded Terms`.
+**Gate**: the glossary is written with every cluster table and `## Overloaded Terms`, each Definition saying only what the term is and where it lives.
 
 ## Output
 

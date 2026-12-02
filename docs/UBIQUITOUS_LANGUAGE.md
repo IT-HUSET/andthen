@@ -9,6 +9,7 @@
 |------|------------|-------|
 | AndThen | The lightweight agentic software engineering framework for AI coding agents, with spec-driven development as its main workflow – the product, plugin, and installed skill bundle as a whole. | workflow toolkit, agent framework |
 | Project Document Index | The list in a project's root agent instruction file that maps document types to locations. | docs table, path map |
+| Project root | The directory plan-bundle paths start from and `cmd:` proofs run in: the nearest directory above the bundle whose instruction file holds the Project Document Index, else the git root. | repo root |
 | Shard | A topic file beside an indexed document, pointed at by one index line (`learnings/<topic>.md`, an ADR in `adrs/`); the index is read whole, a shard when the task names its topic. | topic file, sub-document, split doc |
 | Key Dev Commands | The project's checks contract (Project Document Index; default `docs/KEY_DEVELOPMENT_COMMANDS.md`): the one source for build, format, lint/type, test, and run commands. | dev commands doc, command reference |
 | Testing Strategy | The project's testing contract (Project Document Index; default `docs/TESTING-STRATEGY.md`): levels in use, framework and fixture conventions, the before-merge bar, and known gotchas. | test plan, testing guide |
@@ -48,7 +49,7 @@
 | Published plan | A plan whose parent issue carries the `## Stories` checklist `tracker publish` writes; `ship` keeps its issues current. | synced plan, tracked plan |
 | Proportionality | The `PRODUCT.md` section stating the facts a proposal is sized against: stage, scale, and standing technical non-goals. | lean mode, complexity score, simplicity principles |
 | Floor option | The smallest option that still satisfies the stated criteria – do nothing, or extend what exists – carried by every alternative set. | do-nothing baseline, minimal alternative, null option |
-| Preflight | Closing step of the `andthen:plan` skill: each open item asked in one sitting with a recommendation and answered into the FIS; exec-side pre-run checks are admission. | decision closure, convergence gate, closure verdict |
+| Preflight | Closing step of the `andthen:plan` skill. Asks outstanding decisions in one sitting and reports assumptions. Exec-side pre-run checks are admission. | decision closure, convergence gate, closure verdict |
 | Non-Goals | The `PRODUCT.md` section of product-level scope boundaries, firmly rejected concepts included as dated bullets – checked at the concept level before one is re-proposed. | Out of Scope Registry, rejection log |
 | Domain Map | The `docs/DOMAIN-MAP.md` document of subdomains, bounded contexts, and integration patterns, written by the `andthen:domain` skill's `subdomains` and `contexts` modes; it lists no terms. | context map file |
 | Subdomain | A part of the business classified core, supporting, or generic, recorded in the Domain Map's Subdomains section. | domain area, business module |
@@ -99,6 +100,7 @@
 | Proof-of-Work | `fis-contract.md` rule: a scenario's title plus any Given/When/Then is its whole contract, and its `Proof` is executable evidence that never owns acceptance semantics. | proof note |
 | Prove-It Pattern | Test-first bugfix flow where a failing test proves the defect before the fix makes it pass. | regression test after fix |
 | Anti-Cheat Invariant | Testing rule, every mode, that a proof test cannot be deleted, disabled, or weakened to make the build green. | weaken the test |
+| Scaffolding test | A test a run wrote to drive or observe its own implementation; the `testing` skill deletes it while green once a test entering where the caller acts is seen to catch the same break. | throwaway test, temporary test |
 | Falsifiability | Testing rule that each test goes red with its behavior removed; the `testing` skill names what breaks it, and the review skill's code lens checks it. | Wrong-Reason Green, Non-Vacuous Sentinel |
 
 ## Distribution

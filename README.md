@@ -105,6 +105,7 @@ What each step does:
 1. **`clarify`** (optional) interviews you and writes the PRD. Skip it when the requirements already exist, in your head, an issue, or a document. A rule of thumb: if you can't list three concrete acceptance criteria, you have an idea, not requirements.
 2. **`decide`** (optional) settles a technical choice that reaches beyond this work or is costly to reverse, and records it as an architecture decision record (ADR). **`ui-ux-design`** (optional) designs new screens first when you choose that.
 3. **`plan`** writes the specs. It decides whether the work is one story or several.
+   It writes the walking skeleton's spec first when there is one, then writes the remaining specs in parallel.
 4. **`exec-plan`** builds the stories, one per fresh session. For each one it writes the code and tests, proves the changed behavior, has a fresh subagent review it, commits, and then simplifies the result. A plan run checks the broad suites once on the combined tree. What a story learns goes into the stories still to run.
 5. **`review --fix`** reviews the finished work as a whole and applies the findings it marks `Fix`. Findings marked `Note` are left for you to decide. It picks the review modes (lenses) that apply: `code`, `gap` (does it match its source and specs), `security` when the change calls for it, and `outcome` (does the feature solve the problem the PRD describes) when there is a PRD. A clean review ends on a `Next (fresh session):` line for `ship`.
 6. **`ship`** lands what each story's `Implementation Observations` hold worth keeping, commits, and shows the PR title and body (a merge request on GitLab).
@@ -192,6 +193,14 @@ The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture
 Every other document is created by the first skill that needs it. The closing summary offers the optional extras one line each: role agents that pin a model per kind of work, critical rules for your instruction file, a map of an existing codebase (`describe`), and a testing strategy. The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.
 
 To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/templates/CLAUDE.template.md).
+
+### What describes your project
+
+<p align="center">
+  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/records-and-models.svg"><img src="assets/records-and-models.svg" width="780" alt="What describes your project – five records, the skill that writes each and the skills that read it. domain writes the event-storm board, the Domain Map and the Ubiquitous Language; describe writes the Architecture document and the architecture model. The board seeds the Domain Map's subdomains, the Architecture document is where the map starts on existing code, and the map groups the glossary's terms and names the model's bounded contexts. Markdown records are kept by people and skills, the board is a JSON record a later run resumes, and the architecture model is a JSON projection of the code, regenerated and never hand-edited."></a>
+</p>
+
+`domain` and `describe` write these records, and the other skills read them before they plan, decide, or review. None is required: a library or a CRUD tool skips the domain records. The [skill reference](plugin/README.md#how-andthen-describes-a-project) says which record is the source of truth for each aspect.
 
 
 ## Permissions, sandboxing, and hooks

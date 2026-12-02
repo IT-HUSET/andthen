@@ -36,11 +36,15 @@ Asked for on 2026-11-24, so a person need not know a skill's arguments or paste 
 A per-skill version was built first: a flag offer in each `## Input`, and the `Next` offer in each `## Follow-up`.
 It passed an `oracle` second opinion and two skill-reviews, then gave way to two lines in the starter, because the behaviour is one cross-skill rule.
 Per skill it was a no-op in five skills, and in four it was a second rule beside Step 1's mode ask.
-The trigger is a run the user starts without arguments; a request in the user's own words, such as "review the auth diff", counts as arguments even where the host passes none, as Codex never does.
-It never fires under `--auto`, in a subagent, in an eval cell, or on a run a `Next` line starts, whose prompts carry their arguments, nor where another skill invokes it, as `now-what` does after its own `Run it?`.
-The per-skill trigger, flags the request left open, fired on every such run.
+The trigger is a run the user starts by name, a slash command or a `$` mention, with no flag or mode chosen, so a path alone, as in the `exec-plan <plan.json>` a `plan` run's `Next` line prints, still asks; naming any flag, `--auto` included, marks the run as configured, and a mode or flag the request names in words counts as one.
+A skill the agent picks from a request's wording, such as "review the auth diff", does not ask, because the words already carry the user's intent.
+It never fires in a subagent, which reads its dispatch prompt as the user's turn, in an eval cell, which loads no starter, or where another skill invokes it, as `now-what` does after its own `Run it?`.
+A scripted attended run, such as `claude -p "/andthen:review src/"`, now stops on the question, because `--auto` is the only unattended signal.
 The first starter trigger, an input with no default, fired only where the skill asked anyway, because `review`, `testing`, `describe`, and `simplify-code` default their mode or input; it gave way on 2026-11-25, because the user wants a skill to ask rather than take a default.
-Modes and main flags are offered with each default recommended, so the default stays one choice away; an input with a default is not asked for, so `init`, `ship`, and `handoff`, which have nothing to choose, still run without a question.
+The second, a run without arguments, gave way on 2026-11-26, because a path counts as an argument, so `exec-plan <plan.json>` never offered `--worktree` (oracle, 2026-11-26).
+Only a mode or flag that applies to the input is offered, so a single FIS is not offered `--worktree`, a plan-run flag, and a skill with nothing to choose, such as `handoff`, runs without a question.
+Each default is recommended, so it stays one choice away, and an input with a default is not asked for.
+In a session that already did other work, the fresh-session offer below comes before this question, so a restarted run asks it once, in the new session.
 A skill with its own opening question, as `init`, `now-what`, `architecture`, `domain`, and `ui-ux-design` have, keeps it, so the run asks once (oracle, 2026-11-25).
 The `Next` offer stays out of subagents, because a review a subagent runs hands its next step to its orchestrator and Claude Code filters its question tool out of them.
 There is no "here" option: `simplify-code`, `implement-fix`, `review --fix`, and a plan run hand off to a reader who did not write the change, and their lines are printed, never invoked.
@@ -49,11 +53,13 @@ Accepted: only projects or users that adopted the rules get either line, and on 
 
 Reopens if users ask to run a hand-off that is not a review in the same session, or on a run that puts an offer in its reply.
 
-## An assumption is reachable only from a question
+## An assumption records a choice left to the run
 
 The old wording keyed an assumption on a question "nobody answered", which the run certifies about itself: Codex closed the `plan` case with "Unanswered choices … are recorded as assumptions in the specs", having asked nothing. Asked-then-unanswered is a fact about the transcript, so it can be checked, but only if "asked" means the run stopped for the answer: a question sent down a channel the run continued past satisfied the weaker reading, which is how six Codex cells wrote their own choice into the specs.
 
-The canonical rule in `unattended-runs.md` already said "one it continued past was not asked, however the question was sent", but that file loads only under `--auto`, so attended runs read `preflight.md`'s weaker restatement; the two are now one clause pinned in both files. `preflight.md` gates its fallback the same way; its asking reply answers nothing because a question behind its own recorded answer reads as settled.
+Both `unattended-runs.md` and `preflight.md` tie an unanswered question to the run stopping for it.
+Preflight's asking reply answers nothing because a question behind its own recorded answer reads as settled.
+The separate route for nonblocking items is recorded under [Preflight closes, never holds](authoring.md#preflight-closes-never-holds).
 
 ## A decision never stops a run
 
@@ -68,6 +74,14 @@ The FIS is the executable brief, and authoring polices its detail. The orchestra
 ## No edge-case knobs, no strictness blocks, one verification run
 
 Reopens on a case a frontier model running in the repo cannot handle without it.
+
+## Plan-bundle paths start at the project root, not the git root
+
+The 2026-12-01 lab audit ran a project one directory below its git root: `plan`, `exec-plan` and `review` wrote project-root paths against "repo-root-relative", and a run that followed a git-root reading needed a FIS Constraint to tell document paths from `Verify` targets. "The code root is the git root" retired `--code-dir` (`17544a4`) and never set this base.
+
+Accepted: a sub-project bundle cannot cite a file outside its project root, and a `Plan:` trailer repeats across sub-projects that share a feature directory name and story id on one branch.
+
+Reopens on a trailer or tracker-identity collision seen in a run, or a plan that must cite across sub-projects.
 
 ## A plan run hands off the plan-level review
 
@@ -151,6 +165,16 @@ Reopens if a review or eval shows a tidy hiding a regression.
 
 Reopens on a measured gain from a TDD prompt that carries a test list.
 
+## Tests enter where the caller acts, and a run deletes its own scaffolding
+
+Adopted 2026-11-26 from `docs/temp/research/2026-11-20-testing-strategy.md` (F2, F8, F9). Agents over-produce narrow, weakly asserting tests: 80.2% of 86,156 agent test patches carry weak or no oracle (arXiv 2606.18168), and agents add mocks in 36% of commits against 26% (arXiv 2602.00409). Searls, Farley, Martin and Vaccari converge on an outer behaviour test with narrow tests under it only where they pay; no source measured a shift in test level, and none recommends more E2E.
+
+- **Entry is not level.** "Pick the lowest effective level" read as "test the innermost function"; the level still counts trust boundaries crossed.
+- **One exception to the Anti-Cheat Invariant, not a narrowed invariant**, because an enumerated protected class fails open and test edits are agents' main cheating route (ImpossibleBench). The exception is checkable: deleted while green, the covering test seen red for the same break, both named in the report. It covers only tests the run itself wrote, so `story.md`'s deleted-test gate stays whole: a test written and deleted before the story commit never reaches the diff, and an exception there could match only an older test.
+- **Rejected**: scenario tests only (breaks dense-rule code and libraries, left to a project's `Testing Strategy`); a higher default level (E2E is slow, and agent-run E2E is unreliable); a `lens-code` clause routing scaffolding to `Fix` (in a shared worktree a reviewer cannot tell this change's tests from another session's, and it would add a third deleter); rewording the fast and full tiers (1.4.0 already did, and `full` must stay a superset).
+
+Reopens if an eval shows deleted scaffolding hiding a regression a kept test missed, or a measured gain from narrow tests written alongside.
+
 ## What a run decided without asking is rolled up from the records that exist
 
 Adopted 2026-11-19. The need rests on analysis under the Decision Rule, not on a failing run: `ASSUMPTION:` lines, best readings, Drift Notes, and Interpretations had no index, and the pull request is the only record left once `ship` deletes the bundle. A person who answers for the change could not find those choices short of reading it.
@@ -163,7 +187,8 @@ Rejected: rows in the Read closely table, which conflates where it could be wron
 
 Known limits:
 
-- A `plan` `Decided:` line settled by the agent's own reading exists only in `plan`'s reply. An `ASSUMPTION:` for it is barred ("An assumption is reachable only from a question"), and the person saw it when it was made.
+- A `plan` `Decided:` line settled by the agent's own reading exists only in `plan`'s reply.
+  A plan's `blocks: no` readings appear under `Assumed:` and stay visible to ship wherever the FIS records them.
 - Completeness rests on the run having recorded the choice.
 - An assumption that a dispatched quick review, simplify pass, or triage repair only returned in its reply reaches the story or plan report, and reaches the pull request only where the story recorded it in its FIS.
 - Other unattended skills' closing reports are unchanged.

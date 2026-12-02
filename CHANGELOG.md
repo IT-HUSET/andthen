@@ -6,6 +6,30 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
+## [1.4.1] – 2026-12-02
+
+### Changed
+- **`testing` writes tests outside-in, and deletes the ones it wrote only to drive the code.** A test enters where its caller acts, such as the route, command, or component a scenario's When names, through the real wiring, and a narrower test stays only for dense rules, a branch the outer entry cannot reach cheaply, or a bug reproduced where it lives, saying which; FIS `Proof` and `Verify` targets follow the same rule. Before a run completes it deletes each test it added that a caller-entry test was seen to fail alongside, naming both, and `testing --mode strategy` asks where your scenario tests enter, scenario tests only being the alternative.
+- **The critical-rules starter's opening question fires when you run a skill by name with no flag or mode chosen, not only with no arguments**, so `exec-plan <plan.json>` offers `--worktree`; only the modes and flags that apply to the target are offered, and a scripted run passes `--auto` to skip the question. The fresh-session offer comes before it, neither it nor the `Next` offer fires inside a subagent, and an installed copy updates once you remove the old block and rerun `init`'s rules offer or `andthen.py install --rules`.
+- **`plan` authors several stories in parallel after the walking skeleton's FIS, when there is one.** Each seam belongs to one story's scope, and the bundle review sends gaps in ownership back to the cut.
+- **`plan` leaves execution's review, captures and changelog to `exec-plan`.** UI specs cite the design states they own, and a person's sign-off appears in the plan's Preflight report.
+- **`plan`'s Preflight records a defensible reading as an assumption instead of asking you about it, for one story or several.** Each is listed under `Assumed:` in the closing reply, and only unresolved decisions are asked.
+- **The `concise-critical` output style sizes a report after long work to what you must decide, not to how much was done.** It gives the result with anything skipped or unverified, then each open decision, and puts side issues, done work, and how it got there in one sentence per kind; reference codes mark only items awaiting your answer. On Codex, or with a copied Claude Code style file, update the copy.
+
+### Fixed
+- **`domain --mode contexts` fills each context's Code location, and after registration recommends `describe --model-only` when an architecture model exists, so the model takes the map's context ids.** `describe --model-only` and a first event-storm board add the `Models` entry to the Project Document Index.
+- **`domain` event storming hands Design-Level aggregates to `plan` on the session's PRD, with the board's path.** Without a PRD it hands them to `clarify` on the report first, because `plan` cannot read a board alone.
+- **`describe` closes on `decide`, which promotes `decisions-discovered.md` into `DECISIONS.md`, instead of on `plan` over `requirements-discovered.md`.** `decide` registers the ADRs listed there, asks you to confirm the discovered Still Current lines in one question, and decides any you reopen; it names no next step, because `requirements-discovered.md` describes what the code already does.
+- **`plan` and `exec-plan` catch a setup step no story owns, and a plan no longer says how its stories execute.** `plan`'s self-review flags, and Preflight asks you, who produces a state a story needs before it runs (a cut branch, a version pin, a seeded record) when no task, earlier story, or named person does, and a plan run stops before dispatching a story whose state in `sharedDecisions` does not hold, instead of every parallel story stopping on it. `sharedDecisions` never pins checkout, parallelism, or ports, and under `--worktree` a story's own worktree wins over a checkout the plan names.
+- **A story a plan run dispatches defers a sweep its task `Verify` names, instead of running it in its own tree.** It runs only the part of a `Verify`, `Proof`, or checklist item that proves its own scenarios and criteria, even while implementing a task, and records the rest (a suite or journey discovery, a "stays green" clause) for the plan run's single pass on the combined revision. A direct story run still runs each `Verify` whole.
+- **`clarify` updates every line of `PRODUCT.md` that still states a rejection your PRD overturns.** The interview shows each such line beside the matching Non-Goal.
+- **`decide` marks every PRD line that parks a decision it settled, not only `Open Questions` and `Decisions Log` rows.** Each keeps its text and names the ADR or Still Current line that settles it.
+- **`domain --mode glossary` reads your ADRs for terms, and keeps status out of its definitions.** Each definition says what the term is and where it lives.
+- **A plan's paths start at the project root, where its proof commands run, and `plan` titles each FIS with its story name.** The project root is the nearest directory above the plan whose instruction file holds the Project Document Index, else the git root, so a monorepo sub-project with its own Index keeps its plan relative to itself.
+- **`init` seeds documents without the templates' `...` placeholder rows, and offers a missing `AGENTS.md` or `CLAUDE.md` only when a host you use does not read the existing one.** A `CLAUDE.md` written for Claude Code alone is not offered for renaming on the next run.
+- **`review` closes a ready plan on `ship` when only PRD-side findings below HIGH remain.** They stay in the report's Next Steps instead of sending a finished plan back to `clarify`.
+- **`plan`'s Preflight asks every scope trade unless a line it cites weighed that trade's floor and rejected it.** A decision that only covers the design leaves the trade asked.
+
 ## [1.4.0] – 2026-11-25
 
 ### Added

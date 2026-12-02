@@ -35,7 +35,7 @@ Loads beyond the mode's reference:
   - The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
   - Never proceed on an unanswered gate. A suggested or preselected answer is not confirmation, and neither is detailed `INPUT`: recording assumptions because the prompt seemed complete is the *implicit confirmation from detailed input* failure mode.
 - Every dispatch is a fresh subagent: the installed role agent it names (`reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
-- A project document a run has to create – `Domain Map` or `Ubiquitous Language` on its first write, `Product` on the first Proportionality answer – is seeded through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and the content to seed, keeping the templates out of this run's context.
+- A project document a run has to create – `Domain Map` or `Ubiquitous Language` on its first write, `Models` on the first board, `Product` on the first Proportionality answer – is seeded through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and the content to seed, keeping the templates out of this run's context.
 
 ## Workflow
 
@@ -45,7 +45,8 @@ Loads beyond the mode's reference:
 
 2. **Read the context.** The project's documents, all per the **Project Document Index**:
    - `Learnings`, in every mode but `glossary`.
-   - `Decisions`, in every mode but `glossary` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at. A recommendation that reopens one names it and says what new evidence reopens it.
+   - `Decisions` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at, which `glossary` reads only as term sources.
+     A recommendation that reopens one names it and says what new evidence reopens it.
    - `Architecture` when present.
    - `Domain Map` and `Ubiquitous Language` when present.
    - `context-map.json` under `Models` when present, as migration input: each context's `subdomainType` seeds `subdomains`, its `team` and `codeLocation` the `contexts` Team and Code location columns, and each relationship's `direction` and `rationale` the peer orientation and Notes of its Integration Patterns row. Once `contexts` registers, the completion summary says the file may now be deleted. Never delete it.

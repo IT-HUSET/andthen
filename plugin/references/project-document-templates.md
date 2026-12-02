@@ -2,7 +2,8 @@
 
 Canonical **Project Document Index** entries and starter templates for the project documents. Read the section you need (see Contents), not the whole file.
 
-A template's `>` note sits above its fenced block, states who owns that document, and does not ship. Everything inside a fenced block is emitted verbatim into the created file, HTML comments included, because they guide whoever maintains the document later.
+A template's `>` note sits above its fenced block, states who owns that document, and does not ship.
+Everything inside a fenced block, except a row or bullet holding only `...`, is emitted verbatim into the created file, HTML comments included, because they guide whoever maintains the document later.
 
 ## Contents
 - Index entries – one line per document, with its default location
@@ -34,7 +35,7 @@ A template's `>` note sits above its fenced block, states who owns that document
 - **ADRs** – `docs/adrs/`. Read the ADR a decision cites before revisiting it; add one per new decision.
 - **Research** – `docs/research/`: trade-off analyses. Read when re-opening a settled trade-off; add one per new analysis.
 - **Architecture** – `docs/ARCHITECTURE.md`. Read before changing a component, a boundary, an integration, or data flow.
-- **Models** – `docs/models/`: committed typed projections (`architecture-model.json`, `event-storms/<slug>.json`). Read when a task needs component boundaries or a storming session's findings. Regenerate at deliberate points; never hand-edit, since the sources stay the records.
+- **Models** – `docs/models/`: committed typed models, `architecture-model.json` regenerated from the code at deliberate points and `event-storms/<slug>.json` each a storming session's record. Read when a task needs component boundaries or a storming session's findings. Never hand-edit either.
 - **Domain Map** – `docs/DOMAIN-MAP.md`. Read before placing a feature, boundary, or integration; update when a subdomain, bounded context, or relationship changes.
 - **Ubiquitous Language** – `docs/UBIQUITOUS_LANGUAGE.md`: canonical terms and the synonyms to avoid. Read before naming, renaming, or describing domain concepts; add a row when a term settles.
 - **Guidelines** – `docs/guidelines/`. Read a guideline when its condition under Project Guidelines and Standards matches the task.
@@ -280,7 +281,7 @@ _No tech debt recorded yet._
 
 | Error | Type | Conclusion |
 |-------|------|------------|
-| ...   | Deterministic / Infrastructure | ... |
+| ...   | ...  | ...        |
 
 ## Process & Tooling
 <!-- Non-code knowledge: deploy steps, test prerequisites, CI quirks, agent workflow patterns. -->
@@ -306,7 +307,7 @@ _No tech debt recorded yet._
      because these rows run unattended inside a story's execution:
      - Config discovery is relative to the working directory. A row that only
        works from one directory says so; otherwise write it to run from the
-       repo root.
+       project root.
      - These rows execute in the host's shell, including PowerShell and CMD on
        Windows. Keep POSIX-only idioms (`$(...)`, backticks, `2>/dev/null`,
        shell globs) out of them, or the row fails for reasons unrelated to the
@@ -376,8 +377,10 @@ Commands: see `docs/KEY_DEVELOPMENT_COMMANDS.md` § Testing (`fast`, `full`, run
 
 ## Levels In Use
 <!-- Place a behavior by the trust boundary it crosses, not by file count. Say
-     whether each boundary runs real (a container, a temp dir) or a fake. Drop
-     a row this project does not run rather than leaving it TODO. -->
+     whether each boundary runs real (a container, a temp dir) or a fake. Say
+     where a scenario test enters (default: where its caller acts) and how a
+     test reaches that entry in-process. Drop a row this project does not run
+     rather than leaving it TODO. -->
 | Level | Applies to | Lives in |
 |-------------|------------|----------|
 | Unit        | `TODO`     | `TODO`   |

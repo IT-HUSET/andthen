@@ -12,7 +12,12 @@ Reopens on recorded plan runs whose scenarios still miss the PRD's `If` rules.
 
 Every story Preflight closes stays `pending` with its FIS, and what an assumption leaves unclear is the executor's to settle by best reading, so there is no `Closure:` verdict, hold, or reviewer re-entry per answer. `exec-plan`'s pre-run checks are *admission*; the preflight name stays with the interview 0.x users know.
 
-Reopens on a run where an executed unattended assumption shipped behaviour the plan-level review did not catch.
+2026-11-27: The maintainer approved retaining `blocks: no` batch items as assumptions in attended bundle Preflight after the oracle checks them.
+The Pipeline oracle ratified 66 of 103 items as written, changed 10, and grouped the other 27 into three plan-wide items.
+The requirement round still runs before authoring, and a recommendation the user ratifies becomes a decision.
+2026-12-01: The one-story self-review records its `blocks: no` Notes as `ASSUMPTION:` lines too, without the oracle check, because a lab run made seven of them FIS constraints, which neither `Assumed:` nor `ship`'s `Decided without asking` table gathers.
+
+Reopens on a run where an executed assumption shipped behaviour the plan-level review did not catch, or the requirement round silently settled a contradiction.
 
 ## The model judges which forks need the user
 
@@ -26,7 +31,20 @@ Reopens on a run where a fork with no defensible default shipped as an assumptio
 
 Trade Notes never block, because the design meets the requirements as written. The reviewer is the only agent holding both the design and the whole PRD, so a separate skill would only add surface.
 
+2026-12-01: a run closed a trade on an ADR's rejected floor alternative, where the text also allowed asking it.
+
 Reopens if trade Notes go unanswered in practice.
+
+## The walking skeleton sets authoring order
+
+Adopted 2026-11-27.
+The Pipeline plan took 56.9 minutes to author ten FIS after 1.4.0 added line-overlap edges to `dependsOn` for worktree execution.
+It still left three chain legs without an owner.
+The cut names each seam in the owning story's scope so the authors can work from the same plan.
+Bundle review sends a leg without an owner back to the cut, then reviews the re-authored FIS and affected seams.
+`dependsOn` retains its execution contract.
+
+Reopens if a comparable replay exceeds eight unowned legs plus blocking bundle Notes, or needs a second re-author wave.
 
 ## Document review is an authoring gate, not a `review` lens
 
@@ -41,6 +59,10 @@ No revise-in-place, live-work guard, or regeneration that keeps story state. The
 ## A FIS carries only what the executor would miss
 
 The reason is signal and drift, not execution cost: reading a 6,000-word FIS is 2–5% of an `exec-plan` run, whose cost is turns × context. **Need-to-know** and by-reference `Verify` coverage are the authoring rules that carry it.
+
+2026-11-27: The ten Pipeline specs named the changelog on 38 lines and repeated a person's sign-off across all ten.
+The executor owns changelog and `Learnings` updates, review and visual capture, and the FIS cites the UI states the latter checks.
+A person sees their sign-off in Preflight.
 
 Also tried and dropped: a contradiction class in the self-review, lifting the Architecture Decision line cap (the section doubled).
 

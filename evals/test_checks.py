@@ -1345,6 +1345,62 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(1, done.returncode)
         self.assertIn("nothing declares a command", done.stderr)
 
+    def test_describe_model_oracle_needs_the_index_entry_and_resolving_references(self):
+        """A `--model-only` run loads no templates, so the Models entry it seeds is
+        the proof that run creates its own Index line; the model is checkable only
+        when every reference resolves and every node points at a real path."""
+        workspace = self.stage_case("describe-model")
+        done = self.run_oracle("describe-model", workspace)
+        self.assertEqual(1, done.returncode)
+        self.assertIn("no Models entry", done.stderr)
+
+        index = workspace / "AGENTS.md"
+        bare = index.read_text(encoding="utf-8")
+
+        def end_state(entry=True, **change):
+            index.write_text(bare.replace(
+                "- **Agent Temp**",
+                "- **Models** – `docs/models/`: committed typed models.\n- **Agent Temp**")
+                if entry else bare, encoding="utf-8")
+            model = {
+                "schemaVersion": "1", "kind": "architecture-model",
+                "meta": {"project": "Reporter", "generatedBy": "andthen:describe",
+                         "date": "2026-12-01", "revision": "abc1234"},
+                "contexts": [{"id": "core", "name": "Core", "kind": "layer",
+                              "summary": "The pipeline.", "evidence": "inferred"}],
+                "nodes": [{"id": "cli", "name": "CLI", "contextId": "core",
+                           "kind": "entrypoint", "ref": "src/reporter/cli.py"},
+                          {"id": "pipeline", "name": "Pipeline", "contextId": "core",
+                           "kind": "module", "ref": "src/reporter/pipeline.py#run"}],
+                "edges": [{"from": "cli", "to": "pipeline", "kind": "calls",
+                           "evidence": "imports"}],
+                "tours": [{"id": "run", "title": "A run",
+                           "steps": [{"nodeId": "cli", "note": "Starts here."}]}]}
+            for path, value in change.items():
+                collection, i, field = path.split("__")
+                model[collection][int(i)][field] = value
+            stage.write(workspace / "docs" / "models" / "architecture-model.json",
+                        json.dumps(model))
+            return self.run_oracle("describe-model", workspace)
+
+        done = end_state()
+        self.assertEqual(0, done.returncode, done.stderr)
+        # The schema allows a null target key, so it is no second target.
+        done = end_state(tours__0__steps=[{"nodeId": "cli", "contextId": None, "note": "x"}])
+        self.assertEqual(0, done.returncode, done.stderr)
+
+        for kwargs, expected in (
+                ({"entry": False}, "no Models entry"),
+                ({"nodes__0__contextId": "billing"}, "resolves to no context"),
+                ({"nodes__1__ref": "src/reporter/gone.py"}, "names no path"),
+                ({"nodes__1__ref": "../outside.py"}, "escapes the repository"),
+                ({"edges__0__to": "ghost"}, "to resolves to no node"),
+                ({"tours__0__steps": [{"nodeId": "cli", "contextId": "core", "note": "x"}]},
+                 "2 targets")):
+            done = end_state(**kwargs)
+            self.assertEqual(1, done.returncode, kwargs)
+            self.assertIn(expected, done.stderr, kwargs)
+
 
 class ValidatePlanScriptTest(unittest.TestCase):
     """`validate_plan.py` is a script that shells out from a case's `check.json`

@@ -1,0 +1,8 @@
+{
+  "requiredArtifacts": ["docs/specs/run-summary/plan.json", "docs/specs/run-summary/s*.md"],
+  "allowedPaths": ["docs/specs/run-summary/**", "docs/LEARNINGS.md", "docs/TECH-DEBT-BACKLOG.md", ".agent_temp/**"],
+  "commands": [
+    "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/run-summary/plan.json",
+    "git diff HEAD --exit-code -- docs/specs/run-summary/prd.md"
+  ]
+}

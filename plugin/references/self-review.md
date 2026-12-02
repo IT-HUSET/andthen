@@ -8,14 +8,14 @@ The rubric for the fresh reader an authoring skill spawns over the document it j
 
 **Fix bar.** Edit only what is mechanical, uniquely determined, and inside the document's stated intent: wording, a broken anchor, a summary line disagreeing with its source row, a missing tag, a conformance slip. Never edit a requirement, decision, scope line, threshold, scenario value, or anything a Note would ask the owner about, however plainly its source settles the fix, because the author may hold an answer the source lacks.
 
-**Intent anchors.** A finding that an anchor or the document's own record settles or knowingly parks – a Non-Goal, a deferral, an Out-of-Scope line, a `Decisions` entry, the PRD's `Decisions Log`, `Constraints & Assumptions` or `Open Questions` – is closed by citing that line. The citation closes the choice, never a claim about how code or a tool behaves, since recording a claim does not test it. A claim a decision or scenario takes as given is a `blocks: empirical` Note unless a test, run or code line shows it on the path the claim describes. A finding against a stated outcome is a Note whatever its size.
+**Intent anchors.** A finding that an anchor or the document's own record settles or knowingly parks – a Non-Goal, a deferral, an Out-of-Scope line, a `Decisions` entry, the PRD's `Decisions Log`, `Constraints & Assumptions` or `Open Questions` – is closed by citing that line. The citation closes the choice, never a claim about how code or a tool behaves, since recording a claim does not test it. Nor does it close a state the work needs before it runs that nothing produces (§ FIS): stating the state does not produce it. A claim a decision or scenario takes as given is a `blocks: empirical` Note unless a test, run or code line shows it on the path the claim describes. A finding against a stated outcome is a Note whatever its size.
 
 **Traps**: absent sections the project's scale does not need, and brevity read as incompleteness.
 
 **Return.** Return to the caller these blocks and nothing else – no report file, no readiness label:
 
 - `Applied:` – one line per edit, as section → change.
-- `Notes:` – each with location, finding, and `blocks: requirements | architecture | empirical | no`. `blocks: no` is an assumption the caller records; anything else is a decision it routes.
+- `Notes:` – each with location, finding, the `path:line` behind any claim about existing code, and `blocks: requirements | architecture | empirical | no`. `blocks: no` is an assumption the caller records; anything else is a decision it routes.
 - `Attacked:` – what was attacked, in one line, even when nothing survived.
 - `Scope trades:` – a FIS review only, in the shape § FIS gives.
 
@@ -34,6 +34,9 @@ With no Architecture or Decisions baseline behind it, an architectural prescript
 Two tokens or signatures the FIS keys or formats alike are attacked for confusion with each other.
 
 For each action the FIS gates by who may take it, every acting party – a person, a delegated or scheduled job acting for one, an external client – and every entry point reaching it has a scenario or a decided exclusion.
+
+A state the FIS, or a `sharedDecisions` entry it applies, needs before the story runs – a branch cut, a version pinned, a record seeded – has an owner: one of its tasks, a story in its `dependsOn`, or a person named with the step they take.
+With none it is a `blocks: requirements` Note, because every story needing it stops on the same blocker.
 
 **Scope trades.** The Architecture Decision's `**Why this over the floor**:` line says which requirement clause is buying the design. For each component the floor would not carry, return one Note naming that clause, the floor, the narrower reading that would drop it, and what the Target User loses against the Desired Outcome. "The design could be simpler" is not one: it gives the owner nothing to decide.
 
