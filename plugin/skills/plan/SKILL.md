@@ -80,7 +80,8 @@ For a plan story, recommend decomposing it in its plan. Standalone, recommend sl
 
 ### 7. Self-review _(skip under `--batch`)_
 
-Spawn one fresh reviewer subagent. Its prompt names `self-review.md` § FIS, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, the saved FIS, and its intent anchors: the `sourceRefs` spans or the intent doc, and the `Product` document. Without nested subagents, run it in context. It is one pass: its `Applied:` edits are already in the FIS and are not re-reviewed. A `Notes:` entry with `blocks: no` becomes an `ASSUMPTION:` line, a constraint, or a follow-up note.
+Spawn one fresh reviewer subagent. Its prompt names `self-review.md` § FIS, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, the saved FIS, and its intent anchors: the `sourceRefs` spans or the intent doc, and the `Product` document. Without nested subagents, run it in context. It is one pass: its `Applied:` edits are already in the FIS and are not re-reviewed.
+A `Notes:` entry with `blocks: no` becomes an `ASSUMPTION:` line where it bites, listed under `Assumed:`.
 
 ### 8. Preflight _(skip under `--batch`)_
 

@@ -578,7 +578,7 @@ This is a scope-and-cadence split, not the DevEx sense of inner loop (edit-build
 - **FIS** – Feature Implementation Specification, one per story: intent, expected outcomes, acceptance scenarios with runnable `Proof` bindings, and tasks, each naming what it `SATISFIES` and how to `Verify` it.
 - **Preflight** is `plan`'s closing round for outstanding decisions.
   It asks in one sitting, with a preselected recommendation for each question.
-  In a several-story bundle, defensible readings are reported as assumptions.
+  Defensible readings are reported as assumptions.
 - **Verification tier** – `fast` or `full`, declared in `Key Dev Commands`. `exec-plan` on one FIS runs `full`. In a plan run, stories and their simplification use focused checks. The plan runs `full` once on the combined tree, plus any deferred sweep it does not cover.
 
 

@@ -15,6 +15,7 @@ Every story Preflight closes stays `pending` with its FIS, and what an assumptio
 2026-11-27: The maintainer approved retaining `blocks: no` batch items as assumptions in attended bundle Preflight after the oracle checks them.
 The Pipeline oracle ratified 66 of 103 items as written, changed 10, and grouped the other 27 into three plan-wide items.
 The requirement round still runs before authoring, and a recommendation the user ratifies becomes a decision.
+2026-12-01: The one-story self-review records its `blocks: no` Notes as `ASSUMPTION:` lines too, without the oracle check, because a lab run made seven of them FIS constraints, which neither `Assumed:` nor `ship`'s `Decided without asking` table gathers.
 
 Reopens on a run where an executed assumption shipped behaviour the plan-level review did not catch, or the requirement round silently settled a contradiction.
 

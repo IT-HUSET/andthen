@@ -38,7 +38,7 @@ Projections and boards live under the `Models` Index location (default `docs/mod
 - Declining writes `<!-- AndThen critical rules: skipped -->` to the instruction file, and later runs respect it. Ignoring the offer writes nothing, so the next run offers again.
 - To adopt later, ask init to remove the marker and add the rules. Without init, ask your agent to adopt the starter in your root instruction file, preserving existing policy.
 
-**Conversation style.** [`concise-critical.md`](skills/init/templates/output-styles/concise-critical.md) asks for brief, plain answers, a critical stance, and the answer first with any ask last. It belongs in the system prompt, where it survives compaction, so init configures it only when you ask. To set it yourself:
+**Conversation style.** [`concise-critical.md`](skills/init/templates/output-styles/concise-critical.md) asks for brief, plain answers, a critical stance, and the answer first with any ask last; a report after long work runs as long as what you must decide, not as long as the work. It belongs in the system prompt, where it survives compaction, so init configures it only when you ask. To set it yourself:
 
 - Claude Code: set `"outputStyle": "andthen:concise-critical"` in `~/.claude/settings.json` and start a new session. If your version does not list that name, copy the file to `~/.claude/output-styles/` and use `"outputStyle": "concise-critical"`. A project-level `outputStyle` overrides the user-level one.
 - Codex: put the style body (everything below the frontmatter) in `~/.codex/config.toml`:
@@ -56,7 +56,10 @@ Projections and boards live under the `Models` Index location (default `docs/mod
 
 Every skill works standalone. The cookbook covers [how the workflow fits together](../COOKBOOK.md#how-the-workflow-fits-together) and runnable sequences such as [one story or several](../COOKBOOK.md#one-story-or-several), [a small change](../COOKBOOK.md#a-small-change), and [unattended execution](../COOKBOOK.md#unattended-execution).
 
-**Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` stop and wait for your answer, each question with a recommended answer. In a several-story plan, Preflight reports defensible readings as assumptions and asks about the decisions that still need you. Ask `clarify` or `decide` for the complete set of questions to pass on, to a colleague or as a reply on an issue, and you get them in one list, each follow-up naming the earlier answer it assumes. Paste the answers back, or point the run at the issue, to continue ([recipe](../COOKBOOK.md#questions-for-someone-else-to-answer)).
+**Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` stop and wait for your answer, each question with a recommended answer.
+`plan`'s Preflight reports defensible readings as assumptions and asks about the decisions that still need you.
+Ask `clarify` or `decide` for the complete set of questions to pass on, to a colleague or as a reply on an issue, and you get them in one list, each follow-up naming the earlier answer it assumes.
+Paste the answers back, or point the run at the issue, to continue ([recipe](../COOKBOOK.md#questions-for-someone-else-to-answer)).
 
 **Unattended runs (`--auto`).** The flag makes a run ask nothing.
 It records each open decision as `ASSUMPTION: <what> – <what would change it>`, skips incidental actions without consent, and stops with `BLOCKED: <what is needed>` when the call is unusable.
