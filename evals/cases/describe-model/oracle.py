@@ -64,7 +64,7 @@ def model_problems(model):
                                 % (edge.get("from"), edge.get("to"), end))
     for tour in model.get("tours") or []:
         for i, step in enumerate(tour.get("steps") or []):
-            targets = [k for k in ("nodeId", "contextId") if k in step]
+            targets = [k for k in ("nodeId", "contextId") if step.get(k) is not None]
             if len(targets) != 1:
                 problems.append("tour %s step %d: %d targets, expected one"
                                 % (tour.get("id"), i + 1, len(targets)))

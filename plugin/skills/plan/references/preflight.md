@@ -7,6 +7,7 @@ The calling skill names where each answer lands.
 
 - Do no detection pass of your own.
 - A sign-off or manual check the source gives a person is an item too: ask where the run stops for their look, and never swap it for an agent gate, which drops the requirement where nobody sees it go.
+  Its answer goes in the closing reply, never in a FIS, because no FIS task or scenario waits on a person.
 - A mechanical defect, such as a broken anchor or a form-less proof, is fixed, never asked.
 
 **Cite, then ask** – a fork closes on evidence only where you cite, per item, the line in the code, the source or the `Decisions` document that settles it, a `blocks: empirical` item only on a test, a run or a code line on the path the claim describes, and a scope trade only on a line that weighed its floor and rejected it.

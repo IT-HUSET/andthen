@@ -1385,6 +1385,9 @@ class ValidationTest(unittest.TestCase):
 
         done = end_state()
         self.assertEqual(0, done.returncode, done.stderr)
+        # The schema allows a null target key, so it is no second target.
+        done = end_state(tours__0__steps=[{"nodeId": "cli", "contextId": None, "note": "x"}])
+        self.assertEqual(0, done.returncode, done.stderr)
 
         for kwargs, expected in (
                 ({"entry": False}, "no Models entry"),

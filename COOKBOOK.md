@@ -680,7 +680,7 @@ Three functional requirements in two modules size to several stories, so `plan` 
 The PRD's open expiry question was asked before slicing, since two stories build on it: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and the `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-an-invitation.md`:
 
 ```markdown
-# FIS: Send an invitation
+# Send an invitation
 
 **Plan**: docs/specs/workspace-invitations/plan.json
 **Story-ID**: S01

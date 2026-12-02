@@ -85,7 +85,7 @@ A `Notes:` entry with `blocks: no` becomes an `ASSUMPTION:` line where it bites,
 
 ### 8. Preflight _(skip under `--batch`)_
 
-Run `preflight.md` over the FIS even when nothing is open. Each answer, Step 4's included, lands in the FIS prose that owns it, a cross-story one in the plan's `sharedDecisions`, and a requirement-level one also reaches `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, because the outcome review reads the PRD, never the FIS.
+Run `preflight.md` over the FIS even when nothing is open. Each answer but a person's sign-off, Step 4's included, lands in the FIS prose that owns it, a cross-story one in the plan's `sharedDecisions`, and a requirement-level one also reaches `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, because the outcome review reads the PRD, never the FIS.
 
 ### 9. Record the story _(skip under `--batch`)_
 
