@@ -64,7 +64,9 @@ Offer the `andthen:describe` skill; on decline, fall through to Branch C.
 **Classify the request silently, and commit.** Match the framing against the skills' frontmatter `description` fields. They leave three things unsettled:
 
 - **Scope and completeness.** Requirements still open (vague outcome, unnamed users, unsettled scope) → the `andthen:clarify` skill. Settled requirements – inline, a `prd.md`, a requirements file, or a tracker item → the `andthen:plan` skill whatever the size.
-- **The domain.** A request that turns on the business's parts or their boundaries, where no `Domain Map` describes the domain's parts and boundaries → the `andthen:domain` skill first. An Index entry still named `Context Map` is read as the `Domain Map`. A library or a CRUD tool, as the `Product` document or the code shows, skips it. On decline, route the request by the other bullets.
+- **The domain.** A request that turns on the business's parts or their boundaries, where no `Domain Map` describes the domain's parts and boundaries → the `andthen:domain` skill first. An Index entry still named `Context Map` is read as the `Domain Map`. On decline, route the request by the other bullets.
+  - A library or a CRUD tool, as the `Product` document or the code shows, skips it.
+  - A request describing the product as a whole goes to the `andthen:clarify` skill.
 - **Genuine ambiguities** – one phrasing, two skills:
   - "X vs Y", "which pattern", "which is better/faster", "decide between", "write an ADR" – settleable by analysis → the `andthen:decide` skill; only measurement settles it → the `andthen:spike` skill.
 

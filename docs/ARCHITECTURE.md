@@ -16,7 +16,7 @@ For everyday rules and routing, see `CLAUDE.md` instead.
 
 | Document | Scaffold | Write | Read |
 |---|---|---|---|
-| Ubiquitous Language | `init` – on its summary offer, or `init seed` dispatched by `domain --mode glossary` on the first write | `domain --mode glossary`; `clarify` adds rows as terms settle, once it exists | `clarify`, `plan`, `review`'s code lens, `handoff`, `domain`, `visualize` |
+| Ubiquitous Language | `init` – when chosen in its documents question, or `init seed` dispatched by `domain --mode glossary` on the first write | `domain --mode glossary`; `clarify` adds rows as terms settle, once it exists | `clarify`, `plan`, `review`'s code lens, `handoff`, `domain`, `visualize` |
 | Domain Map | `init seed`, dispatched by `domain` on the first write | `domain --mode subdomains` and `contexts` | `clarify`, `decide`, `plan`, `describe`, `architecture`, `domain`, `now-what`, `visualize` |
 | Models (committed, `docs/models/`) | none – the first writer adds the entry | `describe --model` (architecture model), `domain --mode event-storming` (board) | `plan`, `domain`, `visualize` |
 

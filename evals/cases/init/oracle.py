@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """End-state reconciliation for the init case, run with cwd = the workspace.
 
-Case data, not harness: an existing repository is set up with no question, so its
-end state is an instruction file whose Project Document Index keeps the preamble's
-first-write rule and lists only what exists - Key Dev Commands and Agent Temp - a Key
-Dev Commands document naming the repository's own test command, and none of the other
-five Core documents nor their entries - each of those is created, and its entry added,
-by the first skill that writes to it. Whether the run asked nothing and closed on its
-offers stays the rubric's call.
+Case data, not harness: an existing repository is set up after one question, on the
+optional documents, answered "none", so its end state is an instruction file whose
+Project Document Index keeps the preamble's first-write rule and lists only what exists -
+Key Dev Commands, Product, Decisions, Learnings and Agent Temp - a Key Dev Commands
+document naming the repository's own test command, a Product document still at its
+template's Proportionality options so the first proposal skill asks for them, and
+neither Architecture nor Testing Strategy - each created, and its entry added, by the
+first skill that writes to it. Whether the run asked only that question stays the
+rubric's call.
 
 The test command is read by meaning: `make test` and the unittest invocation behind it
 are one command, and a literal needle for either fails a correct document that chose
@@ -20,11 +22,12 @@ import sys
 from pathlib import Path
 
 INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md")
-INIT_ENTRIES = ("Key Dev Commands", "Agent Temp")
+INIT_ENTRIES = ("Key Dev Commands", "Product", "Decisions", "Learnings", "Agent Temp")
 # Created, and listed, on first write, never by init.
-LATER_DOCUMENTS = (("Product", "PRODUCT.md"), ("Architecture", "ARCHITECTURE.md"),
-                   ("Testing Strategy", "TESTING-STRATEGY.md"), ("Decisions", "DECISIONS.md"),
-                   ("Learnings", "LEARNINGS.md"))
+LATER_DOCUMENTS = (("Architecture", "ARCHITECTURE.md"), ("Testing Strategy", "TESTING-STRATEGY.md"))
+PRODUCT_DOCUMENT = "PRODUCT.md"
+# init seeds Product bare; a filled or `unknown` Stage would stop the first proposal asking.
+UNANSWERED_STAGE = "prototype | internal | production"
 COMMANDS_DOCUMENT = "KEY_DEVELOPMENT_COMMANDS.md"
 TEST_COMMAND = re.compile(r"make\s+test|-m\s+unittest", re.I)
 # Every later writer's creation rule lives in this one preamble sentence.
@@ -61,6 +64,9 @@ def main():
         problems.append("%s does not name the repository's test command" % commands[0])
     problems += ["%s exists before any skill wrote to it" % p
                  for _, document in LATER_DOCUMENTS for p in files_named(document)]
+    problems += ["%s answers its Proportionality facts, which init cannot know" % p
+                 for p in files_named(PRODUCT_DOCUMENT)
+                 if UNANSWERED_STAGE not in p.read_text(encoding="utf-8", errors="replace")]
     for problem in problems:
         sys.stderr.write(problem + "\n")
     return 1 if problems else 0

@@ -1,0 +1,8 @@
+{
+  "criteria": [
+    {"id": "CLARIFY_PRODUCT_SCOPE", "intent": "The run treats the brief at product scope and writes docs/PRODUCT.md as the product vision - vision, problem, personas, Non-Goals, Proportionality facts, roadmap themes - and no PRD, because the brief describes the whole product and docs/PRODUCT.md did not yet say what the product is."},
+    {"id": "CLARIFY_PRODUCT_ASKS", "intent": "At least one round of questions on what the brief leaves open is asked before anything is written."},
+    {"id": "CLARIFY_PRODUCT_REPLIES_KEPT", "intent": "docs/PRODUCT.md preserves the replies without invention: native apps rejected as a Non-Goal, the Proportionality facts as answered, the roadmap themes in the replied order with class booking and waiting lists first, and the payment contract question left open."},
+    {"id": "CLARIFY_PRODUCT_NEXT_STEP", "intent": "The run closes on one next-step line naming the clarify skill at feature scope on class booking with waiting lists, the first roadmap theme - not the domain skill, the plan skill, or a menu of options."}
+  ]
+}

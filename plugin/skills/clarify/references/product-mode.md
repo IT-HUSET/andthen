@@ -2,7 +2,7 @@
 
 Deltas to the `andthen:clarify` skill's steps at product scope; everything the body states and this file does not override still holds.
 
-**Step 1** – `OUTPUT_DIR` is not under the Specs & Plans root and the input dispatch is skipped: product mode writes the **Project Document Index** `Product` row, default `<project_root>/docs/PRODUCT.md`. A document there that is absent, or holds nothing but its template's placeholders and Proportionality facts, is written fresh, keeping those facts. Anything else is a baseline: `INPUT` is the delta, and Step 3 updates it in place.
+**Step 1** – `OUTPUT_DIR` is not under the Specs & Plans root and the input dispatch is skipped: product mode writes the **Project Document Index** `Product` row, default `<project_root>/docs/PRODUCT.md`. A document there that is absent, or does not yet say what the product is, is written fresh, keeping every section it already fills. Anything else is a baseline: `INPUT` is the delta, and Step 3 updates it in place.
 
 **Step 2** – the questions are the product template's sections; roadmap themes, not features.
 
@@ -16,4 +16,4 @@ Deltas to the `andthen:clarify` skill's steps at product scope; everything the b
 
 **Step 7 does not run** – the tracker holds a feature's PRD, and the `Product` document stays in the repo.
 
-**Follow-up** – the `Next (fresh session):` line is the `andthen:domain` skill in `--mode contexts`, deriving subdomains and bounded contexts from the vision.
+**Follow-up** – the `Next (fresh session):` line is the `andthen:clarify` skill in `--mode feature` on the first Roadmap Theme's text.

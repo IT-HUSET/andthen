@@ -14,6 +14,7 @@ Design tokens, wireframes, Mockups, and style decisions are the canonical refere
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
 `Design System`, `Wireframes`, and `Mockups` are Project Document Index entries.
+A first write to one of them at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 
 ## Rules
 

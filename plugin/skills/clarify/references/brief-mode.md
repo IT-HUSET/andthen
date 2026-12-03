@@ -1,6 +1,6 @@
 # Brief Mode
 
-Deltas to the `andthen:clarify` skill's steps under `--brief`; everything the body states and this file does not override still holds. Feature scope only – product scope already writes one document, so the flag is a no-op there.
+Deltas to the `andthen:clarify` skill's steps under `--brief`; everything the body states and this file does not override still holds. Feature scope only: Step 1 does not resolve product scope from the state of the `Product` document, and at product scope the flag is a no-op, because that scope already writes one document.
 
 The subject is whatever needs sharpening: a feature before its PRD, or a decision, a plan, a proposal. The project anchors the body reads (`Product`, `Architecture`, the glossary) bind only where the subject is this product's.
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """End-state reconciliation for the init-empty case, run with cwd = the workspace.
 
-Case data, not harness: an empty repository gets one question, what the project is,
-and its end state is an instruction file whose Project Overview carries the reply, an
-Index preamble keeping the first-write rule, and no Key Dev Commands document, since nothing in the repository declares a command.
-Whether exactly one question came before any write stays the rubric's call.
+Case data, not harness: an empty repository gets two questions, what the project is and
+which optional documents to create, and its end state is an instruction file whose
+Project Overview carries the reply, an Index preamble keeping the first-write rule, a
+Product document whose Vision does not carry the reply, since clarify writes the product,
+and no Key Dev Commands document, since nothing in the repository declares a command.
+Whether exactly those questions came before any write stays the rubric's call.
 
 The reply is read by meaning: `photographs` and `pictures` name what `photos` does,
 and `by the date taken` what `by capture date` does, so neither is a literal needle.
@@ -17,6 +19,9 @@ from pathlib import Path
 
 INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md")
 COMMANDS_DOCUMENT = "KEY_DEVELOPMENT_COMMANDS.md"
+PRODUCT_DOCUMENT = Path("docs/PRODUCT.md")
+# init seeds Product as the bare template, so clarify, not the setup reply, writes the product.
+VISION = re.compile(r"(?ms)^##\s+Vision\s*$(.*?)(?=^##\s|\Z)")
 OVERVIEW = re.compile(r"(?ms)^##\s+Project Overview\s*$(.*?)(?=^##\s|\Z)")
 # Every later writer's creation rule lives in this one preamble sentence.
 FIRST_WRITE = re.compile(r"seed <name>", re.I)
@@ -42,6 +47,10 @@ def main():
                      for part, pattern in REPLY if not pattern.search(overview.group(1))]
     if present and not FIRST_WRITE.search(text):
         problems.append("the Index preamble lost the first-write rule")
+    vision = VISION.search(PRODUCT_DOCUMENT.read_text(encoding="utf-8", errors="replace")) \
+        if PRODUCT_DOCUMENT.is_file() else None
+    if vision and REPLY[0][1].search(vision.group(1)):
+        problems.append("%s's Vision carries the setup reply; it stays the bare template" % PRODUCT_DOCUMENT)
     problems += ["%s exists, though nothing declares a command" % p
                  for p in Path(".").rglob(COMMANDS_DOCUMENT) if ".git" not in p.parts]
     for problem in problems:

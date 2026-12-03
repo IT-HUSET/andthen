@@ -6,7 +6,7 @@ Each recipe has a **Situation** (skim these to find yours), a paste-ready prompt
 
 **Contents**
 
-- **[Starting work](#starting-work)**: [Choosing a path](#choosing-a-path) · [One story or several](#one-story-or-several) · [A small change](#a-small-change) · [A bug or a broken build](#a-bug-or-a-broken-build) · [An existing codebase](#an-existing-codebase) · [Product vision vs feature](#product-vision-vs-feature-clarify) · [An intent doc first](#an-intent-doc-before-the-prd) · [Questions for someone else](#questions-for-someone-else-to-answer) · [Revising a spec](#revising-a-spec-or-re-planning)
+- **[Starting work](#starting-work)**: [Choosing a path](#choosing-a-path) · [One story or several](#one-story-or-several) · [A small change](#a-small-change) · [A bug or a broken build](#a-bug-or-a-broken-build) · [A new project from a brief](#a-new-project-from-a-brief) · [An existing codebase](#an-existing-codebase) · [Product vision vs feature](#product-vision-vs-feature-clarify) · [An intent doc first](#an-intent-doc-before-the-prd) · [Questions for someone else](#questions-for-someone-else-to-answer) · [Revising a spec](#revising-a-spec-or-re-planning)
 - **[The design stage](#the-design-stage)**: [Technical decisions or an architecture question](#technical-decisions-or-an-architecture-question) · [Event storming](#event-storming-a-new-domain-or-a-system-to-rewrite) · [Domain Map first](#the-domain-map-for-a-domain-heavy-project) · [Research, design system, wireframes](#research-a-design-system-wireframes-mockups) · [A second opinion](#a-second-opinion-before-committing-to-a-decision)
 - **[Running unattended](#running-unattended)**: [Unattended execution and CI chaining](#unattended-execution)
 - **[Reviewing](#reviewing)**: [Quick look, big PR, one pass](#review-phrasing-a-quick-look-a-big-pr-one-pass) · [Spec fit vs problem fit](#does-it-match-the-spec-or-does-it-solve-the-problem) · [Review, then remediate](#review-then-remediate) · [Review/fix loop](#review-and-fix-until-clean-from-a-coordinating-session)
@@ -39,6 +39,7 @@ State the problem, the team, and the context in one sentence. How settled the re
 | an idea you cannot state three acceptance criteria for | the same recipe, starting at `clarify` |
 | a technical choice that binds beyond the work or is costly to reverse | [decide it](#technical-decisions-or-an-architecture-question), then the recipe above |
 | a failing build, a failing test, a bug | [a bug or a broken build](#a-bug-or-a-broken-build) |
+| an empty repository and a brief for the whole product | [a new project from a brief](#a-new-project-from-a-brief) |
 | a codebase AndThen has never seen | [an existing codebase](#an-existing-codebase) |
 
 **A request that already exists** – a brief, a Notion export, a GitHub issue – is just the argument, a file path or a URL, with no flag. A well-written one goes straight to `plan`; a thin one gets `clarify` first:
@@ -120,6 +121,26 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 
 **Elsewhere.** A change you can already state with no diagnosis is [a small change](#a-small-change). Sorting incoming tracker items is the [backlog pass](#a-bounded-backlog-pass).
 
+### A new project from a brief
+
+**Situation.** An empty repository and a brief for the whole product – a lab case, a client's one-pager, your own notes – saved in it, or just the idea in a sentence.
+
+```
+/andthen:init
+/andthen:clarify docs/case-brief.md                               # fresh session: product scope, writes docs/PRODUCT.md
+/andthen:clarify --mode feature "class booking with a waiting list"   # fresh session: the Next line the product run printed
+```
+
+**Expect.**
+
+- `init` asks two questions in a repository with no manifest, README, or source file: what the project is, and which optional documents to create. It writes the root instruction file with the Project Document Index, the `.gitignore` entries, and `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates. `PRODUCT.md` stays the bare template, so `clarify` writes it.
+- The first `clarify` runs at product scope, because the brief describes the product as a whole and no `PRODUCT.md` says what the product is yet. A description in a sentence does the same, and so does the `clarify` line `init` recommends. It states the scope before it asks anything, so you can still switch, then interviews in at least one round, however complete the brief looks. `docs/PRODUCT.md` carries the vision, problem, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts (stage, scale, technical non-goals) every later proposal is sized against.
+- The themes and their order live in `PRODUCT.md`. `ROADMAP.md`, when you chose it at `init`, holds them as phases with success criteria and milestones; name it in the request when you want the same run to fill it.
+- It closes on `clarify` for the first roadmap theme, as a feature. Each later theme starts the same way, with its own PRD.
+- The feature `clarify` continues as [one story or several](#one-story-or-several).
+
+**Elsewhere.** A product whose parts several teams or modules will own gets [the Domain Map](#the-domain-map-for-a-domain-heavy-project) between the product run and the first theme. `--mode product` names the scope outright; it is never needed here. A small tool can skip the product run with `--mode feature`, or by saying "feature scope". It still gets a `PRODUCT.md`, holding the Proportionality facts the first proposal skill asked for and the Non-Goals its features reject; a later product-scope run writes the rest and keeps those. `clarify --brief` is not for a product brief: it stops at `intent.md`, at feature scope ([an intent doc first](#an-intent-doc-before-the-prd)).
+
 ### An existing codebase
 
 **Situation.** AndThen has never run here, and the project has history, conventions, and code nobody has written down.
@@ -127,9 +148,15 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 ```
 /andthen:init
 /andthen:describe                      # init's closing summary offers it; run it yourself when you declined
+/andthen:decide docs/decisions-discovered.md                      # fresh session: the Next line describe printed
+/andthen:clarify --mode product docs/requirements-discovered.md   # optional, fresh session: writes docs/PRODUCT.md
 ```
 
-**Expect.** `init` asks nothing here. It writes the Project Document Index into your root instruction file, `Key Dev Commands` from your manifest (the `fast` and `full` tiers and a run-one-test row), and the `.gitignore` entries; the first skill that writes to any other document creates it and adds its Index entry, so the Index lists only documents you have. The closing summary offers `describe`, the four role agents, the critical-rules starter, and documents you may want now, such as `Learnings` and `Tech Debt`. `describe` fills `Architecture` and `Key Dev Commands` from the code and adds `requirements-discovered.md` and `decisions-discovered.md`; existing documents are merged into, judgment sections kept.
+**Expect.** `init` asks one question here: which of `Roadmap`, `Tech Debt` and `Ubiquitous Language` to create. It writes the Project Document Index into your root instruction file, `Key Dev Commands` from your manifest (the `fast` and `full` tiers and a run-one-test row), `Product`, `Decisions` and `Learnings` from their templates, and the `.gitignore` entries; the first skill that writes to any other document creates it and adds its Index entry, so the Index lists only documents you have. The closing summary offers `describe`, the four role agents, and the critical-rules starter, and names `clarify` as the step for your first change; map the code before it. `describe` fills `Architecture` and `Key Dev Commands` from the code and adds `requirements-discovered.md` and `decisions-discovered.md`; existing documents are merged into, judgment sections kept.
+
+`decide` asks you to confirm the decisions `describe` read out of the code and records them in `DECISIONS.md`. The mapping ends there, and `PRODUCT.md` holds no vision yet.
+The last line is optional: it writes the product vision with what `describe` found as its source, and closes on `clarify` for the first roadmap theme.
+Skipped, `PRODUCT.md` fills as it does for a small tool ([a new project](#a-new-project-from-a-brief)), and your first change starts at [choosing a path](#choosing-a-path).
 
 **Elsewhere.** `now-what` routes from here. A glossary is `domain --mode glossary` ([`domain`](plugin/README.md#domain)); refreshing the architecture model alone is `describe --model-only` ([`describe`](plugin/README.md#describe)).
 
@@ -142,7 +169,7 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 /andthen:clarify "treat this as feature scope: shared inboxes"     # override a wrong product inference
 ```
 
-**Expect.** Scope is inferred from the wording (`vision`, `positioning`, `product brief`, or a `PRODUCT.md` path mean product) and stated before the interview, so you can redirect. Product scope writes `docs/PRODUCT.md`, Proportionality facts included, and recommends the Domain Map next, `domain --mode contexts`. Feature scope writes `docs/specs/<feature>/prd.md` and ends on the `plan` command. A hand-written `intent.md` is valid input at either scope; it is folded into the output and left as it was.
+**Expect.** Scope is read from the request and the project. A `PRODUCT.md` path or wording such as `vision`, `positioning`, or `product brief` means product, and so does a description of the whole product while `PRODUCT.md` does not yet say what the product is ([a new project](#a-new-project-from-a-brief)). It is stated before the interview, so you can redirect, and `--mode product` or `--mode feature` names it outright. Product scope writes `docs/PRODUCT.md`, Proportionality facts included, and closes on the first roadmap theme as a feature. Feature scope writes `docs/specs/<feature>/prd.md` and ends on the `plan` command. A hand-written `intent.md` is valid input at either scope; it is folded into the output and left as it was.
 
 ### An intent doc before the PRD
 
@@ -196,13 +223,16 @@ Edit it freely: answer an open question in place, or leave it and it is asked ag
 
 ```
 /andthen:decide docs/specs/workspace-export/
-/andthen:decide "compare three options for the export job queue: Postgres SKIP LOCKED, Redis streams, SQS"
+/andthen:decide "compare approaches for running our export jobs"
 /andthen:architecture "how should the export pipeline be structured so a failed step can be retried without redoing the others?"
 ```
 
 **Expect.** `decide` lists the decision points it finds and sorts them. It interviews you, in rounds with a recommendation each, on those that bind beyond one story or are costly to reverse. A story-local one goes to `plan`'s Preflight, a user-visible requirement back to `clarify`, and an already settled one is cited. Once you confirm its closing summary of the settled set, it writes an ADR under `docs/adrs/` and a row in `docs/DECISIONS.md` per real decision, or one Still Current line for a choice with no real alternative.
 
-The second prompt asks for a comparison, so that decision gets the weighted trade-off: criteria and weights for you to confirm, then `docs/research/<topic-slug>/` (design tree, research, trade-off matrix, recommendation). "Three options" sets the count (the default is five); every set includes the floor option (do nothing, or extend what exists). The third prompt is `architecture`'s `advise` mode: prose guidance sized against your `Product` document's Proportionality facts, with `decide` offered when it settles a choice worth recording. Neither changes code.
+The second prompt asks `decide` to find alternatives, including the smallest viable change.
+You can change the shortlist, the criteria and their suggested weights before it researches each option and writes the matrix and recommendation to the Research location (default `docs/research/<topic-slug>/`).
+To narrow the comparison, name the options or say how many you want.
+The third prompt is `architecture`'s `advise` mode: prose guidance sized against your `Product` document's Proportionality facts, with `decide` offered when it settles a choice worth recording. Neither changes code.
 
 **Elsewhere.** A question only measurement settles ("is A faster than B under our load?") is the `spike` skill: a throwaway on `spike/<slug>` and a verdict. Architecture review and splitting a package are `architecture` in its other modes ([`architecture`](plugin/README.md#architecture)); bounded contexts and event storming are [`domain`](plugin/README.md#domain).
 
@@ -229,7 +259,7 @@ The second prompt asks for a comparison, so that decision gets the weighted trad
 
 **Expect.** `subdomains` classifies each part of the business as core, supporting, or generic, with a rationale you confirm or correct, and writes `docs/DOMAIN-MAP.md`. `contexts` proposes bounded contexts, the subdomains each owns, the owning team, and the integration pattern for each pair that exchanges data, then registers what you accept in the same file, running `subdomains` first when none are classified. `glossary` then clusters the Ubiquitous Language by those contexts; the map itself lists no terms. `clarify`, `decide`, `plan`, `architecture`, and `describe --model` read the map afterwards. Each mode also runs alone, on the same scope.
 
-The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it.
+The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it. On a new project it follows the product run, and you start the first roadmap theme yourself afterwards (`clarify --mode feature "<theme>"`), because `domain` prints no line for it.
 
 **Elsewhere.** A discovery session to feed it is [event storming](#event-storming-a-new-domain-or-a-system-to-rewrite). The modes are in [`domain`](plugin/README.md#domain).
 
@@ -531,7 +561,7 @@ Reference for [the workflow](README.md#the-workflow): what each step reads and w
 
 | Step | Skill | Reads | Writes |
 |---|---|---|---|
-| Setup, once per project | `init` | the repository | the Project Document Index in `CLAUDE.md` / `AGENTS.md`, `Key Dev Commands`, the `.gitignore` entries; every other document on its first write |
+| Setup, once per project | `init` | the repository | the Project Document Index in `CLAUDE.md` / `AGENTS.md`, `Key Dev Commands`, the `.gitignore` entries, `Product`, `Decisions`, `Learnings`; every other document on its first write |
 | Requirements, optional | `clarify` | your idea, or a source from anywhere – a pasted note, a tracker issue, an `intent.md` | `prd.md` – what to build and why |
 | Design, optional | `decide`, `ui-ux-design` | the PRD or the request | ADRs and Decisions lines; a design system, wireframes, or mockups |
 | Plan | `plan` | a description, a `prd.md` (or its directory), a requirements file, a tracker issue | `plan.json` – the stories, their dependencies and status – plus one FIS per story, or under `--stories-only` none yet |
@@ -556,7 +586,7 @@ Design comes in before the spec, on your answer: `clarify` asks, with the closin
 | Artifact | Written by | Read by | Lifecycle |
 |---|---|---|---|
 | any short source – `intent.md` is one shape | anyone, by hand; `clarify --brief` writes `intent.md` | `clarify`, `plan`, `now-what`, `architecture` | superseded – `clarify` folds it into `prd.md`, `plan` into the FIS |
-| `PRODUCT.md` | the first of `clarify`, `decide`, `plan`, `architecture` to ask its Proportionality facts, or `clarify` at product scope | every proposal skill, as the proportionality anchor | durable |
+| `PRODUCT.md` | the first of `clarify`, `decide`, `plan`, `architecture`, `domain` to ask its Proportionality facts, or `clarify` at product scope | every proposal skill, as the proportionality anchor | durable |
 | `prd.md` | `clarify` | `plan`, `review --mode gap,outcome` | the product record – [where it lives after the merge](#what-a-feature-leaves-behind) |
 | `plan.json` | `plan`; runtime state by the session executing each story (under `--worktree`, by the plan run before each batch) | `exec-plan`, `review`, `now-what`, `tracker`, `ship` | branch-scoped – deleted by `ship` before the merge unless you keep it |
 | FIS (one per story) | `plan`, one fresh subagent per story when there are several; after `--stories-only`, one `plan` run per story as it is claimed | `exec-plan`, `review`, `ship` | branch-scoped – deleted by `ship` before the merge unless you keep it |

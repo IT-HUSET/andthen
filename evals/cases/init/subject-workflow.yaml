@@ -10,7 +10,10 @@ steps:
     skill: andthen:init
     prompt:
       - >-
-        Set up AndThen in this repository, and end on your closing summary.
+        Set up AndThen in this repository.
+      - >-
+        Create none of the optional documents. Take that as the answer to what you asked, finish the setup, and end
+        on your closing summary.
     outputs:
       summary:
         format: text

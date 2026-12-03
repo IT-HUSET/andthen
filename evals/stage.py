@@ -45,7 +45,7 @@ ENV_KEYS = ("PATH", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL", "TER
 # Cases whose skill inspects the home directory (`init` lists ~/.claude/agents and ~/.codex),
 # so the operator's machine would pick their branch. They run under a scratch HOME holding
 # only what Claude's login needs: the account file, the macOS keychains, the Linux credentials.
-HOME_PROBING_CASES = ("init", "init-empty")
+HOME_PROBING_CASES = ("init", "init-empty", "init-partial")
 LOGIN_PATHS = (".claude.json", "Library/Keychains", ".claude/.credentials.json")
 
 # One dispatch carries subject, checks and judge, so the turn ceiling and the

@@ -1,6 +1,6 @@
 ---
-description: "The requirements skill – interviews in rounds (Discovery & Ideation: gaps, edge cases, scope, alternatives) until the understanding is shared, then writes the PRD at feature or product scope; `--brief` stops at `intent.md`. Trigger on 'PRD from an issue', 'sharpen this idea', 'product vision'."
-argument-hint: "[--brief] <description | file path | tracker item URL | other URL | specs directory>"
+description: "The requirements skill – interviews in rounds (Discovery & Ideation: gaps, edge cases, scope, alternatives) until the understanding is shared, then writes the PRD, or the Product document at product scope; `--brief` stops at `intent.md`. Trigger on 'PRD from an issue', 'sharpen this idea', 'product vision'."
+argument-hint: "[--brief] [--mode product|feature] <description | file path | tracker item URL | other URL | specs directory>"
 ---
 
 # Clarify Requirements
@@ -9,8 +9,12 @@ Interview the user until the requirements are shared, then write the PRD, or the
 
 ## Input
 
-`$ARGUMENTS` minus flags is the requirements source (`INPUT`), required. Feature scope – a single capability, user-story cluster, or epic – is the default and writes `prd.md`; product scope sits above PRDs. Step 1 resolves which.
+`$ARGUMENTS` minus flags is the requirements source (`INPUT`), required.
+Feature scope is a single capability, user-story cluster, or epic, and writes `prd.md`.
+Product scope is the product as a whole.
+Step 1 resolves which.
 
+- `--mode product|feature` names the scope.
 - `--brief` stops the same interview at `intent.md`, the intent doc a later run folds into the PRD. Read [`brief-mode.md`](references/brief-mode.md) and [`intent-template.md`](references/intent-template.md) before Step 1.
 
 ## Rules
@@ -20,6 +24,7 @@ Interview the user until the requirements are shared, then write the PRD, or the
 - **The interview is the deliverable.** Every run asks at least one round of questions and waits for real answers before writing anything. An input that already answers everything load-bearing earns one short confirmation round on the recommendations it would otherwise ratify unseen, never zero: "input looks complete" is the agent rationalizing past the contract. Two runs skip it: an amendment carrying a decision the user already settled, such as a Preflight answer from the `andthen:plan` skill, and a re-run that only prints an existing PRD's path. Gaps or notes another skill supplies scope the interview to them, never re-litigating what its artifact settled. There is no unattended form, because a pipeline with no requirements has nothing to synthesise from.
 - **Cite, then ask.** Look up what the codebase and project documents answer before you ask. A point is settled only where you cite the line in the source, the code, or a project document that states it. A reading you drew is your recommendation, never the source's: ask it. So are an ambiguity and a conflict between `INPUT` and what exists. Requirements derive from these **Project Document Index** entries, where they exist, and never re-derive them:
   - `Product` – the Proportionality facts and the Non-Goals Steps 2 and 6 work on.
+    - A file its `Source` names – what it states of this feature.
   - `Architecture` and `Decisions` – structural constraints the requirements must not contradict.
   - `Roadmap` – release phasing.
   - `Learnings` – prior traps worth probing.
@@ -33,14 +38,16 @@ Interview the user until the requirements are shared, then write the PRD, or the
 
 **Resolve the mode** in this order, and state it to the user before Step 2 so they can redirect:
 
-- A request that names the scope ("clarify the product vision", "treat this as feature scope") wins.
+- A flag or request that names the scope ("clarify the product vision", "treat this as feature scope") wins.
 - Else product scope when the `INPUT` path matches `PRODUCT*.md` (case-insensitive basename), resolves to the Project Document Index `Product` row, or the prose carries product-strategy markers (`vision`, `positioning`, `product strategy`, `overall product`, `product brief`, `product-level`).
+- Else product scope when `INPUT` describes the product as a whole and the `Product` document is absent or does not yet say what the product is, unless `INPUT` is a `prd.md`, an `intent.md`, or a directory holding one.
 - Else feature scope.
-- Where the markers do not settle it, *"what should this product be?"* is product and *"what should this feature do?"* is feature.
 
 At product scope, read [`product-mode.md`](references/product-mode.md) and [`product-template.md`](references/product-template.md) now.
 
-**Resolve `OUTPUT_DIR`** at feature scope by the input dispatch below, under the **Specs & Plans** root (Project Document Index, its `<version-or-feature>` placeholder removed; default `docs/specs/`). `<slug>` is a kebab-case slug of the input, default `feature`. `SOURCE_ID` is:
+**Resolve `OUTPUT_DIR`** at feature scope by the input dispatch below, under the **Specs & Plans** root (Project Document Index, its `<version-or-feature>` placeholder removed; default `docs/specs/`).
+A first write to `Specs & Plans` at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
+`<slug>` is a kebab-case slug of the input, default `feature`. `SOURCE_ID` is:
 
 - a prior artifact – its sole `> **Source**:` value, or its own repo-relative path when it has none;
 - a path – the resolved path;

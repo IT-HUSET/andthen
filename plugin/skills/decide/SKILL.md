@@ -23,9 +23,11 @@ Interview the user over the technical decisions a solution needs until each is m
 - **Cite, then ask.** A decision the code, an `Accepted` ADR, a Still Current line, or a Preflight answer of the `andthen:plan` skill that the FIS states and `INPUT` quotes to record already settles is cited, never asked. A recommendation that reopens one names it and the new evidence. A `Proposed` ADR, a **Pending** entry, or a Still Current line of the `andthen:describe` skill's `decisions-discovered.md` is a recommendation, never a settled source: ask it.
 - **Recommend, don't decide.** One decision per question: the recommendation first with a one-line rationale, the real alternatives with their observable consequence, and room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them.
 - A suggested or preselected answer is not confirmation, and neither is detailed `INPUT`: recording assumptions because the prompt seemed complete is the *implicit confirmation from detailed input* failure mode.
-- **Fit over fashion.** Recommend from fit for this project, never popularity or novelty. Every alternative set includes the floor option per [`design-tree.md`](../../references/design-tree.md).
+- **Fit over fashion.** Recommend from fit for this project, never popularity or novelty.
+  Use the floor option in [`design-tree.md`](../../references/design-tree.md) as the baseline for every comparison.
 - **Anchor on the `Product` document's Proportionality facts.** Drop or flag an option they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
 - A project document the run creates – `Decisions` on the first registration, `Product` on the first Proportionality answer – is seeded through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and the content to seed.
+- A first write to `ADRs` or `Research` at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 - Every dispatch is a fresh subagent: the installed role agent it names (`oracle`, `implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
 - No code changes.
 
@@ -50,7 +52,10 @@ A `decisions-discovered.md` `INPUT`'s Still Current lines go in that round as on
 
 Ask in rounds over the frontier: every question whose prerequisites are settled goes in this round, and one whose answer depends on a question still open waits for the next, so no answer is guessed before it is heard. When the user wants the questions to hand to someone else, list them all in the reply and start each follow-up with the earlier answer it assumes. Probe a load-bearing answer before accepting it: what it costs, what breaks at 10x, what reversing it later takes.
 
-A decision is **contested** when no option stands out: the options sit close on the criteria that matter, the evidence is missing, or the user asks for the comparison. Close options on a two-way door are not contested. A contested decision runs through [`trade-off.md`](references/trade-off.md) before you recommend, with its gates asked in the round where the decision sits. Its Findings Filter reviewer, not you, reads [`review-calibration.md`](../../references/review-calibration.md). A question only running code settles goes to the `andthen:spike` skill, whose Spike Verdict folds back in as evidence.
+A decision is **contested** when the user asks for a comparison, evidence needed to recommend is missing, or the options on a one-way door are closely matched.
+For a contested decision, run [`trade-off.md`](references/trade-off.md) before recommending, with its gates in that decision’s interview round.
+Its Findings Filter reviewer reads [`review-calibration.md`](../../references/review-calibration.md).
+A question only running code settles goes to the `andthen:spike` skill, whose Spike Verdict folds back in as evidence.
 
 Before the playback, take one second opinion on the one-way doors the run decided, once per run:
 

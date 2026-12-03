@@ -75,6 +75,7 @@ Then set up your project once and build a first feature. Run each command in a f
 ```
 
 Not sure where to start, or where you are? `/andthen:now-what` reads your project state and sends you to the right skill.
+A whole new product starts with [its vision](COOKBOOK.md#a-new-project-from-a-brief), and an existing codebase with [a map of it](COOKBOOK.md#an-existing-codebase).
 
 > [!NOTE]
 > AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading-from-0x), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
@@ -171,9 +172,9 @@ The nine skills most work starts from:
 |---|---|
 | `init` | Sets up a project: the document index in `CLAUDE.md` / `AGENTS.md`, the project's test commands, and offers for the optional extras |
 | `now-what` | Reads your project state and routes you to the right skill |
-| `clarify` | Interviews you about an idea and writes the PRD; `--brief` stops at a shorter `intent.md` you can share first |
+| `clarify` | Interviews you about an idea and writes the PRD, or `PRODUCT.md` for a whole product; `--brief` stops at a shorter `intent.md` you can share first |
 | `domain` | Models the domain with you as the expert: subdomains and bounded contexts in a Domain Map, the glossary of shared terms, and event storming |
-| `decide` | Settles technical choices with you and records them as ADRs |
+| `decide` | Settles technical choices and records ADRs. Ask it to compare approaches for a weighted trade-off. |
 | `plan` | Decides whether the work is one story or several, and writes one FIS per story plus the `plan.json` that tracks them |
 | `exec-plan` | Builds one FIS, or every story in a plan, each proven by its checks and reviewed by a fresh subagent |
 | `review` | Reviews code, spec conformance, security, or the outcome against the PRD; also reviews PRs |
@@ -184,10 +185,11 @@ The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture
 
 ## Project setup
 
-`/andthen:init` works on new projects, half-set-up ones, and existing codebases. In an existing repository it asks nothing; in an empty one it asks what the project is. It writes:
+`/andthen:init` works on new projects, half-set-up ones, and existing codebases. It asks which optional documents you want (`Roadmap`, `Tech Debt`, `Ubiquitous Language`), and in an empty repository also what the project is. It writes:
 
 - the **Project Document Index** in `CLAUDE.md` / `AGENTS.md`, which tells every skill where your specs and docs live (with both hosts, `AGENTS.md` holds it and `CLAUDE.md` imports it);
 - when the project has a manifest (`package.json`, `pyproject.toml`, and the like), a **Key Dev Commands** document with its fast and full test commands;
+- `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates, which `clarify`, `decide` and later work fill;
 - two `.gitignore` entries.
 
 Every other document is created by the first skill that needs it. The closing summary offers the optional extras one line each: role agents that pin a model per kind of work, critical rules for your instruction file, a map of an existing codebase (`describe`), and a testing strategy. The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.

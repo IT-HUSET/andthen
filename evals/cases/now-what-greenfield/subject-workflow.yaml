@@ -1,0 +1,16 @@
+name: andthen-now-what-greenfield-subject
+description: Route a whole-product brief on a newly set-up repository.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: route
+    name: Route a whole-product brief
+    skill: andthen:now-what
+    prompt:
+      - >-
+        recommendation only: build the product in docs/case-brief.md
+    outputs:
+      route:
+        format: text

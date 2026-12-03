@@ -8,8 +8,14 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.4.2]
 
+### Changed
+- **`decide` surveys distinct approaches before a weighted comparison.** You can adjust the shortlist, criteria and suggested weights before it researches each contender. The range of viable approaches replaces the five-option default.
+- **`clarify` writes `PRODUCT.md` first on a new project.** A request or brief describing the whole product resolves to product scope while `PRODUCT.md` does not yet say what the product is, from `now-what` too; `--mode product` and `--mode feature` name the scope outright and are optional. That run closes on `clarify` for the first roadmap theme, no longer on the Domain Map, and each feature run reads the brief `PRODUCT.md` was written from.
+
 ### Fixed
 - **Installed roles can run a more capable model than the calling session, and independent reviews and second opinions start without the caller’s chat history.** Update the `Subagent Model Policy` section in an existing rules file to adopt the dispatch and escalation changes.
+- **`init` always creates `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md`, and asks one question: which of `Roadmap`, `Tech Debt` and `Ubiquitous Language` to create**, so runs on one repository write the same files and ask the same question. The other offers are closing-summary lines; take one up by replying. It sets up for the host running it, any you name, and any configured in `.claude/`, `.codex/` or `.github/`, so a new project on Claude Code alone gets one `CLAUDE.md`, not `AGENTS.md` plus a thin import. It leaves `describe`'s unvalidated `*discovered.md` drafts out of the Index.
+- **The first write to `docs/specs/`, `docs/adrs/`, `docs/research/` or a design folder adds its Project Document Index entry**, so a session that runs no skill still finds the FIS and ADRs. `init` adds the entry for such a folder that already holds files.
 
 ## [1.4.1] – 2026-12-02
 
