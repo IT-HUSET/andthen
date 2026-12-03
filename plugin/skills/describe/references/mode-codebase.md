@@ -24,7 +24,7 @@ Detect a monorepo or workspace. When one is found, list the workspace tool and s
 Spawn parallel subagents, each prompt carrying its task and a scope that is read-only on source: a subagent writes only the output files its brief names, such as its document or `architecture-model.json`.
 
 - **Small retrieval** – the command inventory (2c), when tightly scoped: a `worker`.
-- **High judgment** – everything else: architecture with its testing overview, boundary analysis, conventions synthesis, and requirements and decision discovery. Always a generic inherited subagent, since judgment keeps the session's model.
+- **High judgment** – everything else: architecture with its testing overview, boundary analysis, conventions synthesis, and requirements and decision discovery. Use a generic inherited subagent for each analysis.
 
 A subagent briefed to write a derived document carries the Regeneration contract in its brief: an analyst who never sees it overwrites the file it was meant to merge into.
 

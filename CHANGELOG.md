@@ -8,6 +8,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.4.2]
 
+### Fixed
+- **Installed roles can run a more capable model than the calling session, and independent reviews and second opinions start without the caller’s chat history.** Update the `Subagent Model Policy` section in an existing rules file to adopt the dispatch and escalation changes.
+
 ## [1.4.1] – 2026-12-02
 
 ### Changed

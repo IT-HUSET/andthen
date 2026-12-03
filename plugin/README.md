@@ -526,14 +526,22 @@ Behavior-preserving simplification: clarity, reuse, less over-engineering, and n
 
 ## Delegation
 
-AndThen skills hand work to subagents. Nothing is installed by default. The `init` skill can install four optional role agents (for Claude Code as `.md`, for Codex as `.toml`, for Copilot as `.agent.md`) that pin a model and effort level per task type. They take effect from the next session. Re-check the installed pins when a provider's model lineup changes.
+The `init` skill can install four optional role agents (for Claude Code as `.md`, for Codex as `.toml`, for Copilot as `.agent.md`).
+Each role pins its own model and effort, so you can ask an installed `oracle` for advice even when it runs a more capable model than your session.
+The roles take effect from the next session.
+Re-check the installed pins when a provider's model lineup changes.
 
-- **`oracle`**: judgment work you assign it (a design, an architecture call, a second opinion on a decision), and hard problems an agent hands over because they exceed its tier. It returns a diagnosis or recommendation. `triage` hands over once, when `oracle` is installed, before it stops after three failed fixes. Two skills also name it at a gate, once per run: `decide` takes a second opinion on the one-way doors before you confirm them, and `plan`, when it breaks the work into several stories, takes one on the reviewed specs and their open questions before it asks you. Both are read-only. Outside those, a second opinion is never requested unasked. The model-initiated form is Claude Code's built-in advisor (`/advisor`): experimental, Anthropic API only, with no Codex equivalent.
+- **`oracle`**: judgment work you assign it (a design, an architecture call, a second opinion on a decision), and hard problems an agent hands over because they exceed its tier. It returns a diagnosis or recommendation.
+  After three failed fixes, `triage` consults the installed `oracle` once.
+  If the oracle identifies a root cause none of those attempts tested, `triage` tries one more fix.
+  Two skills also name it at a gate, once per run: `decide` takes a second opinion on the one-way doors before you confirm them, and `plan`, when it breaks the work into several stories, takes one on the reviewed specs and their open questions before it asks you. Both are read-only. Outside those, a second opinion is never requested unasked. The model-initiated form is Claude Code's built-in advisor (`/advisor`): experimental, Anthropic API only, with no Codex equivalent.
 - **`implementer`**: one medium or large unit of pinned work, such as executing a story or authoring a plan story's FIS.
 - **`reviewer`**: any review.
 - **`worker`**: small, well-specified subtasks such as lookups and scans.
 
-Without the roles installed, every skill falls back to the same portable shape: a generic subagent on your session's model, whose prompt invokes the relevant skill or reference. Judgment work stays in your session. Execution nests: a plan run starts one subagent per story, and each of those starts its own reviewer.
+When a skill falls back to a generic subagent, it inherits your session's model and effort and its prompt invokes the relevant skill or loads the reference.
+When executing a plan, `exec-plan` gives each ready story to a subagent.
+Each story requests an independent reviewer and reports its own review if it cannot spawn one.
 
 Planning (`clarify`, `plan`, `decide`, `architecture`) runs in your session on the model you chose. For it, AndThen recommends the model and effort the `oracle` template pins for your host (`skills/init/templates/agents/`), because both are picked for the hardest judgment.
 

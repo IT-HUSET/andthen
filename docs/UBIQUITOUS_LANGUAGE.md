@@ -108,7 +108,7 @@
 |------|------------|-------|
 | Plugin host | An agent app the plugin installs on (`HOSTS` in `scripts/andthen.py`): Claude Code, ChatGPT/Codex, GitHub Copilot where hosts are listed or labelled; Codex and Copilot after that and for the CLIs. | Codex CLI, GitHub Copilot CLI; Copilot CLI unless the fact holds for that program alone |
 | Shared Plugin Asset | Canonical file under `plugin/references/` consumed by multiple skills and inlined during loose installs. | shared reference, shared doc |
-| Generic Subagent | The one delegation shape AndThen uses: a host-provided general subagent whose prompt invokes a skill or loads a reference. | custom agent, persona agent, docs agent, sub-agent |
+| Generic Subagent | A host-provided subagent that inherits the calling session’s model and effort when a task requests a generic subagent or permits one as a fallback. | custom agent, persona agent, docs agent, sub-agent |
 | Role Agent | One of four opt-in subagent definitions – `oracle`, `implementer`, `reviewer`, `worker` – shipped as templates by the `andthen:init` skill and installed at user or project level. | tier agent, model agent, oracle skill, reviewer agent |
 | Model Tier | A Role Agent's task shape in the Subagent Model Policy, whose template pins a model and effort per host by the Model & Effort Selection Guide's rule. | S-tier, A-tier, B-tier, top model, cheap model, strongest model |
 | Live Eval Run | One eval case dispatched to a real model through DartClaw – a cell per case and host under the `smoke` or `full` tier; the user is asked before it starts. | paid run, paid cell, paid eval, benchmark |
@@ -120,7 +120,7 @@
 | plan | Prose | The planning act, or the breakdown `andthen:plan` runs for several stories | Artifact | `plan.json`, the typed local runtime plan |
 | story | Product requirements | User story in a PRD or Intent Document | Plan bundle | A `stories[]` entry, specified by one FIS once it is written |
 | review | Skill | The unified workflow run by the `andthen:review` skill | Report content | Findings, verdict, and evidence produced by a lens or chain |
-| agent | User environment | An AI coding agent such as Claude Code, Codex, Aider, or Cursor | AndThen delegation | A generic subagent spawned by a skill |
+| agent | User environment | An AI coding agent such as Claude Code, Codex, Aider, or Cursor | AndThen delegation | A named role or generic subagent spawned by a skill |
 | Intent | FIS field | The one-sentence `Intent` under `## Feature Overview and Goal` – why this feature exists | Artifact | `intent.md`, the Intent Document that precedes the PRD |
 | Intent | Review loader | `Intent Context` – the governing-artifact bundle collected as falsifiers per `intent-and-rules-context.md` | Artifact | `intent.md` is at most one member of that bundle, never the bundle itself |
 | context | Prompt/runtime | Model context or fresh-session context | FIS | The Required Context section carrying upstream intent |

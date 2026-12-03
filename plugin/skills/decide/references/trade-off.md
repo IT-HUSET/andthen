@@ -18,7 +18,7 @@ Present the context, the weighting table (criterion, suggested weight, one-line 
 
 Only when the design space is still fuzzy or heavily contested.
 
-Pick 3+ contrasting constraint lenses, one of them the floor option. Spawn parallel generic inherited subagents, each running the `andthen:architecture` skill in `advise` mode fully committed to one lens and returning only an interface sketch, what the design hides and exposes, its trade-offs, and where it breaks down. Never a role agent: design is judgment, which keeps the session's model. Synthesize in prose: convergences, tensions, and which design dimensions are most sensitive to constraints.
+Pick 3+ contrasting constraint lenses, one of them the floor option. Spawn parallel generic inherited subagents, each running the `andthen:architecture` skill in `advise` mode fully committed to one lens and returning only an interface sketch, what the design hides and exposes, its trade-offs, and where it breaks down. Synthesize in prose: convergences, tensions, and which design dimensions are most sensitive to constraints.
 
 ## Step 3 – Parallel Deep Research
 

@@ -52,7 +52,7 @@ The amended `plan` gate leaves the first gap open on the one-story path: a spec 
 
 **The `decide` gate has one run behind it, not a measurement.** It rests on the reading above and on the maintainer's judgment that top-model capacity is best spent on planning. One manual `decide --auto` run on the eval subject (2026-11-12, Opus 5.5 session, a report-schema contract other teams will consume) decided two one-way doors and spawned one `oracle` on Fable 5.2 at high. Its second opinion corrected one rationale and showed that "freeze the report as it is today" would freeze platform-dependent line endings, an unquoted label that merges rows, and a row order the PRD contradicts, so that alternative was rejected. The run cost $1.97 and took five minutes. A two-way-door run (`evals/cases/architecture`) took no second opinion and said so.
 
-**The evidence covers one host.** On Codex and Copilot the `oracle` and `reviewer` templates pin the same model at different effort, so there the `plan` gate adds a second read at higher effort, not a stronger model. Effort is the dimension that bought nothing here, and the one the guide records as having bred scope creep. On those hosts the change is a bet.
+**The evidence covers one host.** At the time of the November 12 measurements, the Codex and Copilot `oracle` and `reviewer` templates pinned the same model at different effort. Effort is the dimension that bought nothing here, and the one the guide records as having bred scope creep. On those hosts the change is a bet.
 
 ## Decision
 

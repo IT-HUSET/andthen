@@ -76,7 +76,7 @@ Route by the task, never a model name, because names go stale.
 
 | Task | Route |
 |---|---|
-| **Judgment** – orchestration, planning, spec authoring, architecture, design, ambiguous or creative work | **The session**, because a subagent loses the conversation the judgment rests on |
+| **Judgment** – orchestration, planning, spec authoring, architecture, design, ambiguous or creative work | **The session** by default |
 | **Medium or large pinned work** – implementation, research that weighs or synthesises, authoring a plan story's FIS | `implementer` |
 | **Any review** | `reviewer` |
 | **A small, well-specified, verifiable subtask** | `worker` |
@@ -84,10 +84,13 @@ Route by the task, never a model name, because names go stale.
 | **A hard problem beyond your tier** – a failure that survives a real fix, a design that will not close, a cause the material at hand cannot explain | `oracle` |
 | **Other delegated work** | `implementer` |
 
-- Spawn a role as the subagent type of that name, or as a generic subagent on the session's model where it is not installed.
+- Spawn an installed role as the subagent type of that name so its definition selects the model and effort, even when its model is more capable than the session's.
+  When the role is absent and the task permits a fallback, spawn a generic subagent on the session's model and effort.
 - Pin the scope, output contract, and done-criterion in every subagent's prompt.
-- A second opinion's prompt carries the decision, its reasoning, and the rejected alternatives, and asks where the decision is wrong.
-- A hand-over to `oracle` states what was tried, what every attempt assumed, and what stays unexplained, and the task stays yours.
+- Start an independent review or second opinion without the caller’s conversation history (on Codex, `fork_turns="none"`).
+- For a second opinion on a decision, give the decision, its reasoning, and the rejected alternatives, and ask where it is wrong.
+- When the task’s escalation conditions are met, its owner asks `oracle` for a diagnosis, stating what was tried, what every attempt assumed, and what stays unexplained.
+  The owner acts on the diagnosis under the task’s retry and stop conditions.
 - Label each subagent role first, or model family first where no role is installed, then the task in plain words (`Reviewer: audit prompt diff`), in the field the host lists it by (Claude Code's `description`).
 - On Claude Code leave the Agent tool's `name` unset, because a named spawn can run as a teammate whose report never returns.
-- On a quality miss, escalate one step, `worker` to `implementer` and `implementer` to the session, never retrying unchanged.
+- When a deliverable misses its requirements, the caller reassigns a worker’s task to an implementer or takes over an implementer’s task.
