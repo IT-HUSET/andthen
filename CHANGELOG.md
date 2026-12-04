@@ -8,6 +8,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.4.2]
 
+### Added
+- **An interactive project guide and Skill Deck.** Browse all 21 skills, switch between workflow modes, and select a step to see who does the work. [Open the guide](https://it-huset.github.io/andthen/).
+
 ### Changed
 - **`decide` surveys distinct approaches before a weighted comparison.** You can adjust the shortlist, criteria and suggested weights before it researches each contender. The range of viable approaches replaces the five-option default.
 - **`clarify` writes `PRODUCT.md` first on a new project.** A request or brief describing the whole product resolves to product scope while `PRODUCT.md` does not yet say what the product is, from `now-what` too; `--mode product` and `--mode feature` name the scope outright and are optional. That run closes on `clarify` for the first roadmap theme, no longer on the Domain Map, and each feature run reads the brief `PRODUCT.md` was written from.

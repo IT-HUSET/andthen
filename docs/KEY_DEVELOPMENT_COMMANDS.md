@@ -20,6 +20,12 @@ Run from the repo root. `{file}` is a dotted module path (not a slash path); `{t
 - To refresh your own installs from this checkout, run `python3 scripts/andthen.py install` (`--claude-only`, `--codex-only`, `--copilot-only` narrow it, `--dry-run` previews it), never a copy under another plugin name, because the name is the `andthen:` namespace and a renamed copy's skills call the installed release's. It uninstalls and reinstalls on every host it finds and diffs the cache against `plugin/`, because Claude Code and Codex cache by version and an in-place update keeps the stale copy. It places nothing in your home folder beyond the plugin unless you pass `--roles`, `--rules`, or `--trust` (role agents, critical rules, Codex trust in `config.toml`); the output style stays `init`'s.
 - Read `evals/README.md` before running an eval or authoring a case, and `AGENTS.md` § General Principles for the Codex gate and the no-edit rule while a tier runs.
 
+## GitHub Pages
+
+The public guide follows `main`. In the repository's [Pages settings](https://github.com/IT-HUSET/andthen/settings/pages), select **GitHub Actions** as the publishing source. Once the site and [Publish AndThen site](../.github/workflows/pages.yml) reach `main`, changes to the site trigger deployment. To publish the current version again, run that workflow from the Actions tab with `main` selected.
+
+The workflow uploads `index.html`, `site/`, and `assets/`. Its deployment link gives the live address. The default project URL is `https://it-huset.github.io/andthen/`. For a local preview, open the repository's `index.html` in a browser.
+
 ## Release
 
 Publish with the user's authorization; a push without it has waited hours for approval in an unattended run.

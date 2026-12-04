@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://it-huset.github.io/andthen/">Project guide</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-workflow">Workflow</a> ·
   <a href="#core-skills">Skills</a> ·
@@ -165,6 +166,8 @@ The [Cookbook](COOKBOOK.md) has a recipe for each situation, starting with [choo
 
 
 ## Core skills
+
+Explore the [Skill Deck](https://it-huset.github.io/andthen/#collection), or open [index.html](index.html) in a browser from a local checkout. Choose a card and mode, then select a step to see who does the work and how it proceeds.
 
 The nine skills most work starts from:
 

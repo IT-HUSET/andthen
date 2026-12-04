@@ -216,7 +216,7 @@ text(BX, 62, "Agentic software engineering for AI coding agents – one spec-dri
 out.append(f'<rect x="{BX}" y="{PANEL_Y}" width="{BW}" height="{PANEL_H}" rx="14" class="panel"/>')
 text(BX + 22, PANEL_Y + 26, "SKILL DETAILS", "dk", 10.5, family=MONO, spacing="0.12em")
 text(BX + 22, PANEL_Y + 50, "Hover a skill, artifact, or role to read what it does; click to keep it in view.", "db", 13.5)
-text(BX + 22, PANEL_Y + 70, "Inside the README this image is static – click it to open the interactive version.", "dh", 12.5)
+text(BX + 22, PANEL_Y + 70, "Use Tab to focus each item and read its description.", "dh", 12.5)
 
 # ------------------------------------------------ the workflow
 y = 84

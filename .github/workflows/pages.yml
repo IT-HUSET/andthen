@@ -1,0 +1,41 @@
+name: Publish AndThen site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - site/**
+      - assets/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Stage the static site
+        run: |
+          mkdir -p "$RUNNER_TEMP/andthen-pages"
+          cp -R index.html assets site "$RUNNER_TEMP/andthen-pages/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/andthen-pages
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
