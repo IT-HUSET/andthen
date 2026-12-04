@@ -98,7 +98,7 @@ When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../refe
 
 ## Output
 
-Name the workflow position, print each step of the route on its own line, then ask `Run it? (Y/n)`.
+Name the workflow position, print each step of the route on its own line, then ask `Run it? (Y/n)`, or end the run there when the request asks for a recommendation only.
 
 Two routes print in place of that format and end the run:
 
@@ -107,5 +107,5 @@ Two routes print in place of that format and end the run:
 
 ## Follow-up
 
-- **Run the route**: start any feature branch it opens with, then invoke the recommended skill, passing `REQUEST` through where its input takes it, never to the `andthen:init` skill, whose argument is a project name. When the user declines, or the request asks for a recommendation only, print the route and stop there.
+- **Run the route**: start any feature branch it opens with, then invoke the recommended skill, passing `REQUEST` through where its input takes it, never to the `andthen:init` skill, whose argument is a project name. When the user declines, stop there.
 - **Answer "what does X do?" from the target skill's frontmatter `description`**, or its SKILL.md when the question needs flag or mode depth, then offer to invoke. Never from memory.
