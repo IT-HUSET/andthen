@@ -6,7 +6,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
-## [1.4.2]
+## [1.4.2] – 2026-12-04
 
 ### Added
 - **An interactive project guide and Skill Deck.** Browse all 21 skills, switch between workflow modes, and select a step to see who does the work. [Open the guide](https://it-huset.github.io/andthen/).
