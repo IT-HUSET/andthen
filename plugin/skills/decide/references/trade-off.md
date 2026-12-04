@@ -7,6 +7,7 @@ An unattended run infers both gates' answers from `INPUT` conservatively, record
 Frame the question, constraints, success criteria and dealbreakers.
 
 Survey project evidence and relevant primary sources for viable approaches with materially different trade-offs.
+When proposing contenders, group tuning variants of the same approach unless the setting itself is the decision.
 For a multi-dimensional choice, use `design-tree.md` to derive viable combinations.
 
 Use the named contenders for a closed list, showing any outside floor separately as an unscored baseline.
@@ -14,10 +15,9 @@ For a count alone, include the floor in that count.
 
 Show both in the attended question or the unattended report:
 
-- The shortlist, including what the floor achieves and the evidence for including or ruling out other credible approaches.
-- A table with one row per criterion that could change the choice: `Criterion | Suggested numeric weight | Why this weight here`.
-
-In an attended run, ask the user to confirm or adjust the context, shortlist, criteria and weights, then wait for their answer before deep research.
+- The shortlist and floor, with evidence of what each achieves and where it falls short.
+  Give evidence for material exclusions and state what any conditional contender needs to meet the constraints.
+- The weighting table for the criteria that could change the choice.
 
 ## Step 2 – Design It Twice _(optional)_
 

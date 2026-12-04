@@ -54,6 +54,8 @@ Ask in rounds over the frontier: every question whose prerequisites are settled 
 
 A decision is **contested** when the user asks for a comparison, evidence needed to recommend is missing, or the options on a one-way door are closely matched.
 For a contested decision, run [`trade-off.md`](references/trade-off.md) before recommending, with its gates in that decision’s interview round.
+In the weighting table, pair each suggested number with its own brief reason: `criterion | weight | project fact or consequence that warrants this weight`.
+At the attended weighting gate, end the turn by asking what the user would keep or change in the context, shortlist, criteria and weights, then wait for their answer before deep research.
 Its Findings Filter reviewer reads [`review-calibration.md`](../../references/review-calibration.md).
 A question only running code settles goes to the `andthen:spike` skill, whose Spike Verdict folds back in as evidence.
 
