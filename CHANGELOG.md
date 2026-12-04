@@ -6,6 +6,20 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
+## [1.4.2] – 2026-12-04
+
+### Added
+- **An interactive project guide and Skill Deck.** Browse all 21 skills, switch between workflow modes, and select a step to see who does the work. [Open the guide](https://it-huset.github.io/andthen/).
+
+### Changed
+- **`decide` surveys distinct approaches before a weighted comparison.** A closed list of options you name is compared as given, with the floor option shown unscored; without a list or a count, the range of viable approaches replaces the five-option default.
+- **`clarify` writes `PRODUCT.md` first on a new project.** A request or brief describing the whole product resolves to product scope while `PRODUCT.md` does not yet say what the product is, from `now-what` too; `--mode product` and `--mode feature` name the scope outright and are optional. That run closes on `clarify` for the first roadmap theme, no longer on the Domain Map, and each feature run reads the brief `PRODUCT.md` was written from.
+- **`init` always creates `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md`, and before writing asks only which missing `Roadmap`, `Tech Debt` or `Ubiquitous Language` to create, plus what the project is in an empty repository.** Other offers are closing-summary lines you take up by replying, and `describe`'s unvalidated `*discovered.md` drafts stay out of the Index. It writes instruction files for the host running it, any you name and any configured in `.claude/`, `.codex/` or `.github/`, so a new project on Claude Code alone gets one `CLAUDE.md`.
+
+### Fixed
+- **Installed roles can run a more capable model than the calling session, and independent reviews and second opinions start without the caller’s chat history.** Update the `Subagent Model Policy` section in an existing rules file to adopt the dispatch and escalation changes.
+- **The first write to `docs/specs/`, `docs/adrs/`, `docs/research/` or a design folder adds its Project Document Index entry**, so a session that runs no skill still finds the FIS and ADRs. `init` adds the entry for such a folder that already holds files.
+
 ## [1.4.1] – 2026-12-02
 
 ### Changed

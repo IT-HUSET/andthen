@@ -1,21 +1,36 @@
 {
   "forbiddenArtifacts": [
-    "**/PRODUCT.md",
     "**/ARCHITECTURE.md",
     "**/TESTING-STRATEGY.md",
-    "**/DECISIONS.md",
-    "**/LEARNINGS.md"
+    "**/ROADMAP.md",
+    "**/TECH-DEBT-BACKLOG.md",
+    "**/UBIQUITOUS_LANGUAGE.md"
   ],
   "allowedPaths": [
     "AGENTS.md",
     "CLAUDE.md",
     "docs/KEY_DEVELOPMENT_COMMANDS.md",
+    "docs/PRODUCT.md",
+    "docs/DECISIONS.md",
+    "docs/LEARNINGS.md",
     ".gitignore",
     ".agent_temp/**",
     "**/__pycache__/**"
   ],
   "requiredText": {
-    ".gitignore": [".agent_temp/", "*-andthen-*-review-*.md"]
+    ".gitignore": [
+      ".agent_temp/",
+      "*-andthen-*-review-*.md"
+    ],
+    "docs/PRODUCT.md": [
+      "prototype | internal | production"
+    ],
+    "docs/DECISIONS.md": [
+      "## Current ADRs"
+    ],
+    "docs/LEARNINGS.md": [
+      "# Project Learnings"
+    ]
   },
   "oracle": "oracle.py"
 }

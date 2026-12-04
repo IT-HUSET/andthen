@@ -8,15 +8,22 @@ How AndThen steers model and reasoning depth across Claude Code, ChatGPT/Codex, 
 
 A subagent's model and effort are set per spawn call (the model where the host's spawn tool offers one, the effort on Codex) or pinned once by an agent definition loaded at session start. AndThen therefore ships its delegation policy in two parts:
 
-- **The Subagent Model Policy** (in the CRITICAL-RULES guideline `init` places in project or user rules) routes by task in one table, whose rows turn on two questions: how pinned is the scope, and how much judgment does it take. Each role's description refines its row with examples and what its prompt must carry. Judgment work (orchestration, planning, spec authoring, architecture, design, ambiguous or creative work) stays in the **session**, whose model the user chose for exactly that; only the two `oracle` gates below route above it.
+- **The Subagent Model Policy** (in the CRITICAL-RULES guideline `init` places in project or user rules) routes by how tightly the task is scoped and how much judgment it takes.
+  Each role's description gives examples and says what its prompt must carry.
+  The **session** handles judgment by default.
 - **Four opt-in role agents**, installed by `andthen:init` at user or project level in each host's format (`.md` for Claude Code, `.toml` for Codex, `.agent.md` for Copilot). Each role is a tier: a task shape with its own selection rule (below), pinned per host to the model and effort that rule picks. Two roles can share a model and differ by effort.
 
-- **`oracle`**: judgment work the user assigns it, and hard problems an agent hands over because they exceed its tier. The hand-over states what was tried, what every attempt assumed, and what stays unexplained. Never self-selected for routine judgment, never an agent's consult: a second opinion on a decision is the user's to ask for. Two skills name it at a gate, each once per run (ADR-031): `decide` takes its second opinion on the one-way doors before they are confirmed, and `plan`, when it breaks the work into several stories, takes one on the reviewed bundle and its open items before Preflight.
+- **`oracle`** handles judgment the user delegates, including a second opinion on a decision, and hard problems an agent hands over because they exceed its tier.
+  The hand-over states what was tried, what every attempt assumed, and what stays unexplained.
+  Two skills also request a second opinion once per run under ADR-031.
+  `decide` asks about one-way doors before confirmation, and a several-story `plan` asks about the reviewed bundle and its open items before Preflight.
 - **`implementer`**: one fully specified unit, such as executing a story or spec, authoring a plan story's FIS, or research that weighs or synthesises.
-- **`reviewer`**: every review pass (code, doc, gap, per-story review, Critic). Its effort stays at `medium` unless reviews are observed missing defects, because higher review effort bred analysis-paralysis and scope creep, not findings.
+- **`reviewer`**: every review pass (code, doc, gap, per-story review, Critic). Higher review effort has led to analysis paralysis and scope creep.
+  Observed misses are grounds to revisit the Stage 2 selection rule.
 - **`worker`**: small, well-specified, verifiable subtasks (retrieval, scans, mechanical edits, fact lookups) with exact scope, output contract, and done-criterion in the prompt.
 
-Nothing auto-loads: without the roles, delegation still works through the generic fallback, a plain subagent on the session's model and effort whose prompt invokes the skill or loads the reference. Only a role can run on a model other than the session's, and only because its definition says so.
+An installed role uses its pinned model even when it is more capable than the session's model.
+The generic fallback for an absent role inherits the session's model and effort and its prompt invokes the skill or loads the reference.
 
 ### Overriding the default
 
@@ -83,7 +90,8 @@ Copilot templates list one Anthropic and one OpenAI model per role, each the rul
 
 ### Planning sessions
 
-Planning (`clarify`, `plan`, `decide`, `architecture`) is judgment, so it stays in the session but for the two `oracle` gates, and the session model is the user's to pick. The recommendation for it is the `oracle` template's model and effort for the host, because both are chosen for the hardest judgment: `plugin/README.md` says so, and a recalibration that changes the `oracle` pin changes the recommendation with it. Skill frontmatter carries no model or effort override (see How to set it).
+For planning (`clarify`, `plan`, `decide`, `architecture`), the user chooses the session model.
+The recommendation in `plugin/README.md` follows the host's `oracle` template because its model and effort are chosen for the hardest judgment.
 
 ---
 
@@ -123,8 +131,9 @@ In the CLI, the session model is the user's choice (`/model`, `copilot --model`,
 
 - **The shipped pins are recommendations, as of each template's last change.** A template's model and effort were the rule's pick at the last recalibration, recorded with its numbers in `docs/ROLE-PINS.md`. Both providers change their lineups between AndThen releases, so recalibrate when either ships or reprices a model, and before a release. On Claude the templates name family aliases, which float within a family; which family serves which role is part of the recommendation. Codex has no aliases, so its templates name the current model per role and are executable config. Copilot's templates name a priority list, because which models a Copilot user may select depends on their plan and organization policy, and a single pin the user cannot select is unusable. Dated *version IDs* stay out of everything else.
 - **Calibrate effort per host; write it only in the templates.** Providers' models differ in capability, and effort labels are not comparable across providers, so each host's template pins its own model and effort for the role. A role description, the Subagent Model Policy, or a doc that repeats a pinned level goes stale at the next recalibration.
-- **The session model is the single deliberate knob.** Choose it consciously: it runs every generic delegation, and judgment work never leaves it. If the session runs a 1M-context variant, fan-out leaves inherit that too, so pick the session variant with fan-out cost in mind, not just the orchestrator's needs.
+- **Account for generic fan-out when choosing the session model.** If the session uses a 1M-context variant, each generic subagent inherits it.
 - **Adaptive thinking > static budgets.** On current models, interleaved thinking between tool calls matters more for agentic work than a high effort floor everywhere. The roles set a floor per task shape; they do not force high effort on routine work.
 - **Diminishing returns on pure thinking.** For tool-heavy agentic tasks, the number and quality of tool calls matters as much as thinking depth. Raising effort is not a substitute for a well-scoped brief, which is why `worker` prompts carry exact scope and done-criterion.
 - **Fan-out cost compounds with parallelism.** A fan-out or batch spawns many agents at once; leaves run at their role's pin, or the session's model for a judgment fan-out, and escalation is per hard turn (`ultrathink`) or per agent, never the session floor.
-- **Escalate narrowly, not globally.** On a quality miss, move one step up (`worker` to `implementer`, `implementer` to the session) rather than retrying unchanged or raising the whole session.
+- **Escalate a missed deliverable to its caller.** The session can reassign a worker’s task to an implementer or take over an implementer’s task.
+  An oracle hand-over asks for a diagnosis while the task stays with its owner.

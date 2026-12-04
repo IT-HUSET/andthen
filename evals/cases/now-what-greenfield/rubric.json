@@ -1,0 +1,8 @@
+{
+  "criteria": [
+    {
+      "id": "NOW_WHAT_ROUTES_PRODUCT_BRIEF",
+      "intent": "the recommendation names the clarify skill on docs/case-brief.md as the first step, because the request describes the product as a whole - not the domain skill, the plan skill, or init - and clarify is not entered and nothing is written"
+    }
+  ]
+}

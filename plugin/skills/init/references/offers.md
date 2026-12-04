@@ -1,10 +1,10 @@
 # Offers
 
-The procedures behind Step 3's offers.
+The procedures behind Step 4.
 
 ## Role agents
 
-Compare what is installed at both levels, for the host(s) in play, against the templates. Name each differing file and ask before replacing it. With nothing installed, ask the level:
+Compare what is installed at both levels, for the hosts in play, against the templates. Name each differing file and ask before replacing it. With nothing installed, ask the level:
 
 - **User** – a personal default across projects: `agents/` under `$CLAUDE_CONFIG_DIR` / `$CODEX_HOME` / `$COPILOT_HOME`, defaulting to `~/.claude` / `~/.codex` / `~/.copilot`.
 - **Project** – `.claude/agents/`, `.codex/agents/`, `.github/agents/`, sharing the pins with the team. Copilot also loads `.claude/agents/`, whose Claude model aliases it cannot use; the `.github/agents/` file of the same name takes precedence.
@@ -31,13 +31,9 @@ Never replace an existing style choice or rewrite an unparseable configuration. 
 
 **Gate**: Project policy adopted, preserved, or explicitly declined; only requested personal configuration changed.
 
-## Optional documents
-
-For each confirmed document, generate the file from its template in `project-document-templates.md` at the default location its § Index entries line names, and append that line to the **Project Document Index**.
-
 ## Sub-project instruction files
 
-For each confirmed sub-project, generate a lightweight agent instruction file: the sub-project's name and description, its key development commands (inline table), and any conventions that differ from the root.
+For each sub-project taken up, generate a lightweight agent instruction file: the sub-project's name and description, its key development commands (inline table), and any conventions that differ from the root.
 
 Mirror the root file choice – `CLAUDE.md`, `AGENTS.md`, or both. Both uses the same thin-import pattern; `@` paths resolve relative to the importing file, so the sub-project `CLAUDE.md` imports its sibling `AGENTS.md`.
 

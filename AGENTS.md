@@ -26,7 +26,7 @@ When you append, prune stale entries.
 Split a document still too long into topic files beside it (**shards**), with a pointer line per shard in the original, and open a shard only when the task names its topic.
 Skills cite entries by name, so keep names stable.
 
-Create a missing document and its entry here from `project-document-templates.md` when that file is loaded, else through a subagent that invokes the `andthen:init` skill with `seed <name>`.
+Create a missing document or folder and its entry here from `project-document-templates.md` when that file is loaded, else through a subagent that invokes the `andthen:init` skill with `seed <name>`.
 
 - **Product** – `docs/PRODUCT.md`: vision, principles, non-goals, and the Proportionality facts that assess added machinery. Read before proposing or changing product scope, skills, workflows, or architecture, or triaging an issue or feature request; update when goals, non-goals, or scale facts change.
 - **Architecture** – `docs/ARCHITECTURE.md`. Read for changes to skill structure, shared references, or install-time propagation.

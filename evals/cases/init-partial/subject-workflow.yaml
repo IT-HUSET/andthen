@@ -1,0 +1,24 @@
+name: andthen-init-partial-subject
+description: Set up an existing repository whose CLAUDE.md has no Project Document Index yet.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: init
+    name: Set up the repository
+    skill: andthen:init
+    prompt:
+      - >-
+        Set up AndThen in this repository.
+      - >-
+        Create none of the optional documents. Take that as the answer to what you asked, finish the setup, and end
+        on your closing summary.
+    outputs:
+      summary:
+        format: text
+      questions_asked:
+        format: json
+        schema:
+          type: array
+          items: {type: string}

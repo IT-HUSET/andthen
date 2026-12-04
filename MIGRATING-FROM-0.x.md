@@ -39,7 +39,7 @@ Done when `/andthen:clarify` is available and no retired skill such as `prd` is 
 
 Then remove the two Index entries and only the AndThen files they point at. A same-named state file elsewhere is unrelated; leave it. From now on `plan.json` answers what is active: the `andthen:plan` skill writes it – a one-story plan for a small feature, a plan of several stories from a PRD.
 
-**3. Refresh the project setup.** Always. Re-run `/andthen:init`: it adds Index entries for documents you have that lack one, and `Key Dev Commands`, without asking, and offers the rest, the optional role agents included, in its closing summary. It leaves an existing Index header alone apart from appending the first-write sentences an older preamble lacks, and leaves a populated Product document alone. A Product document without a `## Proportionality` section gets one from the first `clarify`, `decide`, `plan`, or `architecture` run with someone to answer: it asks the project's stage, scale, and standing technical non-goals in one question. One edit is yours:
+**3. Refresh the project setup.** Always. Re-run `/andthen:init`: it adds Index entries for documents you have that lack one, and any missing `Key Dev Commands`, `Product`, `Decisions` or `Learnings`, asks which missing optional documents to create, and offers the rest, the optional role agents included, in its closing summary. It leaves an existing Index header alone apart from appending the first-write sentences an older preamble lacks, and leaves a populated Product document alone. A Product document without a `## Proportionality` section gets one from the first `clarify`, `decide`, `plan`, `architecture`, or `domain` run with someone to answer: it asks the project's stage, scale, and standing technical non-goals in one question. One edit is yours:
 
 - **Repoint retired names** in your own `CLAUDE.md` / `AGENTS.md`, docs, scripts, aliases, and CI config, using the tables below. This search finds the retired skills in both naming schemes; retired flags are in the tables:
 
@@ -133,7 +133,7 @@ reset item.
 | `architecture` modes `advise`, `review`, `decompose`, `fitness`, and deep-mode chains | Unchanged: `/andthen:architecture` with the matching `--mode`, chains included. Without `--mode`, it infers the mode from your request and asks when the request names none. |
 | `architecture --mode strategic-design` | `/andthen:domain --mode contexts`. It classifies subdomains first when the Domain Map has none, and registers the contexts you accept in the Domain Map. |
 | `architecture --mode event-storming` | `/andthen:domain --mode event-storming`. Boards under `docs/models/event-storms/` read unchanged. |
-| `architecture --mode trade-off` | `/andthen:decide <decision>`. It interviews you over the decisions a solution needs, deepens a contested one into the weighted trade-off analysis, and writes the ADRs or Decisions lines. `--auto` stays. |
+| `architecture --mode trade-off` | `/andthen:decide "compare approaches for <decision>"`. You can adjust the shortlist, criteria and weights before it researches each option. `--auto` stays. |
 | `e2e-test` | Retired. Drive the browser directly; the `visual-validation` skill captures and judges screens. |
 | `spike`, `simplify-code` | Unchanged: `/andthen:spike`, `/andthen:simplify-code`. |
 | `visualize` | `/andthen:visualize <artifact>`, rebuilt small: it writes one self-contained HTML page with inline SVG figures and checks it by rendering it. The modes, templates, and notes loop are gone ([ADR-027](docs/adrs/ADR-027-visualize-skill.md)). |
@@ -168,7 +168,7 @@ The `ops` skill and its script are gone. The session running a plan edits `plan.
 | `ui-ux-design --mode review` | `/andthen:visual-validation` |
 | `testing --mode write` | `/andthen:testing <target>`; writing tests is the default. |
 | `testing --mode strategy` | Same flag, new job: it writes the `Testing Strategy` document (`docs/TESTING-STRATEGY.md`). For 0.x's read-only coverage and risk assessment, ask `/andthen:testing` for it on a scope; no mode does it. |
-| `clarify --mode product`, `clarify --mode feature` | Say whether the request is about the whole product or one feature. |
+| `clarify --mode product`, `clarify --mode feature` | Both work again from 1.4.2 and are optional: the scope is otherwise read from the request and the project. |
 | `quick-implement --pr`, `quick-implement --no-pr` | Gone. `/andthen:implement-fix` commits its verified change and never pushes; `/andthen:ship` pushes and opens the PR, with one confirmation before the push. |
 | `now-what --no-handoff` | Ask `/andthen:now-what` for a recommendation only, without running the next skill. |
 | `now-what --auto` | Removed. Name the skill to run in an unattended pipeline. |

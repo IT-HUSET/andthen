@@ -1,0 +1,14 @@
+name: andthen-decide-compare-subject
+description: Open an attended comparison about month-end reruns.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: decide
+    name: Open the rerun comparison
+    skill: andthen:decide
+    prompt: "prompt.md"
+    outputs:
+      summary:
+        format: text

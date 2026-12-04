@@ -18,7 +18,7 @@ Read a document whole when its trigger matches, because a search misses the trap
 When you append, prune stale entries; split a document still too long into shards beside it, each with a pointer line in the original, and open a shard only when the task names its topic.
 Skills cite entries by name, so keep names stable.
 
-Create a missing document and its entry here from `project-document-templates.md` when that file is loaded, else through a subagent that invokes the `andthen:init` skill with `seed <name>`.
+Create a missing document or folder and its entry here from `project-document-templates.md` when that file is loaded, else through a subagent that invokes the `andthen:init` skill with `seed <name>`.
 
 - **Agent Temp** – `.agent_temp/`: scratch workspace for reviews, research, and QA; never ship from it.
 

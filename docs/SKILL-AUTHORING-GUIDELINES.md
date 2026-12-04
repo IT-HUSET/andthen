@@ -213,8 +213,9 @@ The `skill-review` skill's `--fix` runs this.
 ## Repository constraints
 
 - A reference in `plugin/references/` needs two consuming skills, and with one it moves into that skill.
-- No plugin agent auto-loads. The `andthen:init` skill bundles four optional roles in both host formats (`oracle`, `implementer`, `reviewer`, `worker`), and an installed definition owns its tier's model and effort.
-- Every dispatch site names its role, or a generic inherited subagent for judgment work, and each skill states once that an absent role falls back to the generic shape, so a run never guesses a tier.
+- No plugin agent auto-loads. The `andthen:init` skill bundles four optional roles for Claude Code, Codex and Copilot (`oracle`, `implementer`, `reviewer`, `worker`), and an installed definition owns its tier's model and effort.
+- Name the role at each dispatch, or specify a generic inherited subagent for a judgment task.
+  State the skill’s generic fallback once where it applies, and mark a dispatch that requires an installed role at its call site.
   The generic shape is a generic inherited subagent whose prompt invokes the `andthen:<name>` skill or loads the named reference, with the task, any persona or reference instructions, and read-only constraints, never a role-specific pin.
 - In prose, every `andthen:<name>` reference has the type noun adjacent – "the `andthen:<name>` skill" or "the `andthen:<name>` agent".
   - Mandatory wherever the name follows an invocation or delegation verb (spawn, invoke, dispatch, delegate to), because verb plus bare name is the shape behind the known-bad "Spawn `andthen:<skill-name>` subagent", which passes skill names as agent types.

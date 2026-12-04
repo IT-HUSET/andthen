@@ -64,7 +64,9 @@ Offer the `andthen:describe` skill; on decline, fall through to Branch C.
 **Classify the request silently, and commit.** Match the framing against the skills' frontmatter `description` fields. They leave three things unsettled:
 
 - **Scope and completeness.** Requirements still open (vague outcome, unnamed users, unsettled scope) → the `andthen:clarify` skill. Settled requirements – inline, a `prd.md`, a requirements file, or a tracker item → the `andthen:plan` skill whatever the size.
-- **The domain.** A request that turns on the business's parts or their boundaries, where no `Domain Map` describes the domain's parts and boundaries → the `andthen:domain` skill first. An Index entry still named `Context Map` is read as the `Domain Map`. A library or a CRUD tool, as the `Product` document or the code shows, skips it. On decline, route the request by the other bullets.
+- **The domain.** A request that turns on the business's parts or their boundaries, where no `Domain Map` describes the domain's parts and boundaries → the `andthen:domain` skill first. An Index entry still named `Context Map` is read as the `Domain Map`. On decline, route the request by the other bullets.
+  - A library or a CRUD tool, as the `Product` document or the code shows, skips it.
+  - A request describing the product as a whole goes to the `andthen:clarify` skill.
 - **Genuine ambiguities** – one phrasing, two skills:
   - "X vs Y", "which pattern", "which is better/faster", "decide between", "write an ADR" – settleable by analysis → the `andthen:decide` skill; only measurement settles it → the `andthen:spike` skill.
 
@@ -96,7 +98,7 @@ When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../refe
 
 ## Output
 
-Name the workflow position, print each step of the route on its own line, then ask `Run it? (Y/n)`.
+Name the workflow position, print each step of the route on its own line, then ask `Run it? (Y/n)`, or end the run there when the request asks for a recommendation only.
 
 Two routes print in place of that format and end the run:
 
@@ -105,5 +107,5 @@ Two routes print in place of that format and end the run:
 
 ## Follow-up
 
-- **Run the route**: start any feature branch it opens with, then invoke the recommended skill, passing `REQUEST` through where its input takes it, never to the `andthen:init` skill, whose argument is a project name. When the user declines, or the request asks for a recommendation only, print the route and stop there.
+- **Run the route**: start any feature branch it opens with, then invoke the recommended skill, passing `REQUEST` through where its input takes it, never to the `andthen:init` skill, whose argument is a project name. When the user declines, stop there.
 - **Answer "what does X do?" from the target skill's frontmatter `description`**, or its SKILL.md when the question needs flag or mode depth, then offer to invoke. Never from memory.

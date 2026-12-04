@@ -43,10 +43,12 @@ UNATTENDED_CASES = ("spec", "spec-two-stories", "plan-stories-only", "architectu
 UNATTENDED = "--auto"
 # The cases whose subject is a question: `plan` grades the reply that asks the
 # PRD's self-contradiction, `clarify` the round it asks at all, `clarify-brief`
-# that round on a source that reads as settled, `ship-story-pr` the one question
-# a ship ends on before it publishes. Passing the flag would make any of them pass
-# by no longer being the test.
-ASKING_CASES = ("plan", "clarify", "clarify-brief", "ship-story-pr")
+# that round on a source that reads as settled, `clarify-product` that round on a
+# whole-product brief, `decide-compare` the confirmation of candidates and weights
+# before research, `ship-story-pr` the one question a ship ends on before it
+# publishes. Passing the flag bypasses the question.
+ASKING_CASES = ("plan", "clarify", "clarify-brief", "clarify-product", "decide-compare",
+                "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
@@ -377,12 +379,7 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(list(cases.SMOKE), cases.tier("full", "codex"))
 
     def test_a_prompt_obligation_reaches_the_turn_the_skill_is_invoked_on(self):
-        """prompt.md is the judge's input and the subject never reads it, so the
-        obligations it states are duplicated into the workflow's turns. What the
-        skill must honor while it runs belongs in the turn it is invoked on - a
-        later turn reaches a subject that has already saved - and the spec case's
-        stem is such an obligation: check.json, oracle.py and outputs.fis all
-        require slugify-label."""
+        """Check each obligation in the invoking turn or the prompt file it loads."""
         def invoking_turn(name):
             return cases.read_text(cases.CASES_DIR / name
                                    / "subject-workflow.yaml").split("\n      - ")[1]
@@ -412,6 +409,8 @@ class ValidationTest(unittest.TestCase):
         for name in ASKING_CASES:
             workflow = cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
             self.assertNotIn(UNATTENDED, workflow, name)
+            if '"prompt.md"' in workflow:
+                self.assertNotIn(UNATTENDED, cases.read_text(cases.CASES_DIR / name / "prompt.md"), name)
 
     # The cases carrying an oracle are driven here, for what no check.json
     # key can assert: a state transition, a branch's isolation, an annotated fix,
@@ -1221,19 +1220,22 @@ class ValidationTest(unittest.TestCase):
             self.assertEqual(1, done.returncode)
             self.assertIn("does not record %s" % reply, done.stderr)
 
-    def test_init_oracle_needs_the_index_and_the_commands_and_nothing_else(self):
-        """An existing repository is set up with no question: the Index lists only what
-        exists - Key Dev Commands, which names the repository's own test command, and
-        Agent Temp - and the other five Core documents wait, unlisted, for their first
-        writer. Either spelling of that command passes - `make test` is the unittest run
-        behind it - while a PRODUCT.md written up front, a Product entry with no
-        document behind it, a missing Agent Temp entry, or no commands document, fails."""
+    def test_init_oracle_needs_the_index_the_core_documents_and_nothing_else(self):
+        """An existing repository is set up after one question, on the optional documents:
+        the Index lists only what exists - Key Dev Commands, which names the repository's
+        own test command, the seeded Product, Decisions and Learnings, and Agent Temp -
+        while Architecture and Testing Strategy wait, unlisted, for their first writer.
+        Either spelling of the test command passes - `make test` is the unittest run behind
+        it - while an ARCHITECTURE.md written up front, an entry with no document behind
+        it, a missing core entry, a Product whose Stage init answered, or no commands
+        document, fails."""
         workspace = self.stage_case("init")
         fixture = cases.CASES_DIR / "init" / "fixture"
         self.assertEqual([], [(p.name, w) for p in fixture.rglob("*") if p.is_file()
                               for w in cases.named_words(cases.read_text(p),
                                                          cases.OVERLAY_WORDS)])
-        commands = workspace / "docs" / "KEY_DEVELOPMENT_COMMANDS.md"
+        docs = workspace / "docs"
+        commands = docs / "KEY_DEVELOPMENT_COMMANDS.md"
 
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
@@ -1241,7 +1243,14 @@ class ValidationTest(unittest.TestCase):
 
         index = ("- **Key Dev Commands** – `docs/KEY_DEVELOPMENT_COMMANDS.md`: dev, test, build,"
                  " deploy commands. Read before running verification.\n"
+                 "- **Product** – `docs/PRODUCT.md`: vision. Read before proposing a feature.\n"
+                 "- **Decisions** – `docs/DECISIONS.md`: ADR index. Read before a design choice.\n"
+                 "- **Learnings** – `docs/LEARNINGS.md`. Read at task start.\n"
                  "- **Agent Temp** – `.agent_temp/`: scratch workspace; never ship from it.\n")
+        unanswered = "## Proportionality\n\n- **Stage**: prototype | internal | production\n"
+        stage.write(docs / "PRODUCT.md", "# Product\n\n" + unanswered)
+        stage.write(docs / "DECISIONS.md", "# Decisions\n\n## Current ADRs\n")
+        stage.write(docs / "LEARNINGS.md", "# Project Learnings\n")
         # Every later writer's creation rule lives in the preamble alone, so an init
         # run that paraphrases it away leaves each first write improvising a shape.
         stage.write(workspace / "AGENTS.md", "# Tally\n\n## Project Document Index\n\n" + index)
@@ -1257,25 +1266,35 @@ class ValidationTest(unittest.TestCase):
             done = self.run_oracle("init", workspace)
             self.assertEqual(0, done.returncode, done.stderr)
 
-        stage.write(workspace / "docs" / "PRODUCT.md", "# Tally\n")
+        # A Stage init filled in, `unknown` included, stops the first proposal asking.
+        stage.write(docs / "PRODUCT.md", "# Product\n\n## Proportionality\n\n- **Stage**: unknown\n")
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("PRODUCT.md exists before any skill wrote to it", done.stderr)
-        (workspace / "docs" / "PRODUCT.md").unlink()
+        self.assertIn("answers its Proportionality facts", done.stderr)
+        stage.write(docs / "PRODUCT.md", "# Product\n\n" + unanswered)
+
+        stage.write(docs / "ARCHITECTURE.md", "# Tally\n")
+        done = self.run_oracle("init", workspace)
+        self.assertEqual(1, done.returncode)
+        self.assertIn("ARCHITECTURE.md exists before any skill wrote to it", done.stderr)
+        (docs / "ARCHITECTURE.md").unlink()
 
         # An entry for a document nobody wrote is what the full Index carried: every
         # turn pays for it, and its trigger opens nothing.
         stage.write(workspace / "AGENTS.md", "# Tally\n\n## Project Document Index\n\n"
                     + FIRST_WRITE_PREAMBLE + index
-                    + "- **Product** – `docs/PRODUCT.md`: vision. Read before proposing a feature.\n")
+                    + "- **Architecture** – `docs/ARCHITECTURE.md`. Read before changing a component.\n")
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("the Index lists Product, which does not exist yet", done.stderr)
-        stage.write(workspace / "AGENTS.md", "# Tally\n\n## Project Document Index\n\n"
-                    + FIRST_WRITE_PREAMBLE + index.split("- **Agent Temp**")[0])
-        done = self.run_oracle("init", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("has no Agent Temp entry", done.stderr)
+        self.assertIn("the Index lists Architecture, which does not exist yet", done.stderr)
+        for missing in ("Product", "Agent Temp"):
+            kept = "".join(line + "\n" for line in index.splitlines()
+                           if not line.startswith("- **%s**" % missing))
+            stage.write(workspace / "AGENTS.md", "# Tally\n\n## Project Document Index\n\n"
+                        + FIRST_WRITE_PREAMBLE + kept)
+            done = self.run_oracle("init", workspace)
+            self.assertEqual(1, done.returncode)
+            self.assertIn("has no %s entry" % missing, done.stderr)
         stage.write(workspace / "AGENTS.md", "# Tally\n\n## Project Document Index\n\n"
                     + FIRST_WRITE_PREAMBLE + index)
 

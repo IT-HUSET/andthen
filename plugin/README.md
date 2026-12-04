@@ -13,7 +13,7 @@ Skills read your project's root agent instruction file (`CLAUDE.md` for Claude C
 - **Project Document Index**: a list that maps each document the project has (specs, plans, decisions, testing strategy) to its location and says when to read it, so skills know where to read and write. Documents are read whole, so keep them short; an entry's trigger may name the part to read only for history or reference that no task is checked against, such as a changelog.
 - **Project-Specific Guidelines and Rules**: your own conventions and workflow notes.
 
-Skills name documents and folders by their Index entry (Specs & Plans, Agent Temp, Research, Models, Tech Debt, Learnings). The Index lists only documents that exist: the skill that first writes one creates it at its default path and adds its entry. The `fast` and `full` check tiers are rows of the `Key Dev Commands` document.
+Skills name documents and folders by their Index entry (Specs & Plans, Agent Temp, Research, Models, Tech Debt, Learnings). The Index lists only documents and folders that exist: the skill that first writes one creates it at its default path and adds its entry. The `fast` and `full` check tiers are rows of the `Key Dev Commands` document.
 
 When you use both tools, `AGENTS.md` holds the content and `CLAUDE.md` is a thin `@AGENTS.md` import. The `init` skill writes both from the [starter template](skills/init/templates/CLAUDE.template.md).
 
@@ -111,11 +111,11 @@ You rarely need flags. Describe what you want and the skill picks its mode or le
 
 `[project name | seed <Index entry>]`
 
-Sets up the workflow structure for new projects, partial setups, and existing codebases. It asks nothing in an existing repository. In an empty one it asks a single question: what the project is.
+Sets up the workflow structure for new projects, partial setups, and existing codebases. It asks one question, unless the project already has all three: which optional documents (`Roadmap`, `Tech Debt`, `Ubiquitous Language`) to create. In an empty one it also asks what the project is.
 
 - **You get**: the root instruction file(s) with the Project Document Index, listing the documents the project already has, `Key Dev Commands` when the project has a manifest (the `fast` and `full` check tiers plus a run-one-test row), and `.gitignore` entries for `.agent_temp/` and review reports. A partial setup gets only what is missing.
 - **Options**: `seed <Index entry>` creates one missing document from its template and adds its Index entry. Skills use it internally.
-- **Good to know**: every other document (`Product`, `Architecture`, `Testing Strategy`, `Decisions`, `Learnings`) is created, and its entry added, later by the first skill that writes to it. The closing summary offers the rest, one line each: role agents, critical rules, documents to create now (`Product`, `Decisions`, `Learnings`, `Tech Debt`, `Roadmap`, `Ubiquitous Language`), `describe` for existing code without a filled-in `Architecture` document, `testing --mode strategy`, and `visual-validation --mode setup`. An offer you ignore writes nothing. Reports are gitignored by default; delete that `.gitignore` line to commit them.
+- **Good to know**: it always creates `Product`, `Decisions` and `Learnings` from their templates; `clarify` at product scope fills `Product`, and the first proposal skill you run asks its Proportionality facts. Every other document (`Architecture`, `Testing Strategy`) is created, and its entry added, by the first skill that writes to it. The closing summary offers the rest, one line each: role agents, critical rules, `describe` for existing code without a filled-in `Architecture` document, `testing --mode strategy`, and `visual-validation --mode setup`. Take one up by replying; an offer you ignore writes nothing. Whether it writes `CLAUDE.md`, `AGENTS.md`, or both follows the hosts you use: the one running `init`, any you name, and any configured in `.claude/`, `.codex/` or `.github/`. Reports are gitignored by default; delete that `.gitignore` line to commit them.
 
 ```bash
 /andthen:init
@@ -126,7 +126,7 @@ Sets up the workflow structure for new projects, partial setups, and existing co
 
 `[brief description of what you want to do]`
 
-Inspects project state and hands off to the skill that fits. Settled requirements go to `plan`, whatever their size. Open requirements go to `clarify`. A plan with no dependency-ready story, but one whose dependencies are `done` and that has no FIS, goes to `plan` on that story. A finished plan without a plan-level review goes to `review`; a failing load-bearing check goes to `triage`. Shipping readiness follows the canonical plan contract. Finished work counts as a record, not work in progress: a plan bundle whose `plan.json` carries `shipped`, or whose `prd.md` carries the `Shipped` line `ship` adds when it deletes the plan, and a review report whose `plan.json` is gone. Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
+Inspects project state and hands off to the skill that fits. Settled requirements go to `plan`, whatever their size. Open requirements go to `clarify`, as does a description of the whole product. A plan with no dependency-ready story, but one whose dependencies are `done` and that has no FIS, goes to `plan` on that story. A finished plan without a plan-level review goes to `review`; a failing load-bearing check goes to `triage`. Shipping readiness follows the canonical plan contract. Finished work counts as a record, not work in progress: a plan bundle whose `plan.json` carries `shipped`, or whose `prd.md` carries the `Shipped` line `ship` adds when it deletes the plan, and a review report whose `plan.json` is gone. Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
 
 - **Good to know**: it invokes the skill it recommends. Ask for a recommendation only, or decline, and it prints the route and stops. It has no unattended form. New work on the remote's default branch starts on a feature branch, set up the way your instruction file, guidelines, or contributing doc say, else named `<type>/<slug>`.
 
@@ -137,18 +137,23 @@ Inspects project state and hands off to the skill that fits. Settled requirement
 
 ### `clarify`
 
-`[--brief] <description | file path | tracker item URL | other URL | specs directory>`
+`[--brief] [--mode product|feature] <description | file path | tracker item URL | other URL | specs directory>`
 
-The requirements skill. It interviews you in rounds about gaps, edge cases, scope, and alternatives you had not considered, then writes the document. Scope is inferred and stated first: **feature scope** writes `prd.md` under the Specs & Plans location, **product scope** writes `PRODUCT.md`.
+The requirements skill. It interviews you in rounds about gaps, edge cases, scope, and alternatives you had not considered, then writes the document. Scope is stated before the interview, so you can switch.
+**Product scope** writes `PRODUCT.md`: vision, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts, and closes on `clarify` for the first theme.
+It is chosen when you describe the product as a whole and `PRODUCT.md` does not yet say what the product is, as on a new project ([a new project from a brief](../COOKBOOK.md#a-new-project-from-a-brief)), or when you ask for the product vision or pass a `PRODUCT.md` path.
+**Feature scope** is everything else, and writes `prd.md` under the Specs & Plans location.
 
 - **You get**: a self-contained PRD with a problem definition and success metrics. Settled domain terms go to the `Ubiquitous Language` document when one exists, and concepts you explicitly reject to the `Product` document's Non-Goals, where a Non-Goal this PRD overturns is narrowed or removed, with every other line there stating it.
-- **Options**: `--brief` stops at `intent.md` (problem, outcome, affected systems, constraints, open questions, plus a decisions log). Edit or share it, then run `clarify` on its directory: only what is still open is asked. Product scope ignores the flag.
+- **Options**: `--brief` stops at `intent.md` (problem, outcome, affected systems, constraints, open questions, plus a decisions log). Edit or share it, then run `clarify` on its directory: only what is still open is asked. `--brief` is feature scope unless you name product scope, which ignores the flag. `--mode product` or `--mode feature` names the scope outright; neither is needed, since saying it in the request does the same.
 - **Tracker record**: with `Record: tracker` in the `Issue Tracker` document, it asks once and then saves the PRD to its issue, creating one when the input was not an issue. `plan` on that issue takes the PRD back, so the local `prd.md` is optional to keep. `clarify` on the issue amends it and saves it back, unless a plan is under way, whose next `publish` or `ship` carries the change.
-- **Good to know**: every run asks at least one round and waits for real answers, even when your input looks complete. You confirm the settled picture before anything is written; when the scope adds screens no wireframes or mockups cover, that question also asks whether design comes first. It closes on one next step: `decide` if a design fork binds beyond the work, then `ui-ux-design` if you chose design first, otherwise `plan`. An amendment to a plan already under way closes on a `plan` revision of the first pending story it changes, and is appended to each other changed pending FIS as a discovered requirement. When it changes done work or adds or drops a story, it moves the old `plan.json` and FIS files into `superseded/` beside the PRD and closes on `plan` for the whole PRD, with new stories numbered after the highest old ID; `ship` later lands that folder's Observations and deletes it.
+- **Good to know**: every run asks at least one round and waits for real answers, even when your input looks complete. You confirm the settled picture before anything is written; when the scope adds screens no wireframes or mockups cover, that question also asks whether design comes first. A feature run closes on one next step: `decide` if a design fork binds beyond the work, then `ui-ux-design` if you chose design first, otherwise `plan`. An amendment to a plan already under way closes on a `plan` revision of the first pending story it changes, and is appended to each other changed pending FIS as a discovered requirement. When it changes done work or adds or drops a story, it moves the old `plan.json` and FIS files into `superseded/` beside the PRD and closes on `plan` for the whole PRD, with new stories numbered after the highest old ID; `ship` later lands that folder's Observations and deletes it.
 
 ```bash
 /andthen:clarify "users should be able to export their data"
 /andthen:clarify https://github.com/org/repo/issues/42
+/andthen:clarify docs/case-brief.md                                      # a new project's brief: product scope, writes docs/PRODUCT.md
+/andthen:clarify --mode feature "members can book a class"               # name the scope when you want no inference
 /andthen:clarify --brief "users should be able to export their data"   # stop at intent.md; later: /andthen:clarify docs/specs/<feature>/
 ```
 
@@ -160,7 +165,8 @@ Makes the technical decisions a solution needs and records them. It sits between
 
 - **You get**: one ADR per decision with real alternatives, registered in `DECISIONS.md` (superseded rows move, never disappear), or a one-line Still Current entry for a load-bearing choice with no alternative. You pick `Accepted` or `Proposed` when you confirm the closing summary. Parked decisions go under Pending. Run on a PRD, each line that parks a decision it settled names the decision that closes it. Run on `describe`'s `decisions-discovered.md`, it registers the ADRs listed there, asks you to confirm its Still Current lines in one question, records those you confirm, and decides any you reopen.
 - **Options**: `--output-dir <path>` sets where trade-off research lands (default: the Research location, else `docs/research/`). `--auto` settles the named decisions on its own recommendations and writes `Proposed` ADRs, which a later run asks you again.
-- **Good to know**: each decision is labelled a one-way or two-way door (costly or cheap to reverse), and its ADR says what reversing takes. When no option stands out, or you ask for a comparison, it runs a weighted trade-off analysis with five options unless you name a count ("compare three options"); where your host can draw an interactive visual in the chat, it shows the weighted scores with weights you can move before it asks. Close options on a two-way door skip it, because either pick is cheap to undo. Before you confirm, the one-way doors decided in the run get one second opinion from the `oracle` role, and the closing summary shows any objection the decision was kept over. A question only running code can answer goes to `spike`. No code changes. Run on a PRD, it closes on `plan` (or `ui-ux-design` when the PRD puts design first); run on `decisions-discovered.md`, it names what it recorded and no next step; run from `plan`'s Preflight, it records the answer you already gave and closes on `exec-plan`.
+- **Weighted trade-off**: ask it to compare approaches, or name the options or count you want. It surveys alternatives and explains each suggested weight. You can adjust the shortlist, criteria and weights before it researches each contender. Where the host supports it, you can also move the weights on the scored comparison.
+- **Good to know**: each decision is labelled a one-way or two-way door (costly or cheap to reverse), and its ADR says what reversing takes. Missing evidence also triggers a comparison, as do closely matched options on a one-way door. Before you confirm, the one-way doors decided in the run get one second opinion from the `oracle` role, and the closing summary shows any objection the decision was kept over. A question only running code can answer goes to `spike`. No code changes. Run on a PRD, it closes on `plan` (or `ui-ux-design` when the PRD puts design first); run on `decisions-discovered.md`, it names what it recorded and no next step; run from `plan`'s Preflight, it records the answer you already gave and closes on `exec-plan`.
 
 ```bash
 /andthen:decide docs/specs/export/                                         # the PRD's open technical forks
@@ -526,14 +532,22 @@ Behavior-preserving simplification: clarity, reuse, less over-engineering, and n
 
 ## Delegation
 
-AndThen skills hand work to subagents. Nothing is installed by default. The `init` skill can install four optional role agents (for Claude Code as `.md`, for Codex as `.toml`, for Copilot as `.agent.md`) that pin a model and effort level per task type. They take effect from the next session. Re-check the installed pins when a provider's model lineup changes.
+The `init` skill can install four optional role agents (for Claude Code as `.md`, for Codex as `.toml`, for Copilot as `.agent.md`).
+Each role pins its own model and effort, so you can ask an installed `oracle` for advice even when it runs a more capable model than your session.
+The roles take effect from the next session.
+Re-check the installed pins when a provider's model lineup changes.
 
-- **`oracle`**: judgment work you assign it (a design, an architecture call, a second opinion on a decision), and hard problems an agent hands over because they exceed its tier. It returns a diagnosis or recommendation. `triage` hands over once, when `oracle` is installed, before it stops after three failed fixes. Two skills also name it at a gate, once per run: `decide` takes a second opinion on the one-way doors before you confirm them, and `plan`, when it breaks the work into several stories, takes one on the reviewed specs and their open questions before it asks you. Both are read-only. Outside those, a second opinion is never requested unasked. The model-initiated form is Claude Code's built-in advisor (`/advisor`): experimental, Anthropic API only, with no Codex equivalent.
+- **`oracle`**: judgment work you assign it (a design, an architecture call, a second opinion on a decision), and hard problems an agent hands over because they exceed its tier. It returns a diagnosis or recommendation.
+  After three failed fixes, `triage` consults the installed `oracle` once.
+  If the oracle identifies a root cause none of those attempts tested, `triage` tries one more fix.
+  Two skills also name it at a gate, once per run: `decide` takes a second opinion on the one-way doors before you confirm them, and `plan`, when it breaks the work into several stories, takes one on the reviewed specs and their open questions before it asks you. Both are read-only. Outside those, a second opinion is never requested unasked. The model-initiated form is Claude Code's built-in advisor (`/advisor`): experimental, Anthropic API only, with no Codex equivalent.
 - **`implementer`**: one medium or large unit of pinned work, such as executing a story or authoring a plan story's FIS.
 - **`reviewer`**: any review.
 - **`worker`**: small, well-specified subtasks such as lookups and scans.
 
-Without the roles installed, every skill falls back to the same portable shape: a generic subagent on your session's model, whose prompt invokes the relevant skill or reference. Judgment work stays in your session. Execution nests: a plan run starts one subagent per story, and each of those starts its own reviewer.
+When a skill falls back to a generic subagent, it inherits your session's model and effort and its prompt invokes the relevant skill or loads the reference.
+When executing a plan, `exec-plan` gives each ready story to a subagent.
+Each story requests an independent reviewer and reports its own review if it cannot spawn one.
 
 Planning (`clarify`, `plan`, `decide`, `architecture`) runs in your session on the model you chose. For it, AndThen recommends the model and effort the `oracle` template pins for your host (`skills/init/templates/agents/`), because both are picked for the hardest judgment.
 

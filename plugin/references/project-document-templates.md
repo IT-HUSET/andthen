@@ -10,7 +10,7 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 - Regeneration contract – merge rules shared by the derived documents (ARCHITECTURE, KEY_DEVELOPMENT_COMMANDS)
 - ROADMAP.md – phases, success criteria, milestones
 - TECH-DEBT-BACKLOG.md – tech debt by severity
-- PRODUCT.md – product vision and high-level requirements
+- PRODUCT.md – vision, personas, principles, non-goals, Proportionality facts
 - DECISIONS.md – ADR index plus non-ADR choices
 - ARCHITECTURE.md – component boundaries and data flow
 - LEARNINGS.md – defensive knowledge and error patterns
@@ -24,7 +24,7 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## Index entries
 
-> The skill that creates a document appends that document's line below to the Index, changing the path only where the project keeps the document elsewhere, so each path below is the default location. `Key Dev Commands` points at the instruction file's § Key Development Commands instead when the project keeps its commands inline. `Agent Temp` ships in the `init` template. An Index that already has a `Context Map` entry keeps it, read as the `Domain Map`, so the skill seeding the `Domain Map` adds no second line.
+> The skill that creates a document or folder appends its line below to the Index, changing the path only where the project keeps it elsewhere, so each path below is the default location. `Key Dev Commands` points at the instruction file's § Key Development Commands instead when the project keeps its commands inline. `Agent Temp` ships in the `init` template. An Index that already has a `Context Map` entry keeps it, read as the `Domain Map`, so the skill seeding the `Domain Map` adds no second line.
 
 ```markdown
 - **Product** – `docs/PRODUCT.md`: vision, personas, principles, non-goals, Proportionality facts. Read before proposing a feature, a design, or new machinery, or triaging an issue or feature request: its stage and scale size what gets built.
@@ -123,7 +123,7 @@ _No tech debt recorded yet._
 
 ## PRODUCT.md
 
-> Product vision and high-level requirements – the "what and why" agents read before product-shaping work. Richer detail belongs in a PRD (produced by the `andthen:clarify` skill); this document is the durable orientation layer above any single PRD.
+> Product vision – the "what and why" agents read before product-shaping work. Requirements belong in a PRD (produced by the `andthen:clarify` skill); this document is the durable orientation layer above any single PRD.
 
 ```markdown
 # Product
@@ -154,7 +154,7 @@ _No tech debt recorded yet._
 - ...
 
 ## Proportionality
-<!-- The facts proposals are sized against, not values. `unknown` is a valid answer; an empty line is not. -->
+<!-- The facts proposals are sized against, not values. `unknown` is a valid answer; an empty line, or one still showing its options or brackets, is not. -->
 
 - **Stage**: prototype | internal | production
 - **Scale**: [users] · [data volume] · [deploy topology] · [maintainers]

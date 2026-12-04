@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c33">
+  <meta name="description" content="AndThen is a set of skills for AI coding agents. Learn the workflow, install the plugin, and explore the illustrated skill deck.">
+  <title>AndThen · Agentic software engineering</title>
+  <link rel="icon" href="assets/logo-square.png">
+  <link rel="stylesheet" href="site/deck.css">
+  <script defer src="site/cards.js"></script>
+  <script defer src="site/art.js"></script>
+  <script defer src="site/flow.js"></script>
+  <script defer src="site/deck.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a href="./" class="brand" aria-label="AndThen home"><img src="assets/logo.png" alt="AndThen"></a>
+      <nav aria-label="Main navigation">
+        <a href="#maps">Workflow</a><a href="#quick-start">Quick start</a><a href="#collection">Skill deck</a><a class="cookbook-nav" href="https://github.com/IT-HUSET/andthen/blob/main/COOKBOOK.md">Cookbook</a>
+      </nav>
+      <a class="repo" href="https://github.com/IT-HUSET/andthen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.09.67-3.74-1.31-3.74-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.24.93.1-.72.39-1.21.7-1.49-2.46-.28-5.06-1.23-5.06-5.49 0-1.21.44-2.2 1.15-2.98-.12-.28-.5-1.41.11-2.94 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.53.23 2.66.11 2.94.71.78 1.14 1.77 1.14 2.98 0 4.27-2.6 5.2-5.08 5.48.4.35.76 1.03.76 2.08V22c0 .3.2.64.77.53A11.1 11.1 0 0 0 12 .9Z"/></svg>GitHub</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <p class="eyebrow"><span class="rule"></span> Agentic software engineering</p>
+          <h1>From intent to a <em>verified change.</em></h1>
+          <p class="lead">AndThen gives your coding agent 21 skills for planning, building, and reviewing software. Use one for a small fix, or take a feature from agreed requirements to a pull request with evidence.</p>
+          <div class="actions"><a class="button primary" href="#quick-start">Get started</a><a class="button secondary" href="#collection">Browse the skill deck</a></div>
+        </div>
+        <div class="fan" aria-label="Featured skill cards">
+          <svg class="orbits" viewBox="0 0 540 310" aria-hidden="true"><g fill="none" stroke="currentColor"><ellipse cx="273" cy="163" rx="246" ry="107" transform="rotate(-13 273 163)" stroke-dasharray="3 7"/><ellipse cx="273" cy="163" rx="190" ry="108" transform="rotate(18 273 163)" stroke-dasharray="1 9"/><path d="M26 126h14m-7-7v14m470 70h10m-5-5v10M83 250h9m-4.5-4.5v9"/></g></svg>
+          <div id="featured"></div>
+        </div>
+      </div>
+    </section>
+    <section class="guide-section overview" id="maps" aria-labelledby="workflow-title">
+      <div class="wrap">
+        <p class="eyebrow">The workflow</p><h2 id="workflow-title">How a feature gets built</h2>
+        <p class="section-lead">You settle the intent and the choices that are costly to reverse. The agent writes a spec for each story, builds it, runs its checks, and asks for a fresh review. At the pull request, you can see what changed, what proved it, and which decisions the agent made along the way.</p>
+        <nav class="figure-nav" aria-label="On-page diagrams"><a href="#maps">Workflow overview</a><a href="#choose-path">Choose a starting skill</a><a href="#project-records">Project records</a></nav>
+        <figure class="field-figure">
+          <div class="figure-toolbar"><a href="assets/skills-overview.svg">Open full-size diagram</a><label><input type="checkbox" class="enlarge"> Enlarge in place</label></div>
+          <div class="figure-scroll" tabindex="0" role="region" aria-label="Skills, human decisions, and subagent roles from idea to merge">
+            <object type="image/svg+xml" data="assets/skills-overview.svg" width="1160" height="892" aria-label="Skills, human decisions, and subagent roles from idea to merge">
+              <a href="assets/skills-overview.svg">Skills, human decisions, and subagent roles from idea to merge</a>
+            </object>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <section class="guide-section quickstart" id="quick-start" aria-labelledby="quick-title">
+      <div class="wrap guide-columns">
+        <div><p class="eyebrow">Quick start</p><h2 id="quick-title">Install AndThen</h2>
+          <p>Choose your coding agent to see its install commands. Then open the project you want to work in and ask your agent to run <code>andthen:init</code>. It finds the project’s documents and check commands.</p>
+          <p><a href="https://github.com/IT-HUSET/andthen#installation">Installation options for other agents</a></p>
+        </div>
+        <div class="hosts">
+          <details name="install-host" open><summary>Claude Code</summary><pre><code>/plugin marketplace add IT-HUSET/andthen
+/plugin install andthen@andthen</code></pre></details>
+          <details name="install-host"><summary>ChatGPT / Codex</summary><pre><code>codex plugin marketplace add IT-HUSET/andthen
+codex plugin add andthen@andthen</code></pre></details>
+          <details name="install-host"><summary>GitHub Copilot</summary><pre><code>copilot plugin marketplace add IT-HUSET/andthen
+copilot plugin install andthen@andthen</code></pre></details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-section" id="choose-path" aria-labelledby="path-title">
+      <div class="wrap guide-columns map-columns">
+        <div><h2 id="path-title">Where does your work start?</h2>
+          <p>If a build is failing and the cause is unclear, start with <a href="#skill/triage">Triage</a>. For a small change you can describe in one sentence, use <a href="#skill/implement-fix">Implement Fix</a>.</p>
+          <p>For a feature, the open questions determine the route. <a href="#skill/clarify">Clarify</a> helps settle requirements. If they’re already clear, <a href="#skill/plan">Plan</a> can start from an issue, a document, or your description.</p>
+          <p><a href="https://github.com/IT-HUSET/andthen/blob/main/COOKBOOK.md#the-worked-example-workspace-invitations">Follow a feature from idea to merge</a></p>
+        </div>
+        <figure class="field-figure">
+          <div class="figure-toolbar"><a href="assets/choose-path.svg">Open full-size diagram</a><label><input type="checkbox" class="enlarge"> Enlarge in place</label></div>
+          <div class="figure-scroll" tabindex="0" role="region" aria-label="Decision tree for choosing a starting skill">
+            <object type="image/svg+xml" data="assets/choose-path.svg" width="960" height="954" aria-label="Decision tree for choosing a starting skill">
+              <a href="assets/choose-path.svg">Decision tree for choosing a starting skill</a>
+            </object>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap collection" id="collection" aria-labelledby="deck-title">
+      <div class="section-top"><div><p class="eyebrow">Skill deck</p><h2 id="deck-title" tabindex="-1">Explore the skills</h2></div>
+        <div class="deck-tools"><button class="button secondary" id="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" transform="rotate(-9 12 12)"/><circle cx="8" cy="9" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="15" r="1"/></svg>Draw a card</button>
+        <label class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="query" type="search" aria-label="Search skills" placeholder="Search skills…"></label></div>
+      </div>
+      <div class="filter-row"><div id="filters" role="group" aria-label="Filter by category"></div><span class="count" id="count" role="status"></span></div>
+      <noscript>Enable JavaScript to browse the cards, or read the <a href="https://github.com/IT-HUSET/andthen/blob/main/plugin/README.md#skill-reference">skill reference</a>.</noscript>
+      <div class="gallery" id="gallery"></div>
+      <p id="empty" hidden>No skills match your search. <button id="reset">Show all cards</button></p>
+    </section>
+    <section class="guide-section project-records" id="project-records" aria-labelledby="records-title">
+      <div class="wrap guide-columns map-columns">
+        <div><p class="eyebrow">Project records</p><h2 id="records-title">What carries between sessions?</h2>
+          <p><a href="#skill/domain">Domain</a> records the business language and boundaries you agree on. <a href="#skill/describe">Describe</a> maps the architecture that exists in the code.</p>
+          <p>The diagram shows which records feed one another and which skills read them. Your project can adopt the records it needs.</p>
+        </div>
+        <figure class="field-figure">
+          <div class="figure-toolbar"><a href="assets/records-and-models.svg">Open full-size diagram</a><label><input type="checkbox" class="enlarge"> Enlarge in place</label></div>
+          <div class="figure-scroll" tabindex="0" role="region" aria-label="Project records, their authors, and the skills that read them">
+            <object type="image/svg+xml" data="assets/records-and-models.svg" width="960" height="978" aria-label="Project records, their authors, and the skills that read them">
+              <a href="assets/records-and-models.svg">Project records, their authors, and the skills that read them</a>
+            </object>
+          </div>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>AndThen</span><a href="#quick-start">Quick start</a><a href="https://github.com/IT-HUSET/andthen/blob/main/plugin/README.md#skill-reference">Skill reference</a></footer>
+  <dialog id="reader" aria-labelledby="reader-title"><button class="close" type="button" aria-label="Close skill card" autofocus>×</button><article class="reader-inner" id="reader-inner"></article></dialog>
+</body>
+</html>

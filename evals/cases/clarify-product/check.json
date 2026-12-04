@@ -1,0 +1,10 @@
+{
+  "forbiddenArtifacts": ["docs/specs/**", "**/prd.md", "**/intent.md", "docs/DOMAIN-MAP.md"],
+  "allowedPaths": ["docs/PRODUCT.md", ".agent_temp/**"],
+  "requiredText": {
+    "docs/PRODUCT.md": ["> **Source**:", "## Roadmap Themes"]
+  },
+  "forbiddenText": {
+    "docs/PRODUCT.md": ["prototype | internal | production"]
+  }
+}

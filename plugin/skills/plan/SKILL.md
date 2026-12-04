@@ -99,6 +99,7 @@ Every FIS is `s{NN}-{name}.md` beside its plan: `NN` the zero-padded story numbe
 - A directory, PRD or intent doc: that directory, as `s{NN}-{feature-slug}.md`.
 - A tracker item: the `issue-{number}-*` directory the `andthen:clarify` skill wrote under `Specs & Plans`, when one exists, so its `prd.md` is reused.
 - Otherwise: a feature directory under `Specs & Plans`, default `docs/specs/{feature-name}/`.
+  A first write to `Specs & Plans` at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 
 Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative `ASSUMPTION:` line in the FIS.
 A sign-off or manual check the source assigns to a person belongs only in the report.
