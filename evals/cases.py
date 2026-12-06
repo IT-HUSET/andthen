@@ -50,7 +50,7 @@ def tier(name, provider):
 # The complete check key set. A key outside it is an ERROR rather than a silently
 # ignored line, because a check nobody runs reads exactly like a check that passed.
 CHECK_KEYS = ("requiredArtifacts", "forbiddenArtifacts", "allowedPaths",
-              "commands", "requiredText", "forbiddenText", "oracle")
+              "commands", "requiredText", "forbiddenText", "oracle", "outputArrayLengths")
 
 REQUIRED_FILES = ("prompt.md", "subject-workflow.yaml", "check.json", "rubric.json")
 
@@ -79,6 +79,10 @@ WORKFLOW_NAME = re.compile(r"^name:[ \t]*(\S.*?)[ \t]*$", re.M)
 TOP_LEVEL_KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):", re.M)
 STEP_ITEM = re.compile(r"^([ \t]*)-[ \t]+id:[ \t]*(\S+)")
 STEP_ON_FAILURE = re.compile(r"^[ \t]{4}onFailure:", re.M)
+WORKFLOW_OUTPUTS = re.compile(r"^    outputs:[ \t]*(?:#[^\n]*)?\n"
+                              r"((?:^ {6}[^\n]*(?:\n|$)|^[ \t]*(?:#[^\n]*)?\n)*)",
+                              re.M)
+WORKFLOW_OUTPUT_NAME = re.compile(r"^      ([A-Za-z][\w-]*):", re.M)
 
 
 def discover():
@@ -224,6 +228,18 @@ def _check_errors(case_dir):
                 isinstance(k, str) and k.strip() and _strings(v) for k, v in value.items())):
             errors.append("check.json: %s must map path patterns to non-empty lists "
                           "of non-empty strings" % key)
+    if "outputArrayLengths" in check:
+        counts = check["outputArrayLengths"]
+        if not (isinstance(counts, dict) and counts and all(
+                type(count) is int and count >= 0 for count in counts.values())):
+            errors.append("check.json: outputArrayLengths must map declared output names "
+                          "to non-negative integers")
+        else:
+            workflow = read_text(case_dir / "subject-workflow.yaml")
+            declared = {name for block in WORKFLOW_OUTPUTS.findall(workflow)
+                        for name in WORKFLOW_OUTPUT_NAME.findall(block)}
+            errors.extend("check.json: outputArrayLengths names undeclared output %r" % name
+                          for name in counts if name not in declared)
     oracle = check.get("oracle")
     if oracle is not None:
         target = (case_dir / oracle) if isinstance(oracle, str) else None
@@ -240,8 +256,10 @@ def _rubric_errors(case_dir):
     if not path.is_file():
         return []
     rubric, error = load_json(path)
-    if error:
-        return [error]
+    return [error] if error else rubric_errors(rubric)
+
+
+def rubric_errors(rubric):
     criteria = rubric.get("criteria") if isinstance(rubric, dict) else None
     if not isinstance(criteria, list) or not criteria:
         return ["rubric.json: criteria must be a non-empty list"]

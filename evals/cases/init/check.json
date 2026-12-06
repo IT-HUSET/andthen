@@ -1,4 +1,5 @@
 {
+  "outputArrayLengths": {"questions_asked": 1},
   "forbiddenArtifacts": [
     "**/ARCHITECTURE.md",
     "**/TESTING-STRATEGY.md",

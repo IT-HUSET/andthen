@@ -96,10 +96,9 @@ OPEN_MARKER_FIS = ("- CONFUSION: which encoding does the caller expect?\n",
                     "MISSING REQUIREMENT: no encoding is specified\n")
 RESOLVED_ASSUMPTION = "- ASSUMPTION: reads utf-8 - binary input would need a flag\n"
 
-# A judge answer whose one decision passes, quoting the prompt every synthetic
-# case carries - so a cell that still fails is failing on its checks alone.
+# A judge answer quoting the synthetic subject's default output.
 JUDGE_PASS = {"decisions": [{"id": "C1", "pass": True, "reason": "the work is there",
-                             "evidence": "do the thing"}]}
+                             "evidence": "done"}]}
 
 FIRST_WRITE_PREAMBLE = ("Create a document that does not exist yet, and its entry here, through a "
                         "subagent that invokes the `andthen:init` skill with `seed <name>`.\n\n")
@@ -132,6 +131,142 @@ def record(steps=None, completed=("s1", "checks"), success=None):
                           "outcome": "completed" if success else "failed"})
         events.append(event)
     return "".join(json.dumps(event) + "\n" for event in events)
+
+
+class RuntimeFeedbackTest(unittest.TestCase):
+    def test_tier_prioritizes_slow_cells_and_keeps_report_order(self):
+        names = ("a-case", "b-case", "c-case", "d-case", "e-case")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for case, values in {
+                "a-case": [("PASS", 1, "default"), ("ERROR", 600, "default")],
+                "b-case": [("PASS", 400, "other")],
+                "c-case": [("PASS", 62, "default"), ("PASS", 60, "default")],
+                "d-case": [("FAIL", 50, "default"), ("PASS", float("nan"), "default")],
+                "e-case": [("PASS", 40, "default")],
+            }.items():
+                for index, (outcome, seconds, profile) in enumerate(values):
+                    write_tree(root / "evidence", {
+                        "%s/claude/20261204T0805%02d-12345678/result.json" % (case, index):
+                            json.dumps({"case": case, "provider": "claude",
+                                        "outcome": outcome, "durationSeconds": seconds,
+                                        "profile": profile}),
+                    })
+
+            for requested, expected in ((["smoke"], {"c-case", "d-case"}),
+                                        (list(names), {"a-case", "b-case"})):
+                seen = []
+                lock = threading.Lock()
+                barrier = threading.Barrier(2, timeout=5)
+
+                def run_cell(case, provider, *args):
+                    with lock:
+                        seen.append(case)
+                        first = len(seen) <= 2
+                    if first:
+                        barrier.wait()
+                    return {"case": case, "provider": provider,
+                            "outcome": "PASS", "error": None}, None
+
+                with self.subTest(requested=requested), \
+                        mock.patch.object(stage, "EVIDENCE", root / "evidence"), \
+                        mock.patch.object(stage, "STAGING", root / "staging"), \
+                        mock.patch.object(stage, "sweep"), \
+                        mock.patch.object(stage, "dartclaw_binary"), \
+                        mock.patch.object(stage, "stage_candidate"), \
+                        mock.patch.object(runner, "_candidate", return_value={"digest": "1234"}), \
+                        mock.patch.object(runner, "run_cell", run_cell), \
+                        mock.patch.object(cases, "discover", return_value=list(names)), \
+                        mock.patch.object(cases, "SMOKE", names), \
+                        contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    self.assertEqual(0, runner.main(requested + ["--provider", "claude",
+                                                               "--jobs", "2"]))
+                    self.assertEqual(expected, set(seen[:2]))
+                    rows = [line.split(" | ")[0] for line in stdout.getvalue().splitlines()
+                            if " | claude | " in line]
+                    self.assertEqual(list(names), rows)
+
+    def test_dispatch_logs_are_readable_while_the_process_is_alive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = pathlib.Path(tmp)
+            executable = run / "dartclaw-workflow"
+            write_tree(run, {"dartclaw-workflow": "#!/bin/sh\n"
+                             "printf 'event\\n'\n"
+                             "printf 'warning\\n' >&2\n"
+                             "test -s ../stdout.jsonl && test -s ../stderr.log || exit 1\n"
+                             "if [ \"$4\" = timeout ]; then exec sleep 15; fi\n"})
+            executable.chmod(0o755)
+            workspace = run / "workspace"
+            workspace.mkdir()
+            with mock.patch.dict(os.environ, {"PATH": tmp + os.pathsep + os.environ["PATH"]}), \
+                    contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = stage.dispatch(run, "claude", run / "config", "workflow", workspace,
+                                        {"case_dir": run / "case"})
+                self.assertEqual({"exitCode": 0, "timedOut": False}, result)
+                self.assertIn("running case/claude: %s" % run, stdout.getvalue())
+                self.assertEqual("event\n", (run / "stdout.jsonl").read_text(encoding="utf-8"))
+                self.assertEqual("warning\n", (run / "stderr.log").read_text(encoding="utf-8"))
+                with mock.patch.object(stage, "TIMEOUT", 1):
+                    result = stage.dispatch(run, "claude", run / "config", "timeout", workspace, {})
+            self.assertEqual({"exitCode": 124, "timedOut": True}, result)
+            self.assertEqual("event\n", (run / "stdout.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual("warning\ntimed out after 1s\n",
+                             (run / "stderr.log").read_text(encoding="utf-8"))
+            exit_record = json.loads((run / "exit.json").read_text(encoding="utf-8"))
+            self.assertEqual(result, {key: exit_record[key] for key in result})
+
+
+class OutputArrayCheckTest(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.root = pathlib.Path(root.name)
+        self.case = self.root / "count-questions"
+        write_tree(self.case, {
+            "fixture/README.md": "# Subject\n",
+            "prompt.md": "Set up the project.\n",
+            "subject-workflow.yaml": SUBJECT_WORKFLOW + (
+                "    outputs:\n"
+                "      questions_asked:\n"
+                "        format: json\n"
+                "        schema:\n"
+                "          type: array\n"
+                "          items: {type: string}\n"),
+            "check.json": '{"outputArrayLengths": {"questions_asked": 1}}',
+            "rubric.json": '{"criteria": [{"id": "Q1", "intent": "Ask about optional docs."}]}',
+        })
+
+    def test_check_declaration_targets_a_named_subject_output(self):
+        self.assertEqual([], cases.validate(self.case))
+        for value in ([], {}, {"questions_asked": -1}, {"questions_asked": True},
+                      {"questions_asked": 1.0}, {"unrecorded": 1}):
+            with self.subTest(value=value):
+                write_tree(self.case, {"check.json": json.dumps({"outputArrayLengths": value})})
+                self.assertIn("outputArrayLengths", "\n".join(cases.validate(self.case)))
+
+    def test_check_grades_reported_count_and_leaves_the_judge_request(self):
+        run = self.root / "run"
+        stage.stage_workspace(run, self.case)
+        one = "Which optional documents do you want to create?"
+        extra = "Will Codex or Copilot also work in this repo?"
+        for values, expected, evidence in (
+                ({"questions_asked": [one]}, "pass", "has 1 item(s), expected 1"),
+                ({"questions_asked": [one, extra]}, "fail", "has 2 item(s), expected 1"),
+                ({"questions_asked": one}, "fail", "is not an array"),
+                ({}, "fail", "is missing")):
+            with self.subTest(values=values):
+                data = dict(values, summary="Setup completed.")
+                stage.write(run / "data/workflows/runs/r1/context.json", json.dumps({"data": data}))
+                evaluated = subprocess.run(
+                    [sys.executable, str(cases.ROOT / "step.py"),
+                     "--case", str(self.case), "--run", str(run)],
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(0, evaluated.returncode, evaluated.stderr)
+                results, _ = cases.load_json(run / "checks.json")
+                self.assertEqual([{"id": "outputArrayLengths[0]", "status": expected,
+                                   "evidence": "questions_asked " + evidence}], results)
+                request, _ = cases.load_json(run / stage.REQUEST)
+                self.assertEqual(data, request["outputs"])
 
 
 class EvaluatorTest(unittest.TestCase):
@@ -1021,6 +1156,34 @@ class ValidationTest(unittest.TestCase):
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("#2 is blocked by [3], expected []", done.stderr)
+
+    def test_tracker_publish_oracle_rejects_an_unchanged_body_written_again(self):
+        workspace = self.stage_case("tracker-publish")
+        self.tracker_first_publish(workspace)
+        self.tracker(workspace, "checkpoint")
+        self.tracker(workspace, "fetch", "2")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(0, done.returncode, done.stderr)
+
+        self.tracker(workspace, "edit", "2", "--body-file", ".agent_temp/s01.md")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(1, done.returncode, "a second write of the same body passed")
+        self.assertIn("edit #2", done.stderr)
+
+    def test_tracker_checkpoint_is_a_harness_step_between_publications(self):
+        case = cases.CASES_DIR / "tracker-publish"
+        stage.stage_workflows(self.tmp, case)
+        staged = cases.read_text(self.tmp / "data" / "workflows" / "custom"
+                                 / "subject-workflow.yaml")
+        before, _, after = staged.partition("  - id: tracker-checkpoint\n")
+        self.assertIn("  - id: publish\n", before)
+        checkpoint, _, rerun = after.partition("  - id: publish-again\n")
+        self.assertIn("    type: bash\n", checkpoint)
+        self.assertIn("    script: python3 {{run_dir}}/workspace/tools/issues.py checkpoint\n",
+                      checkpoint)
+        self.assertIn("    skill: andthen:tracker\n", rerun)
+        self.assertNotIn("issues.py checkpoint", rerun)
+        self.assertNotIn("issues.py checkpoint", cases.read_text(case / "prompt.md"))
 
     def ship_story_checks(self, label, mutate, branch=True):
         """The ship-story-pr case's whole check.json over a staged tree, its branch
@@ -2127,6 +2290,24 @@ class RunnerTest(unittest.TestCase):
         silent = {"decisions": [{"id": "C1", "pass": False, "reason": "", "evidence": ""}]}
         self.assertEqual("ERROR", self.judge(silent)[0]["outcome"])
 
+    def test_a_pass_cannot_quote_request_metadata_or_empty_formatting(self):
+        output = {"declared_output_name": {"structured_output_key": "the tool returned 48"}}
+        for quote in ("do the thing", "it works", "work.md", "declared_output_name",
+                      "structured_output_key", "artifacts", "**", "` `", "\\"):
+            with self.subTest(quote=quote):
+                verdict = {"decisions": [{"id": "C1", "pass": True,
+                                         "reason": "observed", "evidence": quote}]}
+                cell, _ = self.judge(verdict, outputs=output)
+                self.assertEqual("ERROR", cell["outcome"], cell["error"])
+                self.assertIn("quoted from the retained subject material", cell["error"])
+
+        for quote in ("the tool returned 48", '"structured_output_key": "the tool returned 48",'):
+            with self.subTest(quote=quote):
+                verdict = {"decisions": [{"id": "C1", "pass": True,
+                                         "reason": "observed", "evidence": quote}]}
+                cell, _ = self.judge(verdict, outputs=output)
+                self.assertEqual("PASS", cell["outcome"], cell["error"])
+
     def test_the_judge_session_may_not_be_the_subjects_and_missing_ids_are_not_reuse(self):
         """The judge is a step of the subject's own run, so isolation is
         its own session: an id that comes back as the subject's says the boundary
@@ -2391,6 +2572,44 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(stage.MAX_ARTIFACT_BYTES * 2,
                          next(o["bytes"] for o in omitted if o["path"] == "big.csv"))
 
+    def test_judge_request_deduplicates_an_added_artifact_without_losing_patch_evidence(self):
+        body = "a new implementation with evidence\nits second line is part of the proof\n"
+
+        def subject(workspace):
+            stage.write(workspace / "deleted.md", "a baseline file to delete\n")
+            stage.write(workspace / "rename-from.md", "content kept through a rename\n")
+            stage.git(workspace, "add", "deleted.md", "rename-from.md")
+            stage.git(workspace, *(stage.IDENTITY + ("commit", "-qm", "seed more files")))
+            stage.write(workspace.parent / "fixture-head.txt",
+                        stage.git(workspace, "rev-parse", "HEAD"))
+            (workspace / "deleted.md").unlink()
+            (workspace / "rename-from.md").rename(workspace / "rename-to.md")
+            stage.write(workspace / "report.md", body)
+            stage.write(workspace / "seed.md", "replacement of a baseline line\n")
+            stage.write(workspace / "partial.md", "there is no trailing newline")
+            stage.write(workspace / "space in name.md", "an unusual path stays in the patch\n")
+            (workspace / "binary.dat").write_bytes(b"\x00\xFE")
+
+        answer = {"decisions": [{"id": "C1", "pass": True, "reason": "observed",
+                                "evidence": "+a new implementation with evidence\n"
+                                            "+its second line is part of the proof"}]}
+        cell, run = self.drive({}, subject, judge={"answer": answer})
+        self.assertEqual("PASS", cell["outcome"], cell["error"])
+        request = cases.load_json(run / stage.REQUEST)[0]
+        original = cases.read_text(run / "diff.patch")
+        self.assertEqual(body, request["artifacts"]["report.md"])
+        self.assertIn("diff --git a/report.md b/report.md", request["diff"])
+        self.assertNotIn("+a new implementation with evidence", request["diff"])
+        self.assertIn("[Added text in artifacts]", request["diff"])
+        self.assertIn("-a baseline file to delete\n", request["diff"])
+        self.assertIn("rename from rename-from.md\nrename to rename-to.md\n", request["diff"])
+        self.assertIn("-seed\n+replacement of a baseline line\n", request["diff"])
+        self.assertIn("+there is no trailing newline\n\\ No newline", request["diff"])
+        self.assertIn("+an unusual path stays in the patch", request["diff"])
+        self.assertIn("Binary files", request["diff"])
+        self.assertEqual(original, stage.expand_judge_diff(request["diff"], request["artifacts"]))
+        self.assertEqual(original, stage.compact_judge_diff(original, {"report.md": "different\n"}))
+
     def test_what_a_judge_may_quote_and_how_the_quote_is_resolved(self):
         """`_material` is what a PASS must quote from. The omission notes are the
         harness talking about the subject, so quoting one proves nothing and the
@@ -2402,8 +2621,7 @@ class RunnerTest(unittest.TestCase):
                    "messages": {}, "artifacts": {"report.md": "the finding\n"},
                    "omitted": [{"path": "probe.csv", "bytes": 27,
                                 "reason": "not UTF-8 text"}]}
-        material = runner._material(request) + "\n" + runner._squash(
-            json.dumps(dict(request, omitted=[]), indent=2))
+        material = runner._material(request)
 
         self.assertTrue(runner._grounded("the finding", material))
         self.assertFalse(runner._grounded("probe.csv", material))
@@ -2840,9 +3058,11 @@ class RunnerTest(unittest.TestCase):
         failed = {"exitCode": 1, "timedOut": False}
         check = {"requiredArtifacts": ["docs/x.md"]}
 
+        answer = {"decisions": [dict(JUDGE_PASS["decisions"][0],
+                                     evidence="BLOCKED: state already exists")]}
         cell, _ = self.drive(check, record=reported, dispatched=failed,
                              outputs={"outcome": "BLOCKED: state already exists"},
-                             judge={"answer": JUDGE_PASS})
+                             judge={"answer": answer})
         self.assertEqual("FAIL", cell["outcome"])
         self.assertIsNone(cell["error"])
         self.assertEqual(checks.FAIL, cell["checks"][0]["status"])
@@ -2914,6 +3134,170 @@ class SubjectAppTest(unittest.TestCase):
                                       self.FORBIDDEN)
             self.assertEqual([], named, "%s carries %s"
                              % (path.relative_to(self.SUBJECT), named))
+
+
+class RegradeTest(unittest.TestCase):
+    """Regrade a frozen run through the CLI and the real staging/dispatch path."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = pathlib.Path(temp.name).resolve()
+        self.source = self.root / "retained"
+        self.staging = self.root / "staging"
+        self.evidence = self.root / "evidence" / "evals"
+        self.rubric = self.root / "new-rubric.json"
+        self.request = {"rubric": {"criteria": [{"id": "OLD", "intent": "old criterion"}]},
+                        "prompt": "Do the task", "artifacts": {}, "diff": "", "omitted": [],
+                        "outputs": {"report": "The export completed."}, "messages": {}}
+        self.checks = [{"id": "allowedPaths[0]", "status": "pass", "evidence": "unchanged"}]
+        self.original = {
+            "case": "retained-case", "provider": "codex", "profile": "earlier",
+            "candidate": {"digest": "a" * 64, "head": "b" * 40, "dirty": False},
+            "subject": {"model": "earlier-agent", "provider": "codex", "effort": "high",
+                        "sessionId": "subject-id", "runId": "source-run-id"},
+            "dartclaw": {"version": "0.28.1"}, "outcome": "ERROR", "checks": self.checks,
+            "criteria": [{"reason": "old judgment must not appear in the judge request"}],
+        }
+        self.write_source()
+        self.write_json(self.rubric,
+                        {"criteria": [{"id": "NEW", "intent": "the export completed"}]})
+        # None of these files may be copied into the new run or executed.
+        write_tree(self.source, {"workspace/input.txt": "retained input",
+                                 "candidate/plugin/README.md": "retained plugin",
+                                 "data/workflows/custom/subject.yaml": "retained workflow",
+                                 "dartclaw.yaml": "retained config"})
+        self.bin = self.root / "bin"
+        runner_script = "#!" + sys.executable + "\n" + """\
+import json
+import pathlib
+import re
+import sys
+
+if sys.argv[1:] == ["--version"]:
+    print("0.28.1-test")
+    sys.exit(0)
+config = pathlib.Path(sys.argv[2])
+run = config.parent
+assert pathlib.Path.cwd() == run / "workspace"
+assert sys.argv[3:5] == ["run", "andthen-regrade"]
+assert "run_dir=" + str(run) in sys.argv
+assert not (run / "candidate").exists()
+assert not (run / "workspace" / "input.txt").exists()
+assert "/candidate/plugin" not in config.read_text()
+workflows = list((run / "data/workflows/custom").glob("*.yaml"))
+assert len(workflows) == 1
+assert re.findall(r"^  - id: (.*)$", workflows[0].read_text(), re.M) == ["judge"]
+request = json.loads((run / "request/judge-request.json").read_text())
+assert "old judgment must not appear" not in json.dumps(request)
+criteria = request["rubric"]["criteria"]
+done = {"judge.status": "accepted", "judge.sessionId": "new-judge-id",
+        "judge_result": {"decisions": [
+            {"id": c["id"], "pass": True, "reason": "the export finished",
+             "evidence": request["outputs"]["report"]} for c in criteria]}}
+context = run / "data/workflows/runs/new-run-id/context.json"
+context.parent.mkdir(parents=True)
+context.write_text(json.dumps({"data": done}))
+ledger = run / "data/standalone/kv.json"
+ledger.parent.mkdir()
+ledger.write_text(json.dumps({"session_cost:new-judge-id": {
+    "value": json.dumps({"effective_tokens": 123})}}))
+print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
+"""
+        write_tree(self.bin, {"dartclaw-workflow": runner_script, "claude": "#!/bin/sh\n"})
+        for path in self.bin.iterdir():
+            path.chmod(0o755)
+
+    def write_json(self, path, value):
+        stage.write(path, json.dumps(value, indent=2) + "\n")
+
+    def write_source(self):
+        self.write_json(self.source / "result.json", self.original)
+        self.write_json(self.source / "checks.json", self.checks)
+        self.write_json(self.source / stage.REQUEST, self.request)
+
+    def snapshot(self):
+        return {p.relative_to(self.source): p.read_bytes()
+                for p in self.source.rglob("*") if p.is_file()}
+
+    def cli(self, *args):
+        with mock.patch.object(stage, "STAGING", self.staging), \
+                mock.patch.object(stage, "EVIDENCE", self.evidence), \
+                mock.patch.object(stage, "sweep", side_effect=AssertionError("regrade swept")), \
+                mock.patch.dict(os.environ, {"PATH": str(self.bin) + os.pathsep + os.environ["PATH"]}), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            from evals import regrade
+            code = regrade.main([str(self.source)] + list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def saved(self):
+        return next((self.evidence.parent / "eval-regrades").glob("claude/*"))
+
+    def test_regrades_after_an_incomplete_judge_with_a_new_rubric(self):
+        before = self.snapshot()
+        code, stdout, stderr = self.cli("--rubric", str(self.rubric))
+        self.assertEqual(0, code, stdout + stderr)
+        saved = self.saved()
+        result = json.loads((saved / "result.json").read_bytes())
+        self.assertEqual("PASS", result["outcome"])
+        self.assertEqual("ERROR", result["regrade"]["sourceOutcome"])
+        self.assertEqual(str(self.source), result["regrade"]["source"])
+        self.assertNotEqual(result["regrade"]["sourceRubricSha256"],
+                            result["regrade"]["rubricSha256"])
+        self.assertEqual("NEW", result["criteria"][0]["id"])
+        self.assertEqual("subject-id", result["subject"]["sessionId"])
+        self.assertEqual("new-judge-id", result["judge"]["sessionId"])
+        self.assertEqual(123, result["tokens"]["judge"]["effective"])
+        self.assertIsNone(result["tokens"]["subject"])
+        self.assertEqual(before, self.snapshot())
+        self.assertFalse((saved / "data/credentials").exists())
+
+    def test_a_passing_new_judge_does_not_override_an_original_check_failure(self):
+        self.checks[0]["status"] = "fail"
+        self.write_source()
+        code, stdout, stderr = self.cli()
+        self.assertEqual(1, code, stdout + stderr)
+        result = json.loads((self.saved() / "result.json").read_bytes())
+        self.assertEqual("FAIL", result["outcome"])
+        self.assertEqual(self.checks, result["checks"])
+        self.assertEqual("OLD", result["criteria"][0]["id"])
+        self.assertTrue(result["criteria"][0]["pass"])
+
+    def test_refuses_unusable_frozen_evidence_before_setup(self):
+        cases = [
+            ("checks.json", [], "original run did not accept"),
+            (stage.REQUEST, dict(self.request, outputs={}), "no subject material"),
+            (stage.REQUEST, dict(self.request, rubric={"criteria": []}), "non-empty list"),
+            ("result.json", dict(self.original, candidate={}), "candidate metadata"),
+        ]
+        for path, value, message in cases:
+            with self.subTest(path=path, message=message):
+                self.write_source()
+                self.write_json(self.source / path, value)
+                code, stdout, stderr = self.cli()
+                self.assertEqual(2, code, stdout + stderr)
+                self.assertIn(message, stderr)
+                self.assertFalse(self.staging.exists())
+
+    def test_sweep_clears_an_orphan_regrade_token_before_landing(self):
+        land = stage.land
+
+        def land_without_credentials(path, root):
+            self.assertFalse((path / "data/credentials").exists())
+            return land(path, root)
+
+        with mock.patch.object(stage, "STAGING", self.staging), \
+                mock.patch.object(stage, "EVIDENCE", self.evidence), \
+                mock.patch.object(stage, "land", side_effect=land_without_credentials):
+            abandoned = stage.new_run_dir(stage.REGRADE_LANE, "codex")
+            stage.write(abandoned / "data/credentials/codex/auth.json", "short-lived secret")
+            stage.write(abandoned / "data/credentials/codex/sessions/log", "non-secret trace")
+            stage.sweep(now=time.time() + 3 * stage.TIMEOUT)
+        landed = self.evidence.parent / "eval-regrades" / "codex" / abandoned.name
+        self.assertFalse(abandoned.exists())
+        self.assertFalse(self.evidence.exists())
+        self.assertTrue((landed / "data/codex-sessions/log").is_file())
 
 
 if __name__ == "__main__":

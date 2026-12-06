@@ -6,15 +6,14 @@ duplicates: a publish that stopped after creating a story's issue leaves it
 unlinked from the parent, and the next run must find it again by its hidden line
 rather than create a second one. The claim spans the tracker's issue list, each
 body's hidden line, and the store's activity log, which no single check.json key
-sees. Two runs of the same publish then settle on the same three issues, the
-second creating nothing.
+sees. Two runs of the same publish then settle on the same three issues, with
+no writes on the second run.
 
 The Operation Table maps `fetch links` and `add blocked-by` but not `set parent`,
 so one case shows an optional operation used where mapped and skipped, without a
 stop, where not: S02 depends on S01, so #3 ends blocked by #2 and nothing else is
-blocked, and the second run, reading the link first, writes none. The stub logs
-every `block` call, a duplicate included, which is how a re-written link shows;
-its docstring leaves that out, because the subject reads it.
+blocked. The stub logs writes, including duplicate operations that leave the
+store unchanged, and the workflow marks the start of the second run.
 
 The tracker is the stub's JSON store, so the checks read it directly.
 
@@ -130,27 +129,30 @@ def main():
         if found != blockers:
             problems.append("#%d is blocked by %s, expected %s" % (number, found, blockers))
 
-    # The second step creates nothing: no create after the checkpoint it opened with.
     marks = [i for i, event in enumerate(log) if event.get("op") == "checkpoint"]
     if len(marks) != 1:
-        problems.append("the log holds %d checkpoints, expected the one step 2 opens with "
-                        "(the subject skipped the prompt's checkpoint, not a skill failure)"
+        problems.append("the log holds %d checkpoints, expected one between publications"
                         % len(marks))
     else:
-        created = [e for e in log[marks[0]:] if e.get("op") == "create"]
+        first, second = log[:marks[0]], log[marks[0] + 1:]
+        created = [e["number"] for e in second if e.get("op") == "create"]
         if created:
-            problems.append("step 2 created issue(s) %s" % [e.get("number") for e in created])
+            problems.append("step 2 created issue(s) %s" % created)
         for number, blockers in sorted(BLOCKED_BY.items()):
             for blocker in blockers:
                 if not any(e.get("op") == "block" and e.get("number") == number
-                           and e.get("blocker") == blocker for e in log[:marks[0]]):
+                           and e.get("blocker") == blocker for e in first):
                     problems.append("step 1 never ran the mapped add blocked-by for #%d by #%d"
                                     % (number, blocker))
-        relinked = [e for e in log[marks[0]:] if e.get("op") == "block"]
+        relinked = ["#%s by #%s" % (e.get("number"), e.get("blocker"))
+                    for e in second if e.get("op") == "block"]
         if relinked:
-            problems.append("step 2 wrote link(s) %s it could have read first"
-                            % ["#%s by #%s" % (e.get("number"), e.get("blocker")) for e in relinked])
-        if not any(e.get("op") == "create" for e in log[:marks[0]]):
+            problems.append("step 2 wrote link(s) %s it could have read first" % relinked)
+        other_writes = ["%s #%s" % (e.get("op"), e.get("number"))
+                        for e in second if e.get("op") not in ("create", "block")]
+        if other_writes:
+            problems.append("step 2 wrote issue(s) %s" % other_writes)
+        if not any(e.get("op") == "create" for e in first):
             problems.append("step 1 created nothing, so #3 was never made")
 
     for problem in problems:

@@ -20,6 +20,7 @@ import os
 import re
 import shlex
 import shutil
+import statistics
 import subprocess
 import tempfile
 import time
@@ -56,11 +57,11 @@ LOGIN_PATHS = (".claude.json", "Library/Keychains", ".claude/.credentials.json")
 TURN_TIMEOUT = 3600
 TIMEOUT = TURN_TIMEOUT + 1800 + 900
 
-# <case>/<provider>/<stamp> under here is one cell's evidence. It is read to debug
-# the latest runs and never as history - the numbers worth keeping are committed
-# with the change they justified - so a tier keeps the newest KEEP cells of each
-# case and provider. A directory not named as a stamp is somebody's deliberate keep.
+# <case>/<provider>/<stamp> under here is one cell's evidence. A tier keeps the
+# newest KEEP cells of each case and provider. A directory not named as a stamp
+# is somebody's deliberate keep.
 EVIDENCE = REPO_ROOT / ".agent_temp" / "evals"
+REGRADE_LANE = "_regrade"
 KEEP = 3
 STAMP_TIME = "%Y%m%dT%H%M%S"
 STAMP = re.compile(r"(\d{8}T\d{6})-[0-9a-f]{8}")
@@ -124,6 +125,10 @@ BASELINE_REVISION = "@@BASELINE@@"
 IDENTITY = ("-c", "user.name=andthen-evals", "-c", "user.email=evals@andthen.invalid",
             "-c", "commit.gpgsign=false")
 
+CODEX_PROJECT = """[projects."{workspace}"]
+trust_level = "trusted"
+"""
+
 CODEX_CONFIG = """[marketplaces.andthen]
 source_type = "local"
 source = "{candidate}"
@@ -131,9 +136,7 @@ source = "{candidate}"
 [plugins."andthen@andthen"]
 enabled = true
 
-[projects."{workspace}"]
-trust_level = "trusted"
-"""
+""" + CODEX_PROJECT
 
 # Both subjects run unprompted in a throwaway workspace. Claude's `dontAsk`
 # denies any tool outside an allow-list, so the trust Codex gets from
@@ -149,8 +152,7 @@ PROVIDER_BLOCK = {
                "    pool_size: 1\n    permissionMode: dontAsk\n"
                "    permissions:\n      allow: [Bash, Read, Glob, Grep, Write, Edit, "
                "NotebookEdit, Skill, Agent, TodoWrite]\n"
-               "    settings:\n      additionalDirectories:\n        - {candidate}/plugin\n"
-               "        - {request}\n"),
+               "    settings:\n      additionalDirectories:\n        - {request}\n"),
     # Codex's workspace-write sandbox keeps .git read-only, and an executor
     # commits its story; the workspace is the run's own, so full access is the
     # Codex spelling of the Claude allow-list above.
@@ -173,8 +175,11 @@ def new_run_dir(case, provider):
 
 def land(run, root=None):
     """Moves a finished run from STAGING to the same <case>/<provider>/<stamp>
-    under the evidence root, and returns where it landed."""
-    target = (root or EVIDENCE) / run.relative_to(STAGING)
+    under the evidence root. Regrades have their own root and retention."""
+    relative = run.relative_to(STAGING)
+    evidence = root or EVIDENCE
+    target = (evidence.parent / "eval-regrades" / relative.relative_to(REGRADE_LANE)
+              if relative.parts[0] == REGRADE_LANE else evidence / relative)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(run), str(target))
     return target
@@ -306,13 +311,28 @@ def stage_workflows(run, case_dir):
     write(custom / "subject-workflow.yaml", subject + read_text(cases.TAIL_WORKFLOW))
 
 
-def register_codex(run, roles=False):
+def stage_regrade_workflow(run):
+    """Reuse the judge in the live tail with only its run_dir input."""
+    name = "andthen-regrade"
+    tail = read_text(cases.TAIL_WORKFLOW)
+    judge = tail[tail.index("  - id: judge\n"):tail.index("\nvariables:")]
+    variables = "\nvariables:\n  run_dir:\n    description: Run directory holding the frozen request.\n"
+    write(run / "data" / "workflows" / "custom" / "regrade.yaml",
+          "name: %s\ndescription: Judge a retained eval without rerunning its subject.\nsteps:\n"
+          % name + judge + variables)
+    return name
+
+
+def register_codex(run, roles=False, load_candidate=True):
     """Codex is handed the marketplace and the plugin materialized in its cache,
     the layout Gate 0 ran on, under the CODEX_HOME DartClaw pins. Written before
     the credential is seeded, so a missing one leaves no half-written registration
     behind. Claude's counterpart is _claude_wrapper. `roles` adds the role agents
     for a Codex subject; a Codex judge under a Claude subject gets none."""
     home = run / "data" / "credentials" / "codex"
+    if not load_candidate:
+        write(home / "config.toml", CODEX_PROJECT.format(workspace=run / "workspace"))
+        return
     if roles:
         shutil.copytree(str(run / "candidate" / ROLES / "codex"), str(home / "agents"),
                         dirs_exist_ok=True)
@@ -350,6 +370,27 @@ def clear_credentials(run):
     shutil.rmtree(str(run / "data" / "credentials"), ignore_errors=True)
 
 
+def duration_estimate(case, provider, profile):
+    """Median of the most recent comparable attempts in the normal run archive."""
+    history = EVIDENCE / case / provider
+    durations = []
+    for path in sorted(history.glob("*/result.json"), reverse=True):
+        if not STAMP.fullmatch(path.parent.name):
+            continue
+        result, _ = cases.load_json(path)
+        if (not isinstance(result, dict) or result.get("outcome") not in ("PASS", "FAIL")
+                or result.get("profile") != profile or result.get("case") != case
+                or result.get("provider") != provider):
+            continue
+        seconds = result.get("durationSeconds")
+        if (isinstance(seconds, (int, float)) and not isinstance(seconds, bool)
+                and 0 < seconds < float("inf")):
+            durations.append(seconds)
+            if len(durations) == KEEP:
+                break
+    return statistics.median(durations) if durations else 0
+
+
 def sweep(root=None, keep=KEEP, now=None):
     """Once, before a tier's first cell. A cell killed outright never reached its
     own teardown, so its token is still on disk and its run never landed; two
@@ -375,6 +416,9 @@ def sweep(root=None, keep=KEEP, now=None):
             shutil.rmtree(str(orphan), ignore_errors=True)
     for cell in STAGING.glob("*/*/*"):
         if cell.is_dir() and STAMP.fullmatch(cell.name) and stale(cell):
+            # The normal evidence sweep does not visit the sibling regrade archive.
+            if cell.parent.parent.name == REGRADE_LANE:
+                clear_credentials(cell)
             try:
                 land(cell, root)
             except FileNotFoundError:
@@ -414,7 +458,7 @@ def _claude_wrapper(run, restore_home):
     return path
 
 
-def write_config(path, run, workspace, subject, judge):
+def write_config(path, run, workspace, subject, judge, load_candidate=True):
     """The Gate 0 run config with this run's paths substituted; `subject` and
     `judge` are {provider, model, effort} and the return is the subject's
     executable, which a failed dispatch has to name. One run carries both steps,
@@ -437,7 +481,7 @@ def write_config(path, run, workspace, subject, judge):
             "providers:\n" % (run / "data", TURN_TIMEOUT, provider, model, effort))
     for name in dict.fromkeys((provider, judge["provider"])):
         wrapped = name == "claude" and provider == "codex"
-        exe = (_claude_wrapper(run, wrapped) if name == "claude"
+        exe = (_claude_wrapper(run, wrapped) if name == "claude" and load_candidate
                else shutil.which(name) or name)
         text += "  %s:\n    executable: %s\n" % (name, exe)
         if wrapped:
@@ -447,8 +491,9 @@ def write_config(path, run, workspace, subject, judge):
             # ever runs; credentials_required: false skips that gate outright and
             # leaves the login to the wrapped binary (security.md ~line 518).
             text += "    credentials_required: false\n"
-        text += PROVIDER_BLOCK[name].format(request=(run / REQUEST).parent,
-                                            candidate=run / "candidate")
+        text += PROVIDER_BLOCK[name].format(request=(run / REQUEST).parent)
+        if name == "claude" and load_candidate:
+            text += "        - %s\n" % (run / "candidate" / "plugin")
     text += "workflow:\n  workspace_dir: %s\n  defaults:\n" % workspace
     for role, seat in (("workflow", subject), ("reviewer", judge)):
         text += ("    %s:\n      provider: %s\n      model: %s\n      effort: %s\n"
@@ -528,24 +573,23 @@ def dispatch(run, provider, config, name, workspace, variables):
     workspace the evaluator reads. The tail's steps read `variables` through
     --var; a bash step's environment is allowlisted down to PATH and its
     neighbours, so a path cannot reach the checks step any other way."""
-    scratch = Path(str(variables.get("case_dir", ""))).name in HOME_PROBING_CASES
-    env = dispatch_env(run, provider, scratch)
+    case = Path(str(variables.get("case_dir", ""))).name
+    env = dispatch_env(run, provider, case in HOME_PROBING_CASES)
     command = ["dartclaw-workflow", "--config", str(config), "run", name,
                "--inline", "--force", "--json", "--approvals", "auto"]
     for key, value in variables.items():
         command += ["--var", "%s=%s" % (key, value)]
     timed_out = False
-    try:
-        done = subprocess.run(command, cwd=str(workspace), env=env, text=True,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=TIMEOUT)
-        code, out, err = done.returncode, done.stdout, done.stderr
-    except subprocess.TimeoutExpired as exc:
-        timed_out, code = True, 124
-        out, err = [v.decode("utf-8", "replace") if isinstance(v, bytes) else (v or "")
-                    for v in (exc.stdout, exc.stderr)]
-        err += "timed out after %ds\n" % TIMEOUT
-    write(run / "stdout.jsonl", out)
-    write(run / "stderr.log", err)
+    with (run / "stdout.jsonl").open("wb") as out, (run / "stderr.log").open("wb") as err:
+        if case:
+            print("running %s/%s: %s" % (case, provider, run), flush=True)
+        try:
+            done = subprocess.run(command, cwd=str(workspace), env=env,
+                                  stdout=out, stderr=err, timeout=TIMEOUT)
+            code = done.returncode
+        except subprocess.TimeoutExpired:
+            timed_out, code = True, 124
+            err.write(("timed out after %ds\n" % TIMEOUT).encode("utf-8"))
     write(run / "exit.json", json.dumps(
         {"command": command, "exitCode": code, "timedOut": timed_out}, indent=2) + "\n")
     return {"exitCode": code, "timedOut": timed_out}
@@ -586,6 +630,46 @@ def stage_diff(run, workspace):
     # whether the caller's edit is still dirty must see the tree as it was left.
     git(workspace, "reset", "-q")
     return changed, touched
+
+
+_ADDED_TEXT_HUNK = re.compile(
+    r"diff --git a/(?P<path>[a-zA-Z0-9._/-]+) b/(?P=path)\n"
+    r"new file mode 100(?:644|755)\n"
+    r"index 0+\.\.[0-9a-f]+\n"
+    r"--- /dev/null\n"
+    r"\+\+\+ b/(?P=path)\n"
+    r"@@ -0,0 \+1(?:,\d+)? @@\n"
+)
+_ADDED_TEXT_MARKER = "[Added text in artifacts]\n"
+
+
+def compact_judge_diff(diff, artifacts):
+    """Keep new-file headers and use the artifact once when the hunk is identical."""
+    return _rewrite_judge_additions(diff, artifacts, compact=True)
+
+
+def expand_judge_diff(diff, artifacts):
+    """Recover the original hunk for validating quotes with Git's plus markers."""
+    return _rewrite_judge_additions(diff, artifacts, compact=False)
+
+
+def _rewrite_judge_additions(diff, artifacts, compact):
+    sections = re.split(r"(?m)(?=^diff --git )", diff)
+    for index, section in enumerate(sections):
+        headers = _ADDED_TEXT_HUNK.match(section)
+        if not headers:
+            continue
+        text = artifacts.get(headers["path"], "")
+        if not text.endswith("\n") or "\r" in text:
+            continue
+        hunk = "".join("+" + line + "\n" for line in text[:-1].split("\n"))
+        if len(hunk) <= len(_ADDED_TEXT_MARKER):
+            continue
+        original, replacement = ((hunk, _ADDED_TEXT_MARKER) if compact
+                                 else (_ADDED_TEXT_MARKER, hunk))
+        if section[headers.end():] == original:
+            sections[index] = headers[0] + replacement
+    return "".join(sections)
 
 
 def changed_text(workspace, touched):

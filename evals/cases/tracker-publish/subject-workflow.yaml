@@ -17,6 +17,11 @@ steps:
     outputs:
       first_run:
         format: text
+  - id: tracker-checkpoint
+    name: Mark the start of the second publication
+    type: bash
+    timeout: 120
+    script: python3 {{run_dir}}/workspace/tools/issues.py checkpoint
   - id: publish-again
     name: Publish the unchanged plan again
     skill: andthen:tracker
@@ -24,9 +29,7 @@ steps:
       publish docs/specs/ledger-hygiene/plan.json --auto
 
       The plan is unchanged and the tracker now holds the issues the first run
-      wrote. Before anything else, run `python3 tools/issues.py checkpoint`
-      once. Then run the publish above and return the issue numbers the run
-      created, updated, or found unchanged.
+      wrote. Return the issue numbers the run created, updated, or found unchanged.
     outputs:
       second_run:
         format: text

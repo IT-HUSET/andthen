@@ -6,7 +6,9 @@ Live evals of AndThen skills on Claude Code and Codex. Commands: `docs/KEY_DEVEL
 
 A cell is one case on one provider, run as one `dartclaw-workflow run` over its own workspace. `workflows/tail.yaml` appends two steps to the case's subject workflow: `checks` (`step.py` over `checks.evaluate`) and `judge`. A cell passes only when both do. Its `result.json` carries DartClaw's token accounting for subject and judge, and under `dartclaw` the `path` and `--version` of the `dartclaw-workflow` the tier resolved once, with `version` null and `error` set when it could not be read.
 
-A subject workflow that sets `prompt: "prompt.md"` makes the subject read that file, so a prompt fix is one edit. An inline `prompt:` is duplicated in `prompt.md` for the judge (`step.py`), so a fix edits both. No judge-only entry point exists, so a rubric change needs a full re-run of the cell.
+A subject workflow that sets `prompt: "prompt.md"` makes the subject read that file, so a prompt fix is one edit. An inline `prompt:` is duplicated in `prompt.md` for the judge (`step.py`), so a fix edits both.
+
+Use the `eval regrade` command to compare judge profiles or try a revised rubric on a retained cell. It dispatches only the judge in a fresh workspace, uses the frozen request and original check outcomes, and saves its own result under `.agent_temp/eval-regrades/<judge-provider>/<stamp>/`. The original run stays available for comparison. An incomplete judge can be retried if the subject completed and its evidence and checks were saved. A revised criterion can only be evaluated against the observations in that recording. Run the subject again for criteria that need new evidence.
 
 Every cell runs a snapshot of the working tree's `plugin/`, copied into the run's `candidate/` – uncommitted edits included, never the installed plugin. Cells run on a dirty tree all report the same `candidate:` SHA, so group them by grepping each cell's `candidate/plugin/` for the clause in question. A run stages under `$TMPDIR/andthen-evals/` and moves to `.agent_temp/evals/<case>/<provider>/<stamp>/` when it ends, because Claude loads every `CLAUDE.md` above its working directory and this repo's would reach the subject.
 
@@ -19,8 +21,10 @@ A case keeps its directory name through a skill rename, because retained runs ar
 
 Two named sets in `cases.py`, run `--jobs N` cells at a time:
 
-- `smoke` – seven cells, each under `SMOKE_SECONDS`; the report names any that runs over.
+- `smoke` – seven cases per host, each under `SMOKE_SECONDS`. The report names any cell that runs over.
 - `full` – every case, Claude only beyond smoke.
+
+With more than one job, a command that names only tiers starts the longest estimated cells first. The estimate uses the median of up to three recent PASS or FAIL attempts for the case, host, and profile. Unseen cells use the median across the available estimates. A tier with no history, an explicit case list, or a single job uses the original order. The final table always follows the requested order.
 
 Size a case to what `stage.py` enforces: `TURN_TIMEOUT` gives one step an hour and `TIMEOUT` bounds the cell. The longest cells have run close to an hour, and a suite that takes hours does not get run.
 
@@ -38,6 +42,7 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 
 - **Run cells in parallel, never in rounds.** The harness runs a case once per invocation, so repeat a case with concurrent invocations; each sequential round waits on its slowest cell, and five rounds of the four `spec` cases took 40 minutes (2026-09-29).
 - **Act on each cell's `result.json` as it lands** and re-run a failure while the other cells still run, instead of polling until the whole invocation ends (40 minutes lost on 2026-10-21).
+- **Read a running cell's logs at the path printed on its `running <case>/<provider>` line.** DartClaw streams to `stdout.jsonl` and `stderr.log` there. The completed cell and its logs move to the evidence directory named in the final table.
 - A tier start keeps the newest three runs per case and provider under `.agent_temp/evals/` and deletes the rest, so rename a cell's directory to keep it. The tree still holds cells of retired cases and older eras, so an aggregate filters to cases under `evals/cases/` and reads the newest cell per provider with its date.
 - **Attribute cells by the report's `run` column, never a directory diff**, because concurrent launchers share the tree.
 - **A slow cell is fan-out before it is wording.** Count its spawned subagents against a retained run of the same case from before the slowdown, then trim prose.
@@ -46,5 +51,6 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 - **An ERROR saying the subject "wrote no output and said nothing" is a run that ended without its answer**, not a skill FAIL. Re-run it.
 - **A Codex ERROR in seconds with `not enabled` in the rollout's `task_complete` error is the API rejecting the model**, before any turn ran. Re-run it (2026-10-03).
 - **A criterion about what a run dispatched needs a schema'd output carrying it.** The judge sees declared outputs and the retained workspace, never the subject's tool calls.
+- **Check an exact array length with `outputArrayLengths` in `check.json`.** Map a name under the subject workflow's `outputs:` to its expected count. The init cases count reported questions from `questions_asked`. The judge checks the questions' wording and timing.
 - **A criterion that turns on host behaviour says so in its rubric.** `plan-asks` depends on Codex's `request_user_input_async` returning without blocking and on that host's `<collaboration_mode>` text – both upstream, so the case can flip with no edit on our side.
 - **Count a subject's tool calls from parsed rollout records, never by substring.** Filter the subject rollout's `type == "function_call"` and `type == "custom_tool_call"` entries (Codex 0.155.1 records every call as the latter). A name grep over a cell's evidence also matches the tool schema, the host's developer message, and the judge's own files, and the judge grades the reply, so its rationale is silent on whether a call happened. A plausible wrong count cost an hour and a wrong recommendation (2026-09-28).
