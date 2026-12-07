@@ -195,7 +195,7 @@ The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture
 - `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates, which `clarify`, `decide` and later work fill;
 - two `.gitignore` entries.
 
-Every other document is created by the first skill that needs it. The closing summary offers the optional extras one line each: role agents that pin a model per kind of work, critical rules for your instruction file, a map of an existing codebase (`describe`), and a testing strategy. The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.
+Every other document is created by the first skill that needs it. The closing summary offers the optional extras one line each: role agents that pin a model per kind of work, a critical-rules starter to adapt for your instruction file, a map of an existing codebase (`describe`), and a testing strategy. The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.
 
 To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/templates/CLAUDE.template.md).
 
@@ -250,15 +250,15 @@ To follow only versions promoted to `main`, remove the marketplace and add it ag
 # the plugin, from this checkout
 python3 scripts/andthen.py install
 
-# plus user-level role agents and critical rules
-python3 scripts/andthen.py install --roles --rules
+# plus user-level role agents
+python3 scripts/andthen.py install --roles
 
 # With no checkout, such as an image build, it downloads the latest release first
 curl -fsSL https://raw.githubusercontent.com/IT-HUSET/andthen/main/scripts/andthen.py \
-  | python3 - install --roles --rules
+  | python3 - install --roles
 ```
 
-`--ref v<version>` pins a release, a checkout included. The download lands in `${XDG_DATA_HOME:-~/.local/share}/andthen/<version>` and stays, because Copilot loads it live. A role file or rules block that differs from AndThen's is refused (`--replace-roles` overwrites a role file), and `--trust <path>` marks a project trusted in Codex.
+`--ref v<version>` pins a release, a checkout included. The download lands in `${XDG_DATA_HOME:-~/.local/share}/andthen/<version>` and stays, because Copilot loads it live. A role file that differs from AndThen's is refused unless `--replace-roles` overwrites it, and `--trust <path>` marks a project trusted in Codex. The critical rules come from `init`, so an image shared across repos that wants them at user level copies its own adapted instruction file in its Dockerfile: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`.
 
 In a container, install when the image is built, not on every start, and pass `--trust` with the project's path so Codex applies its config. A volume mounted over the home folder (`~/.claude`, `~/.codex`, `~/.copilot`, `~/.local/share`) hides what the build placed there; then run the install at start instead, where a second run changes nothing. Placement does not prove the sandbox's plan offers the models the role agents pin, so run one short prompt per host.
 

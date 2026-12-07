@@ -8,6 +8,12 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.5.0]
 
+### Changed
+- **The critical-rules starter is presented as defaults to adapt, and is regrouped.** `init` tells you to read the placed rules through and change or delete what does not fit, and the starter gains `Git Discipline` and `Skill Runs` sections and drops its worktree-cleanup and auto-loaded-instruction-file rules. An adopted copy stays as it is, and asking `init` for an update shows the diff first.
+
+### Removed
+- **`scripts/andthen.py install --rules`.** The flag placed the starter unadapted and failed on every copy you had adapted; adopt the rules through `init`, or copy your own instruction file into an image. A build that pipes the one-liner with `--rules` now fails with exit 2, and `--ref v1.4.2` keeps the old behaviour.
+
 ---
 
 ## [1.4.2] – 2026-12-04

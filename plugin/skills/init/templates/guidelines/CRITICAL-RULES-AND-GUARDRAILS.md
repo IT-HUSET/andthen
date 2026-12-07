@@ -9,11 +9,11 @@ These rules override harness defaults and habits where they conflict.
   Size it to the project's goals, audience, and stage (the `Product` document, where one exists).
   Extending what exists, or adding nothing, is always a candidate.
 - **Hold code to the CUPID properties (Dan North), and prefer deep modules (Ousterhout).**
-- **When the task replaces an internal API, migrate its callers**, including ones a symbol search misses, and delete the old one in the same change.
 - **This codebase is yours, and you keep building on it.**
   Fit each change into the design rather than bolting on a special case, flag, or copy, so the code you change ends simpler.
-  Boy Scout tidies set what else you fix, and nothing beyond them.
-  A workaround you must keep gets a comment saying why and what would remove it.
+  - When a change replaces an internal API, name, or file, update everything that used it, including what a symbol search misses, and delete the old one in the same change.
+  - Boy Scout tidies set what else you fix, and nothing beyond them.
+  - A workaround you must keep gets a comment saying why and what would remove it.
 - **Respect Chesterton's Fence.**
 - **Surface conflicting patterns, don't average them**: align new code with one, usually the newer or better-tested, say why, and note the other.
 - **Comment only what the code cannot say**: a reason, a constraint or trap, or a contract the signature leaves open, never what a reader could write from the adjacent code alone.
@@ -43,7 +43,7 @@ These rules override harness defaults and habits where they conflict.
   If the task needs a redesign or public API change, make the smallest that works and name it in the report.
 - **List as `NOTICED BUT NOT TOUCHING` only what no tidy can fix**, and only when someone should act on it.
 
-## Operational Rules
+## Git Discipline
 
 - **Commit messages point to the issue, spec, or CHANGELOG** rather than restating it.
 - **No AI attribution** anywhere (code, commits, PRs, git trailers), even where the harness default adds it.
@@ -56,14 +56,18 @@ These rules override harness defaults and habits where they conflict.
   - Run `git reset`, `restore`, `checkout --`, `stash`, or `clean` only when the user or the active skill's contract sanctions it, because they destroy uncommitted work, another agent's included.
   - Never delete a `.git/*.lock`, because another process holds it.
 - **Resolve a merge conflict when both sides' intent is clear, and ask when resolving means choosing between them**, never dropping a side to get past it, as `git rebase --skip` does.
-- **Remove a temporary worktree and its branch when the work lands** (`git worktree remove`, `git branch -d`), because other agents resolve paths into a lingering one.
+
+## Operational Rules
+
 - **A command that may prompt for approval, or any destructive command, runs alone, never in a loop or chain**, and one that may prompt keeps literal arguments and no inline script, so a person reads it at a glance.
 - **Temp files go in `<project_root>/.agent_temp/`**, named meaningfully, never the repo root.
   Only throwaway scratch no one else needs may go in a system temp directory or the host's scratchpad.
   When done, delete your throwaway scratch in `.agent_temp/`, keeping reports, handoffs, and evidence a document cites.
 - **Harness auto-memory holds user preferences and machine-local facts only**; durable project knowledge goes to committed docs, such as Learnings, Decisions, and guidelines.
 - **A subagent runs what it must await in the foreground**, because its ended turn is its hand-back and nothing wakes it.
-- **`AGENTS.md` and `CLAUDE.md` are auto-loaded**, so never write instructions to read them.
+
+## Skill Runs
+
 - **Outside a subagent, a skill the user runs by name without choosing a flag or mode asks before it starts**, in a choice question, for any required input it lacks and each mode or main flag that applies to that input, recommending the defaults, unless the skill has its own opening question.
 - **A skill the user runs on a spec, plan, report, or issue starts fresh**: in a session that already did other work, it offers a choice to restart in a new one before any other question, unless the run is unattended.
 - **A skill's closing `Next (fresh session):` line is binding**: never run it here, skip it, or swap it for your own question unless the user says so.

@@ -50,11 +50,22 @@ No run has measured the starter's rule against the one line it replaced ("Commen
 
 Reopens on a run where the lens deletes a comment that carried a reason, or on a rule-ablation run showing the starter's rule changes nothing a model writes.
 
-## `init` wires the rules and role agents in prose; unattended setup places them by script
+## The critical-rules starter holds defaults for most projects, and every adopter adapts it
 
-`wire.py` re-derived what the agent already has in context. Its reopen condition, an unattended `init` needing a machine-checkable wiring result, was met on 2026-11-10 for unattended environments: ADR-030 gives the setup script user-level placement, limited to what needs no merge, with the install's exit code as the result. Attended setup keeps the prose.
+Decided 2026-12-06 at the maintainer's word, with the preference rules kept on that bar.
+The 1.5.0 removals rest on reasoning, not on headless runs as the date and dash rules did:
 
-Reopens if unattended placement needs a merge the setup script refuses (ADR-030 § Reopens).
+- **"`AGENTS.md` and `CLAUDE.md` are auto-loaded, so never write instructions to read them"** is cut with no keeper. The failure it prevents is one wasted file read, neither destructive nor silent.
+- **"Remove a temporary worktree and its branch when the work lands"** is cut. Each skill that creates a worktree tears it down at that step once the work lands: `exec-plan` (`story-worktrees.md`), which keeps a failed story's worktree on purpose, `review` (`pr-target.md`), and `spike`, which keeps its branch against the rule. A worktree an agent or host creates outside a skill has no keeper.
+- **"When the task replaces an internal API, migrate its callers…"** moved into the ownership rule as its first nested bullet, without a bold lead of its own. It now fires on any change, a tidy included, and covers a name or file. "Internal" stays, because deleting public surface is a public API change the starter forbids unasked. "What a symbol search misses" stays, as the one silent failure in the rule.
+
+The setup script placed the template verbatim and failed on an adapted block, so `--rules` was removed on 2026-12-07 (ADR-030, amended).
+
+Reopens on a run where another agent resolves a path into a worktree left behind outside a skill, or where an agent's read-the-instruction-file lines cost more than a read.
+
+## `init` wires the rules and role agents in prose; the setup script places role agents only
+
+`wire.py` re-derived what the agent already has in context. Its reopen condition, an unattended `init` needing a machine-checkable wiring result, was met on 2026-11-10 for unattended environments: ADR-030 gives the setup script user-level placement of role files, each written whole, with the install's exit code as the result. Attended setup keeps the prose, and the rules have no unattended placement since 1.5.0.
 
 ## The architecture-model schema is for code-structure graphs only
 

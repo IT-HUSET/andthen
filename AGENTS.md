@@ -12,7 +12,7 @@ One `plugin/` directory ships to Claude Code, Codex, and Copilot under dual mani
 - `plugin/skills/<name>/SKILL.md` – a skill, with its Codex metadata in `agents/openai.yaml` beside it.
 - `plugin/skills/init/templates/output-styles/concise-critical.md` – conversation-style rules, wired by `init` as a Claude Code output style (`outputStyles` in `plugin/.claude-plugin/plugin.json`) and Codex `developer_instructions`.
   A rule subagents must see (engineering, git and commit, artifact conventions) goes in the CRITICAL-RULES guideline instead, because subagents do not reliably get the output style.
-- `scripts/andthen.py` – `install` sets up the plugin per host, plus role agents, rules, and Codex trust on request; `--loose` hands off to `scripts/andthen_loose.py`, which holds the canonical-asset tables.
+- `scripts/andthen.py` – `install` sets up the plugin per host, plus role agents and Codex trust on request; `--loose` hands off to `scripts/andthen_loose.py`, which holds the canonical-asset tables.
 - `scripts/validate-plugin.py` – the content check CI and the fast tier run.
 - `scripts/fixtures/renders/` – one minimal, real-shaped artifact per type its `README.md` names, read by `tests/`.
 - `evals/` – the live eval harness (`README.md`) and `subject/`, the app every case starts from, with seven deliberate flaws.
