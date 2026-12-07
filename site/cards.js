@@ -117,8 +117,8 @@ window.skillCards = [
           [["Confirm the outcome","You + session","Confirm the proposed outcome, scope, and open questions. A correction sends the interview back to what changed."]],
           [["Write the PRD", "Session", "Save the product requirements document with testable criteria and success measures. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
           [["Check the PRD","Reviewer","A fresh reviewer applies small fixes and surfaces questions, with an in-session fallback where nested subagents are unavailable."]],
-          [["Resolve notes if any","You + session","Discuss each note the reviewer returns and update the PRD with your answers. Requirement gaps can reopen the interview, while unresolved design or feasibility questions can carry forward."]],
-          [["Update the roadmap","Session","Take this feature's line off ROADMAP.md and add a line for each deferred part that could ship on its own. Then suggest plan, decide for a consequential technical choice, or ui-ux-design when design comes first."]],
+          [["Resolve notes if any","You + session","Discuss the notes the reviewer returns and update the PRD with your answers. Notes it marks non-blocking go under the PRD's assumptions instead. Requirement gaps can reopen the interview, while unresolved design or feasibility questions can carry forward."]],
+          [["Update the roadmap","Session","Take this feature's line off ROADMAP.md and add a line for each deferred part that could ship on its own. Then suggest plan, or ui-ux-design when design comes first, offering decide for a consequential technical choice."]],
         ],
       },
       {
@@ -139,7 +139,7 @@ window.skillCards = [
           [["Discuss direction","You + session","Agree on target users, principles, Non-Goals, project constraints, and roadmap themes."]],
           [["Confirm the vision","You + session","Check that the agreed direction reflects what you want the product to become, and cut the first theme into features, each the smallest part that gives users something on its own, or keep it whole."]],
           [["Write and validate","Session","Write or update PRODUCT.md, then ROADMAP.md: one line per feature of the first theme, then one per later theme. Check it in the current session."]],
-          [["Start the first feature","Next session","Take the roadmap's first line into feature-scope clarify."]],
+          [["Start the first feature","Next session","Take the roadmap's first line into feature-scope clarify. Where several teams will own parts, domain can map them first, and decide can settle a technical choice every feature builds on."]],
         ],
       },
     ],
@@ -175,7 +175,7 @@ window.skillCards = [
             ["Keep proposals","Session","An unattended run keeps the proposed boundaries and integrations in the report."],
           ],
           [["Filter findings","Reviewer","A fresh reviewer checks the recommendations against the evidence and the project’s scale and stage."]],
-          [["Write the report","Session","Report the findings and recommendations, with links to the Domain Map when registered."]],
+          [["Write the report","Session","Report the findings and recommendations, with links to the Domain Map when registered. A first registration hands off to the roadmap's first feature."]],
         ],
       },
       {
@@ -261,7 +261,7 @@ window.skillCards = [
         forks: {"2":"one author per story"},
         optional: {"1":true},
         rows: [
-          [["Split the work", "You + session", "Resolve open requirements, and on the default branch whether to start a feature branch, then write story briefs with scope and dependencies in plan.json. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
+          [["Split the work", "You + session", "Resolve open requirements and any technical decision every story builds on, and on the default branch whether to start a feature branch, then write story briefs with scope and dependencies in plan.json. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
           [["First slice if needed","Implementer","When the plan includes an initial end-to-end slice, a fresh implementer writes its specification first so the other authors can read it."]],
           [
             ["Specify story A","Implementer","A fresh implementer turns one brief into a specification with acceptance scenarios and runnable proofs."],
@@ -270,16 +270,6 @@ window.skillCards = [
           [["Review the bundle", "Session", "A fresh reviewer checks each specification against the source and tests whether the stories fit together. A gap that changes the breakdown goes back through authoring and receives a fresh review of the revised specs and their handoffs.", [["Reviewer", "Check the bundle and its handoffs"], ["Implementer", "Author any new or changed story specs"], ["Reviewer", "Recheck revised specs and their handoffs"]]]],
           [["Challenge open items","Oracle","A read-only oracle checks what remains open and flags choices a builder would otherwise have to guess."]],
           [["Run Preflight","You + session","Settle unresolved questions and record each answer in the story, plan, or requirements document it changes. Then commit the plan and the uncommitted files it rests on."]],
-        ],
-      },
-      {
-        name: "Story briefs",
-        output: "plan.json with reviewed story briefs",
-        rows: [
-          [["Size and split","You + session","Use --stories-only for several stories when you want to agree on the breakdown before writing specifications. On the default branch, also choose whether to start a feature branch."]],
-          [["Write the briefs", "Session", "Record scope, dependencies, and links to the source in plan.json. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
-          [["Review the briefs","Reviewer","A fresh reviewer checks coverage, overlaps, dependencies, and shared contracts."]],
-          [["Run Preflight","You + session","Settle questions about the breakdown, then commit plan.json. Specification authors join when individual stories are planned later."]],
         ],
       },
     ],
@@ -534,7 +524,7 @@ window.skillCards = [
         output: "Project Testing Strategy",
         rows: [
           [["Survey current tests","Session","Inspect tests, CI, existing commands, and the project's stage and scale."]],
-          [["Set testing policy","You + session","Settle the high-risk journeys, test entry points, test-first rules, and before-merge checks the project still needs to decide."]],
+          [["Set testing policy","You + session","Settle the high-risk journeys, test-first rules, and before-merge checks the project still needs to decide."]],
           [["Write the strategy", "Session", "Record the agreed levels, fixtures, and gates, linking to check commands and preserving unrelated sections. Follow the project index to create the first document: use its template if loaded, or an init subagent to seed it.", [["Subagent", "Seed a missing strategy document"]]]],
         ],
       },

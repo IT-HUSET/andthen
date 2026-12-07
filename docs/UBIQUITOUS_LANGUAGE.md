@@ -32,8 +32,8 @@
 | Plan Bundle | Co-located planning directory containing `plan.json`, generated FIS files, `prd.md` when the source was one, and optional supporting assets. | implementation plan, plan folder |
 | Shipped record | A plan bundle `ship` kept with a `shipped` marker in `plan.json`, or a `prd.md` stamped `> **Shipped**:` after `ship` deleted the bundle; `now-what` reads it as history, not work. | shipped plan, finished bundle |
 | plan.json | Local typed runtime plan written by the `andthen:plan` skill and read by execution, review, and routing skills; runtime state is written by the session executing each story. | plan.md, markdown plan, plan table, ledger |
-| Story | Vertical, bounded, verifiable unit in `plan.json`, specified by one FIS – written with the plan, or when claimed after `plan --stories-only`. | task, ticket, work item |
-| Cut | A several-story plan's stories in `plan.json` before any FIS exists; `plan --stories-only` stops there, after one reviewer checks it (`breakdown.md` Step 4). | skeleton plan, story list |
+| Story | Vertical, bounded, verifiable unit in `plan.json`, specified by one FIS. | task, ticket, work item |
+| Cut | A several-story plan's stories in `plan.json` before any FIS exists. | skeleton plan, story list |
 | Wave | The stories dependency-ready at one point of a plan run (`plan-schema.md` § Execution semantics), derived from `dependsOn` and never stored. | dependency-ready batch, phase, batch field |
 | Plan run | An `andthen:exec-plan` run on a plan directory or its `plan.json`, dispatching each ready story as a story run and owning the final gate (`plan-run.md`). | plan execution, orchestrated run |
 | Story run | An `andthen:exec-plan` run on one FIS (`story.md`): dispatched when a plan run launched it as a story subagent, as its request says, else direct. | FIS run, direct FIS execution, a story run no plan run dispatched |
@@ -81,7 +81,7 @@
 | Proof lines | The story's evidence, produced by `exec-plan` where it runs: one line per `Proof` or `Verify` id – what ran and its exit code, or what was seen. | verifier, verifier report, proof report |
 | Completion transition | The executing story's write of `status: "done"` together with `verified: {at, summary}`, whose summary quotes executed proof output. | mark done, status write |
 | Covered stories | The stories a pull request ships: those whose `plan.json` rows the branch's own commits changed, or every story when the base has no `plan.json`. | PR stories, branch stories |
-| Close-out | `ship` landing the FIS Implementation Observations, then deleting `plan.json` and the FIS files, before the branch merges (the milestone on a team); `prd.md` stays unless `Record: tracker`. | plan cleanup, archive the plan, teardown |
+| Close-out | `ship` landing the FIS Implementation Observations, then deleting `plan.json` and the FIS files, before the branch merges; `prd.md` stays unless `Record: tracker`. | plan cleanup, archive the plan, teardown |
 | plan.schema.json | The machine form of `plan-schema.md` (JSON Schema draft 2020-12), a shared canonical in `plugin/references/`. | plan schema file, the JSON schema |
 | `Reviewed:` line | The completion report's one review signal: what reviewed the change, which findings were fixed, and what stays open. Also appended to the story's FIS, where `ship` quotes it. Never parsed. | gate result, story verdict |
 | Decided without asking | A choice a run recorded making with nobody to ask: the list a story or plan report carries under that label, and the table `ship` writes into the pull request. | decided alone, agent decisions, decision log |

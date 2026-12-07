@@ -26,8 +26,7 @@ Use one Required Context entry for a UI story's design contract, naming the stat
 
 - **Anchors over line numbers.** Paths are project-root-relative POSIX, anchored by heading, symbol or dotted key path, lines only where no stable identifier exists. Never comma-join fragments (`path#A,B`).
 - **Resolve at authoring time.** Open every reference and run every Proof binding; a Required source must be durable and available to the executor.
-- Refer to a sibling only by its story ID and what it provides, as in "story S04's parser", since its executor chooses the implementation.
-  Write its ID as "story S04", never bare, since stories and scenarios both number from `S01`.
+- Name a sibling only as "story S04" plus what it provides, as in "story S04's parser", since its executor chooses the implementation and scenarios also number from `S01`.
 - Inline only a source with no durable address, as a short dated blockquote naming it.
 
 ## Acceptance Scenarios
@@ -38,7 +37,7 @@ One scenario per behavior the user would notice.
 
 What the user notices only when it breaks is a Structural Criterion, an invariant this story's own diff could break.
 
-**Walking skeleton** – its own end-to-end path is a `[runtime]` scenario, not a project-wide sweep. Its proof is a sociable test with doubles only at trust boundaries, each playing the outside party over the real protocol with the credentials the system issues it, under no marker that skips it when the project's suite runs.
+**Walking skeleton** – its own end-to-end path is a `[runtime]` scenario, not a project-wide sweep. Its proof is a sociable test with doubles only at trust boundaries, each playing the outside party over the real protocol with the credentials the system issues it, and the project's suite never skips it.
 
 **Negative-path checklist** – after drafting, add one scenario for the riskiest gap in each category still uncovered, not one per parameter: omitted optional inputs, no-match cases (a lookup matching nothing and falling through), rejection paths.
 

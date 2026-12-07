@@ -22,7 +22,7 @@ AndThen is a set of skills for AI coding agents (Claude Code, ChatGPT/Codex, Git
 An agent writes code faster than you can read it, and you still answer for what merges. AndThen aims to keep you in charge:
 
 - **Control** – the calls that matter stay yours. A plan runs one story per session, so you can adjust the next one before it runs, and `ship` pushes only after your yes.
-- **Ownership** – the intent and the decisions are yours. `clarify` writes the requirements only once you confirm what it understood, and `decide` records each choice that is costly to reverse as an architecture decision record (ADR) you accept. Both documents outlive the branch.
+- **Ownership** – the intent and the decisions are yours. `clarify` writes the requirements only once you confirm what it understood, and `decide`, when you run it, records each technical choice as an architecture decision record (ADR) you accept. Both documents outlive the branch.
 - **Trust** – nothing is done on the agent's word. A subagent that didn't write the code reviews every story against its spec, and a story is marked done only with a quoted line from the check that proved it.
 - **Transparency** – you can see what was done and why. Each story ends in a report, and the PR states the intent, each outcome with its proof, where to read closely, and how to undo the change. Each story report and the PR list what the run decided without asking.
 
@@ -105,7 +105,7 @@ Steps in brackets are optional. Five terms you will see throughout:
 What each step does:
 
 1. **`clarify`** (optional) interviews you and writes the PRD for one feature, the smallest part of the product that gives its users something on its own. Skip it when the requirements already exist, in your head, an issue, or a document. A rule of thumb: if you can't list three concrete acceptance criteria, you have an idea, not requirements.
-2. **`decide`** (optional) settles a technical choice that reaches beyond this work or is costly to reverse, and records it as an architecture decision record (ADR). **`ui-ux-design`** (optional) designs new screens first when you choose that.
+2. **`decide`** (optional) compares the options for a technical choice that reaches beyond this work or is costly to reverse, and records it as an architecture decision record (ADR). `clarify` offers it when the PRD leaves such a choice open; otherwise `plan` asks it. **`ui-ux-design`** (optional) designs new screens first when you choose that.
 3. **`plan`** writes the specs and commits them. It decides whether the work is one story or several.
    It writes the walking skeleton's spec first when there is one, then writes the remaining specs in parallel.
 4. **`exec-plan`** builds the stories, one per fresh session. For each one it writes the code and tests, proves the changed behavior, has a fresh subagent review it, commits, and then simplifies the result. A plan run checks the broad suites once on the combined tree. What a story learns goes into the stories still to run.
@@ -113,7 +113,7 @@ What each step does:
 6. **`ship`** lands what each story's `Implementation Observations` hold worth keeping, commits, and shows the PR title and body (a merge request on GitLab).
    It pushes and opens it after your one yes, and that question also asks whether to delete `plan.json` and the FIS files; `ship --auto` publishes without asking.
    The PR body states the change's intent, outcomes, and proof, so with `prd.md` the stories' intent outlives the deleted FIS files.
-   On a team, `ship` on each story's branch opens that story's PR and keeps a published plan's issues current: [Working in a team](COOKBOOK.md#working-in-a-team).
+   On a team, the feature is still one branch and one PR, and `ship` refreshes a published plan's issues with the pull request: [Working in a team](COOKBOOK.md#working-in-a-team).
 
 The [quick start](#quick-start) is this path for a request typed inline, which `plan` treats as one story.
 

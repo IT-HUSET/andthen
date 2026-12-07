@@ -73,6 +73,6 @@ Event-storming-mode report must include:
 5. **Policies and Read Models** _(Process Modeling and Design Level only)_
 6. **Hotspots** – unresolved questions, conflicts, and risks
 7. **Subdomain Candidates** _(Big Picture)_, **Workflow Boundaries** _(Process Modeling)_, **or** **Aggregate Candidates** _(Design Level)_ – one section per Step 6 output, anchored on pivotal events with rationale
-8. **Recommended Next Steps** – a one-line trigger condition each: Big Picture subdomain candidates → this skill in `--mode subdomains`; Design-Level aggregate candidates → the `andthen:plan` skill on the PRD or intent doc the session was driven from, with the board's path in the request, else the `andthen:clarify` skill on this report first; vocabulary conflicts surfaced as hotspots → this skill in `--mode glossary`
+8. **Recommended Next Steps** – a one-line trigger condition each: Big Picture subdomain candidates → this skill in `--mode subdomains`; Design-Level aggregate candidates → the `andthen:plan` skill on the PRD or intent doc the session was driven from, naming the board's path, else the `andthen:clarify` skill on this report; vocabulary conflicts surfaced as hotspots → this skill in `--mode glossary`
 
 The board file's path is printed with the report's.

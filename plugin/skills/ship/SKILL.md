@@ -25,11 +25,9 @@ A branch carrying a plan bundle – `plan.json` and the FIS files beside it – 
 - **Publishing needs the user's yes.**
   `--auto` supplies it for pushing the branch, refreshing a published plan's issues, publishing under `Record: tracker`, and opening the pull request with its images.
 - **What the run publishes holds nothing private.**
-  Its commit messages and the pull request's title and body carry no secret or URL with a password, no absolute path into a home folder (write a repository path from its root), and no `@name` outside a code span, because under `--auto` nobody reads them first and the host notifies whoever owns a mentioned name.
+  Its commit messages and pull request carry no secret, no absolute home-folder path and no `@name` outside a code span, because the host notifies whoever owns a mentioned name.
 - **Commit per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.**
-  Its feature-branch ask joins step 1's question, because step 2 is the first edit.
   Under `--auto` on the remote's default branch, start a feature branch before step 2 using the project's branch-start convention, else `<type>/<slug>`, so the push can open a pull request from it.
-  This skill runs no checks, so in place of its green-work bullet it commits what step 1's gate cleared, and step 3's proof says what was verified.
   A change you cannot tie to the branch stays uncommitted, because it may be another session's work in progress.
 
 ## Workflow
@@ -40,10 +38,8 @@ The pull request's **base** is the first of:
 
 - the branch the request names;
 - this branch's open pull request's base;
-- the one other remote branch holding the plan's `plan.json` that heads no pull request, open or merged, into a branch holding it;
 - the remote's default branch.
 
-Where two or more branches fit the third, ask which, or unattended end on `BLOCKED:` naming them, because the wrong base ships the wrong stories.
 The **covered** stories are this `plan.json`'s stories whose rows the branch's own commits changed, and every story when the base has no `plan.json`, because each story the base holds had its own pull request.
 
 Open work is:
@@ -80,7 +76,6 @@ The body is where the intent and proof outlive the branch, because the bundle is
 A project's pull request template or named PR process sets the layout, and this content fills it.
 Put what the merge decision needs first, because a body the reviewer must scroll goes unread.
 Collapse per-story detail in a `<details>` block where the host renders one.
-Give each `<details>` block a blank line after `</summary>`, because without it the host shows the markdown inside as raw text.
 - **Intent and outcomes.**
   Take them from each FIS's Intent and Expected Outcomes and from the plan's source: the file its `prd` names, else what its stories' `sourceRefs` cite.
   Without a plan, take them from the commits and the request.
@@ -105,10 +100,9 @@ Give each `<details>` block a blank line after `</summary>`, because without it 
   [`pr-section.md`](references/pr-section.md) fixes their section, which stays visible, outside any `<details>` block.
 - **Pictures**: where a flow, structure, or state change reads faster as a picture, add the smallest view that makes the point.
   Draw it as a Mermaid diagram where the host renders one, else as a pseudocode or tree block, because both stay text in the body.
-  Draw an SVG only for what Mermaid cannot lay out legibly, and reference it in the body by relative path for step 5 to attach:
-  - write it under the `Agent Temp` location, so no commit takes it;
-  - give it an opaque background, so it reads in either theme;
-  - render it and look at it before using it.
+  Draw an SVG only when the request asks for one, and reference it like a capture in step 5:
+  - write it under the `Agent Temp` location, with an opaque background, so no commit takes it;
+  - render it and look at it before use.
 - **Ship summary**: `pr-section.md` also fixes the section that ends the body, filled from the facts above, because a viewer parses it to join the pull request to its requirements, proof, and reviews.
 
 **Gate**: a title, and a body that states the intent, outcomes, proof, door and blast radius, where to read closely, and what was decided without asking before any per-story detail, then ends on the Ship summary.
@@ -131,15 +125,13 @@ Give each `<details>` block a blank line after `</summary>`, because without it 
   - the run is under `Record: tracker`;
   - the plan is unpublished under `Record: repo` with every story `pending` and an `Issue Tracker` document or a cited tracker item.
     This case is an offer with no recommendation, and unattended it publishes nothing and names the command.
-- Pass `--only` naming each covered story, and `prd` where the branch's commits changed the PRD, leaving out any the base changed after the branch left it, because the merge, not this branch, holds its current text.
-  Pass none when the base has no `plan.json` or the plan is ready or unpublished, so a first or final publish is whole.
 - Outside `--auto`, ask once whether to push and open it, and end the turn on the question.
   For a ready plan's tracked bundle, the same question asks whether to delete it, recommending deletion.
   It also names each feature folder under the `Wireframes` or `Mockups` locations that the branch added or the plan cites (`assetRefs`, its FIS files), never a location itself, and asks whether to delete them.
   Recommend deleting them unless their build is still to come: the plan is not ready, or the branch changed nothing outside design and spec folders.
   With no remote, ask only about the bundle, those folders, and the issues.
   Where the branch changes visible UI and the request says nothing about captures, the question offers screenshots, recommending them where the `Visual Validation` document exists.
-  It also offers and recommends a recording where that document's **Recording** section covers the change.
+  It also recommends a recording where that document's **Recording** section covers the change.
 - On a yes, or under `--auto` outside the offer, invoke the previewed publish without `--dry-run`.
   Add step 3's closing links from the issues it reports, and under `Record: tracker` put the parent issue's URL on `pr-section.md`'s `PRD:` line.
 - A deletion (step 1's delete answer included), the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push goes ahead or there is no remote.
@@ -152,14 +144,13 @@ Give each `<details>` block a blank line after `</summary>`, because without it 
   A tracked one is committed before any push, then once the pull request opens its `pr` is set, committed, and pushed.
   An untracked one is written once the pull request opens, else at the run's end with `pr` null, and left uncommitted.
 - Before the push, capture the screenshots and recordings that the request asked for or that the user or `--auto` accepted, per the `Visual Validation` document.
-  Capture the commit being pushed, in the fewest screens that show a reviewer what changed, because an earlier capture can predate a fix.
-  Keep a screenshot only when it shows the state its alt text names, and a recording only when its frames show the flow.
+  Capture the commit being pushed, because an earlier capture can predate a fix.
+  Keep only the captures that show what they name, judging a recording by its frames.
   Reference each kept capture in the body as `![<alt text>](<relative path>)` above the Ship summary, because `gh pr create --attach` replaces only that form with the uploaded file and appends a file referenced any other way at the body's end.
-  GitHub plays a recording under its file name and shows no alt text, so name the file after the flow it shows and put one line above it in the body describing the recording.
-- With consent and a remote, push the branch and open the pull request.
-  Attach every kept capture and step 3's SVGs through the host's upload, such as `gh pr create --attach <file>` (gh 2.99 or later).
-  A create that exits non-zero after printing the pull request's URL opened it without the files that failed, and the publication is complete without them.
-  Remove the body's reference to each file not uploaded, and list it for the user to attach, with its reason.
+  Name a recording after the flow it shows and describe it in one line above it, because GitHub plays it under its file name without alt text.
+- With consent and a remote, push the branch and open the pull request, attaching every kept capture and step 3's SVGs through the host's upload, such as `gh pr create --attach <file>` (gh 2.99 or later).
+  A create that exits non-zero after printing its URL opened the pull request, and the publication is complete.
+  Remove the body's reference to each file not uploaded, and list it for the user.
 
 **Gate**: no push before any bundle or design-folder deletion or tracked `shipped` marker is committed, and the pull request's URL, or its title, body, and the commands still to run to open it.
 Under `--auto` with a remote, an incomplete publication ends on `BLOCKED:`.
@@ -171,4 +162,4 @@ Report:
 - each `Learnings` bullet written, each recommendation, and each observation judged not worth keeping, with its reason;
 - the commits made, the bundle files and design folders deleted, and the bundle or each design folder kept, with the `ASSUMPTION:` line of an unattended run;
 - each change left uncommitted, each file left in the bundle's directory, and whether the plan was marked `shipped`;
-- the pull request's URL, each issue published, each story or PRD the publish left out, a tracker read that failed, each issue left for the user to close, and each image or recording not uploaded, with its reason, or its title, body, and the commands still to run.
+- the pull request's URL, each issue published, a tracker read that failed, each issue left for the user to close, and each image or recording not uploaded, with its reason, or its title, body, and the commands still to run.

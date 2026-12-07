@@ -20,6 +20,8 @@ Extends ADR-026: `ship` gains the final tracker refresh. It reverses one recorde
 - *Kept: one issue shape, so a one-story plan still gets a parent and one child. Discovered Requirements stay unprojected. No `plan.json` field records publication.*
 - *One `oracle` second opinion, 2026-11-23: it had the scope gain the left-out rule and the whole final publish, and the tracker read skipped where no tracker is set up.*
 
+*Amended 2026-12-07: `publish --only` is removed with ADR-026's per-story route, so every publish `ship` runs is whole. Accepted: a story branch's publish can overwrite another branch's FIS sections, and an older copy can republish an old PRD text, until a publish from a copy holding both, at the latest the final one. No run shows it. The 2026-11-05 guards on finished and dropped stories stay.*
+
 ## Context
 
 **Some teams want no requirements documents in the repo.** Their PRDs and stories live in GitHub issues, and the issues plus the PR are the lasting record. AndThen supports half of that today. `plan <issue-url>` reads an issue as its requirements, the gap lens reads that URL as its baseline, and `ship` writes the PR body and deletes `plan.json` and the FIS files before the merge (ADR-026). Three gaps remain:

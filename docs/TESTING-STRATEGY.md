@@ -46,8 +46,8 @@ Run this check before merging a change to one of them, and ask first, because it
   Work from a scratch project under `.agent_temp/` whose only remote is the sandbox, and pass `--repo IT-HUSET/andthen-sandbox` on every hand-run `gh` call.
 - **By hand**: each changed command, its failure exit included.
 - **End to end**: copy `evals/cases/tracker-publish/overlay/docs/specs/ledger-hygiene/` into the scratch project, create an issue carrying the PRD's request, and set the PRD header's `#1` to its number, because the sandbox's #1 is closed.
-  Then have a fresh subagent run `tracker publish <plan.json> --auto` twice, then `--only S01` with S01 set `done`.
-  It passes when the first run takes the new issue as parent and creates the children with their sub-issue and blocked-by links, the second writes nothing, and `--only` changes only S01's checklist entry and child.
+  Then have a fresh subagent run `tracker publish <plan.json> --auto` twice, then once more with S01 set `done`.
+  It passes when the first run takes the new issue as parent and creates the children with their sub-issue and blocked-by links, the second writes nothing, and the third changes only S01's checklist entry and child.
 - **Compare snapshots of bodies, links, and timeline events**, never `updatedAt` alone, because a link write leaves `updatedAt` as it was.
 - **Close every issue the check created; delete none.**
 

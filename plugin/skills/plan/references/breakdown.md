@@ -1,6 +1,6 @@
 # Several-Story Breakdown
 
-Turn a written source into `plan.json` per `plan-schema.md` and one reviewed, preflighted FIS per story. Never author a FIS yourself: Step 5 gives each story its own subagent. Integrating a Preflight answer or an `ASSUMPTION:` line is not authoring.
+Turn a written source into `plan.json` per `plan-schema.md` and one reviewed, preflighted FIS per story. Never author a FIS yourself: Step 4 gives each story its own subagent. Integrating a Preflight answer or an `ASSUMPTION:` line is not authoring.
 
 ## Workflow
 
@@ -34,18 +34,7 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 - `sharedDecisions`: one entry per real cross-story contract, an interface, name or abstraction two stories must agree on. Zero or one is normal, and an invented entry binds every story downstream. How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
 - `bindingConstraints`: a pointer to each at-risk "must" or "must not" span in the source, never its text.
 
-### 4. Check the cut _(only under `--stories-only`)_
-
-Spawn one fresh reviewer subagent as in the skill's step 7, its prompt naming `self-review.md` § Bundle by absolute path, `plan.json`, and the source as Intent Context.
-It applies that section's coherence and traceability checks to the story briefs: source coverage, overlapping scope, dependency gaps, and a cross-story contract `sharedDecisions` does not pin.
-
-Then run `preflight.md` once over the cut, including the returned Notes whose `blocks:` is something other than `no`.
-Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`, and lists under `Assumed:` each returned Note with `blocks: no`, recorded as an `ASSUMPTION:` line where Step 1 lands an answer, because a later story run reads only those.
-The run takes none of Steps 5–7 and goes on to the skill's step 10.
-
-**Gate**: every item decided or assumed and landed where Step 1 says.
-
-### 5. Author the FIS
+### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
@@ -53,27 +42,27 @@ The run takes none of Steps 5–7 and goes on to the skill's step 10.
 
 The `--batch` report returns the FIS path, `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and open items.
 
-**Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 7, and author the resulting stories in its place.
+**Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 6, and author the resulting stories in its place.
 
 A reported path is model output. Await every return, since a turn ended mid-batch writes no row, then check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
 
-**Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 7 trade item. A story left without one stops the run before Step 6 on a partial-bundle summary naming each story ID and its evidence.
+**Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 6 trade item. A story left without one stops the run before Step 5 on a partial-bundle summary naming each story ID and its evidence.
 
-### 6. Review the bundle
+### 5. Review the bundle
 
 Spawn one fresh reviewer subagent as in the skill's step 7. Its prompt names `self-review.md` § FIS and § Bundle, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, `plan.json`, every FIS path, and the source as Intent Context.
 
 - Return an unowned chain leg the source requires to Steps 2 and 3 to assign it to a story or cut one.
-- Author the new or changed briefs through Step 5, then have one fresh reviewer check those FIS and their seams.
-- Send remaining Notes, `Scope trades:`, and cross-story contract changes to Step 7 with their story IDs.
+- Author the new or changed briefs through Step 4, then have one fresh reviewer check those FIS and their seams.
+- Send remaining Notes, `Scope trades:`, and cross-story contract changes to Step 6 with their story IDs.
 
 **Gate**: the per-FIS rosters cover the latest version of every `stories[].fis`.
 
-### 7. Preflight
+### 6. Preflight
 
 Before it, take one second opinion, once per run.
 
-- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 6's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 6's residue.
+- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 5's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 5's residue.
   Its prompt names `self-review.md` § The contract by absolute path for the shape of a Note.
 - It returns the answer it would give each item, with its evidence.
 - It returns as a Note each answer that differs from, splits, or widens its item, and each guess an executor would still make that changes what gets built and that no item or Note names.
@@ -84,21 +73,15 @@ Record each remaining item or Note with `blocks: no` as an `ASSUMPTION:` where i
 Include these assumptions under `Assumed:` in the closing reply.
 Run `preflight.md` once over every item and Note not recorded as an assumption, even when nothing is open.
 
-When a sign-off or manual check's answer produces a state a story needs before it runs, use the pre-run state route below.
-
-Integrate each other answer yourself where it is owned:
+Integrate each answer yourself where it is owned, a sign-off's or manual check's only when it produces a state a story needs before it runs:
 
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- An owner for a state stories need before they run → the owning task, named in the `sharedDecisions` entry stating the state, plus a `dependsOn` edge from every other story needing it, a new story through Steps 2, 3 and 5, or the named person's step in `sharedDecisions`.
+- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Steps 2–4, or the named person's step in `sharedDecisions`.
 
 **Gate**: every item decided or assumed; every story has a FIS.
 
 ## Follow-up
 
-Close as the skill's Follow-up says, with the `plan.json` path before the `Next (fresh session):` line, whose `Otherwise` case is the first of these that applies:
-
-- **Stopped at the cut, and the project has an `Issue Tracker` document or the plan cites a tracker item** – the `andthen:ship` skill on `<plan.json>`, because its pull request shares the cut and offers to publish it.
-- **Stopped at the cut** – the `andthen:plan` skill on `story <id> of <plan.json>` for the first story with no dependencies.
-- **Otherwise** – the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.
+Close as the skill's Follow-up says, with the `plan.json` path before the `Next (fresh session):` line, whose `Otherwise` case is the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.

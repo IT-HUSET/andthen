@@ -4,7 +4,7 @@ Rationale, evidence, history, and reopen conditions for the **Workflow and skill
 
 ## Where work starts: two questions, and `plan` answers one
 
-The two questions are independent, which is why `plan` decides the story count, before it loads either procedure, rather than the user picking a skill by it (ADR-020). `prd` merged into `clarify` because users picked between the two by how complete their input looked. The plan records the PRD's path in `prd`, `null` only when there is none. `decide` is `clarify`'s closing command when its PRD leaves such a design choice open, and Preflight's recommendation when authoring surfaces one (ADR-025).
+The two questions are independent, which is why `plan` decides the story count, before it loads either procedure, rather than the user picking a skill by it (ADR-020). `prd` merged into `clarify` because users picked between the two by how complete their input looked. The plan records the PRD's path in `prd`, `null` only when there is none. `plan` asks such a design choice, in its requirement round when every story builds on it, else in Preflight, which recommends `decide` for its record; `clarify` offers `decide` on an `Or:` line, and closes on it only when the user asked to compare options or a PRD row reverses a recorded decision (ADR-025, amended 2026-12-07).
 
 A PRD is never mandatory: an issue that already specifies the work is its source, and a PRD for every feature would be ceremony. `sourceRefs` already carry an issue URL, so `prd` needs no URL form; ADR-028 relies on both.
 

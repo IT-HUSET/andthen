@@ -26,7 +26,6 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
     A scenario's bound `Proof` runs whole.
   - A scenario or criterion left with no local proof gets a focused one.
   - Record each deferred check under `## Implementation Observations` with its source item, exact command, and assertion, marked deferred to plan-final verification.
-    Only what ran here counts toward completion.
 - **Tests go through the `andthen:testing` skill** for every unbound scenario, each written before the code it proves wherever the `Testing Strategy` document or the request requires test-first. A task that fixes a defect, and any defect surfaced mid-run, takes a failing test that proves the defect: it precedes the fix and stays as the regression guard.
 - **UI work with no design contract in the FIS** writes one to `.agent_temp/ui-spec-<feature>.md` before the first screen is built, sourced from the design system, then the UX guidelines, then defaults.
 - **The FIS changes only as `fis-mutability.md` allows.** A pivot records its ADR with the `andthen:decide` skill before the amendment.
@@ -36,16 +35,16 @@ Close with the **Chain Attestation**: one sentence per Expected Outcome over its
 
 ## Step 3: Verify and review
 
-1. **Run the proofs yourself**: the full tier once, or the fast tier under `--no-full-tier`, then every `Proof` and `Verify` target per `fis-contract.md` § Runnable Proof Forms, and every Final Validation Checklist item, scoped as Step 2 says on dispatch. A result counts only while it covers the finished change. Keep one line per proof id and checklist item – what ran, its exit code, and the runner's own result line, or what it saw – plus the tier result, and list deferred commands apart. Those lines are the story's evidence; recalling what a task did is not.
-2. **One fresh reviewer, always.** You wrote this code, so the independent pass is not yours to give. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill with `--quick --fix`, plus `--auto` in an unattended run, over the story's changed paths against its FIS, `<absolute FIS_FILE_PATH>`, carrying the Chain Attestation as the claims to falsify, the story's checks for rechecking repairs, one line per tidy as intended scope, and that it leaves its fixes uncommitted for Step 4. It applies the Fix-routed findings and returns every finding. Where no subagent can be spawned, your own diff pass against the FIS is the review, you apply its fixes, and the `Reviewed:` line says so.
+1. **Run the proofs yourself**: the full tier once, or the fast tier under `--no-full-tier`, then every `Proof` and `Verify` target per `fis-contract.md` § Runnable Proof Forms, and every Final Validation Checklist item, scoped as Step 2 says on dispatch. Keep one line per proof id and checklist item – what ran, its exit code, and the runner's own result line, or what it saw – plus the tier result. Those lines are the story's evidence; recalling what a task did is not.
+2. **One fresh reviewer, always.** You wrote this code, so the independent pass is not yours to give. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill with `--quick --fix`, plus `--auto` in an unattended run, over the story's changed paths against its FIS, `<absolute FIS_FILE_PATH>`, carrying the Chain Attestation as the claims to falsify, one line per tidy as intended scope, and that it leaves its fixes uncommitted. It applies the Fix-routed findings and returns every finding. Where no subagent can be spawned, your own diff pass against the FIS is the review, you apply its fixes, and the `Reviewed:` line says so.
 3. **UI work** spawns a fresh reviewer subagent that invokes the `andthen:visual-validation` skill with the screens and states this story touched, the project's `Visual Validation` document, and the design contract.
    It captures for itself because your measurements, summaries, and earlier verdicts frame it toward a pass.
    Scope re-validation to the affected views and add only the finding or coverage gap to that handoff.
 4. **Route what came back.** Objective failures converge and subjective findings thrash, so the two route differently:
    - An objective failure is Step 2 work until green.
-   - For UI work, every required view needs a passing visual verdict before Step 4, from a recapture or still-valid earlier evidence:
-     - fix each P1 Critical and P2 Major finding and re-validate the views it affected, keeping both verdicts;
-     - recover required evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
+   - For UI work, every required view needs a passing visual verdict before Step 4:
+     - fix each P1 Critical and P2 Major finding and re-validate;
+     - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
    - The fixes the review applied are the story's one repair round: re-run what they invalidated. A further review is a separate request.
    - Record everything else under `## Implementation Observations`, its location and `Routing:` kept, and report it without gating on it.
    - Append the labeled line `Reviewed:` there too: what reviewed the change and what it found, which findings the repair round fixed, and what stays open. The `andthen:ship` skill quotes it in the pull request, because the review's return ends with this session.

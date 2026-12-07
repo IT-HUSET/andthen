@@ -113,6 +113,9 @@ Reopens on a run where a transforming step shipped a change the `Product` docume
 
 The line takes the first case of the skill's Follow-up that applies. The Architecture document's Conversation Boundaries map is for maintainers; the user sees only the printed line. 0.x carried clean-session tips, 1.0 trims dropped them, and a 2026-09-24 manual `plan` run closed on a bare `exec-plan` command. One shape, because a 2026-10-02 audit found two: `clarify` and `plan` printed prose that does not paste. It also found menus in `ui-ux-design` and `review`, and `decide` and design reachable only by an aside.
 
+2026-12-07: `clarify` may print one `Or:` line under its `Next` line: at feature scope offering `decide` where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, at product scope offering `domain` where the interview named several teams. `decide` is the `Next` line only when the user asked to compare options or a PRD row reverses a recorded decision, because in the 1.5.0 newcomer run that single line cost 21 questions and $10.87 before planning started. Whether users take the `Or:` line is untested.
+2026-12-07: at product scope `clarify` also offers `decide` on an `Or:` line where the `Product` document leaves open a technical choice every feature builds on, so both product-scope `Or:` lines can print, and a `decide` run that served the `Product` document closes on the Roadmap's first line.
+
 Reopens if a host starts skill hand-offs in a fresh context on its own.
 
 ## The `Next` line outranks a host's keep-it-here default, through the critical-rules starter

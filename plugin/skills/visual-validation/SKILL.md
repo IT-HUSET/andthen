@@ -22,13 +22,10 @@ Judge the requested UI from rendered evidence, accounting for every required vie
 ### 1. Scope and references
 
 Read the project's `Visual Validation` document (default `docs/VISUAL-VALIDATION.md`) for capture procedures, viewports, and reference locations.
-Honor explicit limits on screens, states, and viewports.
-For a journey or change, cover affected states within those limits, including failures and layout-changing content the `Visual Validation` document omits.
+For a journey or change, cover the affected states, including failures and layout-changing content.
 Without a narrower scope, cover the journeys users depend on.
 
 - Cover the requested viewports, defaulting to the project's.
-  Within a responsive review's scope, fill coverage gaps at layout transitions and tight supported widths.
-- Judge each requested comparison against its named reference, retaining the comparison as a gap if that reference is unavailable.
 - For built UI layout without a named comparator, use the feature's own Mockup at the `Mockups` location, else its wireframe at the `Wireframes` location, then design requirements or a baseline.
   Judge a design artifact against the caller's requirements.
 
@@ -40,20 +37,15 @@ Use the project's capture tooling, else the host's available browser, automation
 If none can capture the view, use temporary tooling or record the gap.
 Save distinct captures under the requested path, else where the `Visual Validation` document puts them, else `.agent_temp/validation/`.
 
-- On a live UI, perform the scoped interactions and capture the response before changing scroll or focus.
-  Scroll the page and its scrolling containers to expose content and fixed overlays in context.
-- Record an interaction, transition, or flow when the request or the `Visual Validation` document asks for one, in addition to the stills each required view needs.
-  A recording is evidence only through frames you open, because you cannot watch video:
-  - use the frames in the recording tool's contact sheet (agent-browser: `record start <file>.mp4 --cursor --contact-sheet` also writes `<file>.contact-sheet.png`);
-  - extract a frame with ffmpeg for any moment the sheet skips, such as a small inline change;
-  - judge a defect on a full-size frame or still, because a contact sheet is a downsampled composite.
-- Open the images and verify the intended state and viewport.
-  Recapture a wrong state, an unreadable shot, or a recording that misses the flow's result when the UI is available.
+- On a live UI, capture each scoped interaction's response before scrolling or moving focus, then scroll the page and its containers to expose hidden content and fixed overlays.
+- Record an interaction, transition, or flow when the request or the `Visual Validation` document asks for one, besides the stills each view needs.
+  You cannot watch video, so a recording is evidence only through frames you open.
+  A contact sheet is a downsampled composite, so judge a defect on a full-size frame or still, extracting a frame with ffmpeg where needed.
+- Open every capture, and recapture any that misses the intended state, viewport, or flow's result, or cannot be read.
 - Inspect the whole composition, then each region.
   Keep reference and subject as separate images, because a side-by-side composite is downsampled as one image.
 
 **Gate**: each required view, comparison, or interaction has opened evidence covering it, or a `not judged` entry with the reason.
-Judge the remaining views even when one lacks evidence.
 
 ### 3. Judge
 
@@ -66,7 +58,6 @@ Inspect every region even where the reference matches or none exists:
 - Look inside containers and at their edges for missing, clipped, overlapping, truncated, or unintentionally wrapped content.
 - Check readability, contrast, target size, focus and state treatment, and whether the primary action and its response are visible in the relevant state.
 - Report every visible defect and every mismatch with an expectation for this state and viewport.
-- Carry an expectation from another viewport only when its source applies to both.
 - Give the location, expected and observed appearance, and severity supported by the visible or exercised impact, or the named decision allowing the deviation.
 
 Severities:

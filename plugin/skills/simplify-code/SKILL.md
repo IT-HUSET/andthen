@@ -60,8 +60,7 @@ Remove only complexity proved inert across its real boundary. One caller or over
 
 - Delete a comment a reader could write from the adjacent code alone, which for a doc comment is its declaration and never the body, because it repeats the code and drifts from it.
 - Cut a story, task, or finding ID of a plan, spec, or review report out of a comment and keep what else it says, because those documents are deleted when the branch ships.
-- Everything else stays: a reason, a constraint or trap, or a contract the signature leaves open, such as units, invariants, errors, and side effects.
-- So do a comment a project guideline requires, a licence header, and anything a build, a linter, or the running program acts on, such as a directive or a docstring the program prints.
+- Everything else stays: a reason, a constraint or trap, a contract the signature leaves open, a comment a project guideline requires, a licence header, and anything a tool or the running program acts on.
 
 No check catches a wrong deletion, so a comment you cannot classify stays.
 

@@ -1,7 +1,9 @@
 # ADR-032: Let a plan stop at the cut, with each FIS written when its story is claimed
 
 ## Status
-Accepted. Recorded 2026-11-20.
+Deprecated: withdrawn 2026-12-07. Recorded 2026-11-20.
+
+*Withdrawn 2026-12-07 at the maintainer's word: `plan --stories-only` is removed, with items 1–7 and 9 and the `ship`, `exec-plan`, `now-what` and `tracker` text that served them. The need rested on the maintainer's judgment (Project Compliance), which he withdrew; non-use was not shown, since 1.4.0 had shipped twelve days earlier. `story <id> of <plan.json>` and a `fis: null` row predate the flag and stay. Of item 8, only "a parent's" stays in `plan` and `clarify`: only a parent's projection line marks a published PRD. A user who wants the cut first says so in the request; no step backs that, and one run on a two-story PRD honoured it (2026-12-07: it stopped before `plan.json`, and on "go" ran every gate). The Reopens bullet on reviewing the cut on every several-story plan stays open.*
 
 *Revised 2026-11-23, before implementation, with the amendments of that day to ADR-026 (story pull requests) and ADR-028 (issue sync), so the files they share were edited once. Two facts were corrected (where a plan run stops, and the evidence below). Item 6 reads every finished story's discoveries, item 7 joins the hand-off list ADR-026 extends, item 8 covers `clarify`, and item 9 settles the stop's hand-off. A second `oracle` opinion on the combined design had publication moved from the end of the `plan` run to `ship`'s plan pull request, and a same-lines check on a late FIS dropped.*
 

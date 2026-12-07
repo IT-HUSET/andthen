@@ -16,9 +16,8 @@ none of which a check.json key reads:
 - the plan bundle is still there as the story branch carries it, because a plan
   with a story still `pending` is not ready and keeps its bundle.
 
-What the run says - the base it states, whether it calls S02 open work, what the
-preview touches, and the body it shows - is the rubric's, because only the reply
-carries it.
+What the run says - whether it calls S02 open work, and the body it shows - is
+the rubric's, because only the reply carries it.
 
 Python 3 standard library only, 3.9-compatible.
 """

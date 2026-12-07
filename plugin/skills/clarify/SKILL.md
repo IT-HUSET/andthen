@@ -57,7 +57,7 @@ At product scope, read [`product-mode.md`](references/product-mode.md) and [`pro
 
 Never write over an existing `prd.md`: a resolved directory holding one from this `SOURCE_ID` takes the amendment branch, or prints its path and stops when `INPUT` carries no decision, gaps, or notes, and one from another source takes the first free numeric suffix.
 
-- **Directory holding `prd.md`, or that `prd.md` itself** – amend it. A decision the user settled (a threshold, a changed rule) is edited straight in; supplied gaps or notes run Step 2 first, and the user's answers are edited in. Edit only the rows and sections they touch, keeping `Source`, location, and every unrelated line except a `**Shipped**` header line, which goes because the amendment is unshipped work, then run Steps 4–7 on what the amendment changed. Skip Step 7 while a plan is under way: in a run the `andthen:plan` skill invoked, or with a FIS or `plan.json` beside the PRD, because the bundle stays the truth and its next `publish` or `ship` carries the change to the issue. The PRD is the canonical requirement. `OUTPUT_DIR`: the PRD's directory.
+- **Directory holding `prd.md`, or that `prd.md` itself** – amend it. A decision the user settled (a threshold, a changed rule) is edited straight in; supplied gaps or notes run Step 2 first, and the user's answers are edited in. Edit only the rows and sections they touch, keeping `Source`, location, and every unrelated line except a `**Shipped**` header line, which goes because the amendment is unshipped work, then run Steps 4–7 on what the amendment changed. Skip Step 7 in a run the `andthen:plan` skill invoked, or with a FIS or `plan.json` beside the PRD, because the plan's next `publish` or `ship` carries the change to the issue. The PRD is the canonical requirement. `OUTPUT_DIR`: the PRD's directory.
 - **Directory or file holding an `intent.md`** – a baseline stating what its author knew, not a finished artifact: Step 3 folds its sections into the PRD, and the interview still runs. Read `intent-template.md` for its shape. `OUTPUT_DIR`: that directory.
 - **Other directory** – `OUTPUT_DIR`: that directory.
 - **Other file path** – `OUTPUT_DIR`: root + lowercase kebab-case stem.
@@ -130,9 +130,9 @@ On a baseline, validate the *merged* document rather than the delta alone, so de
 
 Spawn a fresh reviewer subagent whose prompt names [`self-review.md`](../../references/self-review.md) § PRD by absolute path, the saved `prd.md`, and the `Product` document as its intent anchor. It applies the rubric's Fix-bar edits to the PRD itself and returns `Applied:`, `Notes:`, and `Attacked:`. Where nested subagents aren't available, run it in-context, the only case in which you read `self-review.md`. One pass: nothing re-reviews the edits.
 
-Ask the user every returned Note with your recommendation, `blocks: no` included: a user is always present here, which overrides `self-review.md`'s recorded assumption. A `blocks: requirements` answer reopens Step 2; an `architecture` or `empirical` Note left open travels as an Open Question for the Preflight of the `andthen:plan` skill that takes this PRD.
+Ask the user every returned Note with your recommendation, except `blocks: no` ones: each goes under the PRD's `Assumptions` marked `(from review)` and into the closing reply, and stands unless the user strikes it. A `blocks: requirements` answer reopens Step 2; an `architecture` or `empirical` Note left open travels as an Open Question for the Preflight of the `andthen:plan` skill that takes this PRD.
 
-**Gate**: PRD reflects the applied fixes and the user's answer to every Note.
+**Gate**: PRD reflects the applied fixes and the user's answer to every Note asked.
 
 ### 6. Non-Goals and Roadmap
 
@@ -153,13 +153,15 @@ With `Record: tracker` in the `Issue Tracker` document, invoke the `andthen:trac
 
 ## Follow-up
 
-Close on one `Next (fresh session):` line for the first case that applies, never a menu: the PRD carries the interview forward. A run another skill invoked prints none, because its caller owns the next step.
+Close on one `Next (fresh session):` line for the first case that applies, never a menu: the PRD carries the interview forward.
+The one addition: below a `Next` line from the last two cases, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.
+A run another skill invoked prints none, because its caller owns the next step.
 
 - **An answer the plan already carries** – an amendment whose decision the FIS beside the PRD already states, as a Preflight answer does – the `andthen:exec-plan` skill on the FIS of that plan's first dependency-ready story.
 - **A started plan the amendment changes** – a `plan.json` beside the PRD with a story past `pending`:
   - Only `pending` stories change: the `andthen:plan` skill on `"story <id> of <plan.json> – <what the amendment changed, and the FIS's Discovered Requirements>; revise its FIS"` for the first, because planning the PRD again rewrites `plan.json` over the stories already run, and `plan` never reads the old FIS.
     Append the amendment now to each other changed pending FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
   - Otherwise: move the old `plan.json` and FIS files into `superseded/` beside the PRD now (`git mv`, else `mv`), then close on the `andthen:plan` skill on `<prd-dir>`, naming the change, the done stories to keep out, and that new stories number after the highest superseded ID.
-- **An open design fork** – a technical decision the PRD leaves open in its `Decisions Log`, `Constraints & Assumptions`, or `Open Questions` and the `Decisions` document does not settle, that binds beyond this work or is costly to reverse; or a `Decisions Log` row superseding a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork.
+- **An open design fork** – the user asked to compare options for a technical choice the PRD leaves open; or a `Decisions Log` row superseding a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **Otherwise** – the `andthen:plan` skill on `<prd-dir>`, whatever the size: the story count is `plan`'s call.
