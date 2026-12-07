@@ -49,9 +49,8 @@ Each finding names the span (file and line), the guideline rule it fails, and wh
 ### 3. Branch ledger
 
 One row per branch and aspect in scope: the span, its aspect, its skeleton section on a bundle, and the verdict its allowance sets.
-A cut row carries the characters it frees and its keeper, or `decision`.
-The ledger is the rewrite's plan, and text past its allowance is a finding only where a change adds it, or it is a truism or a span the guideline's `What no longer belongs` catalogue names.
-A ledger without a cut on a body written before the current model generation is the reviewer under-firing, so re-walk it before reporting `Ready`.
+For every cut, record the characters it frees and what preserves the behaviour on every affected path (its keeper), or mark it `decision`.
+Grade text past its allowance as a finding only when a change adds it, it is a truism, or the guideline's `What no longer belongs` catalogue names it.
 
 ### 4. Leading-word probe
 
@@ -81,5 +80,6 @@ A change to a parsed contract, or a move that changes a registration, routes `No
 
 ## Output
 
-Verdict first, per the calibration: the readiness line, the size ledger with the characters the cuts free, the conflict audit, the findings in the contract's shape, the branch ledger, the `Filter summary`, and `Critic Coverage`.
+After the readiness line, the size ledger names each proposed cut and its saving, even on `Ready`.
+Then report the conflict audit, the findings in the contract's shape, the branch ledger, the `Filter summary`, and `Critic Coverage`.
 Under `--fix`, add every item of the gate in `fix.md`.
