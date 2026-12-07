@@ -76,7 +76,7 @@ Then set up your project once and build a first feature. Run each command in a f
 ```
 
 Not sure where to start, or where you are? `/andthen:now-what` reads your project state and sends you to the right skill.
-A whole new product starts with [its vision](COOKBOOK.md#a-new-project-from-a-brief), and an existing codebase with [a map of it](COOKBOOK.md#an-existing-codebase).
+A whole new product, or a codebase AndThen has never run in, takes a few steps first: [starting a project](#starting-a-project).
 
 > [!NOTE]
 > AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading-from-0x), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
@@ -198,6 +198,14 @@ The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture
 Every other document is created by the first skill that needs it. The closing summary offers the optional extras one line each: role agents that pin a model per kind of work, critical rules for your instruction file, a map of an existing codebase (`describe`), and a testing strategy. The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.
 
 To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/templates/CLAUDE.template.md).
+
+### Starting a project
+
+<p align="center">
+  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/start-a-project.svg"><img src="assets/start-a-project.svg" width="780" alt="Starting a project – two paths. A new project: init (commit and push its setup), clarify writes PRODUCT.md and ROADMAP.md, optional domain, clarify --mode feature on the roadmap's first line writes the PRD, then plan asks for a feature branch and commits. An existing codebase: init, describe, decide, optional clarify --mode product writing PRODUCT.md and ROADMAP.md, then your first change. now-what routes you at any point."></a>
+</p>
+
+Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)).
 
 ### What describes your project
 

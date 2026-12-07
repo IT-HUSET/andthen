@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Emit the README figures: assets/skills-overview.svg, assets/choose-path.svg and
-assets/records-and-models.svg.
+"""Emit the README figures: assets/skills-overview.svg, assets/choose-path.svg,
+assets/records-and-models.svg and assets/start-a-project.svg.
 
 The overview serves two roles: GitHub's README renders it through <img> (static,
 dark-mode aware via prefers-color-scheme); opened directly from raw GitHub
 (image/svg+xml, inline styles allowed, scripts blocked) the CSS-only
 hover/focus hotspots show each skill's purpose in the bottom panel.
-choose-path, the which-skill-starts-the-work flowchart, and records-and-models, who
-writes and reads the records that describe a project, are static.
+choose-path, the which-skill-starts-the-work flowchart, records-and-models, who
+writes and reads the records that describe a project, and start-a-project, the steps
+after init in a new project and in an existing codebase, are static.
 
 Rerun after a skill is added, renamed, or removed – the layout is computed,
 the inventory, the one-line purposes, and the routing questions are the tables below.
@@ -584,3 +585,83 @@ for j, (cls, title, sub) in enumerate(legend):
     text(x, RB3_Y + 76, sub, "t2", 12)
 text(R_BX + 22, RB3_Y + 98, "visualize draws any of them as one HTML page.", "t2", 12)
 write("records-and-models.svg")
+
+# ================================================================ start-a-project.svg
+# Static. The Cookbook's two starting recipes side by side ("A new project from a brief" and
+# "An existing codebase"): each step's command, the file it writes, and where a new session starts.
+# Rerun when a recipe's steps change, or the file a step writes.
+SW = 960
+S_BX, S_BW = 24, SW - 48
+S_GAP = 16
+LANE_W = (S_BW - S_GAP) // 2
+STW, STH = 184, 54                # a step
+SPITCH = STH + 34                 # room under a step for the arrow and its label
+
+# (step, box class, line under it, the file it writes, what that file holds, how the next step starts)
+FRESH = "fresh session"
+lanes = [
+    ("NEW PROJECT", "From a brief, or an idea in a sentence", "An empty repository.", [
+        ("init", "step", "once per project", "Project Document Index",
+         ["PRODUCT.md, DECISIONS.md and", "LEARNINGS.md as empty templates;", "you commit and push them"], FRESH),
+        ("clarify", "step", "on the brief or the idea", "PRODUCT.md and ROADMAP.md",
+         ["the vision and its themes, then the", "features not started, next on top"], FRESH),
+        ("domain", "pre", "--mode subdomains,contexts", "DOMAIN-MAP.md",
+         ["Optional: when several teams or", "modules will own the product's parts"], FRESH),
+        ("clarify --mode feature", "step", "on the roadmap's first line", "prd.md",
+         ["the feature's requirements; its line", "leaves ROADMAP.md, and each next", "feature starts here too"], FRESH),
+        ("plan", "step", "asks for a feature branch", "plan.json and a FIS per story",
+         ["committed with the PRD; then", "exec-plan, review --fix and ship"], None),
+    ]),
+    ("EXISTING CODEBASE", "From the code", "History and conventions nobody has written down.", [
+        ("init", "step", "once per project", "Project Document Index",
+         ["Key Dev Commands from your manifest", "and the same three templates;", "you commit and push them"],
+         "init offers it"),
+        ("describe", "step", "maps the code", "ARCHITECTURE.md",
+         ["plus requirements-discovered.md and", "decisions-discovered.md, as drafts"], FRESH),
+        ("decide", "step", "on decisions-discovered.md", "DECISIONS.md",
+         ["you confirm the decisions describe", "read out of the code"], FRESH),
+        ("clarify --mode product", "pre", "on requirements-discovered.md", "PRODUCT.md and ROADMAP.md",
+         ["Optional: the vision and the features,", "with what describe found as source"], FRESH),
+        ("your first change", "core", "which skill starts the work", "",
+         ["Choose the skill as for any change,", "or clarify the roadmap's first line,",
+          "as on the left."], None),
+    ]),
+]
+
+SB_Y = 84
+SROW0 = SB_Y + 98
+SB_H = SROW0 - SB_Y + len(lanes[0][3]) * SPITCH - 34 + 22
+SL_Y = SB_Y + SB_H + 16
+SL_H = 52
+SH = SL_Y + SL_H + 24
+
+begin(SW, SH, "Starting a project with AndThen – a new project from a brief, and an existing codebase, each as init and four steps, with the file every step writes")
+text(S_BX, 40, "Starting a project", "t1", 26, weight="700")
+text(S_BX, 62, "Two ways in, by what you have. Each step is one command, and both end in the ordinary workflow.", "t2", 13)
+
+for li, (kicker, title, sub, steps) in enumerate(lanes):
+    lx = S_BX + li * (LANE_W + S_GAP)
+    band(lx, SB_Y, LANE_W, SB_H, "band-flow", kicker, title, sub)
+    bx = lx + 20
+    spine = bx + STW / 2
+    nx = bx + STW + 14
+    for i, (label, cls, under, wrote, holds, nxt) in enumerate(steps):
+        y = SROW0 + i * SPITCH
+        mid = y + STH / 2
+        node(bx, y, STW, STH, label, cls, sub=under, size=12.5)
+        lines = ([wrote] if wrote else []) + holds
+        for j, ln in enumerate(lines):
+            ly = mid + 4 + (j - (len(lines) - 1) / 2) * 16
+            if wrote and j == 0:
+                text(nx, ly, ln, "t1", 12, family=MONO, weight="600")
+            else:
+                text(nx, ly, ln, "t2", 12)
+        if nxt:
+            arrow(spine, y + STH + 4, spine, y + SPITCH - 4)
+            text(spine + 9, y + STH + 21, nxt, "kick", 11, family=MONO, weight="600")
+
+out.append(f'<rect x="{S_BX}" y="{SL_Y}" width="{S_BW}" height="{SL_H}" rx="14" class="band-roles"/>')
+out.append(f'<rect x="{S_BX + 22}" y="{SL_Y + 18}" width="22" height="16" rx="4" class="pre"/>')
+text(S_BX + 54, SL_Y + 31, "Optional step", "t1", 13, weight="600")
+text(S_BX + 180, SL_Y + 31, "Not sure which side you are on, or which step comes next? now-what reads the project and routes you.", "t2", 12.5)
+write("start-a-project.svg")

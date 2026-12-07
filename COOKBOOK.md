@@ -123,7 +123,7 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 
 ### A new project from a brief
 
-**Situation.** An empty repository and a brief for the whole product – a lab case, a client's one-pager, your own notes – saved in it, or just the idea in a sentence.
+**Situation.** An empty repository and a brief for the whole product – a lab case, a client's one-pager, your own notes – saved in it, or just the idea in a sentence. [Starting a project](README.md#starting-a-project) draws these steps beside an existing codebase's.
 
 ```
 /andthen:init
@@ -143,7 +143,7 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 
 ### An existing codebase
 
-**Situation.** AndThen has never run here, and the project has history, conventions, and code nobody has written down.
+**Situation.** AndThen has never run here, and the project has history, conventions, and code nobody has written down. [Starting a project](README.md#starting-a-project) draws these steps beside a new project's.
 
 ```
 /andthen:init
