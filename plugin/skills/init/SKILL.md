@@ -36,7 +36,7 @@ Scan the project for:
 Then, before writing anything, ask in one turn:
 
 - in an empty repository, with no manifest, README or source file, what the project is;
-- unless all exist, one multi-select question: which of `Roadmap`, `Tech Debt` and `Ubiquitous Language` to create.
+- unless both exist, one multi-select question: which of `Tech Debt` and `Ubiquitous Language` to create.
 
 **Gate**: The questions answered, and one path taken – no `CLAUDE.md` or `AGENTS.md` → Step 2a; one exists → Step 2b.
 
@@ -102,6 +102,8 @@ A host-file offer from Step 2b taken up follows `partial-setup.md`.
 ## Output
 
 The closing summary lists only what this run created or changed, one line per file with its purpose, then the offers. Write project paths relative to the project root and host paths with `~`.
+
+Tell the user to commit those files, and push them where `git remote`, run alone, lists one, before the first feature: a story's worktree holds only what is committed, and the feature-branch question needs the remote's default branch.
 
 Say how to commit review reports instead: delete the `*-andthen-*-review-*.md` line from `.gitignore`.
 

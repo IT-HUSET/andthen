@@ -44,7 +44,7 @@ The `andthen:clarify` skill's product-scope **output** contract. Every section h
 - **Technical**: [non-negotiable platform / integration limits]
 
 ## Roadmap Themes
-<!-- Themes, not features; features are decided downstream in a feature-scope PRD. -->
+<!-- Themes, not features, in build order; features go in the Roadmap document. -->
 - **[Theme]** – [what it unlocks, when it matters]
 
 ## Open Questions

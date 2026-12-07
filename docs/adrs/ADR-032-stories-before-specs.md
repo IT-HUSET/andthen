@@ -7,6 +7,8 @@ Accepted. Recorded 2026-11-20.
 
 Narrows the Still Current note "Specs are co-produced with the story breakdown" to the default path. Extends ADR-028: a child issue gains a body for a story with no FIS, and its 2026-11-05 rule on diverging copies gains one case. Leaves ADR-031 as amended: a late one-story FIS takes no `oracle` second opinion.
 
+*Amended 2026-12-07, with ADR-026's amendment of that day: `plan` commits its plan directory, so "it commits nothing" in item 9 and alternative 12 no longer holds. Both stand: `plan` prints no push command, so the cut is still on no branch a teammate can check out, and publication stays with `ship`'s plan pull request. Alternative 12 keeps its two other reasons, that the issues would come before the plan pull request is reviewed and that a published cut is one-way.*
+
 ## Context
 
 **No story issue can exist before every FIS does.** `plan` on a several-story source cuts the stories, writes `plan.json`, authors every FIS through one subagent each, runs the bundle review and the `oracle` pass, then Preflight (`breakdown.md` Steps 1–3 and 5–7). `tracker publish` builds each child issue from the story's FIS (Intent, Expected Outcomes, Acceptance Scenarios). Two things follow:
@@ -30,7 +32,7 @@ Narrows the Still Current note "Specs are co-produced with the story breakdown" 
 6. **The late FIS is written by the existing one-story path**, with its self-review and Preflight and nothing more. In a plan where stories are `done`, that path also reads every `done` story's `## Discovered Requirements` and `## Implementation Observations`, a non-dependency's included, because item 7 takes this story out of discovery triage. A narrowing note and a cross-story contract are Preflight items on this path, and a cross-story answer lands in `sharedDecisions`.
 7. **Hand-offs name the authoring step.** `exec-plan`'s Follow-up and `now-what` gain one case: a story whose dependencies are `done` and that has no FIS routes to `plan` on `story <id> of <plan.json>`. It sits after "a dependency-ready story is left" in the list ADR-026's amendment of 2026-11-23 extends. Between-story discovery triage skips a story with no FIS, since item 6 reads the discoveries instead.
 8. **`plan` on a story's issue authors that story.** A tracker item whose body holds a child `andthen-projection <id> <source>` line resolves to that story of the plan the line names, never to a new plan. Only a parent's line marks a published PRD, in `clarify` as in `plan`.
-9. **The stop hands off to `ship`.** Where the project has an `Issue Tracker` document or the plan cites a tracker item, the stop's `Next (fresh session):` line names `ship`, whose plan pull request puts the cut on a shared branch and offers to publish it (ADR-028, amended 2026-11-23). Otherwise it names `plan` on the first story with no dependencies. The `plan` run publishes nothing itself: it commits nothing, so its cut is on no branch a teammate can check out.
+9. **The stop hands off to `ship`.** Where the project has an `Issue Tracker` document or the plan cites a tracker item, the stop's `Next (fresh session):` line names `ship`, whose plan pull request puts the cut on a shared branch and offers to publish it (ADR-028, amended 2026-11-23). Otherwise it names `plan` on the first story with no dependencies. The `plan` run publishes nothing itself: it commits nothing, so its cut is on no branch a teammate can check out. *(Amended 2026-12-07: it commits but pushes nothing; see Status.)*
 
 ## Consequences
 
@@ -64,7 +66,7 @@ Narrows the Still Current note "Specs are co-produced with the story breakdown" 
 9. **One catch-up bundle review after the last FIS.** Rejected: its findings arrive after earlier stories are built, and the plan gains a state to track.
 10. **No check on the cut.** Rejected: an uncovered requirement stays silent until the plan-level gap review.
 11. **Tracker as the breakdown's source of truth, two-way sync, or an issue per task.** Out of scope: ADR-028 settles them, and the survey's drift reports (CCPM, Spec Kit, BMAD) support it.
-12. **Publish from the `plan` run when it stops.** Rejected at the 2026-11-23 revision: `plan` commits nothing, so the issues would describe a cut on no shared branch, before the plan's pull request is reviewed, and a published cut is one-way.
+12. **Publish from the `plan` run when it stops.** Rejected at the 2026-11-23 revision: `plan` commits nothing, so the issues would describe a cut on no shared branch, before the plan's pull request is reviewed, and a published cut is one-way. *(Amended 2026-12-07: `plan` commits but pushes nothing; see Status.)*
 13. **`plan <plan.json>` authoring every remaining FIS at once, with the bundle review.** Not built: it serves checking a cut before paying for specs, which is the open question of reviewing the cut on every several-story plan, and that is not decided here.
 14. **A same-lines `dependsOn` check when a late FIS is written.** Rejected: it reads every sibling FIS per late author to prevent a loud failure (Harder list).
 15. **Naming PRD user stories in the check on the cut.** Not built: no run, and the same clause would belong in `self-review.md` § Bundle, a shared reference (Harder list).

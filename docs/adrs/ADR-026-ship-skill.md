@@ -50,6 +50,8 @@ No Ship summary heading, label, table header, or token changed, and `pr-descript
 *Amended 2026-11-20: § The commit rule commits a run's own hunks of a file that also holds another session's edits, through `git apply --cached`, reversing the 2026-11-10 amendment's "leaving a file that holds another session's edit uncommitted", because a path commit takes the file whole and the critical-rules starter already commits by hunk.
 A file whose hunks cannot be separated still stays uncommitted and goes in the report.*
 
+*Amended 2026-12-07, at the maintainer's word: the commit rule now covers `plan`, the first skill in the spec-driven path that commits. It commits the plan's directory and each uncommitted document the plan depends on, because the runs that wrote them commit nothing, and asks its feature-branch question with its first questions rather than before its first edit. `plan` prints no push command, so publication stays with `ship`, and `now-what` no longer starts a branch itself. In a newcomer run of 1.4.2, five skills left 24 planning files untracked on `main`, and no skill mentioned a branch or a commit before `exec-plan`.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

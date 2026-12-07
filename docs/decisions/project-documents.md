@@ -12,7 +12,19 @@ Reopens on a document-growth failure the read-whole convention did not prevent, 
 
 ## The Index entry catalog carries no Product Backlog or Changelog entry
 
-No skill reads a backlog: a deferral stays in its PRD's `Scope > Out of Scope`, a put-off fix in Tech Debt. A changelog would need a completion clause in `exec-plan` and `implement-fix`, not an Index entry.
+No skill reads a backlog: a deferral stays in its PRD's `Scope > Out of Scope`, a put-off fix in Tech Debt, and a deferred part that could ship on its own also becomes a `Roadmap` line. A changelog would need a completion clause in `exec-plan` and `implement-fix`, not an Index entry.
+
+## The `Roadmap` document is a flat queue of features not started, and `clarify` keeps it
+
+Decided 2026-12-07 at the maintainer's word. Students on a course got stuck getting from `PRODUCT.md` to a first feature and keeping it small. A newcomer run of 1.4.2 confirmed it: "a booking app for a small yoga studio with a waiting list" became three roadmap themes, the first theme one PRD with 8 FRs and then 9 stories, and nothing offered a cut or said what came next.
+
+The measure is the smallest part of the product that gives its users something on its own, wherever a feature is cut. "One pull request" sizes the delivery, not the feature, and "what must ship together to solve one problem" would not have cut the yoga case, whose PRD called everything the MVP. The phase template (success criteria, a milestone table, status) went, because a line that leaves when its PRD is written needs no status kept, and `init` stopped offering the document, because the product run creates it.
+
+The queue may live in the tracker, decided the same day after a second opinion. The signal is the `Roadmap` Index entry itself, because it already declares where the document lives and can name the board, milestone or query in the project's words. Rejected: an `Issue Tracker` line (a second statement of the same fact; the existing `Backend:` line cannot carry it, because every GitHub project defaults to `gh`); a local `ROADMAP.md` draft filed to the tracker (it forces that line, an emptied file with no good state, and a second list after a declined filing); `now-what` reading the tracker for order (a new listing operation per backend). The user picks the item and starts `clarify` from its URL, not `plan`, because a roadmap item is a line, not settled requirements, and only from the URL does the PRD carry the issue that `ship` closes. Filing deferred parts as issues (a `tracker` verb `file`) waits for a team that asks: until then they stay in `Out of Scope`.
+
+The maintainer cut the rest the same day for leanness, judging it special handling that current models do not need: a tracker `Roadmap` entry only means `clarify` writes no `Roadmap` document. The product run keeps its cut question and no longer closes on the first unbuilt theme, the feature run's close names no deferred parts, and `now-what` asks for no tracker item. The feature run's roadmap rule is one sentence (remove the line the PRD starts, add one per part deferred as a feature of its own), with no rule on where a line goes, its shape, or a PRD that starts no line, and the product run keeps an existing `Roadmap` document rather than reconciling it.
+
+Reopens on a run where a feature cut by the measure still yields a plan too big to review as one, where the queue disagrees with what was built, where a prose `Roadmap` entry is not read as the tracker, or on a team that asks for the filing.
 
 ## No `Stack` document
 

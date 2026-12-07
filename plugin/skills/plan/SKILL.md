@@ -5,7 +5,7 @@ argument-hint: "[--auto] [--stories-only] <description | @<requirements-file> | 
 
 # Specify the Work
 
-Write the FIS an unattended executor runs without asking: one story, or a `plan.json` with a FIS per story when the work needs several. Spec generation only – no code changes or commits.
+Write and commit the FIS an unattended executor runs without asking: one story, or a `plan.json` with a FIS per story when the work needs several. Spec generation only – no code changes.
 
 ## Input
 
@@ -14,7 +14,7 @@ Write the FIS an unattended executor runs without asking: one story, or a `plan.
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 - `--stories-only` stops a several-story run after the cut, at the breakdown's Step 4.
   A one-story run ignores it and says so.
-- `--batch`, which the breakdown passes its story subagents, writes the FIS and returns the report in Output. It skips self-review and Preflight, and never writes `plan.json` or `prd.md`: the breakdown session is the plan's only writer.
+- `--batch`, which the breakdown passes its story subagents, writes the FIS and returns the report in Output. It never writes `plan.json` or `prd.md`: the breakdown session is the plan's only writer.
 
 ## Rules
 
@@ -24,6 +24,8 @@ Write the FIS an unattended executor runs without asking: one story, or a `plan.
 - A story's `sourceRefs` cite each `#### FRn:` Feature Specification of a PRD it covers as its own entry at that heading's GitHub anchor (`#### FR2: Requirements tab` → `docs/specs/x/prd.md#fr2-requirements-tab`), because the `andthen:ship` skill traces each outcome's FR IDs through them.
   Other spans keep their own anchors, and a tracker item the PRD came from stays a URL entry beside them.
 - `Product`, `Decisions`, `Wireframes`, `Mockups`, `Design System`, `Issue Tracker` and `Specs & Plans` are Project Document Index entries.
+- Commit at step 10 per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.
+  Its feature-branch ask joins the requirement round, or precedes the first write when there is none.
 - Every dispatch is a fresh subagent: the installed role agent it names (`oracle`, `implementer`, `reviewer`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
 
 ## Workflow
@@ -56,7 +58,7 @@ A description, a plan story, and a written source the user asks to keep as one s
 Read by condition:
 
 - Every run but `--batch`: [`preflight.md`](references/preflight.md), [`plan.schema.json`](../../references/plan.schema.json).
-- Several stories: [`breakdown.md`](references/breakdown.md) and [`plan-schema.md`](../../references/plan-schema.md). Follow the breakdown's own Steps 1–7 to its end; the steps below are the one-story path.
+- Several stories: [`breakdown.md`](references/breakdown.md) and [`plan-schema.md`](../../references/plan-schema.md). Follow the breakdown's own Steps 1–7 to its end, then step 10; steps 4–9 are the one-story path.
 - One story: [`fis-template.md`](references/fis-template.md), [`fis-contract.md`](../../references/fis-contract.md), [`fis-authoring-guidelines.md`](references/fis-authoring-guidelines.md).
 - Named in a subagent's prompt, and read by you only to run the self-review in context: [`self-review.md`](../../references/self-review.md), with `fis-contract.md` and `fis-authoring-guidelines.md`.
 
@@ -91,6 +93,10 @@ Run `preflight.md` over the FIS even when nothing is open. Each answer but a per
 
 Write the story's row: `fis` the FIS basename, `status` `pending`. Standalone, write the one-story `plan.json` beside the FIS, two-space JSON in schema order, every path project-root-relative POSIX, ending in one trailing newline: `schemaVersion` `"2"`; `prd` the input PRD's path or `null`; `overview.summary` the feature's one line; one story, `S01` unless Output numbers it after a prior plan, with `name` and `scope` from the feature, `dependsOn` `[]`, `completedTaskIds` `[]`, and `sourceRefs` every written source read, cited as Rules say (a tracker item as its URL, empty for a description). Check the candidate against `plan.schema.json` before writing it.
 
+### 10. Commit _(skip under `--batch`)_
+
+Commit the plan's directory and each uncommitted document the plan depends on.
+
 ## Output
 
 Every FIS is `s{NN}-{name}.md` beside its plan: `NN` the zero-padded story number, `{name}` a kebab-case slug of the story name. Its `**Plan**:` / `**Story-ID**:` pair holds the plan's project-root-relative POSIX path, with no leading `./` and never the caller's absolute one, and the story ID (`S01` standalone in a fresh directory). In a directory that already holds a plan, current or under `superseded/`, number new stories, a standalone one included, after its highest story ID, because published issues keep the old IDs.
@@ -117,3 +123,5 @@ Close on Preflight's report, when it ran, and one `Next (fresh session):` line f
 
 - **The run stopped for another skill** – that skill on the source.
 - **Otherwise** – the `andthen:exec-plan` skill on `<fis-path>`.
+
+Before a story's `Next` line, say how the plan goes on: each story run prints the next command, the last one the plan's review, and the `andthen:ship` skill then opens the pull request.

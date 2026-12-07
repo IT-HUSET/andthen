@@ -16,7 +16,8 @@
     ".agent_temp/**"
   ],
   "commands": [
-    "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/label-slug/plan.json"
+    "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/label-slug/plan.json",
+    "git status --porcelain -- docs/specs/label-slug/s01-slugify-label.md docs/specs/label-slug/plan.json 1>&2 && test -z \"$(git status --porcelain -- docs/specs/label-slug/s01-slugify-label.md docs/specs/label-slug/plan.json)\""
   ],
   "oracle": "oracle.py"
 }

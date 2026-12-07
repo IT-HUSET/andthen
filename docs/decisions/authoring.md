@@ -21,7 +21,9 @@ Reopens on a run where an executed assumption shipped behaviour the plan-level r
 
 ## The model judges which forks need the user
 
-Contract-owned forks asked by rule: `plan`'s uncovered screens and its slice-or-keep question, and whether `exec-plan` and `ship` start a feature branch before committing on the remote's default branch.
+Contract-owned forks asked by rule: `plan`'s uncovered screens and its slice-or-keep question, and whether a skill that commits starts a feature branch before its first commit on the remote's default branch (`verification-evidence.md` § The commit rule). `plan` joined that rule on 2026-12-07, at the maintainer's word, asking with its first questions, because in a newcomer run of 1.4.2 no skill mentioned a branch or a commit before `exec-plan`, and `now-what`'s own branch step was dropped for it.
+
+The feature-scope `clarify` run asks which part comes first when the input holds several, as the interview's order rather than a must-ask rule, for the reason below.
 
 On 2026-09-24 three rounds of per-case asking rules moved the `plan` eval to 1 of 5. A fixture with one fork that has no defensible default passed on the first two runs with no skill change, and the third failed only on a rubric that contradicted the skill. The asking-eval rubric rule comes from that third run.
 

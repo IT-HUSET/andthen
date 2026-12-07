@@ -41,7 +41,7 @@ It applies that section's coherence and traceability checks to the story briefs:
 
 Then run `preflight.md` once over the cut, including the returned Notes whose `blocks:` is something other than `no`.
 Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`, and lists under `Assumed:` each returned Note with `blocks: no`, recorded as an `ASSUMPTION:` line where Step 1 lands an answer, because a later story run reads only those.
-The run takes none of Steps 5–7.
+The run takes none of Steps 5–7 and goes on to the skill's step 10.
 
 **Gate**: every item decided or assumed and landed where Step 1 says.
 
@@ -97,8 +97,8 @@ Integrate each other answer yourself where it is owned:
 
 ## Follow-up
 
-Close on Preflight's Ending, when it ran, with the `plan.json` path before its one `Next (fresh session):` line, for the first case that applies:
+Close as the skill's Follow-up says, with the `plan.json` path before the `Next (fresh session):` line, whose `Otherwise` case is the first of these that applies:
 
 - **Stopped at the cut, and the project has an `Issue Tracker` document or the plan cites a tracker item** – the `andthen:ship` skill on `<plan.json>`, because its pull request shares the cut and offers to publish it.
 - **Stopped at the cut** – the `andthen:plan` skill on `story <id> of <plan.json>` for the first story with no dependencies.
-- **Otherwise** – the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root. Each direct story run names the next, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.
+- **Otherwise** – the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.

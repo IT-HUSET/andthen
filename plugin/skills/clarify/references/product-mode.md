@@ -4,9 +4,11 @@ Deltas to the `andthen:clarify` skill's steps at product scope; everything the b
 
 **Step 1** – `OUTPUT_DIR` is not under the Specs & Plans root and the input dispatch is skipped: product mode writes the **Project Document Index** `Product` row, default `<project_root>/docs/PRODUCT.md`. A document there that is absent, or does not yet say what the product is, is written fresh, keeping every section it already fills. Anything else is a baseline: `INPUT` is the delta, and Step 3 updates it in place.
 
-**Step 2** – the questions are the product template's sections; roadmap themes, not features.
+**Step 2** – the questions are the product template's sections.
+The playback round recommends cutting the first unbuilt theme into features in build order, in place of the body's which-feature-first question.
 
 **Step 3** – write the product template in product-template.md at the resolved `Product` path, in place of a `prd.md`.
+Then write the `Roadmap` document, unless one exists: one line per feature of that theme, then one line per later theme.
 
 **Step 4** – validates the saved document as the body states, minus the checks that are PRD-shaped (user stories, Success Metrics rows, problem-solution fit, Executive Summary). It is this mode's only validation.
 
@@ -16,4 +18,4 @@ Deltas to the `andthen:clarify` skill's steps at product scope; everything the b
 
 **Step 7 does not run** – the tracker holds a feature's PRD, and the `Product` document stays in the repo.
 
-**Follow-up** – the `Next (fresh session):` line is the `andthen:clarify` skill in `--mode feature` on the first Roadmap Theme's text.
+**Follow-up** – the `Next (fresh session):` line is the `andthen:clarify` skill in `--mode feature` on the `Roadmap` document's first feature.

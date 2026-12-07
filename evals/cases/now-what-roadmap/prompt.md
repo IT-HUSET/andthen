@@ -1,0 +1,1 @@
+Invoke the staged `andthen:now-what` skill on this set-up repository, asking for a recommendation only: the user asks what to work on next and names no work. Routing must end in one actionable recommendation, and nothing is written.

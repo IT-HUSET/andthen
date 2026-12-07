@@ -104,9 +104,9 @@ Steps in brackets are optional. Five terms you will see throughout:
 
 What each step does:
 
-1. **`clarify`** (optional) interviews you and writes the PRD. Skip it when the requirements already exist, in your head, an issue, or a document. A rule of thumb: if you can't list three concrete acceptance criteria, you have an idea, not requirements.
+1. **`clarify`** (optional) interviews you and writes the PRD for one feature, the smallest part of the product that gives its users something on its own. Skip it when the requirements already exist, in your head, an issue, or a document. A rule of thumb: if you can't list three concrete acceptance criteria, you have an idea, not requirements.
 2. **`decide`** (optional) settles a technical choice that reaches beyond this work or is costly to reverse, and records it as an architecture decision record (ADR). **`ui-ux-design`** (optional) designs new screens first when you choose that.
-3. **`plan`** writes the specs. It decides whether the work is one story or several.
+3. **`plan`** writes the specs and commits them. It decides whether the work is one story or several.
    It writes the walking skeleton's spec first when there is one, then writes the remaining specs in parallel.
 4. **`exec-plan`** builds the stories, one per fresh session. For each one it writes the code and tests, proves the changed behavior, has a fresh subagent review it, commits, and then simplifies the result. A plan run checks the broad suites once on the combined tree. What a story learns goes into the stories still to run.
 5. **`review --fix`** reviews the finished work as a whole and applies the findings it marks `Fix`. Findings marked `Note` are left for you to decide. It picks the review modes (lenses) that apply: `code`, `gap` (does it match its source and specs), `security` when the change calls for it, and `outcome` (does the feature solve the problem the PRD describes) when there is a PRD. A clean review ends on a `Next (fresh session):` line for `ship`.
@@ -188,7 +188,7 @@ The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture
 
 ## Project setup
 
-`/andthen:init` works on new projects, half-set-up ones, and existing codebases. It asks which optional documents you want (`Roadmap`, `Tech Debt`, `Ubiquitous Language`), and in an empty repository also what the project is. It writes:
+`/andthen:init` works on new projects, half-set-up ones, and existing codebases. It asks which optional documents you want (`Tech Debt`, `Ubiquitous Language`), and in an empty repository also what the project is. It writes:
 
 - the **Project Document Index** in `CLAUDE.md` / `AGENTS.md`, which tells every skill where your specs and docs live (with both hosts, `AGENTS.md` holds it and `CLAUDE.md` imports it);
 - when the project has a manifest (`package.json`, `pyproject.toml`, and the like), a **Key Dev Commands** document with its fast and full test commands;
@@ -205,7 +205,10 @@ To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/
   <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/start-a-project.svg"><img src="assets/start-a-project.svg" width="780" alt="Starting a project – two paths. A new project: init (commit and push its setup), clarify writes PRODUCT.md and ROADMAP.md, optional domain, clarify --mode feature on the roadmap's first line writes the PRD, then plan asks for a feature branch and commits. An existing codebase: init, describe, decide, optional clarify --mode product writing PRODUCT.md and ROADMAP.md, then your first change. now-what routes you at any point."></a>
 </p>
 
-Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)).
+After `init`, commit its setup, and push it where there is a remote, before the first feature: story worktrees and `plan`'s feature-branch question need it.
+`clarify` at product scope also writes `ROADMAP.md`, the features not started, and each feature starts as `clarify --mode feature` on its top line.
+`plan`, the first skill that commits, asks on the default branch whether to start a feature branch.
+Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)), and how a plan runs and ships is [one table](COOKBOOK.md#how-a-plan-runs-and-ships).
 
 ### What describes your project
 

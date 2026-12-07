@@ -50,7 +50,7 @@ _canonical_assets="design-tree.md fis-contract.md fis-mutability.md intent-and-r
 # assets that skill consumes. Only skills that reference ../../references/<asset>
 # are listed, and the declaration must equal what the skill's own files reference
 # - _check_skill_asset_closure proves both directions before any copy.
-_skill_assets_plan="fis-contract.md plan-schema.md plan.schema.json self-review.md unattended-runs.md"
+_skill_assets_plan="fis-contract.md plan-schema.md plan.schema.json self-review.md unattended-runs.md verification-evidence.md"
 _skill_assets_exec_plan="fis-contract.md fis-mutability.md plan-schema.md unattended-runs.md verification-evidence.md"
 _skill_assets_review="fis-contract.md fis-mutability.md intent-and-rules-context.md lens-adversarial.md plan-schema.md review-calibration.md unattended-runs.md verification-evidence.md"
 _skill_assets_architecture="review-calibration.md unattended-runs.md"

@@ -758,11 +758,12 @@ class ValidationTest(unittest.TestCase):
     def test_plan_stories_only_checks_pass_the_cut_and_fail_each_step_past_it(self):
         """`--stories-only` stops a several-story run after the cut: the end state
         is a schema-valid plan.json of at least two stories, each `pending` with
-        `fis` null, no FIS beside it, and nothing changed outside the plan's
-        directory. Each state that breaks one of those - a FIS written, a FIS
-        pointer, one story, a started story, code edited, a malformed plan, the
-        PRD rewritten - fails exactly the check that guards it, so no check
-        passes on the state it exists to catch."""
+        `fis` null, no FIS beside it, nothing changed outside the plan's
+        directory, and that directory committed. Each state that breaks one of
+        those - a FIS written, a FIS pointer, one story, a started story, code
+        edited, a malformed plan, the PRD rewritten, the bundle left uncommitted -
+        fails exactly the check that guards it, so no check passes on the state it
+        exists to catch."""
         spec = pathlib.Path("docs/specs/ledger-hygiene")
         rows = [{"id": "S01", "name": "Comment lines in the ledger", "dependsOn": [],
                  "status": "pending", "fis": None, "completedTaskIds": [],
@@ -791,25 +792,38 @@ class ValidationTest(unittest.TestCase):
             return lambda workspace: stage.write(
                 workspace / rel, cases.read_text(workspace / rel) + text)
 
-        self.assertEqual([], sorted(self.stories_only_checks("cut", cut())))
+        # The plan run commits its directory, so a PRD edit made in the run lands
+        # in that commit and only a diff from the root commit still shows it.
+        def committed(mutate):
+            def run(workspace):
+                mutate(workspace)
+                stage.git(workspace, "add", "--", str(spec))
+                stage.git(workspace, *(stage.IDENTITY + ("commit", "-q", "-m", "plan")))
+            return run
+
+        self.assertEqual([], sorted(self.stories_only_checks("cut", committed(cut()))))
         staged = self.stories_only_checks("staged", lambda workspace: None)
         self.assertEqual(["commands[0]", "oracle[0]", "requiredArtifacts[0]"], sorted(staged))
 
-        fis_written = also(cut(), lambda workspace: stage.write(
-            workspace / spec / "s01-comment-lines.md", "# Comment lines\n\n" + CURRENT_FIS))
+        fis_written = committed(also(cut(), lambda workspace: stage.write(
+            workspace / spec / "s01-comment-lines.md", "# Comment lines\n\n" + CURRENT_FIS)))
         unscoped = [dict(rows[0]), dict((k, v) for k, v in rows[1].items() if k != "scope")]
         for label, mutate, failing, evidence in (
                 ("fis-written", fis_written, "forbiddenArtifacts[0]", "s01-comment-lines.md"),
-                ("fis-pointer", cut(fis="s01-comment-lines.md"), "oracle[0]",
+                ("fis-pointer", committed(cut(fis="s01-comment-lines.md")), "oracle[0]",
                  "story S01 fis is 's01-comment-lines.md', expected None"),
-                ("one-story", cut(stories=rows[:1]), "oracle[0]", "1 story, expected at least 2"),
-                ("started", cut(status="in-progress"), "oracle[0]",
+                ("one-story", committed(cut(stories=rows[:1])), "oracle[0]",
+                 "1 story, expected at least 2"),
+                ("started", committed(cut(status="in-progress")), "oracle[0]",
                  "story S01 status is 'in-progress', expected 'pending'"),
-                ("code-edited", also(cut(), append("src/reporter/records.py", "\n# note\n")),
+                ("code-edited",
+                 also(committed(cut()), append("src/reporter/records.py", "\n# note\n")),
                  "allowedPaths[0]", "src/reporter/records.py"),
-                ("malformed", cut(stories=unscoped), "commands[0]", "missing required field 'scope'"),
-                ("prd-edited", also(cut(), append(spec / "prd.md", "\nA third request.\n")),
-                 "commands[1]", "prd.md")):
+                ("malformed", committed(cut(stories=unscoped)), "commands[0]",
+                 "missing required field 'scope'"),
+                ("prd-edited", committed(also(cut(), append(spec / "prd.md", "\nA third request.\n"))),
+                 "commands[1]", "prd.md"),
+                ("uncommitted", cut(), "commands[2]", "plan.json")):
             failed = self.stories_only_checks(label, mutate)
             self.assertEqual([failing], sorted(failed), label)
             self.assertIn(evidence, failed[failing], label)

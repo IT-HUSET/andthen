@@ -8,7 +8,7 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 ## Contents
 - Index entries – one line per document, with its default location
 - Regeneration contract – merge rules shared by the derived documents (ARCHITECTURE, KEY_DEVELOPMENT_COMMANDS)
-- ROADMAP.md – phases, success criteria, milestones
+- ROADMAP.md – features not started, in build order
 - TECH-DEBT-BACKLOG.md – tech debt by severity
 - PRODUCT.md – vision, personas, principles, non-goals, Proportionality facts
 - DECISIONS.md – ADR index plus non-ADR choices
@@ -28,7 +28,7 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ```markdown
 - **Product** – `docs/PRODUCT.md`: vision, personas, principles, non-goals, Proportionality facts. Read before proposing a feature, a design, or new machinery, or triaging an issue or feature request: its stage and scale size what gets built.
-- **Roadmap** – `docs/ROADMAP.md`: phases with success criteria. Read when sequencing work across phases; update when a phase's scope or criteria change.
+- **Roadmap** – `docs/ROADMAP.md`: features not started, in build order, the top line next. Read when choosing the next feature; a feature's line leaves when its PRD is written.
 - **Specs & Plans** – `docs/specs/<version-or-feature>/`: `prd.md`, `plan.json`, and one FIS per story. Read the governing FIS before implementing; update the FIS and its story's `plan.json` row as execution proceeds.
 - **Issue Tracker** – `docs/ISSUE-TRACKER.md` (optional): tracker backend, its commands, label role mapping, where the requirements record lives. Read before any issue fetch, triage, or label write.
 - **Decisions** – `docs/DECISIONS.md`: ADR index and Still Current notes. Read before proposing or changing a design or architecture choice; settled decisions are not relitigated without new evidence.
@@ -66,27 +66,13 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## ROADMAP.md
 
-> Phase structure with success criteria and milestone grouping.
+> Features not started, in build order.
 
 ```markdown
 # Roadmap
 
-## Phase 1: [Name]
-<!-- Goal: one-sentence purpose of this phase -->
-
-**Success Criteria:**
-- [ ] ...
-
-**Milestones:**
-| Milestone | Target | Status |
-|-----------|--------|--------|
-| ...       | ...    | ...    |
-
-## Phase 2: [Name]
-<!-- Repeat structure as needed -->
-
-## Future / Backlog
-<!-- Items acknowledged but not yet scheduled -->
+<!-- Features not started, in build order; the top line is next. One line each: `- **Feature** – what users get`.
+     A line leaves when its feature's PRD is written, so no line carries a status, phase, or path. -->
 
 - ...
 ```

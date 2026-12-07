@@ -59,7 +59,7 @@ Offer the `andthen:describe` skill; on decline, fall through to Branch C.
 
 ### C – Starting a feature
 
-**Hear the idea.** If `REQUEST` is empty, ask one open question: _"What do you want to build, change, or figure out?"_
+**Hear the idea.** When `REQUEST` names no work, offer the `Roadmap` document's top line, and with none ask one open question: _"What do you want to build, change, or figure out?"_
 
 **Classify the request silently, and commit.** Match the framing against the skills' frontmatter `description` fields. They leave three things unsettled:
 
@@ -71,8 +71,6 @@ Offer the `andthen:describe` skill; on decline, fall through to Branch C.
   - "X vs Y", "which pattern", "which is better/faster", "decide between", "write an ADR" – settleable by analysis → the `andthen:decide` skill; only measurement settles it → the `andthen:spike` skill.
 
 **Disambiguate only when needed.** When the framing is genuinely ambiguous between two shapes, ask **one** question: requirements or technical decisions (`clarify` vs `decide`), whole initiative or one slice. Then commit to the likeliest route; the downstream skill redirects if it is wrong.
-
-**Start a feature branch.** When the current branch is the remote's default branch and the work will end in a pull request, the route opens with starting a feature branch, because commits land on the current branch and the pull request opens from it. Start it the way the project's written convention for starting work says, else as `<type>/<slug>`.
 
 ### D – Mid-flow
 
@@ -107,5 +105,5 @@ Two routes print in place of that format and end the run:
 
 ## Follow-up
 
-- **Run the route**: start any feature branch it opens with, then invoke the recommended skill, passing `REQUEST` through where its input takes it, never to the `andthen:init` skill, whose argument is a project name. When the user declines, stop there.
+- **Run the route**: invoke the recommended skill, passing `REQUEST` through where its input takes it, never to the `andthen:init` skill, whose argument is a project name. When the user declines, stop there.
 - **Answer "what does X do?" from the target skill's frontmatter `description`**, or its SKILL.md when the question needs flag or mode depth, then offer to invoke. Never from memory.

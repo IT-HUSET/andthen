@@ -5,7 +5,8 @@
                    "docs/TECH-DEBT-BACKLOG.md", ".agent_temp/**"],
   "commands": [
     "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/amount-filter/plan.json",
-    "git diff HEAD --exit-code --name-only -- docs/specs/amount-filter/prd.md 1>&2"
+    "git diff \"$(git rev-list --max-parents=0 HEAD)\" --exit-code --name-only -- docs/specs/amount-filter/prd.md 1>&2",
+    "git status --porcelain -- docs/specs/amount-filter 1>&2 && test -z \"$(git status --porcelain -- docs/specs/amount-filter)\""
   ],
   "oracle": "oracle.py"
 }
