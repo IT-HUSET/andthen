@@ -16,13 +16,16 @@ Cut the fewest stories that cover the source, none overlapping, each a vertical 
 A story with no user-facing behavior (infrastructure, a migration) is cut by module and proven by tests.
 
 - **Single-session rule**: a story fits one fresh-context exec run with headroom, the measure in the skill's step 3. An oversized story splits into thinner vertical slices, never into layers.
-- **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton; its `scope` says so and names the flow.
+- **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton.
+  It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
   Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
 - **Module fan-out**: where module boundaries are strong, a feature crossing modules splits along the seam into per-module stories, each vertical within its module, the interface pinned in `sharedDecisions`.
-- Merge stories that touch substantially the same files, the walking skeleton and its thickeners excepted, or that chain with no independent demo ("define endpoint", "wire handler", "surface in UI").
+- Merge stories that touch substantially the same files, that chain with no independent demo ("define endpoint", "wire handler", "surface in UI"), or that would need a `dependsOn` edge only because they change the same screen, route or entity.
+  A merge stops at about 10 acceptance criteria per story, counting each EARS rule under a requirement the story owns, its `If` rules included, or each bullet of a requirement that has none.
+  A requirement split across stories counts each bullet once, in the story that owns it.
+  Nothing merges into the walking skeleton.
 - `dependsOn` holds every order the run must keep, because the executor reads no other field: a predecessor whose artifact, contract or decision the story consumes, or one that changes the same or adjacent lines.
   `andthen:exec-plan --worktree` runs two stories with no edge between them side by side, and fails the second merge where their lines overlap.
-  Cut so the second kind is rare: one list or registry that every story edits orders them all.
 - A story entry is a brief its authoring subagent reads once before the FIS supersedes it. Keep out what the FIS will state (scenarios, criteria, approach, file paths) and the source's rationale. Cite the source through `sourceRefs`; a story no source covers carries `provenance` saying why.
 
 **Gate**: each seam is named once in domain terms in the owning story's `scope`.

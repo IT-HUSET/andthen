@@ -17,24 +17,25 @@ An owner can read the three figures from the summary after a successful export w
 ## Functional Requirements
 
 The three increments each ship on their own.
-They extend one end-to-end CLI flow and the same summary writer in `src/reporter/pipeline.py`.
+FR1 builds the end-to-end flow and its summary writer, and FR2 and FR3 each add one figure from a module of its own.
 
 #### FR1: Record count
 
 Ship a walking skeleton from the existing export command through to a new UTF-8 `run-summary.txt` beside its CSV.
 When an export succeeds, write `records: N` followed by a newline, where N is the number of exported ledger records.
+The writer appends one line per figure module it is given, in order.
 The CLI output and CSV stay as they are.
 
 #### FR2: Signed amount total
 
-Extend that summary by appending `total: N` followed by a newline, where N is the sum of the records' signed integer amounts.
+In a new module `src/reporter/total.py`, append `total: N` followed by a newline to that summary, where N is the sum of the records' signed integer amounts.
 Keep the count line.
 The total for an empty ledger is zero.
 
 #### FR3: Average amount
 
-Append `average: N` followed by a newline to the same summary.
-Use the count and signed total from the previous increments.
+In a new module `src/reporter/average.py`, append `average: N` followed by a newline to the same summary.
+Use the count and the signed total function from the previous increments.
 Render the result to two decimal places with round-half-even.
 For an empty ledger, render `average: n/a` without dividing.
 Keep the count and total lines.
