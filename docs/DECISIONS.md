@@ -63,8 +63,8 @@ Rationale and reopen conditions: [decisions/authoring.md](decisions/authoring.md
 - **Preflight closes, never holds**: `plan` asks each unresolved decision once, with a preselected recommendation and no defer option.
   `blocks: no` readings stay as assumptions, in a several-story bundle after the oracle check.
   Unattended or stopped on and unanswered, a recommendation becomes an `ASSUMPTION:` where it bites.
-  Preflight has no status, hold, or `Closure:` verdict of its own.
-- **The model judges which forks need the user**: skills say where asking happens and how a question is shaped, never which discretionary forks to ask, because per-case asking rules degraded the `plan` eval. Only a fork a skill's own contract owns is asked by rule. An eval that tests asking needs a fork with no defensible default, and its rubric requires that fork, never a question a capable model can default.
+  Preflight has no status, hold, or `Closure:` verdict of its own. A story Preflight adds gets its own review, whose Notes stay assumptions.
+- **The model judges which forks need the user**: skills say where asking happens and how a question is shaped, never which discretionary forks to ask, because per-case asking rules degraded the `plan` eval. Only a fork a skill's own contract owns is asked by rule, such as a FIS narrowing a PRD clause. An eval that tests asking needs a fork with no defensible default, and its rubric requires that fork, never a question a capable model can default.
 - **Scope trades are a self-review Note and a preflight question, not a skill**: the FIS self-review names each component the floor option would not carry, the requirement clause buying it, the narrower reading that drops it, and what the Target User loses. Preflight asks each trade, once per bundle and never blocking, unless a line it cites weighed the trade's floor and rejected it; an accepted trade amends the PRD through `clarify`.
 - **The walking skeleton sets authoring order**. Its FIS comes first when present and the rest are authored in parallel.
   `dependsOn` governs execution and each seam has one owning story's scope.

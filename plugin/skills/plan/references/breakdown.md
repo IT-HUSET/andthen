@@ -34,16 +34,19 @@ A story with no user-facing behavior (infrastructure, a migration) is cut by mod
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
-- `sharedDecisions`: one entry per real cross-story contract, an interface, name or abstraction two stories must agree on. Zero or one is normal, and an invented entry binds every story downstream. How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
+- `sharedDecisions`: one entry per contract two stories must agree on, such as an interface or a name.
+  An invented entry binds every story downstream.
+  An entry for an identity or stored record existing code writes names the writing `file#symbol`, each entry point reaching it, the key it is stored and read under, and what shares one instance.
+  How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
 - `bindingConstraints`: a pointer to each at-risk "must" or "must not" span in the source, never its text.
+
+**Gate**: each identity or stored record crossing stories has its `sharedDecisions` entry.
 
 ### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
 - Dispatch every other author in one parallel batch.
-
-The `--batch` report returns the FIS path, `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and open items.
 
 **Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 6, and author the resulting stories in its place.
 
@@ -65,7 +68,7 @@ Spawn one fresh reviewer subagent as in the skill's step 7. Its prompt names `se
 
 Before it, take one second opinion, once per run.
 
-- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 5's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 5's residue.
+- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 5's return, and the items so far: Steps 1–3's unasked gaps, the open items from each story's latest `--batch` report, and Step 5's residue.
   Its prompt names `self-review.md` § The contract by absolute path for the shape of a Note.
 - It returns the answer it would give each item, with its evidence.
 - It returns as a Note each answer that differs from, splits, or widens its item, and each guess an executor would still make that changes what gets built and that no item or Note names.
@@ -81,7 +84,7 @@ Integrate each answer yourself where it is owned, a sign-off's or manual check's
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Steps 2–4, or the named person's step in `sharedDecisions`.
+- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Step 5's unowned-leg route, its review's Notes recorded as assumptions, or the named person's step in `sharedDecisions`.
 
 **Gate**: every item decided or assumed; every story has a FIS.
 

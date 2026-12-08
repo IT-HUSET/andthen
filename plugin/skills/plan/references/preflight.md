@@ -17,8 +17,8 @@ A reading you drew is your recommendation, never the source's: ask it, or state 
 
 - A ratified recommendation ("take your recommendations") is an answer too.
 - Use an `ASSUMPTION: <what was assumed> – <what would change it>` line for a recommendation left unanswered after the run stopped to ask – one it continued past was not asked, however the question was sent.
-- An item never put to the user has no assumption without `--auto` or the caller's `blocks: no` route.
-- Scope trades are never assumed.
+- An item never put to the user has no assumption without `--auto` or a route the caller names.
+- Scope trades are never assumed, and a narrower reading is assumed at the source's.
 
 **Ending** – the closing reply gives these blocks, then exactly one next command:
 
@@ -29,4 +29,3 @@ A reading you drew is your recommendation, never the source's: ask it, or state 
 Before asking, clear any `ASSUMPTION:` lines for the items you ask.
 The reply that asks ends on its last question and answers none of it, because a question behind its own recorded answer reads as settled.
 No verdict line and no status of Preflight's own: every story it closes stays `pending` with its FIS.
-`OVERSIZE:` is advice the caller asks about, never a decision.

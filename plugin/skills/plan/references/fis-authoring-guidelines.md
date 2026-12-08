@@ -1,6 +1,6 @@
 # FIS Authoring Guidelines
 
-The craft rubric the author writes a FIS to and the self-review subagent checks it against. `fis-contract.md` defines the surfaces, shapes, proof forms and tags.
+The craft rubric the author writes a FIS to and the self-review subagent checks it against.
 
 ## Principles
 
@@ -70,7 +70,8 @@ Past ~6,000 words with the task count in range, the problem is prose: apply **Si
 
 ## Plan-Spec Alignment Check
 
-A plan story's FIS covers the story's scope, `sourceRefs` and every applicable Binding Constraint. Where it falls short, expand the FIS or add an explicit narrowing note for the plan's cross-cutting review; never narrow silently.
+A plan story's FIS covers the story's scope, `sourceRefs` and every applicable Binding Constraint.
+Where the FIS would let a user do less through the shipped interface than a source clause gives them, write it to the clause and raise the narrower reading as a `blocks: requirements` item, because only the owner narrows a requirement.
 
 ## Reverse Coverage Check
 
