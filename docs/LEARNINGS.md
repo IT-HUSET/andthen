@@ -14,6 +14,7 @@
 - **Read a spawned role's tier back before claiming it** – `agentType` in `~/.claude/projects/<project>/<session>/subagents/*.meta.json` and the transcript's per-turn `effort`; an `Effort:` line in the prompt does nothing.
 - **A Skill call runs the installed plugin, never the working tree** – to try edited skill text outside the eval harness, copy `plugin/` to scratch and give a subagent the skill by absolute path, in a detached throwaway worktree of the target.
 - **A `plan.json` on disk does not mean a plan run** – every FIS has one, one-story specs included; branch on what the argument names or on the plan's story count.
+- **`plan`'s "non-interactive" Rules line is measured, not sediment** – headless Claude Code with a claude.ai connector awaiting sign-in tells the model "This session is non-interactive", and `plan` then skipped its requirement round in about half of runs (`plan-asks` asked in 8 of 20); the line restored it (15 of 15, 2026-12-08). The eval wrapper's `--strict-mcp-config` hides that notice, so `plan-asks` passes with or without the line: before cutting it, re-measure with a wrapper that drops the flag.
 
 ## Eval harness (DartClaw)
 

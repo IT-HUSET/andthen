@@ -17,7 +17,7 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-
+- Without `--auto`, ask the requirement round and Preflight even when the host calls the session non-interactive: whoever launched it reads the reply.
 - An out-of-scope observation is `NOTICED BUT NOT TOUCHING:`.
 - A story's `sourceRefs` cite each `#### FRn:` Feature Specification of a PRD it covers as its own entry at that heading's GitHub anchor (`#### FR2: Requirements tab` → `docs/specs/x/prd.md#fr2-requirements-tab`), because the `andthen:ship` skill traces each outcome's FR IDs through them.
   Other spans keep their own anchors, and a tracker item the PRD came from stays a URL entry beside them.
