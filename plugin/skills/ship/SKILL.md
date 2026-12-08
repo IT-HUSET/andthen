@@ -23,7 +23,7 @@ A branch carrying a plan bundle – `plan.json` and the FIS files beside it – 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **Publishing needs the user's yes.**
-  `--auto` supplies it for pushing the branch, refreshing a published plan's issues, publishing under `Record: tracker`, and opening the pull request with its images.
+  `--auto` supplies it for pushing the branch, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and opening the pull request with its images.
 - **What the run publishes holds nothing private.**
   Its commit messages and pull request carry no secret, no absolute home-folder path and no `@name` outside a code span, because the host notifies whoever owns a mentioned name.
 - **Commit per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.**
@@ -75,7 +75,7 @@ Write the pull request for a reviewer deciding whether to merge the covered stor
 The body is where the intent and proof outlive the branch, because the bundle is usually deleted and the review report usually never committed.
 A project's pull request template or named PR process sets the layout, and this content fills it.
 Put what the merge decision needs first, because a body the reviewer must scroll goes unread.
-Collapse per-story detail in a `<details>` block where the host renders one.
+Collapse per-story detail, the story's Acceptance Scenarios without their Proof lines included, in a `<details>` block where the host renders one.
 - **Intent and outcomes.**
   Take them from each FIS's Intent and Expected Outcomes and from the plan's source: the file its `prd` names, else what its stories' `sourceRefs` cite.
   Without a plan, take them from the commits and the request.
@@ -120,11 +120,9 @@ Collapse per-story detail in a `<details>` block where the host renders one.
 ### 5. Publish
 
 - Show the base branch, the commits leaving, the title, and the body in full, never as a summary or a file path, because the yes publishes it.
-- Where step 3's read succeeded, invoke the `andthen:tracker` skill with `publish <plan.json> --dry-run` before asking, and the question below covers its preview, in each case:
-  - the plan is published;
-  - the run is under `Record: tracker`;
-  - the plan is unpublished under `Record: repo` with every story `pending` and an `Issue Tracker` document or a cited tracker item.
-    This case is an offer with no recommendation, and unattended it publishes nothing and names the command.
+- Where step 3's read succeeded, invoke the `andthen:tracker` skill with `--dry-run` before asking, and the question below covers its preview:
+  - `publish <plan.json>` where the plan is published;
+  - else, under `Record: tracker`, `publish <prd.md>` for the file the plan's `prd` names.
 - Outside `--auto`, ask once whether to push and open it, and end the turn on the question.
   For a ready plan's tracked bundle, the same question asks whether to delete it, recommending deletion.
   It also names each feature folder under the `Wireframes` or `Mockups` locations that the branch added or the plan cites (`assetRefs`, its FIS files), never a location itself, and asks whether to delete them.
@@ -132,12 +130,12 @@ Collapse per-story detail in a `<details>` block where the host renders one.
   With no remote, ask only about the bundle, those folders, and the issues.
   Where the branch changes visible UI and the request says nothing about captures, the question offers screenshots, recommending them where the `Visual Validation` document exists.
   It also recommends a recording where that document's **Recording** section covers the change.
-- On a yes, or under `--auto` outside the offer, invoke the previewed publish without `--dry-run`.
+- On a yes, or under `--auto`, invoke the previewed publish without `--dry-run`.
   Add step 3's closing links from the issues it reports, and under `Record: tracker` put the parent issue's URL on `pr-section.md`'s `PRD:` line.
 - A deletion (step 1's delete answer included), the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push goes ahead or there is no remote.
 - On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
-  Under `Record: tracker`, that file goes too once the issues are published, because they then carry the record, and until then the bundle stays, because the issue bodies are written from it.
+  Under `Record: tracker`, that file goes too once its issue carries the PRD, and until then it stays, because it is the PRD's only copy.
 - With either deletion, repoint each committed link into a deleted file at what survives it, such as the requirements file, its issue, or an ADR, because a dead link fails silently.
   A branch commit is no such target, because a squash merge leaves it out of the base branch.
 - When a ready plan's bundle stays by the user's answer or untracked, write its `shipped` marker, so later runs read the plan as a record.

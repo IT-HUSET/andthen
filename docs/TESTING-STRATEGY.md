@@ -39,7 +39,7 @@ Sized to one maintainer: the `fast` tier green on every change, the `full` tier 
 ## Live GitHub Check
 
 The evals run the tracker through a Local backend's Operation Table (`tools/issues.py`), so no eval runs a `gh` command the `tracker` skill spells.
-Those are the GitHub mapping under its Argv-safe rule, `list issues` in § Find them, and triage's `gh label create`.
+Those are the GitHub mapping under its Argv-safe rule, `gh label create` included, and `list issues` in § Find them.
 Run this check before merging a change to one of them, and ask first, because it writes issues.
 
 - **Target**: `IT-HUSET/andthen-sandbox`, private and disposable.
@@ -47,7 +47,8 @@ Run this check before merging a change to one of them, and ask first, because it
 - **By hand**: each changed command, its failure exit included.
 - **End to end**: copy `evals/cases/tracker-publish/overlay/docs/specs/ledger-hygiene/` into the scratch project, create an issue carrying the PRD's request, and set the PRD header's `#1` to its number, because the sandbox's #1 is closed.
   Then have a fresh subagent run `tracker publish <plan.json> --auto` twice, then once more with S01 set `done`.
-  It passes when the first run takes the new issue as parent and creates the children with their sub-issue and blocked-by links, the second writes nothing, and the third changes only S01's checklist entry and child.
+  It passes when the first run takes the new issue as parent, labels it `prd`, and creates the children with their sub-issue and blocked-by links, the second writes nothing, and the third changes only S01's checklist entry and child.
+  Delete the sandbox's `prd` label first, so the first run proves the label's creation.
 - **Compare snapshots of bodies, links, and timeline events**, never `updatedAt` alone, because a link write leaves `updatedAt` as it was.
 - **Close every issue the check created; delete none.**
 

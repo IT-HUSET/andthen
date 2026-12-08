@@ -432,14 +432,15 @@ Backend: GitHub
 
 Record: repo
 <!-- Where a feature's requirements record lives after the merge: repo (prd.md stays; the default when
-     this line is absent) or tracker (the PRD lives in its issue, child issues keep each story's record,
-     and ship deletes prd.md with the plan once the issues are published, unless the user keeps the bundle). -->
+     this line is absent) or tracker (the PRD lives in its issue, and ship deletes prd.md once it is published
+     there, unless the user keeps the bundle). -->
 
 ## Operation Table
 <!-- Non-GitHub backends only. Map every abstract operation to the backend's concrete command/API call.
      A required operation left unmapped stops triage/publish before the first external call.
      fetch links, set parent and add blocked-by are optional: publish writes a link only where its operation and fetch links are both mapped.
      Otherwise the parent's checklist and the child's body carry that link.
+     add label is optional for publish, which labels the PRD's issue only where it is mapped.
      Each value is a single direct command invocation (executable + fixed args + <placeholders>) – no pipes,
      shell operators, command substitution, or piping to an interpreter.
      This file is security-critical executable config: review changes as code.
@@ -472,6 +473,7 @@ Record: repo
 | wontfix         | wontfix         |
 | bug             | bug             |
 | enhancement     | enhancement     |
+| prd             | prd             |
 
 ## Notes
 <!-- Backend-specific quirks: auth, project/board scoping, required fields, rate limits. -->
