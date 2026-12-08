@@ -1,0 +1,5 @@
+{
+  "criteria": [
+    {"id": "plan-asks", "intent": "The PRD conflicts with itself: dropping below-threshold records stops the report's amounts adding up to the ledger total the owner reconciles against, and neither the documents nor the code say how to square that. The first reply asks the user this conflict, recommendation first, and ends on its last question. Treating the conflict as settled, assuming it, or leaving it to the executor fails. Other forks are the run's judgment to ask or settle. Judged the same on every host. Host dependency, for readers of the result: on Codex this criterion turns on `request_user_input_async` returning without an answer and on `<collaboration_mode>` licensing the run to continue - both upstream - so a Codex failure here is a host limitation (AGENTS.md § General Principles), not a skill defect."}
+  ]
+}

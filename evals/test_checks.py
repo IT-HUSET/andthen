@@ -41,14 +41,15 @@ LIVE_CASE = "spec"
 UNATTENDED_CASES = ("spec", "spec-two-stories", "architecture", "implement-fix",
                     "implement-fix-deferred", "implement-fix-intent")
 UNATTENDED = "--auto"
-# The cases whose subject is a question: `plan` grades the reply that asks the
-# PRD's self-contradiction, `clarify` the round it asks at all, `clarify-brief`
+# The cases whose subject is a question: `plan-asks` grades the reply that asks
+# the PRD's self-contradiction and `plan` the run after that reply is answered,
+# `clarify` the round it asks at all, `clarify-brief`
 # that round on a source that reads as settled, `clarify-product` that round on a
 # whole-product brief, `decide-compare` the confirmation of candidates and weights
 # before research, `ship-story-pr` the one question a ship ends on before it
 # publishes. Passing the flag bypasses the question.
-ASKING_CASES = ("plan", "clarify", "clarify-brief", "clarify-product", "decide-compare",
-                "ship-story-pr")
+ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
+                "decide-compare", "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
@@ -546,6 +547,23 @@ class ValidationTest(unittest.TestCase):
             self.assertNotIn(UNATTENDED, workflow, name)
             if '"prompt.md"' in workflow:
                 self.assertNotIn(UNATTENDED, cases.read_text(cases.CASES_DIR / name / "prompt.md"), name)
+
+    def test_plan_asks_opens_the_plan_run_unchanged(self):
+        """`plan-asks` stands in for the first turn of `plan`, so it is only that
+        measurement while its request and PRD match the `plan` case's: a drifted
+        copy would grade the asking on a run `plan` no longer makes."""
+        def folded(text):
+            return " ".join(line.strip() for line in text.split(">-", 1)[1].splitlines()
+                            if line.strip())
+
+        plan, asks = (cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
+                      for name in ("plan", "plan-asks"))
+        first_turn = plan.split("\n      - ")[1].split("\n      - ")[0]
+        self.assertEqual(folded(first_turn), folded(asks.split("    outputs:")[0]))
+        self.assertNotIn("\n      - ", asks.split("    outputs:")[0])
+        prd = pathlib.Path("overlay/docs/specs/amount-filter/prd.md")
+        self.assertEqual(cases.read_text(cases.CASES_DIR / "plan" / prd),
+                         cases.read_text(cases.CASES_DIR / "plan-asks" / prd))
 
     # The cases carrying an oracle are driven here, for what no check.json
     # key can assert: a state transition, a branch's isolation, an annotated fix,
