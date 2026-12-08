@@ -19,7 +19,6 @@
 ## Eval harness (DartClaw)
 
 - **A subject that says it "can't take answers" read it from the host, not the skill** – grep the subject transcript under `~/.claude/projects/*<cell-stamp>-workspace/` for host-injected text before rewording a skill; an MCP auth notice ("This session is non-interactive") failed `plan-asks` 6/10 until the wrapper got `--strict-mcp-config` (2026-12-08). Retained cell dirs keep three runs per case, so count outcomes over those transcripts, not the dirs.
-
 - **A `format: path` output resolves from uncommitted worktree changes** – an executor commits its story before returning, so the resolver finds nothing left; execution workflows return completion as `format: text`.
 - **The structured-output extraction turn allows two turns and no tools** – a schema field the model must compute (git tree hashes, changed paths) fails the step; ask only for what the run already said.
 - **An earlier pass is a baseline only for a criterion it graded** – `exec-plan-worktree`'s `WORKTREE_VERIFICATION_SCOPE` was blamed on fc89f022 against Nov 2026 passes that predate the criterion; it had failed every run since 1.4.0 added it. Check the case's history (`git log -- evals/cases/<case>`) before attributing, and A/B the suspect from a detached worktree with its `plugin/` change reverted.

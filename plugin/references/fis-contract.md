@@ -34,7 +34,7 @@ Where a reference cannot be found or disambiguated, or conflicts with FIS Intent
 
 Choose a target that proves the whole story assertion where the scenario's When is performed.
 A narrower entry holds only for rules too dense to enumerate from the outer entry (pricing, parsing, date arithmetic), a branch the outer entry cannot reach cheaply (a partial failure, a race), or a defect reproduced where it lives.
-A proof on state the story does not write builds it through its production writer, with two or more of whatever shares one instance (fires on a session, chunks of a record), because a hand-seeded row proves only the seed.
+A proof on state the story does not write builds it through its production writer, with two or more of whatever shares one instance (two events on one session, two chunks of one record), because a hand-seeded row proves only the seed.
 Leave project-wide sweeps to the full tier, and record a required integrated check outside it once, in the Final Validation Checklist of the story that makes it runnable.
 
 Every `Proof` and `Verify` value opens with a backticked target in one of exactly three forms. A form the executing skill cannot act on is an authoring defect: execution derives a runnable proof for it and records the gap.

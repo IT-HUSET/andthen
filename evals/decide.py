@@ -10,9 +10,11 @@ Outcomes are read in submission order, never landing order: a FAIL that does
 the whole run lands minutes after a PASS that stops at its question, so the
 first k cells to land over-represent PASS. Peek k therefore waits until each
 arm's first k outcomes, by index, have all landed - an ERROR skipped, because
-it says nothing about the subject. The queue starts a cell only within
-LOOKAHEAD of the next peek, so a wide pool cannot spend the cap while the
-prefix waits on a slow cell.
+it says nothing about the subject. An arm starts cells only up to the next peek,
+plus one per ERROR it has landed, so a decisive peek leaves no cell running and
+a wide pool cannot spend the cap while the prefix waits on a slow cell. When
+ERRORs leave an arm short of the cap's peek, the last look, once every cell the
+cap allows has landed, is at the outcomes both arms have.
 
 Computed by integration on a fixed grid, not by sampling, so a verdict never
 depends on a seed. Python 3 standard library only, 3.9-compatible.
@@ -24,7 +26,6 @@ import math
 ARMS = ("candidate", "baseline")
 CAP = 20
 PEEK = 5
-LOOKAHEAD = 5
 # P(candidate better) at or beyond this, either way, is a difference.
 DIFFERENCE = 0.99
 # P(|difference| < MARGIN) at or above this is "no difference of MARGIN or more".
@@ -106,13 +107,13 @@ class Comparison:
 
     def next_arm(self):
         """The arm whose next cell may start now, or None. Arms alternate,
-        candidate first, each bounded by the cap and by LOOKAHEAD past the next
-        peek - widened by its ERRORs, since each one pushes that peek's last
-        outcome one index further out."""
+        candidate first, each bounded by the cap and by the next peek - widened
+        by its ERRORs, since each one pushes that peek's last outcome one index
+        further out."""
         if self.decision:
             return None
         open_arms = [arm for arm in ARMS if self.started[arm] < min(
-            self.cap, self.peek + LOOKAHEAD + self.errors(arm))]
+            self.cap, self.peek + self.errors(arm))]
         return min(open_arms, key=lambda arm: self.started[arm]) if open_arms else None
 
     def start(self, arm):
@@ -156,8 +157,12 @@ class Comparison:
             self.peek = min(k + PEEK, self.cap)
             return True
         if self.in_flight() == 0 and self.next_arm() is None:
-            # Every cell the cap allows has landed and ERRORs left a peek short.
-            self._decide("undecided", prefixes)
+            # Every cell the cap allows has landed and ERRORs left the cap's peek
+            # short, so the last look is at the outcomes both arms have.
+            n = min(len(prefixes[arm]) for arm in ARMS)
+            found = verdict(sum(prefixes["candidate"][:n]), n,
+                            sum(prefixes["baseline"][:n]), n) if n else None
+            self._decide(found or "undecided", prefixes, n)
         return False
 
     def _decide(self, found, prefixes, k=None, stuck=()):

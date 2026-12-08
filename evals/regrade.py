@@ -121,7 +121,8 @@ def _regrade(original, saved_checks, request, provenance, profile_name, profile)
         cell["outcome"] = "ERROR"
     cell["durationSeconds"] = round(time.monotonic() - started, 3)
     cell["tokens"]["judge"] = stage.session_cost(work, cell["judge"]["sessionId"])
-    cell["evidence"] = [p.name if p.name != "request" else stage.REQUEST for p in work.iterdir()]
+    cell["evidence"] = sorted([p.name if p.name != "request" else stage.REQUEST
+                               for p in work.iterdir()] + ["result.json", "summary.md"])
     stage.write(work / "result.json", json.dumps(cell, indent=2) + "\n")
     stage.write(work / "summary.md",
                 "Judge-only regrade of %s. Original outcome %s.\n"

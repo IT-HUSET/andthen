@@ -35,7 +35,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **`scripts/andthen.py install --rules`.** The flag placed the starter unadapted and failed on every copy you had adapted; adopt the rules through `init`, or copy your own instruction file into an image. A build that pipes the one-liner with `--rules` now fails with exit 2, and `--ref v1.4.2` keeps the old behaviour.
 - **`plan --stories-only`.** To check the story cut before the specs are written, ask for it, for example `plan <prd-dir>` with "show me the stories and wait before writing any FIS". `exec-plan` and `now-what` no longer route a story without a FIS to `plan`, and `plan` on a story's issue no longer resolves to that story; `story <id> of <plan.json>` still writes one story's FIS.
 - **`tracker publish --only`.** Every publish, `ship`'s included, writes the whole plan.
-- **One pull request per story as a route the skills follow.** On a story branch, name the base on every `ship` (`"into feat/x"`), because `ship` no longer finds it, and ignore the next story `exec-plan` prints there, because it no longer prints `ship`. Such a pull request still covers only the stories its branch changed, and the Cookbook's team flow is now one pull request per feature.
+- **One pull request per story as a route the skills follow.** On a story branch, name the base on every `ship` (`"into feat/x"`), because `ship` no longer finds it, and ignore the next story `exec-plan` prints there, because it no longer prints `ship`. Such a pull request still covers only the stories its branch changed.
 
 ---
 

@@ -136,7 +136,52 @@ def record(steps=None, completed=("s1", "checks"), success=None):
 
 
 class RuntimeFeedbackTest(unittest.TestCase):
-    def test_tier_prioritizes_slow_cells_and_keeps_report_order(self):
+    def test_the_estimate_is_the_median_of_the_newest_comparable_attempts(self):
+        """x-case's one comparable attempt is its oldest, a FAIL: every newer
+        result is another outcome, profile, case or provider, an unstamped
+        directory, or a duration that is not a finite positive number, and any of
+        them counted would move the estimate off 100. k-case keeps the newest
+        KEEP: 600, 500 and 200 give 500, where its oldest counted too would give
+        350. A cell with no comparable attempt estimates 0."""
+        def result(case, provider, outcome, seconds, profile="default"):
+            return json.dumps({"case": case, "provider": provider, "profile": profile,
+                               "outcome": outcome, "durationSeconds": seconds})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = pathlib.Path(tmp) / "evidence"
+            # Oldest first: each row's stamp is newer than the one above it.
+            for index, (directory, recorded) in enumerate((
+                    ("x-case/claude", ("x-case", "claude", "FAIL", 100)),
+                    ("x-case/claude", ("x-case", "claude", "ERROR", 999)),
+                    ("x-case/claude", ("x-case", "claude", "PASS", 300, "other")),
+                    ("x-case/claude", ("x-case", "claude", "PASS", True)),
+                    ("x-case/claude", ("x-case", "claude", "PASS", float("inf"))),
+                    ("x-case/claude", ("x-case", "claude", "PASS", 0)),
+                    ("x-case/claude", ("y-case", "claude", "PASS", 700)),
+                    ("x-case/claude", ("x-case", "codex", "PASS", 800)),
+                    ("x-case/codex", ("x-case", "codex", "PASS", 40)),
+                    ("k-case/claude", ("k-case", "claude", "PASS", 100)),
+                    ("k-case/claude", ("k-case", "claude", "FAIL", 200)),
+                    ("k-case/claude", ("k-case", "claude", "PASS", 500)),
+                    ("k-case/claude", ("k-case", "claude", "PASS", 600)))):
+                write_tree(evidence, {"%s/20261204T0800%02d-12345678/result.json"
+                                      % (directory, index): result(*recorded)})
+            write_tree(evidence, {"x-case/claude/aborted-20261204T080059-12345678/result.json":
+                                  result("x-case", "claude", "PASS", 900)})
+            with mock.patch.object(stage, "EVIDENCE", evidence):
+                self.assertEqual(100, stage.duration_estimate("x-case", "claude", "default"))
+                self.assertEqual(300, stage.duration_estimate("x-case", "claude", "other"))
+                self.assertEqual(40, stage.duration_estimate("x-case", "codex", "default"))
+                self.assertEqual(500, stage.duration_estimate("k-case", "claude", "default"))
+                self.assertEqual(0, stage.duration_estimate("y-case", "claude", "default"))
+
+    def test_tier_submits_the_longest_estimate_first_and_keeps_report_order(self):
+        """With more than one job, a tier named alone is submitted longest
+        estimate first, and an unseen cell (b, whose history is another
+        profile's) takes the median of the others' estimates: 45, between d's
+        50 and e's 40, where their mean would put it after e. An explicit case
+        list or a single job keeps the requested order, and the report always
+        does."""
         names = ("a-case", "b-case", "c-case", "d-case", "e-case")
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -155,22 +200,22 @@ class RuntimeFeedbackTest(unittest.TestCase):
                                         "profile": profile}),
                     })
 
-            for requested, expected in ((["smoke"], {"c-case", "d-case"}),
-                                        (list(names), {"a-case", "b-case"})):
-                seen = []
-                lock = threading.Lock()
-                barrier = threading.Barrier(2, timeout=5)
+            for requested, jobs, expected in (
+                    (["smoke"], "2", ["c-case", "d-case", "b-case", "e-case", "a-case"]),
+                    (list(names), "2", list(names)),
+                    (["smoke"], "1", list(names))):
+                submitted = []
+
+                class Recording(runner.ThreadPoolExecutor):
+                    def submit(self, fn, *args, **kwargs):
+                        submitted.append(args[0])
+                        return super().submit(fn, *args, **kwargs)
 
                 def run_cell(case, provider, *args):
-                    with lock:
-                        seen.append(case)
-                        first = len(seen) <= 2
-                    if first:
-                        barrier.wait()
                     return {"case": case, "provider": provider,
                             "outcome": "PASS", "error": None}, None
 
-                with self.subTest(requested=requested), \
+                with self.subTest(requested=requested, jobs=jobs), \
                         mock.patch.object(stage, "EVIDENCE", root / "evidence"), \
                         mock.patch.object(stage, "STAGING", root / "staging"), \
                         mock.patch.object(stage, "sweep"), \
@@ -178,12 +223,13 @@ class RuntimeFeedbackTest(unittest.TestCase):
                         mock.patch.object(stage, "stage_candidate"), \
                         mock.patch.object(runner, "_candidate", return_value={"digest": "1234"}), \
                         mock.patch.object(runner, "run_cell", run_cell), \
+                        mock.patch.object(runner, "ThreadPoolExecutor", Recording), \
                         mock.patch.object(cases, "discover", return_value=list(names)), \
                         mock.patch.object(cases, "SMOKE", names), \
                         contextlib.redirect_stdout(io.StringIO()) as stdout:
                     self.assertEqual(0, runner.main(requested + ["--provider", "claude",
-                                                               "--jobs", "2"]))
-                    self.assertEqual(expected, set(seen[:2]))
+                                                               "--jobs", jobs]))
+                    self.assertEqual(expected, submitted)
                     rows = [line.split(" | ")[0] for line in stdout.getvalue().splitlines()
                             if " | claude | " in line]
                     self.assertEqual(list(names), rows)
@@ -3214,6 +3260,11 @@ print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
         self.assertIsNone(result["tokens"]["subject"])
         self.assertEqual(before, self.snapshot())
         self.assertFalse((saved / "data/credentials").exists())
+        # The evidence list a plain cell writes: sorted, one level under request/,
+        # and naming the result.json and summary.md written after it.
+        self.assertEqual(sorted(["request/%s" % c.name for c in (saved / "request").iterdir()]
+                                + [p.name for p in saved.iterdir() if p.name != "request"]),
+                         result["evidence"])
 
     def test_a_passing_new_judge_does_not_override_an_original_check_failure(self):
         self.checks[0]["status"] = "fail"
@@ -3333,29 +3384,41 @@ class DecideTest(unittest.TestCase):
         found, mean = operating_characteristics(1.0, 1.0)
         self.assertEqual((1.0, 15), (round(found["same"], 9), round(mean, 9)))
 
-    def test_queue_alternates_arms_and_stops_at_the_lookahead(self):
-        """Nothing has landed, so each arm may start up to the first peek plus
-        LOOKAHEAD and no further - a wide pool cannot spend the cap waiting on
-        the first peek."""
+    def test_queue_alternates_arms_and_stops_at_the_next_peek(self):
+        """Each arm starts up to the next peek and no further, so a decisive
+        peek leaves no cell running and a wide pool cannot spend the cap waiting
+        on it. An undecided peek opens exactly the next one."""
         comparison = decide.Comparison(cap=20)
-        order = []
-        while comparison.next_arm():
-            arm = comparison.next_arm()
-            order.append((arm, comparison.start(arm)))
-        reach = decide.PEEK + decide.LOOKAHEAD
-        self.assertEqual([(arm, i) for i in range(reach) for arm in decide.ARMS], order)
+
+        def start_all():
+            order = []
+            while comparison.next_arm():
+                arm = comparison.next_arm()
+                order.append((arm, comparison.start(arm)))
+            return order
+
+        self.assertEqual([(arm, i) for i in range(decide.PEEK) for arm in decide.ARMS],
+                         start_all())
+        for arm in decide.ARMS:
+            for index in range(decide.PEEK):
+                comparison.land(arm, index, True)
+        self.assertIsNone(comparison.decision)
+        self.assertEqual([(arm, i) for i in range(decide.PEEK, 2 * decide.PEEK)
+                          for arm in decide.ARMS], start_all())
 
     def test_a_peek_reads_outcomes_by_submission_index_not_landing_order(self):
-        """Baseline's first four cells fail slowly while its later passes land
-        first. Read in landing order its first five are all passes; the peek waits
-        for indices 0-4 and calls 1/5 against 5/5 on them."""
+        """Baseline's first four cells fail slowly while its fifth passes and
+        lands first: the peek waits for indices 0-4 and calls 1/5 against 5/5
+        only once the last of them lands. Where ERRORs leave an arm short at the
+        cap, the longer arm is cut to the shorter one's length by index, not by
+        landing order: baseline's FAIL at index 4 lands first and is the one
+        dropped."""
         comparison = decide.Comparison(cap=20)
         while comparison.next_arm():
             comparison.start(comparison.next_arm())
         for index in range(5):
             comparison.land("candidate", index, True)
-        for index in range(4, 10):
-            self.assertIsNone(comparison.land("baseline", index, True))
+        self.assertIsNone(comparison.land("baseline", 4, True))
         for index in range(3):
             self.assertIsNone(comparison.land("baseline", index, False))
         decision = comparison.land("baseline", 3, False)
@@ -3363,16 +3426,29 @@ class DecideTest(unittest.TestCase):
                          (decision["verdict"], decision["perArm"], decision["candidate"],
                           decision["baseline"]))
         self.assertIsNone(comparison.next_arm())
-        comparison.land("baseline", 4, None)
-        self.assertIs(decision, comparison.decision)
 
-    def test_an_error_is_skipped_and_widens_its_arms_lookahead(self):
+        comparison = decide.Comparison(cap=5)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        comparison.land("baseline", 4, False)
+        for index in range(4):
+            comparison.land("baseline", index, True)
+        comparison.land("candidate", 0, None)
+        for index in range(1, 5):
+            comparison.land("candidate", index, True)
+        self.assertEqual((4, (4, 4), (4, 4)),
+                         (comparison.decision["perArm"], comparison.decision["candidate"],
+                          comparison.decision["baseline"]))
+
+    def test_an_error_is_skipped_and_widens_its_arms_bound(self):
         comparison = decide.Comparison(cap=20)
         while comparison.next_arm():
             comparison.start(comparison.next_arm())
+        self.assertIsNone(comparison.next_arm())
         comparison.land("baseline", 0, None)
         self.assertEqual("baseline", comparison.next_arm())
-        self.assertEqual(10, comparison.start("baseline"))
+        self.assertEqual(decide.PEEK, comparison.start("baseline"))
+        self.assertIsNone(comparison.next_arm())
         for index in range(5):
             comparison.land("candidate", index, True)
         for index in range(1, 6):
@@ -3389,6 +3465,20 @@ class DecideTest(unittest.TestCase):
         self.assertIsNone(comparison.land("baseline", 1, None))
         decision = comparison.land("baseline", 2, None)
         self.assertEqual(("stuck", ["baseline"]), (decision["verdict"], decision["stuck"]))
+        comparison.land("candidate", 1, False)
+        self.assertIs(decision, comparison.decision)
+
+    def test_a_prefix_stops_at_the_first_cell_still_running(self):
+        """The peek bound keeps every started cell landed by the time a peek
+        reads, so this pins the prefix itself: a fast PASS past a running cell
+        never counts ahead of it, and an ERROR is skipped, not a stop."""
+        comparison = decide.Comparison(cap=20)
+        for _ in range(4):
+            comparison.start("baseline")
+        comparison.landed["baseline"].update({0: False, 1: None, 3: True})
+        self.assertEqual([False], comparison.prefix("baseline"))
+        comparison.landed["baseline"][2] = False
+        self.assertEqual([False, False, True], comparison.prefix("baseline"))
 
     def test_an_arm_with_a_landed_outcome_is_not_stuck(self):
         """Three cells without an outcome stop the queue only when the arm has
@@ -3421,6 +3511,25 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(("undecided", 4, (4, 4), (4, 4)),
                          (comparison.decision["verdict"], comparison.decision["perArm"],
                           comparison.decision["candidate"], comparison.decision["baseline"]))
+
+    def test_errors_that_leave_a_peek_short_at_the_cap_still_decide_decisive_counts(self):
+        """The cap counts cells, so an arm with an ERROR never reaches the cap's
+        peek. Once the cap has landed, the rule reads both arms at the outcomes
+        they have: 19/19 against 11/19 is a difference, whichever arm, or both,
+        lost a cell. Undecided here was 40 cells paid for and no verdict."""
+        baseline = [None] + [True] * 11 + [False] * 8
+        for candidate in ([True] * 20, [True] * 12 + [None] + [True] * 7):
+            comparison = decide.Comparison(cap=20)
+            outcomes = {"candidate": candidate, "baseline": baseline}
+            while comparison.next_arm():
+                arm = comparison.next_arm()
+                index = comparison.start(arm)
+                comparison.land(arm, index, outcomes[arm][index])
+            self.assertEqual(("better", 19, (19, 19), (11, 19)),
+                             (comparison.decision["verdict"], comparison.decision["perArm"],
+                              comparison.decision["candidate"],
+                              comparison.decision["baseline"]), candidate)
+            self.assertEqual({"candidate": 20, "baseline": 20}, comparison.started)
 
 
 class CompareTest(unittest.TestCase):
@@ -3461,7 +3570,7 @@ class CompareTest(unittest.TestCase):
         out = io.StringIO()
         err = io.StringIO()
         with mock.patch.object(stage, "STAGING", self.root / "staging"), \
-                mock.patch.object(stage, "sweep"), \
+                mock.patch.object(stage, "sweep") as self.sweep, \
                 mock.patch.object(stage, "dartclaw_binary", return_value={}), \
                 mock.patch.object(stage, "stage_candidate", stage_candidate), \
                 mock.patch.object(runner, "run_cell", run_cell or self.fake_cell({})), \
@@ -3492,6 +3601,8 @@ class CompareTest(unittest.TestCase):
                                  candidate=tree)
         self.assertEqual((2, []), (code, self.calls))
         self.assertIn("nothing to compare", err)
+        # The sweep prunes retained evidence, so a refused compare never runs it.
+        self.sweep.assert_not_called()
         self.assertEqual([], list((self.root / "staging" / stage.CANDIDATES).iterdir()))
 
     def test_the_baseline_arm_runs_the_commits_plugin(self):
@@ -3514,15 +3625,16 @@ class CompareTest(unittest.TestCase):
 
     def test_a_decisive_difference_stops_at_the_first_peek(self):
         code, out, _ = self.main(
-            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "4",
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "12",
              "--criterion", "plan-asks"],
             run_cell=self.fake_cell({"candidate": True, "baseline": False}))
         self.assertEqual(0, code, out)
         self.assertIn("decision (plan-asks): candidate better than baseline at 5/arm: "
                       "candidate 5/5, baseline 0/5", out)
+        # A pool wider than the peek still starts only the peek's cells.
         arms = [c["arm"] for c in self.calls]
-        self.assertLessEqual(len(arms), 2 * (decide.PEEK + decide.LOOKAHEAD))
-        self.assertGreaterEqual(len(arms), 2 * decide.PEEK)
+        self.assertEqual(2 * decide.PEEK, len(arms))
+        self.sweep.assert_called_once_with()
         baseline = [c for c in self.calls if c["arm"] == "baseline"]
         self.assertEqual({(self.head, False)}, set((c["head"], c["dirty"]) for c in baseline))
         self.assertEqual(1, len(set(c["digest"] for c in self.calls if c["arm"] == "candidate")))

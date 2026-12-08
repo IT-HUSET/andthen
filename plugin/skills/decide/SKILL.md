@@ -1,6 +1,6 @@
 ---
 description: Technical decisions, made and recorded – interviews the user over the choices a technical solution needs, recommends each, deepens a contested one into a weighted trade-off, writes ADRs. Trigger on 'decide', 'write an ADR', 'trade-off', 'compare options', 'which approach'. Design advice and analysis of existing structure are the andthen:architecture skill.
-argument-hint: "[--output-dir <path>] [--auto] <decision | technical area | PRD, plan, or report path>"
+argument-hint: "[--output-dir <path>] [--auto] <decision | technical area | PRD, Product document, plan, or report path>"
 ---
 
 # Decide

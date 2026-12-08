@@ -69,7 +69,6 @@ def main(argv=None):
         return _refuse("--baseline %r does not resolve to a commit" % args.baseline)
     commit = resolved.stdout.strip()
 
-    stage.sweep()
     dartclaw = stage.dartclaw_binary()
     staged = dict((arm, stage.new_candidate_dir()) for arm in decide.ARMS)
     try:
@@ -84,6 +83,9 @@ def main(argv=None):
         if identity["candidate"]["digest"] == identity["baseline"]["digest"]:
             return _refuse("the working tree's plugin/ is the same as %s's, so there is "
                            "nothing to compare" % args.baseline)
+        # After the refusals: the sweep prunes retained evidence, which a refused
+        # compare must leave alone.
+        stage.sweep()
         print("candidate staged: %s; baseline %s staged: %s; plugin/ is editable now"
               % (identity["candidate"]["digest"][:12], commit[:12],
                  identity["baseline"]["digest"][:12]), flush=True)

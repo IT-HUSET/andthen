@@ -21,7 +21,7 @@
 |------|------------|-------|
 | Intent Document | The five-section `intent.md` – hand-written, or from the `andthen:clarify` skill under `--brief` on any subject; on a feature it is folded into the next PRD. In prose: intent doc. | intake, requirements clarification, clarification doc |
 | Feature | The smallest part of the product that gives its users something on its own; one PRD each, and a `Roadmap` line until that PRD is written. | epic, capability cluster, release |
-| Roadmap | The Project Document Index document (default `docs/ROADMAP.md`) listing features not started, in build order, one line each, the top line next; themes stay in `PRODUCT.md`. | backlog, phase plan, milestone table |
+| Roadmap | The Project Document Index document (default `docs/ROADMAP.md`): features not started in build order, the top line next, then a line per later theme not yet cut into features. | backlog, phase plan, milestone table |
 | PRD | The feature-scope requirements document `prd.md` written by the `andthen:clarify` skill; the record that survives the merge, in the repo or, under `Record: tracker`, in its issue. | requirements doc, spec, product spec |
 | Feature Implementation Specification (FIS) | Execution-sized specification for one story or standalone feature, authored by the `andthen:plan` skill and stored in the plan bundle. | spec, feature spec, implementation spec |
 | Intent (FIS) | One-sentence statement under `## Feature Overview and Goal` naming why the feature exists – the problem solved or value unlocked. | feature description, summary, feature title |

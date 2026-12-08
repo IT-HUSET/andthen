@@ -36,7 +36,7 @@ With `--delusional`, name a premise the original question takes for granted and 
 Say what becomes possible and what observation would rule the alternative out.
 
 **Gate**: the caller has confirmed one question and its deciding outcome, choosing between the original and the alternative under `--delusional`.
-An orchestrating skill's pre-named question needs no confirmation on the ordinary path.
+An orchestrating skill's pre-named question needs no confirmation without `--delusional`.
 
 ### 2. Open the spike worktree
 

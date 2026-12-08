@@ -18,7 +18,7 @@ The dispatch carries the main checkout's root and `BASE_BRANCH`, and tells the s
 - Check first that `git rev-parse --show-toplevel` differs from that root and that `HEAD` is `BASE_BRANCH`'s tip, or on a resumed `story/{id}` that branch's own tip, since whatever merged after it failed has moved `BASE_BRANCH` past it. Failing either, stop, touching nothing, and return a `## Failed Story Report` saying so: the base is yours to place, and a story that resets its own hides the misplacement.
 - Edit only its own row's lines in `plan.json`, in place, leaving every other line byte-identical: a re-serialised file conflicts at merge with every sibling.
 - Keep its tidies to the files its change touches and list any other as `NOTICED BUT NOT TOUCHING`, because a tidy elsewhere can conflict with a sibling at merge and fail the story.
-- Work only in its worktree, whatever checkout a `sharedDecisions` entry or FIS line names.
+- Work only in its worktree, whatever checkout a `sharedDecisions` entry or FIS line names, and give each subagent it dispatches paths absolute under it.
 - Never run a proof against a server on a fixed port a sibling may hold: start its server on another where the project's commands allow, else record that proof as deferred to plan-final verification.
 - End the report with `git rev-parse HEAD` and `git rev-parse --show-toplevel`.
 

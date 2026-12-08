@@ -66,7 +66,7 @@ These rules override harness defaults and habits where they conflict.
 - **Harness auto-memory holds user preferences and machine-local facts only**; durable project knowledge goes to committed docs, such as Learnings, Decisions, and guidelines.
 - **Take a required subagent result from the dispatch's own return**, else the host's blocking wait call, else the subagent's completion notice, else do the work yourself, never by polling a file, a process, or the clock.
   As a subagent yourself, never end your turn to await a notice, because your ended turn hands back your run.
-  Run each command you await in the foreground for the same reason.
+  As a subagent, run each command you await in the foreground for the same reason.
 
 ## Skill Runs
 

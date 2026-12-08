@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for scripts/andthen.py: the plugin install, role-agent and rules
-placement, Codex trust, the download bootstrap, and the exit code that proves a run.
+"""Tests for scripts/andthen.py: the plugin install, role-agent placement, Codex
+trust, the download bootstrap, and the exit code that proves a run.
 
 The host CLIs are stubbed at the one seam the script has (`_run`, `_which`), so
 no test touches a real install: every home (`HOME`, `CLAUDE_CONFIG_DIR`,
