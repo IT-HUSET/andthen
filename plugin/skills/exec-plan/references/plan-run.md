@@ -12,6 +12,8 @@ You are the orchestrator: you schedule stories and own the run's verification ga
 4. **Preconditions.** Check on `BASE_BRANCH` each state that a `sharedDecisions` entry requires before a dependency-ready story runs and that no story or task produces, such as a cut branch or a pinned version.
    Stop before any dispatch, naming each that does not hold and the step that sets it up, because every story dispatched would stop on it.
    Report one the tree cannot show as unchecked.
+5. **Permissions.** Subagents must run git and the project's checks unprompted, because a permission prompt nobody answers stalls the run.
+   When you cannot tell that the permission mode allows this, say so now and again in the Step 4 report.
 
 ## Step 2: Waves
 
@@ -26,15 +28,15 @@ Re-read `plan.json` before each batch and take its wave, the stories now depende
 
 The FIS names its own plan, so no further argument passes. The subagent owns the story whole, so add no second review.
 
-**Return.** It returns a completion report or a `## Failed Story Report`. A completion counts only once the re-read `plan.json` shows its row `done`; otherwise the story failed. Under `--worktree` that is the copy in the story's worktree, read before the merge, which then brings the row to the main checkout.
+**Return.** It returns a completion report or a `## Failed Story Report`. A completion counts only once the re-read `plan.json` shows its row `done`; otherwise the story failed. Under `--worktree`, read that copy in the story's worktree, before the merge.
 
 **Containment.** Report a failed story's dependents `skipped`, with `blocked_by`, in the run report only: their rows stay unchanged, because `skipped` is terminal and they would never run again. An unattended run continues independent stories only where the failed changes are provably isolated – always so under `--worktree`, where they never left the story's worktree – and stops otherwise. Never start a second writer over a failed story's unfinished edits.
 
-**Between stories.** After each story, or each batch under `--worktree`, take both steps of `between-stories.md` before the next dispatch or Step 3.
+**Between stories.** After each story, or each batch under `--worktree`, take `between-stories.md` § Discovery triage before the next dispatch or Step 3.
 
 ## Step 3: Final verification
 
-Whenever at least one story is `done`, verify the combined revision after simplification, because each story ran only its focused checks:
+Whenever at least one story is `done`, verify the combined revision, because each story ran only its focused checks:
 
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations.
 2. Run each once on that tree, from the project root. Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
@@ -47,7 +49,7 @@ Each repair round of a red gate is a fresh implementer subagent that invokes the
 
 A round that turns nothing green, changes anything outside the repository, or returns malformed output fails the run with the open checks and the affected stories. A repair writes no `plan.json` row: a red run gate blocks the run's success claim, not evidence already executed.
 
-Commit a repair per `verification-evidence.md` § The commit rule, under the owning story's trailers. Report any other change by path, as pending the user's commit.
+Commit a repair per `verification-evidence.md` § The commit rule, under the owning story's trailers, or only the `Plan:` trailer when no single story owns it. Report any other change by path, as pending the user's commit.
 
 ## Step 4: Aggregate report
 
