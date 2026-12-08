@@ -64,7 +64,7 @@ These rules override harness defaults and habits where they conflict.
   Only throwaway scratch no one else needs may go in a system temp directory or the host's scratchpad.
   When done, delete your throwaway scratch in `.agent_temp/`, keeping reports, handoffs, and evidence a document cites.
 - **Harness auto-memory holds user preferences and machine-local facts only**; durable project knowledge goes to committed docs, such as Learnings, Decisions, and guidelines.
-- **A subagent runs what it must await in the foreground**, because its ended turn is its hand-back and nothing wakes it.
+- **As a subagent, hand back only with every awaited result**: run awaited commands in the foreground, and take your subagent's result as its return, else the host's wait, else its completion notice once you make no further call, never by polling.
 
 ## Skill Runs
 
