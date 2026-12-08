@@ -28,6 +28,7 @@ Look for ambiguity, contradiction between sections, a missing unhappy path, and 
 ## FIS
 
 Apply the authoring guidelines' *Self-Check*, *Plan-Spec Alignment Check*, and *Reverse Coverage Check*, and confirm the `Required Context` anchors resolve per *Consuming Upstream Context*. Phantom scope is a `PHANTOM_SCOPE` Note, never removed.
+A FIS letting a user do less than a source clause is a `blocks: requirements` Note no FIS line closes.
 
 With no Architecture or Decisions baseline behind it, an architectural prescription needs code-pattern evidence or reads as an assumption.
 

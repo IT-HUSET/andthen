@@ -107,7 +107,7 @@ A sign-off or manual check the source assigns to a person belongs only in the re
 
 Each `--batch` open item carries a `blocks: requirements | architecture | empirical | no` value.
 
-- `requirements`: the source leaves a requirement unsettled.
+- `requirements`: the source leaves a requirement unsettled, or the FIS would narrow one.
 - `architecture`: a design choice that binds beyond the story or is costly to reverse.
 - `empirical`: an unverified claim about how existing code or tools behave.
 - `no`: a defensible reading left to the author.
