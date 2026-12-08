@@ -15,6 +15,7 @@ attempts failed.
 """
 
 import hashlib
+import io
 import json
 import os
 import re
@@ -22,6 +23,7 @@ import shlex
 import shutil
 import statistics
 import subprocess
+import tarfile
 import tempfile
 import time
 import uuid
@@ -282,6 +284,25 @@ def stage_candidate(dest, source=None):
                             ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         else:
             shutil.copy2(str(src), str(target))
+
+
+def stage_ref(dest, commit):
+    """The candidate assets as `commit` holds them, into `dest`: the baseline arm
+    of `evals.compare`. Only these assets come from the commit - the harness and
+    the case stay the working tree's. A commit lacking one of them raises, which
+    the caller reports as a refusal."""
+    archive = subprocess.run(["git", "-C", str(REPO_ROOT), "archive", "--format=tar", commit,
+                              "--"] + list(CANDIDATE_ASSETS),
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if archive.returncode != 0:
+        raise RuntimeError("git archive %s: %s"
+                           % (commit, archive.stderr.decode("utf-8", "replace").strip()))
+    dest.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+        # The "data" filter refuses links and paths out of `dest`; Python before
+        # 3.12 lacks it and extracts this repo's own archive as is.
+        tar.extractall(str(dest), **({"filter": "data"} if hasattr(tarfile, "data_filter")
+                                     else {}))
 
 
 def candidate_digest(path):

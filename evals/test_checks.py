@@ -16,6 +16,7 @@ Python 3 standard library only, 3.9-compatible.
 import contextlib
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -31,7 +32,7 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from evals import cases, checks, stage, step  # noqa: E402
+from evals import cases, checks, compare, decide, stage, step  # noqa: E402
 from evals import run as runner  # noqa: E402
 
 LIVE_CASE = "spec"
@@ -3259,6 +3260,284 @@ print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
         self.assertFalse(abandoned.exists())
         self.assertFalse(self.evidence.exists())
         self.assertTrue((landed / "data/codex-sessions/log").is_file())
+
+
+
+def operating_characteristics(base_rate, cand_rate, cap=None):
+    """The rule's exact outcome probabilities and mean cells per arm for true
+    pass rates, by enumerating every path through the peeks - exact, so a bound
+    asserted on it cannot pass or fail on a seed."""
+    cap = cap or decide.CAP
+
+    def binomial(n, p):
+        return [math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(n + 1)]
+
+    paths, found, mean, k = {(0, 0): 1.0}, dict.fromkeys(
+        ("better", "worse", "same", "undecided"), 0.0), 0.0, 0
+    while paths:
+        width = min(decide.PEEK, cap - k)
+        cand, base = binomial(width, cand_rate), binomial(width, base_rate)
+        k += width
+        grown = {}
+        for (passes_c, passes_b), weight in paths.items():
+            for i, p in enumerate(cand):
+                for j, q in enumerate(base):
+                    key = (passes_c + i, passes_b + j)
+                    grown[key] = grown.get(key, 0.0) + weight * p * q
+        paths = {}
+        for (passes_c, passes_b), weight in grown.items():
+            verdict = decide.verdict(passes_c, k, passes_b, k) or (
+                "undecided" if k >= cap else None)
+            if verdict:
+                found[verdict] += weight
+                mean += weight * k
+            else:
+                paths[(passes_c, passes_b)] = weight
+    return found, mean
+
+
+class DecideTest(unittest.TestCase):
+    """The stop rule on counts, and the queue's state machine on scripted landings."""
+
+    def test_the_rule_calls_the_measured_comparisons_and_not_a_near_tie(self):
+        """The 2026-12-08 experiments, as counts: 4/10 against 10/10 and 8/20
+        against 15/15 are differences either way round; 1/5 against 5/5 already
+        is, 2/5 against 5/5 and 5/10 against 6/10 are not yet."""
+        self.assertEqual("better", decide.verdict(10, 10, 4, 10))
+        self.assertEqual("worse", decide.verdict(4, 10, 10, 10))
+        self.assertEqual("better", decide.verdict(15, 15, 8, 20))
+        self.assertEqual("better", decide.verdict(5, 5, 1, 5))
+        self.assertIsNone(decide.verdict(5, 5, 2, 5))
+        self.assertIsNone(decide.verdict(6, 10, 5, 10))
+
+    def test_no_difference_needs_more_than_ten_clean_cells_per_arm(self):
+        """"Same" claims no difference of MARGIN or more, so ten passes a side
+        do not yet show it and fifteen do."""
+        self.assertIsNone(decide.verdict(10, 10, 10, 10))
+        self.assertEqual("same", decide.verdict(15, 15, 15, 15))
+
+    def test_operating_characteristics_hold_the_rates_the_rule_was_chosen_for(self):
+        """Exact over every path. A large effect is called early, equal arms
+        rarely read as a difference despite four peeks, and a real 0.2 drop is
+        seldom passed off as "same"."""
+        found, mean = operating_characteristics(0.4, 1.0)
+        self.assertGreaterEqual(found["better"], 0.99)
+        self.assertLessEqual(mean, 10)
+        found, _ = operating_characteristics(0.5, 0.5)
+        self.assertLessEqual(found["better"] + found["worse"], 0.05)
+        found, _ = operating_characteristics(0.9, 0.9)
+        self.assertLessEqual(found["better"] + found["worse"], 0.01)
+        found, _ = operating_characteristics(1.0, 0.8)
+        self.assertLessEqual(found["same"], 0.1)
+        self.assertGreater(found["worse"], found["same"])
+        found, mean = operating_characteristics(1.0, 1.0)
+        self.assertEqual((1.0, 15), (round(found["same"], 9), round(mean, 9)))
+
+    def test_queue_alternates_arms_and_stops_at_the_lookahead(self):
+        """Nothing has landed, so each arm may start up to the first peek plus
+        LOOKAHEAD and no further - a wide pool cannot spend the cap waiting on
+        the first peek."""
+        comparison = decide.Comparison(cap=20)
+        order = []
+        while comparison.next_arm():
+            arm = comparison.next_arm()
+            order.append((arm, comparison.start(arm)))
+        reach = decide.PEEK + decide.LOOKAHEAD
+        self.assertEqual([(arm, i) for i in range(reach) for arm in decide.ARMS], order)
+
+    def test_a_peek_reads_outcomes_by_submission_index_not_landing_order(self):
+        """Baseline's first four cells fail slowly while its later passes land
+        first. Read in landing order its first five are all passes; the peek waits
+        for indices 0-4 and calls 1/5 against 5/5 on them."""
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        for index in range(5):
+            comparison.land("candidate", index, True)
+        for index in range(4, 10):
+            self.assertIsNone(comparison.land("baseline", index, True))
+        for index in range(3):
+            self.assertIsNone(comparison.land("baseline", index, False))
+        decision = comparison.land("baseline", 3, False)
+        self.assertEqual(("better", 5, (5, 5), (1, 5)),
+                         (decision["verdict"], decision["perArm"], decision["candidate"],
+                          decision["baseline"]))
+        self.assertIsNone(comparison.next_arm())
+        comparison.land("baseline", 4, None)
+        self.assertIs(decision, comparison.decision)
+
+    def test_an_error_is_skipped_and_widens_its_arms_lookahead(self):
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        comparison.land("baseline", 0, None)
+        self.assertEqual("baseline", comparison.next_arm())
+        self.assertEqual(10, comparison.start("baseline"))
+        for index in range(5):
+            comparison.land("candidate", index, True)
+        for index in range(1, 6):
+            comparison.land("baseline", index, False)
+        self.assertEqual(("better", (0, 5)), (comparison.decision["verdict"],
+                                              comparison.decision["baseline"]))
+
+    def test_an_arm_that_only_errors_stops_the_queue(self):
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        comparison.land("candidate", 0, True)
+        comparison.land("baseline", 0, None)
+        self.assertIsNone(comparison.land("baseline", 1, None))
+        decision = comparison.land("baseline", 2, None)
+        self.assertEqual(("stuck", ["baseline"]), (decision["verdict"], decision["stuck"]))
+
+    def test_an_arm_with_a_landed_outcome_is_not_stuck(self):
+        """Three cells without an outcome stop the queue only when the arm has
+        no landed outcome at all, wherever in index order that outcome sits."""
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        comparison.land("baseline", 4, True)
+        for index in range(1, 4):
+            comparison.land("baseline", index, None)
+        self.assertIsNone(comparison.decision)
+
+    def test_the_cap_ends_an_even_split_as_undecided(self):
+        comparison = decide.Comparison(cap=5)
+        while comparison.next_arm():
+            arm = comparison.next_arm()
+            index = comparison.start(arm)
+            comparison.land(arm, index, index % 2 == 0)
+        self.assertEqual(("undecided", 5, (3, 5), (3, 5)),
+                         (comparison.decision["verdict"], comparison.decision["perArm"],
+                          comparison.decision["candidate"], comparison.decision["baseline"]))
+        self.assertEqual({"candidate": 5, "baseline": 5}, comparison.started)
+
+    def test_errors_that_leave_a_peek_short_at_the_cap_end_undecided(self):
+        comparison = decide.Comparison(cap=5)
+        while comparison.next_arm():
+            arm = comparison.next_arm()
+            index = comparison.start(arm)
+            comparison.land(arm, index, None if (arm, index) == ("baseline", 0) else True)
+        self.assertEqual(("undecided", 4, (4, 4), (4, 4)),
+                         (comparison.decision["verdict"], comparison.decision["perArm"],
+                          comparison.decision["candidate"], comparison.decision["baseline"]))
+
+
+class CompareTest(unittest.TestCase):
+    """`python3 -m evals.compare` through its own main, with run_cell scripted:
+    the refusals before any cell starts, the baseline staged from a real commit,
+    and a comparison that stops at the first peek that decides."""
+
+    CASE = "plan-asks"
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = pathlib.Path(temp.name)
+        self.calls = []
+        self.head = subprocess.run(["git", "-C", str(cases.REPO_ROOT), "rev-parse", "HEAD"],
+                                   stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
+
+    def fake_cell(self, outcomes):
+        lock = threading.Lock()
+
+        def run_cell(case, provider, profile_name, profile, dartclaw, staged, candidate):
+            with lock:
+                self.calls.append(candidate)
+            passed = outcomes[candidate["arm"]]
+            cell = {"case": case, "provider": provider, "candidate": candidate,
+                    "outcome": "PASS" if passed else "FAIL", "error": None, "checks": [],
+                    "criteria": [{"id": "plan-asks", "pass": passed, "reason": "r",
+                                  "evidence": "e"}],
+                    "durationSeconds": 1.0,
+                    "tokens": {"subject": {"estimatedUsd": 1.0}, "judge": None}}
+            return cell, None
+        return run_cell
+
+    def main(self, argv, run_cell=None, candidate=None):
+        def stage_candidate(dest, source=None):
+            write_tree(dest, candidate or {"plugin/README.md": "edited candidate\n"})
+
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch.object(stage, "STAGING", self.root / "staging"), \
+                mock.patch.object(stage, "sweep"), \
+                mock.patch.object(stage, "dartclaw_binary", return_value={}), \
+                mock.patch.object(stage, "stage_candidate", stage_candidate), \
+                mock.patch.object(runner, "run_cell", run_cell or self.fake_cell({})), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = compare.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_refuses_before_any_cell_starts(self):
+        base = ["--provider", "claude", "--baseline", "HEAD"]
+        for argv, needle in (
+                (["no-such-case"] + base, "unknown case"),
+                ([self.CASE, "--criterion", "plan-scope"] + base, "not in plan-asks's rubric"),
+                ([self.CASE, "--provider", "claude", "--baseline", "no-such-ref-xyz"],
+                 "does not resolve"),
+                ([self.CASE, "--cap", "0"] + base, "at least 1")):
+            code, _, err = self.main(argv)
+            self.assertEqual((2, []), (code, self.calls), argv)
+            self.assertIn(needle, err, argv)
+        self.assertEqual([], list((self.root / "staging").rglob("*.md")))
+
+    def test_refuses_a_baseline_identical_to_the_candidate(self):
+        with mock.patch.object(stage, "STAGING", self.root / "staging"):
+            same = self.root / "same"
+            stage.stage_ref(same, self.head)
+            tree = dict((p.relative_to(same).as_posix(), p.read_text(encoding="utf-8"))
+                        for p in same.rglob("*") if p.is_file())
+        code, _, err = self.main([self.CASE, "--provider", "claude", "--baseline", "HEAD"],
+                                 candidate=tree)
+        self.assertEqual((2, []), (code, self.calls))
+        self.assertIn("nothing to compare", err)
+        self.assertEqual([], list((self.root / "staging" / stage.CANDIDATES).iterdir()))
+
+    def test_the_baseline_arm_runs_the_commits_plugin(self):
+        dest = self.root / "baseline"
+        stage.stage_ref(dest, self.head)
+        manifest = "plugin/.claude-plugin/plugin.json"
+        self.assertEqual(stage.git(cases.REPO_ROOT, "show", "%s:%s" % (self.head, manifest)),
+                         (dest / manifest).read_text(encoding="utf-8"))
+        self.assertEqual(sorted(stage.CANDIDATE_ASSETS),
+                         sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*")
+                                if p.relative_to(dest).as_posix() in stage.CANDIDATE_ASSETS))
+        older = self.root / "older"
+        write_tree(older, {"plugin/README.md": "x\n", ".claude-plugin/marketplace.json": "{}\n"})
+        stage.git(older, "init", "-q")
+        stage.git(older, "add", ".")
+        stage.git(older, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c")
+        with mock.patch.object(stage, "REPO_ROOT", older), \
+                self.assertRaisesRegex(RuntimeError, r"\.agents/plugins/marketplace\.json"):
+            stage.stage_ref(self.root / "missing", "HEAD")
+
+    def test_a_decisive_difference_stops_at_the_first_peek(self):
+        code, out, _ = self.main(
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "4",
+             "--criterion", "plan-asks"],
+            run_cell=self.fake_cell({"candidate": True, "baseline": False}))
+        self.assertEqual(0, code, out)
+        self.assertIn("decision (plan-asks): candidate better than baseline at 5/arm: "
+                      "candidate 5/5, baseline 0/5", out)
+        arms = [c["arm"] for c in self.calls]
+        self.assertLessEqual(len(arms), 2 * (decide.PEEK + decide.LOOKAHEAD))
+        self.assertGreaterEqual(len(arms), 2 * decide.PEEK)
+        baseline = [c for c in self.calls if c["arm"] == "baseline"]
+        self.assertEqual({(self.head, False)}, set((c["head"], c["dirty"]) for c in baseline))
+        self.assertEqual(1, len(set(c["digest"] for c in self.calls if c["arm"] == "candidate")))
+        self.assertIn("%d cell(s) started" % len(arms), out)
+        self.assertIn("est $%.2f" % len(arms), out)
+
+    def test_an_even_split_at_the_cap_is_undecided_and_exits_nonzero(self):
+        code, out, _ = self.main(
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "3",
+             "--cap", "5"],
+            run_cell=self.fake_cell({"candidate": True, "baseline": True}))
+        self.assertEqual(1, code, out)
+        self.assertIn("decision (cell PASS): undecided at 5/arm: candidate 5/5, baseline 5/5",
+                      out)
+        self.assertEqual(10, len(self.calls))
 
 
 if __name__ == "__main__":
