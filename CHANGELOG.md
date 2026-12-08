@@ -21,6 +21,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **`testing --mode strategy` asks one question fewer.** It no longer asks where scenario tests enter; the strategy still records it.
 - **`ship` draws an SVG diagram only when you ask for one.** Mermaid, or a text block where the host renders none, stays the default.
 
+### Fixed
+- **`plan` asks its questions in a headless Claude Code run with a connector awaiting sign-in.** The host's note that the session is non-interactive made it skip its requirement round and assume the answers in about half of runs; only `--auto` does that now.
+
 ### Removed
 - **`scripts/andthen.py install --rules`.** The flag placed the starter unadapted and failed on every copy you had adapted; adopt the rules through `init`, or copy your own instruction file into an image. A build that pipes the one-liner with `--rules` now fails with exit 2, and `--ref v1.4.2` keeps the old behaviour.
 - **`plan --stories-only`.** To check the story cut before the specs are written, ask for it, for example `plan <prd-dir>` with "show me the stories and wait before writing any FIS". `exec-plan` and `now-what` no longer route a story without a FIS to `plan`, and `plan` on a story's issue no longer resolves to that story; `story <id> of <plan.json>` still writes one story's FIS.
