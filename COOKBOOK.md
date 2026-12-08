@@ -79,7 +79,7 @@ One story:
 
 - `clarify` interviews at least once, asking which feature comes first when your input holds several, writes `docs/specs/<feature>/prd.md`, and closes on the `plan` command, or on `ui-ux-design` when you chose to design new screens first, which closes on `plan`. Where the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, an `Or:` line below offers `decide` to compare the options first; otherwise `plan` asks it.
 - `plan` writes `plan.json` and one FIS per story (`s{NN}-<story-slug>.md`), self-reviews, asks what is still open (each question with a recommendation), and commits the bundle with the PRD. It states how each story will be built and how the plan goes on, then prints the `exec-plan` command for the first story.
-- `exec-plan` on one FIS implements the story where you invoke it: every proof, the full tier, one fresh quick reviewer, the story's `done` record, and the story commit, then one `simplify-code` pass over the story's code.
+- `exec-plan` on one FIS implements the story where you invoke it: one `simplify-code` pass over the lines it changed, every proof, the full tier, one fresh quick reviewer, the story's `done` record, and the story commit.
   - Before the commit, a discovery that affects a later story goes into that story's FIS. If it contradicts that FIS or changes scope, the run asks whether to revise first.
   - It prints the revision's command when you say yes, else the next story's command, or after the last story the review line above.
 - Between stories, read the report and the next FIS. To change a later story beyond what a discovery added, revise its FIS with `plan` first ([Revising a spec](#revising-a-spec-or-re-planning)).
@@ -90,7 +90,7 @@ One story:
 - A question left unanswered becomes an `ASSUMPTION:` line in the FIS. To overturn one before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
 - `OVERSIZE:` means a story does not fit one run: `plan` offers to slice it, in the same run for a written source and through `clarify` for a description, or to proceed as one.
 - A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan` ([re-planning](#revising-a-spec-or-re-planning)).
-- To run every story without stopping, run `exec-plan` on the plan directory: one fresh subagent per ready story, `--worktree` for independent stories in parallel, a `simplify-code` pass after each story (each batch under `--worktree`), then the full tier once on the final tree. It ends on the same review line, unless you choose to revise a spec when it asks about a discovery. [Unattended execution](#unattended-execution) chains it from CI.
+- To run every story without stopping, run `exec-plan` on the plan directory: one fresh subagent per ready story, `--worktree` for independent stories in parallel with the fast tier on each merged batch, then the full tier once on the final tree. It ends on the same review line, unless you choose to revise a spec when it asks about a discovery. [Unattended execution](#unattended-execution) chains it from CI.
 - A failed story reports its route out: `review --fix` on the story's changed paths, for correctness and against its FIS (under `--worktree`, in the story's preserved worktree), then `exec-plan` again on the same input.
 - `ship` draws diagrams in Mermaid. For an SVG diagram in the pull request, ask for one: `/andthen:ship docs/specs/workspace-invitations/plan.json "with an SVG diagram of the invitation flow"`.
 
@@ -214,7 +214,7 @@ Edit it freely: answer an open question in place, or leave it and it is asked ag
 /andthen:plan "docs/specs/workspace-invitations/ – the PRD dropped bulk invites; re-plan from it, S01 is done and stays out of scope"
 ```
 
-**Expect.** `plan` has no revision mode, so the prompt carries it: what you point at is the source, what you say changed is the correction, and the run writes the FIS (for a re-plan, the whole bundle) through the usual questions, self-review, and Preflight. A re-plan keeps nothing of the old `plan.json`, so ask it to number new stories after the highest old ID, or a new story shares a finished story's `Story-ID`, and its simplify pass edits that story's code. First move the old `plan.json` and FIS files into a `superseded/` folder beside the PRD (`git mv`; `clarify` does this itself when its amendment changes done work or adds or drops a story) and name the finished stories so they stay out. Leave the folder in place: `ship` lands its Observations and deletes it with the bundle, and deleting it yourself loses the done stories' Observations.
+**Expect.** `plan` has no revision mode, so the prompt carries it: what you point at is the source, what you say changed is the correction, and the run writes the FIS (for a re-plan, the whole bundle) through the usual questions, self-review, and Preflight. A re-plan keeps nothing of the old `plan.json`, so ask it to number new stories after the highest old ID, or a new story shares a finished story's `Story-ID`, and the commit trailers mix the two stories. First move the old `plan.json` and FIS files into a `superseded/` folder beside the PRD (`git mv`; `clarify` does this itself when its amendment changes done work or adds or drops a story) and name the finished stories so they stay out. Leave the folder in place: `ship` lands its Observations and deletes it with the bundle, and deleting it yourself loses the done stories' Observations.
 
 **Elsewhere.** A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan`: each part that could ship on its own moves to `Out of Scope` and becomes a `ROADMAP.md` line, and the amendment closes on the `plan` run that follows. Finish a story that has started, or reset it in words first (*"reset S02 to pending, clearing its task IDs"*); otherwise its row names tasks the new FIS no longer has. Contract: [`plan`](plugin/README.md#plan).
 
@@ -619,7 +619,7 @@ This is a scope-and-cadence split, not the DevEx sense of inner loop (edit-build
 - **Preflight** is `plan`'s closing round for outstanding decisions.
   It asks in one sitting, with a preselected recommendation for each question.
   Defensible readings are reported as assumptions.
-- **Verification tier** – `fast` or `full`, declared in `Key Dev Commands`. `exec-plan` on one FIS runs `full`. In a plan run, stories and their simplification use focused checks. The plan runs `full` once on the combined tree, plus any deferred sweep it does not cover.
+- **Verification tier** – `fast` or `full`, declared in `Key Dev Commands`. `exec-plan` on one FIS runs `full`. In a plan run, stories use focused checks. The plan runs `fast` on each merged batch under `--worktree`, and `full` once on the combined tree, plus any deferred sweep it does not cover.
 
 
 ## Coming from Spec Kit, Kiro, BMAD, or GSD

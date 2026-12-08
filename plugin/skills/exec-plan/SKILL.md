@@ -32,7 +32,11 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
   5. **Stop** when no rung answered and no reading is defensible, naming the rungs tried.
 
   Stopping the run on what an earlier rung answers aborts an unattended run for nothing.
-- **Every dispatch is a fresh subagent**: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt. Await each required result within your turn, because a progress message is not completion and a subagent's ended turn hands its run back. Keep failed or partial evidence.
+- **Every dispatch is a fresh subagent**: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt. Keep failed or partial evidence.
+  - A required result, or a follow-up message's reply, comes as the dispatch's return, the host's wait on that subagent, or its completion notice once you make no further call.
+    Never watch a file, a process, or the clock for it.
+  - A progress message is not completion.
+    Hand back your run only with every required result in hand, since where the host offers a wait, an ended turn is the hand-back.
 
 ## Workflow
 
@@ -50,7 +54,7 @@ Read every file marked for your mode, then follow its procedure to the end.
 |---|---|---|---|
 | [`story.md`](references/story.md), the story procedure | yes | yes | |
 | [`plan-run.md`](references/plan-run.md), the plan procedure | | | yes |
-| [`between-stories.md`](references/between-stories.md), triage and simplify | no | yes | yes |
+| [`between-stories.md`](references/between-stories.md), triage | no | yes | yes |
 | [`story-worktrees.md`](references/story-worktrees.md) | | | under `--worktree` |
 | [`fis-contract.md`](../../references/fis-contract.md) | yes | yes | |
 | [`plan-schema.md`](../../references/plan-schema.md) | | | yes |
@@ -62,9 +66,9 @@ A failed story's route out is the `andthen:review` skill with `--fix` over the s
 
 Close on one `Next (fresh session):` line, never a menu or a question of your own: it is printed, never invoked. A dispatched story run prints none, and a plan run closes per `plan-run.md` Step 4. A direct story run that stopped at admission, or has written `done` or a `## Failed Story Report`, takes the first case that applies:
 
-- **No `plan.json` holds the story** – the `andthen:plan` skill on the tracker item the request named, else on this FIS, because `plan` writes the plan with a FIS it has reviewed.
+- **No `plan.json` holds the story** – the `andthen:plan` skill on the tracker item the request named, else on this FIS.
 - **The story failed** – its route out.
-- **The person chose a revision at triage** (never in an unattended run) – the `andthen:clarify` skill's amendment on the PRD for a scope change, else the `andthen:plan` skill on `"story <id> of <plan.json> – <the discovery, and the FIS's other Discovered Requirements>; revise its FIS"` for the first story whose FIS needs it, since `plan` writes from its request and never reads the old FIS.
+- **The person chose a revision at triage** – the `andthen:clarify` skill's amendment on the PRD for a scope change, else the `andthen:plan` skill on `"story <id> of <plan.json> – <the discovery, and the FIS's other Discovered Requirements>; revise its FIS"` for the first story whose FIS needs it, since `plan` writes from its request and never reads the old FIS.
 - **A dependency-ready story is left** – this skill on the first such story's FIS.
 - **Every story is `done` or `skipped`** – the plan-level review.
 - **Otherwise** – this skill on the plan directory.

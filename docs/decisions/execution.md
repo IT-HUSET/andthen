@@ -103,6 +103,8 @@ Adopted 2026-10-18, replacing the once-per-plan pass in place since rc.4. A stor
 
 Reopens on shipped duplication where an earlier story's code repeats a helper a later story added: that story's pass may not edit the earlier code, so only the reader and the plan-level review catch it.
 
+Amended 2026-12-08: the pass moved inside the story, after its last task's `Verify` and before its Direct Checks, proofs, and review, scoped to the lines the story changed and committed with the story. Before, its edits landed after the review, unreviewed, and one DartClaw 0.29 pass changed behaviour. The per-batch pass under `--worktree` went with it: 19 passes found no duplicate across stories, the plan-level review found 5 of 5, and whole-file edits in parallel worktrees raise merge conflicts. Under `--worktree` the fast tier now runs on each merged batch, the check that had served only as the batch pass's baseline.
+
 ## The `Product` document is read where scope is chosen or the result validated, never where code is transformed
 
 `plan` already distilled what binds, and a behavior-preserving or finding-bounded change cannot choose scope; the review after a transforming step catches an accidental breach. An inline request adds the Non-Goals because no spec distilled them.
