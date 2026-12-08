@@ -330,7 +330,7 @@ Every skill in the chain takes the same flag:
 - `plan` records each open question's recommendation in the FIS as an `ASSUMPTION:`. Its `Next` line names the first story's FIS, for a person running story by story; the chain runs the plan directory.
 - `exec-plan` on a plan leaves a failed story `in-progress`, skips its dependents, finishes the rest, and ends with the aggregate report. It never reviews the plan itself: the `Next (fresh session):` line is the review, and something has to launch it.
 - `review --fix` passes the flag on to `implement-fix`, which gives every `Note` and `NOTICED BUT NOT TOUCHING` item an interactive run would hand back one disposition: applied, deferred to the Tech Debt Backlog, or closed with a reason.
-- `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and publication under `Record: tracker`, never a first publication under `Record: repo`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
+- `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.
 
 **Chaining the stages.** An authoring skill prints one next-step line and stops, because the next stage wants a clean context. Put the chain where the trigger and authorization already live, such as a CI job keyed to the merge:
@@ -479,15 +479,15 @@ git pull                                                                # each t
 /andthen:ship docs/specs/workspace-invitations/plan.json                # the feature's PR into main, closing the issues
 ```
 
-Each child issue is titled `workspace-invitations S02 - Accept an invitation`, because story ids restart in every plan. The projection is one way, repo → tracker, so reprioritising in the tracker is a re-plan, and the next publish replaces an edit made to an issue's text: change a requirement through `clarify`, or a story's spec in its FIS. GitLab and Linear are rows you fill in the `Issue Tracker` document's operation table.
+Each child issue is titled `workspace-invitations S02 - Accept an invitation`, because story ids restart in every plan. The projection is one way, repo → tracker, so reprioritising in the tracker is a re-plan, and the next publish replaces an edit made to an issue's text: change a requirement through `clarify`, or a story's spec in its FIS. The issue holding the PRD carries the `prd` label, so the tracker's list filters for it. GitLab and Linear are rows you fill in the `Issue Tracker` document's operation table.
 
 #### What a feature leaves behind
 
 | After the merge | `Record: repo` (the default) | `Record: tracker` |
 |---|---|---|
-| Requirements | `prd.md` from a PRD source, stamped `> **Shipped**:` once the bundle is deleted; any other source leaves only the request | the PRD in its parent issue; `prd.md` goes with the bundle once the issues are published |
-| Per-story record | the PR body: each story's intent, outcomes, proof, and what was decided without asking; each published story issue, with its `Verified:` line | same |
-| The issues | none until you publish the breakdown; closed by the PR into the default branch | published by hand or by `ship`, closed by the PR into the default branch |
+| Requirements | `prd.md` from a PRD source, stamped `> **Shipped**:` once the bundle is deleted; any other source leaves only the request | the PRD in its issue; `prd.md` goes once that issue carries the PRD |
+| Per-story record | the PR body: each story's intent, outcomes, acceptance scenarios, proof, and what was decided without asking; each published story issue, with its `Verified:` line | same |
+| The issues | none until you publish the breakdown; closed by the PR into the default branch | the PRD's issue, published by `clarify` or `ship`; story issues only once you publish the breakdown; closed by the PR into the default branch |
 | The bundle | deleted at close-out on your yes (recommended), else kept and marked `shipped`; kept while the plan is not ready | same |
 
 ### Seeing the story cut first
@@ -565,7 +565,7 @@ Reference for [the workflow](README.md#the-workflow): what each step reads and w
 | Plan | `plan` | a description, a `prd.md` (or its directory), a requirements file, a tracker issue | `plan.json` – the stories, their dependencies and status – plus one FIS per story; one commit with the uncommitted documents they rest on |
 | Build | `exec-plan`, on a FIS or the plan directory | `plan.json` and the FIS | the code, one commit per story with `Story-ID:` and `Plan:` trailers, each story `done` in `plan.json` |
 | Review and fix | `review --fix` | `plan.json` – its PRD and FIS files – and the code | a review report beside `plan.json`, and the fixes |
-| Ship | `ship` | each FIS (Intent, Expected Outcomes, Implementation Observations), `plan.json`, the plan's source, and the branch's commits | `Learnings` and recommendations; bundle and design folders deleted, or kept (the bundle marked `shipped`); commits; PR, and a published plan's issues, after confirmation or under `--auto` |
+| Ship | `ship` | each FIS (Intent, Expected Outcomes, Implementation Observations), `plan.json`, the plan's source, and the branch's commits | `Learnings` and recommendations; bundle and design folders deleted, or kept (the bundle marked `shipped`); commits; PR, and a published plan's issues or, under `Record: tracker`, the PRD's issue, after confirmation or under `--auto` |
 
 `plan` sizes the work before it writes a FIS. When a story still turns out too big for one run, it offers to split it – in the same run for a written source, through `clarify` for a description. `review --fix` is one review and one fix round; when it fixed a CRITICAL or HIGH finding or left a Fix finding partly fixed, it prints a follow-up review as its `Next (fresh session):` line. Once the plan's stories are all `done` or `skipped` (cut from scope) and nothing CRITICAL or HIGH is open, its `Next (fresh session):` line runs `ship` instead; `implement-fix` run on the report closes the same way.
 

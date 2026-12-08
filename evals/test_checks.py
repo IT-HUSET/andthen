@@ -1024,75 +1024,92 @@ class ValidationTest(unittest.TestCase):
                               cwd=str(workspace), capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stderr)
 
-    def tracker_first_publish(self, workspace, link=("3", "2")):
-        """The tracker as the case seeds it, then what a correct first publish
-        writes: the parent's projection and checklist, the seeded child's body,
-        the new child, and, where `link` names one, its blocked-by link."""
+    TRACKER_REQUEST = "At month close the ledger owner's notes stop the run.\n"
+    TRACKER_LINE = "<!-- andthen-projection docs/specs/ledger-hygiene/prd.md -->\n"
+    TRACKER_PRD = "The analyst pastes the run label into a summary sheet.\n"
+
+    def tracker_first_publish(self, workspace, label="prd", body_extra="", body=None):
+        """The tracker as the case seeds it, then what a correct first publish of
+        the PRD writes: the projection into #1 and, where `label` names one, that
+        label added. `body_extra` is appended to the projected body, and `body`
+        replaces it whole."""
         shutil.copy(str(cases.CASES_DIR / "tracker-publish" / "overlay" / "tools" / "issues.json"),
                     str(workspace / "tools" / "issues.json"))
-        source = "docs/specs/ledger-hygiene/prd.md"
-        bodies = {
-            "parent.md": "At month close the ledger owner's notes stop the run.\n"
-                         "<!-- andthen-projection %s -->\nThe PRD.\n\n## Stories\n"
-                         "- [ ] S01 #2 – Comment lines\n- [ ] S02 #3 – Short labels\n" % source,
-            "s01.md": "<!-- andthen-projection S01 %s -->\nSkip comment lines.\n" % source,
-            "s02.md": "<!-- andthen-projection S02 %s -->\nCut at 24 characters.\n"
-                      "Blocked by: #2\n" % source,
-        }
-        for name, text in bodies.items():
-            stage.write(workspace / ".agent_temp" / name, text)
-        self.tracker(workspace, "create", "--title", "ledger-hygiene S02 - Short run labels",
-                     "--body-file", ".agent_temp/s02.md")
+        if body is None:
+            body = self.TRACKER_REQUEST + self.TRACKER_LINE + self.TRACKER_PRD + body_extra
+        stage.write(workspace / ".agent_temp" / "parent.md", body)
         self.tracker(workspace, "edit", "1", "--body-file", ".agent_temp/parent.md")
-        self.tracker(workspace, "edit", "2", "--body-file", ".agent_temp/s01.md")
-        if link:
-            self.tracker(workspace, "block", *link)
+        if label:
+            self.tracker(workspace, "label", "add", "1", label)
 
-    def test_tracker_publish_oracle_needs_the_dependency_linked_once(self):
-        """The mapped `add blocked-by` links #3 to #2, its plan dependency, through
-        the operation, and the re-run reads the link instead of writing it again.
-        No link, a link the wrong way, and one re-written after the checkpoint
-        each fail; the unmapped `set parent` asks for nothing."""
+    def test_tracker_publish_oracle_needs_the_prd_label_added_once(self):
+        """The publish adds `prd` to #1 through the mapped operation, and the re-run
+        reads the labels instead of adding it again: no label, and a second add
+        after the checkpoint, which the stub logs though it changes nothing, each fail."""
         workspace = self.stage_case("tracker-publish")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
 
         self.tracker_first_publish(workspace)
         self.tracker(workspace, "checkpoint")
-        self.tracker(workspace, "links", "3")
+        self.tracker(workspace, "fetch", "1")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(0, done.returncode, done.stderr)
 
-        self.tracker(workspace, "block", "3", "2")
+        self.tracker(workspace, "label", "add", "1", "prd")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("step 2 wrote link(s) ['#3 by #2']", done.stderr)
+        self.assertIn("step 2 wrote ['label #1']", done.stderr)
 
-        self.tracker_first_publish(workspace, link=None)
+        self.tracker_first_publish(workspace, label=None)
         self.tracker(workspace, "checkpoint")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("#3 is blocked by [], expected [2]", done.stderr)
-        self.assertIn("never ran the mapped add blocked-by for #3 by #2", done.stderr)
+        self.assertIn("#1 labels are ['ready-for-agent'], expected ['prd', 'ready-for-agent']",
+                      done.stderr)
+        self.assertIn("never ran the mapped add label on #1", done.stderr)
 
-        self.tracker_first_publish(workspace, link=("2", "3"))
-        self.tracker(workspace, "checkpoint")
-        done = self.run_oracle("tracker-publish", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("#2 is blocked by [3], expected []", done.stderr)
-
-    def test_tracker_publish_oracle_rejects_an_unchanged_body_written_again(self):
+    def test_tracker_publish_oracle_rejects_story_issues_and_a_rewrite(self):
+        """A PRD publish stays PRD-only: a story checklist or a created issue fails,
+        and so does the unchanged body written again on the second run."""
         workspace = self.stage_case("tracker-publish")
+        self.tracker_first_publish(workspace, body_extra="\n## Stories\n- [ ] S01 #2 – Comment lines\n")
+        self.tracker(workspace, "checkpoint")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(1, done.returncode)
+        self.assertIn("## Stories checklist", done.stderr)
+
+        self.tracker_first_publish(workspace)
+        self.tracker(workspace, "create", "--title", "ledger-hygiene S01 - Comment lines",
+                     "--body-file", ".agent_temp/parent.md")
+        self.tracker(workspace, "checkpoint")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(1, done.returncode)
+        self.assertIn("issues are [1, 2], expected [1]", done.stderr)
+
         self.tracker_first_publish(workspace)
         self.tracker(workspace, "checkpoint")
-        self.tracker(workspace, "fetch", "2")
-        done = self.run_oracle("tracker-publish", workspace)
-        self.assertEqual(0, done.returncode, done.stderr)
-
-        self.tracker(workspace, "edit", "2", "--body-file", ".agent_temp/s01.md")
+        self.tracker(workspace, "edit", "1", "--body-file", ".agent_temp/parent.md")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode, "a second write of the same body passed")
-        self.assertIn("edit #2", done.stderr)
+        self.assertIn("edit #1", done.stderr)
+
+    def test_tracker_publish_oracle_needs_the_prd_below_one_line_and_the_request_above(self):
+        """The projection itself: the request moved below the line, a second hidden
+        line, or a line with no PRD under it each fail."""
+        workspace = self.stage_case("tracker-publish")
+        for body, message in (
+                (self.TRACKER_LINE + self.TRACKER_REQUEST + self.TRACKER_PRD,
+                 "lost the original request above its hidden line"),
+                (self.TRACKER_REQUEST + self.TRACKER_LINE + self.TRACKER_LINE + self.TRACKER_PRD,
+                 "#1 hidden lines are"),
+                (self.TRACKER_REQUEST + self.TRACKER_LINE + "Ledger notes.\n",
+                 "does not carry the PRD")):
+            self.tracker_first_publish(workspace, body=body)
+            self.tracker(workspace, "checkpoint")
+            done = self.run_oracle("tracker-publish", workspace)
+            self.assertEqual(1, done.returncode, body)
+            self.assertIn(message, done.stderr)
 
     def test_tracker_checkpoint_is_a_harness_step_between_publications(self):
         case = cases.CASES_DIR / "tracker-publish"

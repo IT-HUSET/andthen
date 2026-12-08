@@ -20,6 +20,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **`domain` and `decide` join the new-project flow.** The product run adds an `Or:` line for `domain --mode subdomains,contexts` where several teams will own parts, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on. Each then closes on `clarify --mode feature` on the roadmap's first line, `domain` once `contexts` first registers the bounded contexts.
 - **`testing --mode strategy` asks one question fewer.** It no longer asks where scenario tests enter; the strategy still records it.
 - **`ship` draws an SVG diagram only when you ask for one.** Mermaid, or a text block where the host renders none, stays the default.
+- **`ship` no longer creates story issues.** Under `Record: tracker` it publishes the PRD into its issue alone, and the offer to publish an unpublished plan's breakdown under `Record: repo` is gone; story issues come only from running `tracker publish` on the plan yourself, and a published plan's issues are still refreshed. Each story's acceptance scenarios now go into the pull request body's collapsed per-story detail.
+- **`tracker publish` labels the issue holding the PRD `prd`.** The label is renamed through the `Issue Tracker` document's Label Role Mapping, created on GitHub when the repository lacks it, and added only where missing; an already closed issue never gains it.
 
 ### Removed
 - **`scripts/andthen.py install --rules`.** The flag placed the starter unadapted and failed on every copy you had adapted; adopt the rules through `init`, or copy your own instruction file into an image. A build that pipes the one-liner with `--rules` now fails with exit 2, and `--ref v1.4.2` keeps the old behaviour.
