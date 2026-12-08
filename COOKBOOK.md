@@ -696,17 +696,27 @@ Three functional requirements in two modules size to several stories, so `plan` 
       "title": "Invitation token lifetime",
       "description": "Tokens expire 7 days after creation; S01 stamps expires_at, S02 refuses an expired token with 410.",
       "stories": ["S01", "S02"]
+    },
+    {
+      "title": "Invitation record",
+      "description": "One Invitation row per invite, keyed by id and read by its token hash; S01 writes it pending, S02 marks it accepted, S03 lists pending rows and marks one revoked.",
+      "stories": ["S01", "S02", "S03"]
+    },
+    {
+      "title": "Member write",
+      "description": "A Member is written only by src/workspaces/members.py#add_member, under (workspace_id, user_id); the settings page's add form and the accept route both reach it.",
+      "stories": ["S01", "S02"]
     }
   ],
   "bindingConstraints": [{ "featureId": "FR1", "anchor": "docs/specs/workspace-invitations/prd.md#non-functional-requirements" }],
   "stories": [
     { "id": "S01", "name": "Send an invitation", "dependsOn": [],
       "status": "pending", "fis": "s01-send-an-invitation.md", "completedTaskIds": [],
-      "scope": "An owner creates a pending Invitation for an email address and the invitee receives one email carrying a single-use link.",
-      "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr1-send-an-invitation"] },
+      "scope": "Walking skeleton of the invite flow: an owner creates a pending Invitation, the invitee receives one email carrying a single-use link, and accepting it makes them a Member. Stub: accept checks only that the token names a pending Invitation.",
+      "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr1-send-an-invitation", "docs/specs/workspace-invitations/prd.md#fr2-accept-an-invitation"] },
     { "id": "S02", "name": "Accept an invitation", "dependsOn": ["S01"],
       "status": "pending", "fis": "s02-accept-an-invitation.md", "completedTaskIds": [],
-      "scope": "A valid token turns its invitee into a Member and is consumed; expired or unknown tokens are refused.",
+      "scope": "Thickens S01's accept: a valid token is consumed in the transaction that creates the Member, and expired or unknown tokens are refused.",
       "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr2-accept-an-invitation"] },
     { "id": "S03", "name": "Revoke pending invitations", "dependsOn": ["S02"],
       "status": "pending", "fis": "s03-revoke-pending-invitations.md", "completedTaskIds": [],
@@ -717,7 +727,7 @@ Three functional requirements in two modules size to several stories, so `plan` 
 }
 ```
 
-The PRD's open expiry question was asked before slicing, since two stories build on it, with the feature-branch question, where you took `feat/workspace-invitations`: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and the `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-an-invitation.md`:
+The PRD's open expiry question was asked before slicing, since two stories build on it, with the feature-branch question, where you took `feat/workspace-invitations`: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and its `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-an-invitation.md`:
 
 ```markdown
 # Send an invitation
@@ -732,6 +742,7 @@ The PRD's open expiry question was asked before slicing, since two stories build
 **Expected Outcomes**:
 - `[OC01]` An owner's invite request produces one pending Invitation and one email.
 - `[OC02]` A non-owner's invite request is refused.
+- `[OC03]` Accepting the link makes the invitee a Member.
 
 ## Acceptance Scenarios
 
@@ -743,6 +754,10 @@ The PRD's open expiry question was asked before slicing, since two stories build
   - **Given** a member of workspace W who is not an owner
   - **When** they POST /workspaces/W/invitations with an email address
   - **Then** the request returns 403, with no Invitation created or email queued
+- **S03 [OC03] Accepting the link makes the invitee a Member**
+  - **Given** a pending Invitation for a@example.com in workspace W
+  - **When** the invitee accepts with its token
+  - **Then** a@example.com is a Member of W, written through `add_member`
 
 ## Structural Criteria
 
@@ -761,13 +776,16 @@ The PRD's open expiry question was asked before slicing, since two stories build
 - **TI03** Dispatch goes through the existing background queue
   - **Verify**: `cmd: pytest -q tests/invitations/test_send.py::test_send_is_enqueued_not_awaited`
   - **SATISFIES**: SC01
+- **TI04** A stub accept route adds the Member for a pending token
+  - **Verify**: `cmd: pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member`
+  - **SATISFIES**: S03
 ```
 
 Authoring left nothing open, so Preflight asked nothing. `plan` committed the PRD and the bundle on `feat/workspace-invitations`, and closed on each story's approach, taken from its FIS's Architecture Decision, the plan's path, how the plan goes on, and the next command:
 
 ```
 Approach:
-- S01 Send an invitation – the request writes the Invitation and puts the email on the existing background queue. Sending inside the request would reuse today's mailer call, but the email has to leave the request path.
+- S01 Send an invitation – the request writes the Invitation and puts the email on the existing background queue. Sending inside the request would reuse today's mailer call, but the email has to leave the request path. A stub accept adds the Member through `add_member`, so the flow runs end to end.
 - S02 Accept an invitation – one transaction consumes the token and creates the Member, so a token cannot be used twice.
 - S03 Revoke pending invitations – revoking sets a status on the Invitation, which the accept path from S02 already checks.
 
@@ -788,12 +806,13 @@ The plan bundle already authored this story's FIS, so one step remains:
 /andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md
 ```
 
-The run resolved the plan from the FIS header, wrote the three tests and confirmed each red for its intended behavior (its Testing Strategy requires test-first), implemented `TI01`–`TI03` in `src/invitations/`, each passing its `Verify` before the next, then ran the full tier, the new scenario proofs, and every `Verify` itself. Its illustrative completion report shows the result each command returned:
+The run resolved the plan from the FIS header, wrote the four tests and confirmed each red for its intended behavior (its Testing Strategy requires test-first), implemented `TI01`–`TI04` in `src/invitations/`, each passing its `Verify` before the next, then ran the full tier, the new scenario proofs, and every `Verify` itself. Its illustrative completion report shows the result each command returned:
 
 ```
 How it works: an Owner posts an email address to POST /workspaces/{id}/invitations. The route stores one
 pending Invitation with a single-use token that expires in 7 days and enqueues the email on the existing
 background queue, so the response never waits on the mailer. A Member who is not an Owner gets 403.
+Accepting runs a stub that checks only that the token names a pending Invitation, then calls add_member.
 
 Where to read closely:
 - src/invitations/routes.py – the Owner check and the token comparison; an error here lets any Member invite.
@@ -806,21 +825,23 @@ Reviewed: fresh reviewer subagent, review quick pass with --fix against s01-send
   Open (1): F2 MEDIUM Mailer.send swallows SMTP errors – pre-existing, outside this FIS (Routing: Note).
 
 Commit: 4f2c9a1 feat(S01): send an invitation
-        src/invitations/models.py, src/invitations/routes.py, src/invitations/jobs.py, tests/invitations/test_send.py
+        src/invitations/models.py, src/invitations/routes.py, src/invitations/jobs.py, tests/invitations/test_send.py, tests/invitations/test_accept.py
 Tidied: routes.py – dropped an unused import
 
-full tier   – pytest -q -> exit=0, 3 passed in 0.12s
+full tier   – pytest -q -> exit=0, 4 passed in 0.14s
 S01 Proof   – pytest -q tests/invitations/test_send.py::test_owner_invite_creates_one_invitation -> exit=0, 1 passed in 0.04s
 S02 Proof   – pytest -q tests/invitations/test_send.py::test_non_owner_is_forbidden -> exit=0, 1 passed in 0.04s
+S03 Proof   – pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member -> exit=0, 1 passed in 0.05s
 TI01 Verify – pytest -q tests/invitations/test_send.py::test_owner_invite_creates_one_invitation -> exit=0, 1 passed in 0.04s
 TI02 Verify – pytest -q tests/invitations/test_send.py::test_non_owner_is_forbidden -> exit=0, 1 passed in 0.04s
 TI03 Verify – pytest -q tests/invitations/test_send.py::test_send_is_enqueued_not_awaited -> exit=0, 1 passed in 0.04s
+TI04 Verify – pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member -> exit=0, 1 passed in 0.05s
 
 Observations: docs/specs/workspace-invitations/s01-send-an-invitation.md#implementation-observations
 NOTICED BUT NOT TOUCHING: Mailer.send swallows SMTP errors
 
-S01 record: fis s01-send-an-invitation.md · completedTaskIds TI01, TI02, TI03
-            verified 2026-08-31T14:22Z "pytest -q -> exit=0, 3 passed in 0.12s" · status done
+S01 record: fis s01-send-an-invitation.md · completedTaskIds TI01, TI02, TI03, TI04
+            verified 2026-08-31T14:22Z "pytest -q -> exit=0, 4 passed in 0.14s" · status done
 
 Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md
 ```

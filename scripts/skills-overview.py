@@ -265,7 +265,7 @@ f.arrow(read=True)
 f.box(150, key="exec-plan", label="exec-plan", cls="exec", sub="one story per session",
       kicker="andthen · exec-plan",
       body=["One story per fresh session: a simplify-code pass, proofs and the full tier, a fresh reviewer, the fixes, then the next story's line.",
-            "On a plan directory, unattended or parallel: one fresh exec-plan subagent per ready story, the full tier once, then the plan review line."])
+            "On a plan directory, unattended or parallel: one fresh exec-plan subagent per ready story, each simplified, the full tier once, then the plan review line."])
 f.arrow(read=True)
 f.box(224, key="review", label="review", cls="tail", sub="code · gap · security · outcome",
       kicker="andthen · review",

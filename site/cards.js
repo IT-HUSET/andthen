@@ -2,6 +2,7 @@ const storyLookup = ["Worker", "Look up evidence if intent is unclear"];
 const seedCheckDocs = ["Subagent", "Seed missing check docs if delegated"];
 const storyHandoffs = [
   storyLookup,
+  ["Implementer", "Simplify the story’s hunks"],
   ["Code reviewer", "Review and fix every story"],
   ["Visual reviewer", "Validate screens if UI changed"],
 ];
@@ -16,7 +17,7 @@ const reviewScreens = [
 ];
 const finalPlanChecks = [
   "Check combined work", "Session",
-  "Once any story is done, the plan session runs integrated and deferred checks on the simplified tree. With --no-full-tier, full-only checks stay with the caller. Each repair round goes to a fresh implementer running triage --auto. It returns uncommitted repairs and evidence. The plan session reruns affected checks and commits the repair, or reports the outstanding failure.",
+  "Once any story is done, the plan session runs integrated and deferred checks on the combined revision. With --no-full-tier, full-only checks stay with the caller. Each repair round goes to a fresh implementer running triage --auto. It returns uncommitted repairs and evidence. The plan session reruns affected checks and commits the repair, or reports the outstanding failure.",
   [["Implementer", "Triage a failing final check"]],
 ];
 const planReviewHandoff = [
@@ -28,17 +29,18 @@ function execStoryRun(dispatched) {
   const owner = dispatched ? "Story implementer" : "Session";
   const complete = [
     "Recheck and commit", owner,
-    "Rerun the proofs invalidated by repairs. Record what reviewed the change, resolved and open findings, and the proof of completion. Mark the story done and commit the story and its review fixes together.",
+    "Rerun the proofs invalidated by repairs. Record what reviewed the change, resolved and open findings, and the proof of completion. Mark the story done and commit the story, its simplification, and its review fixes together.",
   ];
   return {
     name: dispatched ? "Inside a plan story" : "One story",
     output: dispatched ? "Reviewed story commit and evidence returned to the plan" : "A verified story commit, plan status, and a report",
-    loop: [1, 2], loopLabel: "if a proof fails", optional: {4: true},
+    loop: [1, 3], loopLabel: "if a proof fails", optional: {5: true},
     rows: [
       [[dispatched ? "Take the assignment" : "Check story inputs", owner, dispatched
         ? "The plan starts a fresh implementer for one ready story. It reads the matching plan row and spec, owns that row, and works in the assigned checkout."
         : "Check the spec and its matching plan row. Ask before proceeding with unfinished dependencies, or stop if unattended.", [seedCheckDocs]]],
       [["Build and test", owner, "Implement each task and run its checks. When reading the intent, related decisions, and code still leaves a factual gap, dispatch a worker for reconnaissance or a documentation lookup.", [storyLookup]]],
+      [["Simplify the story", "Fresh implementer", "Once the last task’s check passes, a different subagent runs simplify-code --auto on only this story’s hunks. Its edits stay uncommitted, so the story’s proofs and review see them."]],
       [["Run story proofs", owner, dispatched
         ? "Run focused story proofs and checks. Record broad checks for the plan session to run on the combined revision."
         : "Execute the story’s proofs, checklist, and full tier, or fast with --no-full-tier. Repair objective failures before requesting review."]],
@@ -46,9 +48,8 @@ function execStoryRun(dispatched) {
       [reviewScreens],
       [complete],
       ...(dispatched
-        ? [[["Return story report", owner, "Return the commit, proof, Reviewed line, open findings, and discoveries to the plan session. The plan session owns between-story simplification and integrated checks."]]]
-        : [[["Simplify the story", "Fresh implementer", "A different subagent runs simplify-code --auto on the committed story’s paths. It returns changes and check results to the executing session."]],
-           [["Verify the cleanup", "Session", "Recheck any proof the simplification invalidated and commit the cleanup. Report which findings were fixed and which remain open."]]]),
+        ? [[["Return story report", owner, "Return the commit, proof, Reviewed line, open findings, and discoveries to the plan session. The plan session owns integrated checks."]]]
+        : [[["Report the story", owner, "Report the commit, the proof, and which findings were fixed and which remain open."]]]),
     ],
   };
 }
@@ -279,19 +280,18 @@ window.skillCards = [
     group: "Engineering",
     purpose: "Build from a specification and prove each story before marking it complete.",
     roleNote: "A missing role uses a fresh generic subagent. If spawning is unavailable, the story owner does the code review and records that fallback.",
-    agents: "Each story receives its own reviews before it returns. A separate implementer simplifies the committed story or merged batch. The next-session plan review is a handoff after verification.",
+    agents: "Each story receives its own simplification and reviews before it returns. Under parallel worktrees, the plan session runs the fast tier on each merged batch. The next-session plan review is a handoff after verification.",
     modes: [
       execStoryRun(false),
       {
         name: "Plan in order",
         output: "Verified story commits and combined plan verification",
-        loop: [1,4], loopLabel: "next ready story",
+        loop: [1,3], loopLabel: "next ready story",
         rows: [
           [["Check plan and specs", "Session", "Check the plan, required specs, and preconditions for ready stories before dispatch."]],
-          [["Dispatch ready story", "Session", "Start one fresh implementer in the shared checkout. The next story waits for this story and its simplification."]],
-          [["Build and prove", "Story implementer", "The implementer builds and proves the story, then calls its own code reviewer and a separate visual reviewer for UI changes. It rechecks repairs, commits the verified result, and returns its Reviewed line to the plan session.", [...storyHandoffs, seedCheckDocs]]],
+          [["Dispatch ready story", "Session", "Start one fresh implementer in the shared checkout. The next story waits for this story to return."]],
+          [["Build and prove", "Story implementer", "The implementer builds, simplifies, and proves the story, then calls its own code reviewer and a separate visual reviewer for UI changes. It rechecks repairs, commits the verified result, and returns its Reviewed line to the plan session.", [...storyHandoffs, seedCheckDocs]]],
           [["Check story return", "Session", "Read the story’s report and confirm its plan row is done. Carry discoveries into the unstarted stories they affect."]],
-          [["Simplify the story", "Fresh implementer", "A new implementer runs simplify-code --auto and returns its changes and checks. The plan session reruns invalidated proofs and commits the cleanup."]],
           [finalPlanChecks],
           [planReviewHandoff],
         ],
@@ -306,10 +306,10 @@ window.skillCards = [
           [["Dispatch ready batch", "Session", "Dispatch ready stories in parallel. Each fresh implementer gets an isolated branch and checkout."]],
           [
             ["Build one story", "Implementer", "Each story owns its focused proofs and requests review --quick --fix. UI changes get a separate visual-validation reviewer. The implementer rechecks affected proofs, commits and reports its own review. If the host cannot spawn the code reviewer, the implementer records its own diff pass.", storyHandoffs],
-            ["Build another story", "Implementer", "This implementer independently builds, proves, and reviews its assigned story in its own worktree. It waits for its own reviewers, rechecks repairs, and returns a reviewed commit and its evidence.", storyHandoffs],
+            ["Build another story", "Implementer", "This implementer independently builds, simplifies, proves, and reviews its assigned story in its own worktree. It waits for its own reviewers, rechecks repairs, and returns a reviewed commit and its evidence.", storyHandoffs],
           ],
           [["Merge reviewed work", "Session", "Verify each returned worktree, commit, and completed plan row before merging. Carry discoveries into later stories."]],
-          [["Simplify the batch", "Fresh implementer", "One new implementer runs simplify-code --auto against the merged batch. The plan session runs any affected proofs still outstanding and commits the cleanup."]],
+          [["Check the merged batch", "Session", "Run the fast tier on the merged tree, which no story ran on. A red result goes to a fresh implementer running triage --auto, as in the final checks."]],
           [finalPlanChecks],
           [planReviewHandoff],
         ],

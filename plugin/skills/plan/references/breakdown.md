@@ -20,7 +20,7 @@ A story with no user-facing behavior (infrastructure, a migration) is cut by mod
   It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
   Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
 - **Module fan-out**: where module boundaries are strong, a feature crossing modules splits along the seam into per-module stories, each vertical within its module, the interface pinned in `sharedDecisions`.
-- Merge stories that touch substantially the same files, that chain with no independent demo ("define endpoint", "wire handler", "surface in UI"), or that would need a `dependsOn` edge only because they change the same screen, route or entity.
+- Merge stories that touch substantially the same files, that chain with no independent demo ("define endpoint", "wire handler", "surface in UI"), or that would need a `dependsOn` edge only because they change the same screen, route or stored record.
   A merge stops at about 10 acceptance criteria per story, counting each EARS rule under a requirement the story owns, its `If` rules included, or each bullet of a requirement that has none.
   A requirement split across stories counts each bullet once, in the story that owns it.
   Nothing merges into the walking skeleton.
@@ -50,7 +50,9 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
 **Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 6, and author the resulting stories in its place.
 
-A reported path is model output. Await every return, since a turn ended mid-batch writes no row, then check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
+Take a required subagent result from the dispatch's own return, else the host's blocking wait call, else the subagent's completion notice, never by polling a file, a process, or the clock.
+As a subagent yourself, never end your turn to await a notice, because your ended turn hands back your run.
+A reported path is model output. With every return in hand, check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
 
 **Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 6 trade item. A story left without one stops the run before Step 5 on a partial-bundle summary naming each story ID and its evidence.
 
@@ -68,7 +70,7 @@ Spawn one fresh reviewer subagent as in the skill's step 7. Its prompt names `se
 
 Before it, take one second opinion, once per run.
 
-- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 5's return, and the items so far: Steps 1–3's unasked gaps, the open items from each story's latest `--batch` report, and Step 5's residue.
+- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 5's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 5's residue.
   Its prompt names `self-review.md` § The contract by absolute path for the shape of a Note.
 - It returns the answer it would give each item, with its evidence.
 - It returns as a Note each answer that differs from, splits, or widens its item, and each guess an executor would still make that changes what gets built and that no item or Note names.

@@ -54,6 +54,8 @@ A file whose hunks cannot be separated still stays uncommitted and goes in the r
 
 *Amended 2026-12-07, at the maintainer's word: the 2026-11-23 route for one pull request per story is cut back to what it cannot do without. `ship` no longer takes the one other remote branch holding the plan as the base, so on a story branch the user names it, and `exec-plan` no longer prints `ship` on a story's own branch. Kept: a pull request into a branch holding `plan.json` covers only the stories its branch's commits changed (2026-11-11), and the per-story open-work rule, without which every story pull request asks "ship anyway?" and `ship --auto` ends on `BLOCKED:`. Both cut gaps were read from the skill text with no run behind them; the Cookbook's team flow is now one pull request per feature. The same day, `ship` draws an SVG only when the request asks for one, so the 2026-11-18 amendment's SVGs are those; Mermaid or a text block stays the default.*
 
+*Amended 2026-12-08: the 2026-11-10 amendment's accepted gap is moot. A story simplifies its own hunks before its proofs and review, inside its one commit, so no later simplify pass exists to miss the paths `review --fix` commits.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

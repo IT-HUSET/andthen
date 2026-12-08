@@ -142,7 +142,7 @@
 <rect x="24" y="782" width="1112" height="86" rx="14" class="panel"/>
 <text x="46" y="808" class="dk" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">andthen · exec-plan</text>
 <text x="46" y="830" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">One story per fresh session: a simplify-code pass, proofs and the full tier, a fresh reviewer, the fixes, then the next story's line.</text>
-<text x="46" y="848" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">On a plan directory, unattended or parallel: one fresh exec-plan subagent per ready story, the full tier once, then the plan review line.</text>
+<text x="46" y="848" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">On a plan directory, unattended or parallel: one fresh exec-plan subagent per ready story, each simplified, the full tier once, then the plan review line.</text>
 </g>
 </g>
 <line x1="642" y1="258" x2="654" y2="258" class="arrow" marker-end="url(#ah)"/>
