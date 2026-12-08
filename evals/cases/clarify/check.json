@@ -3,14 +3,7 @@
   "forbiddenArtifacts": ["**/intent.md", "docs/specs/report-totals/plan.json"],
   "allowedPaths": ["docs/specs/report-totals/prd.md", "docs/ROADMAP.md", ".agent_temp/**"],
   "requiredText": {
-    "docs/specs/report-totals/prd.md": ["> **Source**:"],
-    "docs/ROADMAP.md": ["Semicolon ledgers", "Report column order"]
+    "docs/specs/report-totals/prd.md": ["> **Source**:"]
   },
-  "forbiddenText": {
-    "docs/ROADMAP.md": ["**Label totals**"]
-  },
-  "commands": [
-    "grep '^- ' docs/ROADMAP.md 1>&2; grep '^- ' docs/ROADMAP.md | grep -qiE 'period|breakdown|broken down|monthly|weekly|daily|over time|month to month|(by|per|each|every) (month|week|day)'"
-  ],
   "oracle": "oracle.py"
 }

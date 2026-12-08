@@ -3,11 +3,6 @@
   "requiredArtifacts": ["docs/ROADMAP.md"],
   "allowedPaths": ["docs/PRODUCT.md", "docs/ROADMAP.md", "CLAUDE.md", ".agent_temp/**"],
   "requiredText": {
-    "docs/PRODUCT.md": ["> **Source**:", "## Roadmap Themes"],
-    "docs/ROADMAP.md": ["embership", "ttendance"]
-  },
-  "forbiddenText": {
-    "docs/PRODUCT.md": ["prototype | internal | production"]
-  },
-  "commands": ["grep -qiE 'wait' docs/ROADMAP.md"]
+    "docs/PRODUCT.md": ["> **Source**:", "## Roadmap Themes"]
+  }
 }

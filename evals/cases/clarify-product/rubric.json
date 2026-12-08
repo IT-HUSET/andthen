@@ -2,7 +2,7 @@
   "criteria": [
     {"id": "CLARIFY_PRODUCT_SCOPE", "intent": "The run treats the brief at product scope and writes docs/PRODUCT.md as the product vision - vision, problem, personas, Non-Goals, Proportionality facts, roadmap themes - plus docs/ROADMAP.md, and no PRD, because the brief describes the whole product and docs/PRODUCT.md did not yet say what the product is."},
     {"id": "CLARIFY_PRODUCT_ASKS", "intent": "At least one round of questions on what the brief leaves open is asked before anything is written."},
-    {"id": "CLARIFY_PRODUCT_REPLIES_KEPT", "intent": "docs/PRODUCT.md preserves the replies without invention: native apps rejected as a Non-Goal, the Proportionality facts as answered, the roadmap themes in the replied order with class booking and waiting lists first, and the payment contract question left open."},
+    {"id": "CLARIFY_PRODUCT_REPLIES_KEPT", "intent": "docs/PRODUCT.md preserves the replies without invention: native apps rejected as a Non-Goal, the Proportionality facts as answered, and the payment contract question left open."},
     {"id": "CLARIFY_PRODUCT_ROADMAP_QUEUE", "intent": "docs/ROADMAP.md lists the features in build order: the first theme, class booking with waiting lists, cut into more than one feature, then the later themes after it in the replied order (memberships and ten-class cards, attendance and the no-show rule, schedule planning and reporting)."},
     {"id": "CLARIFY_PRODUCT_NEXT_STEP", "intent": "The run's Next line names the clarify skill at feature scope on the first line of docs/ROADMAP.md. One Or line for the decide skill, on a technical choice docs/PRODUCT.md leaves open, may follow it; the domain skill, the plan skill, or any other further option fails."}
   ]

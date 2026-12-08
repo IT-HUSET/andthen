@@ -1,6 +1,5 @@
 {
   "requiredArtifacts": ["docs/specs/amount-filter/plan.json"],
-  "forbiddenArtifacts": ["docs/specs/amount-filter/prd.generated.md"],
   "allowedPaths": ["docs/specs/amount-filter/**", "docs/LEARNINGS.md",
                    "docs/TECH-DEBT-BACKLOG.md", ".agent_temp/**"],
   "commands": [

@@ -92,7 +92,6 @@ It is read from the FIS at the close because the story brief keeps the approach 
 
 Rejected: the `Flow` per story, a confirmation question as `clarify` and `decide` ask (it reopens "Preflight closes, never holds"), an `approach` field in `plan.json`, and a quoted line.
 
-The `spec-two-stories` case requires the block as its own criterion, `TWO_STORIES_APPROACH`, so a failure names its clause, and the `plan` and `spec` cases only tolerate it.
-No cell has run that criterion as of 2026-11-19, so read its first FAIL as rubric or skill.
+No eval criterion grades the block: `spec-two-stories` dropped its own criterion on 2026-12-08, because it graded a restatement of the FIS rather than the skill's outcome.
 
 Reopens on a run whose `Approach:` entry contradicts the FIS it describes, or on closings where the block grows into a summary of each FIS.
