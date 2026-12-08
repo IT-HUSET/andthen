@@ -58,6 +58,7 @@ GitHub facts the skill relies on without saying them, from the 2026-11-23 run (g
 - GitHub links closed issues freely, so only the skill's own rule keeps a publish off them.
 - Search lists a new issue about 4 s after its create.
 - Create caps a body at 65,536 characters; edit accepts more.
+- Re-adding a label the issue already has exits 0, unlike a link. A label the repository lacks exits 1 (`'<label>' not found`), and `gh label create` on an existing label exits 1 without `--force` (2026-12-08 run, gh 2.105.0).
 
 `ship`'s `gh pr create` and `gh issue view` calls have not been run here.
 
