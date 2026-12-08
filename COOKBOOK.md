@@ -60,7 +60,7 @@ Several stories:
 ```
 /andthen:clarify "workspace invitations by email"          # writes the PRD; skip when the requirements already exist
 /andthen:plan docs/specs/workspace-invitations/             # fresh session
-/andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md     # fresh session: the command plan printed
+/andthen:exec-plan docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md   # fresh session: the command plan printed
 /andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md   # fresh session: the Next line S01 printed, and so on
 /andthen:review --fix docs/specs/workspace-invitations/plan.json   # fresh session: the Next line the last story prints
 /andthen:ship docs/specs/workspace-invitations/plan.json   # fresh session: the Next line review prints once the plan is ready
@@ -710,8 +710,8 @@ Three functional requirements in two modules size to several stories, so `plan` 
   ],
   "bindingConstraints": [{ "featureId": "FR1", "anchor": "docs/specs/workspace-invitations/prd.md#non-functional-requirements" }],
   "stories": [
-    { "id": "S01", "name": "Send an invitation", "dependsOn": [],
-      "status": "pending", "fis": "s01-send-an-invitation.md", "completedTaskIds": [],
+    { "id": "S01", "name": "Send and accept an invitation", "dependsOn": [],
+      "status": "pending", "fis": "s01-send-and-accept-an-invitation.md", "completedTaskIds": [],
       "scope": "Walking skeleton of the invite flow: an owner creates a pending Invitation, the invitee receives one email carrying a single-use link, and accepting it makes them a Member. Stub: accept checks only that the token names a pending Invitation.",
       "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr1-send-an-invitation", "docs/specs/workspace-invitations/prd.md#fr2-accept-an-invitation"] },
     { "id": "S02", "name": "Accept an invitation", "dependsOn": ["S01"],
@@ -727,17 +727,17 @@ Three functional requirements in two modules size to several stories, so `plan` 
 }
 ```
 
-The PRD's open expiry question was asked before slicing, since two stories build on it, with the feature-branch question, where you took `feat/workspace-invitations`: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and its `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-an-invitation.md`:
+The PRD's open expiry question was asked before slicing, since two stories build on it, with the feature-branch question, where you took `feat/workspace-invitations`: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and its `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-and-accept-an-invitation.md`:
 
 ```markdown
-# Send an invitation
+# Send and accept an invitation
 
 **Plan**: docs/specs/workspace-invitations/plan.json
 **Story-ID**: S01
 
 ## Feature Overview and Goal
 
-**Intent**: an owner must be able to bring a teammate in without an admin, so an invitation carries a single-use token to the invitee's email.
+**Intent**: an owner must be able to bring a teammate in without an admin, so an invitation emails the invitee a single-use link, and accepting it makes them a Member.
 
 **Expected Outcomes**:
 - `[OC01]` An owner's invite request produces one pending Invitation and one email.
@@ -785,13 +785,13 @@ Authoring left nothing open, so Preflight asked nothing. `plan` committed the PR
 
 ```
 Approach:
-- S01 Send an invitation – the request writes the Invitation and puts the email on the existing background queue. Sending inside the request would reuse today's mailer call, but the email has to leave the request path. A stub accept adds the Member through `add_member`, so the flow runs end to end.
+- S01 Send and accept an invitation – the request writes the Invitation and puts the email on the existing background queue. Sending inside the request would reuse today's mailer call, but the email has to leave the request path. A stub accept adds the Member through `add_member`, so the flow runs end to end.
 - S02 Accept an invitation – one transaction consumes the token and creates the Member, so a token cannot be used twice.
 - S03 Revoke pending invitations – revoking sets a status on the Invitation, which the accept path from S02 already checks.
 
 docs/specs/workspace-invitations/plan.json
 Each story's run prints the next command, the last one the plan's review, and ship then opens the pull request.
-Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md
+Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md
 ```
 
 **Checkpoint.** Every story is `pending` with its FIS. The `Approach:` lines say how each story will be built, so open the FIS of any story you would build differently – scope, non-goals, proof targets – which is cheaper now than mid-execution. On a team, push the branch and publish the breakdown ([working in a team](#working-in-a-team)).
@@ -803,7 +803,7 @@ Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s01-se
 The plan bundle already authored this story's FIS, so one step remains:
 
 ```
-/andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md
+/andthen:exec-plan docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md
 ```
 
 The run resolved the plan from the FIS header, wrote the four tests and confirmed each red for its intended behavior (its Testing Strategy requires test-first), implemented `TI01`–`TI04` in `src/invitations/`, each passing its `Verify` before the next, then ran the full tier, the new scenario proofs, and every `Verify` itself. Its illustrative completion report shows the result each command returned:
@@ -820,11 +820,11 @@ Where to read closely:
 
 Decided without asking: none
 
-Reviewed: fresh reviewer subagent, review quick pass with --fix against s01-send-an-invitation.md.
+Reviewed: fresh reviewer subagent, review quick pass with --fix against s01-send-and-accept-an-invitation.md.
   Fixed (1): F1 HIGH token compared with == in routes.py:41, timing-observable → hmac.compare_digest; focused test re-run, exit 0, 1 passed.
   Open (1): F2 MEDIUM Mailer.send swallows SMTP errors – pre-existing, outside this FIS (Routing: Note).
 
-Commit: 4f2c9a1 feat(S01): send an invitation
+Commit: 4f2c9a1 feat(S01): send and accept an invitation
         src/invitations/models.py, src/invitations/routes.py, src/invitations/jobs.py, tests/invitations/test_send.py, tests/invitations/test_accept.py
 Tidied: routes.py – dropped an unused import
 
@@ -837,10 +837,10 @@ TI02 Verify – pytest -q tests/invitations/test_send.py::test_non_owner_is_forb
 TI03 Verify – pytest -q tests/invitations/test_send.py::test_send_is_enqueued_not_awaited -> exit=0, 1 passed in 0.04s
 TI04 Verify – pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member -> exit=0, 1 passed in 0.05s
 
-Observations: docs/specs/workspace-invitations/s01-send-an-invitation.md#implementation-observations
+Observations: docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md#implementation-observations
 NOTICED BUT NOT TOUCHING: Mailer.send swallows SMTP errors
 
-S01 record: fis s01-send-an-invitation.md · completedTaskIds TI01, TI02, TI03, TI04
+S01 record: fis s01-send-and-accept-an-invitation.md · completedTaskIds TI01, TI02, TI03, TI04
             verified 2026-08-31T14:22Z "pytest -q -> exit=0, 4 passed in 0.14s" · status done
 
 Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md

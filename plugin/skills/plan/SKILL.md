@@ -25,6 +25,7 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 - Commit at step 10 per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.
   Its feature-branch ask joins the requirement round, or precedes the first write when there is none.
 - Every dispatch is a fresh subagent: the installed role agent it names (`oracle`, `implementer`, `reviewer`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
+  - Take a required subagent result from the dispatch's own return, else the host's blocking wait call, else the subagent's completion notice, else do the work yourself, never by polling a file, a process, or the clock.
 
 ## Workflow
 

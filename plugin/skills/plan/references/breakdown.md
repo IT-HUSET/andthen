@@ -50,8 +50,6 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
 **Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 6, and author the resulting stories in its place.
 
-Take a required subagent result from the dispatch's own return, else the host's blocking wait call, else the subagent's completion notice, never by polling a file, a process, or the clock.
-As a subagent yourself, never end your turn to await a notice, because your ended turn hands back your run.
 A reported path is model output. With every return in hand, check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
 
 **Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 6 trade item. A story left without one stops the run before Step 5 on a partial-bundle summary naming each story ID and its evidence.
