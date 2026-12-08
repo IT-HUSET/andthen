@@ -238,7 +238,10 @@ You can change the shortlist, the criteria and their suggested weights before it
 To narrow the comparison, name the options or say how many you want.
 The third prompt is `architecture`'s `advise` mode: prose guidance sized against your `Product` document's Proportionality facts, with `decide` offered when it settles a choice worth recording. Neither changes code.
 
-**Elsewhere.** A question only measurement settles ("is A faster than B under our load?") is the `spike` skill: a throwaway on `spike/<slug>` and a verdict. Architecture review and splitting a package are `architecture` in its other modes ([`architecture`](plugin/README.md#architecture)); bounded contexts and event storming are [`domain`](plugin/README.md#domain).
+**Elsewhere.** If the decision depends on running a feature, try `/andthen:spike "can a technician file a report offline, close the app and reconnect to find exactly one server copy?"`
+The verdict tells you how to reopen the prototype and try that journey.
+Add `--delusional` when you want a choice between your original experiment and one that challenges an assumption behind it.
+Architecture review and splitting a package are [`architecture`](plugin/README.md#architecture). Bounded contexts and event storming are [`domain`](plugin/README.md#domain).
 
 ### Event storming a new domain or a system to rewrite
 

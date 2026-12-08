@@ -184,6 +184,7 @@ The nine skills most work starts from:
 | `handoff` | Writes a document a fresh session can resume from when a session has to end mid-work |
 
 The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture`, `describe`, `ui-ux-design`, `visual-validation`, `visualize`, `tracker`, `spike`, and `simplify-code`. The [skill reference](plugin/README.md#skills) covers all 21 skills, with every flag and mode.
+To try a feature end to end before committing to it, use [`spike`](plugin/README.md#spike).
 
 
 ## Project setup

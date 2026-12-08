@@ -102,7 +102,7 @@ You rarely need flags. Describe what you want and the skill picks its mode or le
 | [`visual-validation`](#visual-validation) | Check built UI against designs |
 | [`visualize`](#visualize) | Draw an artifact as a checked HTML page |
 | [`tracker`](#tracker) | Publish plans, triage incoming issues |
-| [`spike`](#spike) | Answer one design question with throwaway code |
+| [`spike`](#spike) | Try a feature or answer a design question with throwaway code |
 | [`simplify-code`](#simplify-code) | Behavior-preserving cleanup |
 
 ## Skill Reference
@@ -508,15 +508,19 @@ One skill for the issue tracker, with three verbs. `publish` and `triage` first 
 
 ### `spike`
 
-`[the one design question | approach A vs approach B]`
+`[--delusional] <design question | feature or user journey to try>`
 
-Answers one named design question by building a throwaway runnable spike, then reports a **Spike Verdict**: the answer, the evidence, and what the spike did not cover.
+Builds a throwaway experiment around one question.
+When you bring a feature, you agree on what trying it should tell you. The prototype can span the whole journey.
 
-- **You get**: a verdict in chat and the code on a `spike/<slug>` branch. The spike runs in its own worktree under `.agent_temp/spike/`, so your checkout is never touched. The worktree is removed afterwards and the branch kept as evidence.
-- **Good to know**: invoked directly, it confirms the question with you before building. Spike code is never merged or reused. The verdict feeds `clarify`, `decide`, and `plan`. A question building cannot answer is redirected: open requirements to `clarify`, a choice between options to `decide`, screen design to `ui-ux-design`. Shippable code is `implement-fix` or the plan path.
+- **You get**: a **Spike Verdict** with the observed result, its limits and the code on a `spike/<slug>` branch. The experiment runs in its own worktree under `.agent_temp/spike/`. For an interactive prototype, the verdict tells you how to reopen it after cleanup, launch it with sample data, and try the journey yourself.
+- **`--delusional`** offers a second question that challenges a premise of the first, explains what it could unlock and what would rule it out, and lets you choose which experiment to run.
+- **Good to know**: a direct invocation confirms the question before building. Only the verdict feeds `clarify`, `decide`, or `plan`. Open requirements go to `clarify`, a choice that analysis can settle to `decide`, and screen mockups to `ui-ux-design`. Shippable code is `implement-fix` or the plan path.
 
 ```bash
 /andthen:spike "does the streaming parser hold under 10k events/s?"
+/andthen:spike "prototype offline field reports so I can submit one, close the app and see it sync on reconnect"
+/andthen:spike --delusional "can a checkpoint file let us resume an interrupted export?"
 ```
 
 ### `simplify-code`

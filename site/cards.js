@@ -786,17 +786,17 @@ window.skillCards = [
   {
     id: "spike",
     group: "Design",
-    purpose: "Answer one technical question with a small experiment you can run.",
+    purpose: "Answer a design question or try a whole feature with throwaway code.",
     agents: "The session running the skill builds and runs the experiment directly. A calling skill can supply the question up front.",
     modes: [
       {
         name: "Workflow",
         output: "Spike Verdict and runnable evidence branch",
         rows: [
-          [["Pin one question","You + session","Name a question that runnable code can answer and the observation that settles it. A calling skill can supply the question up front."]],
+          [["Pin one question","You + session","Agree on what running the experiment should tell you. With --delusional, choose between the original question and one that challenges its premise."]],
           [["Open a worktree","Session","Create an isolated worktree on a spike branch so the experiment stays out of the working checkout."]],
           [["Build and run","Session","Run the smallest experiment that can answer the question and commit its code on the spike branch as evidence."]],
-          [["Report the evidence","Session","Remove the worktree and keep the branch. State the answer, how to reproduce it, and where the experiment stops."]],
+          [["Report the evidence","Session","Keep the branch and report what ran. For an interactive prototype, give the commands and sample data to reopen it and try the journey."]],
         ],
       },
     ],
