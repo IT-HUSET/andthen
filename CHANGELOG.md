@@ -20,6 +20,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **`domain` and `decide` join the new-project flow.** The product run adds an `Or:` line for `domain --mode subdomains,contexts` where several teams will own parts, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on. Each then closes on `clarify --mode feature` on the roadmap's first line, `domain` once `contexts` first registers the bounded contexts.
 - **`testing --mode strategy` asks one question fewer.** It no longer asks where scenario tests enter; the strategy still records it.
 - **`ship` draws an SVG diagram only when you ask for one.** Mermaid, or a text block where the host renders none, stays the default.
+- **Agents wait for a subagent's result instead of polling for it.** The critical-rules starter `init` places and `implement-fix` say the result comes as the dispatch's return, else the host's wait, else its completion notice; the old reason, that nothing wakes a subagent, had runs sleep in polling loops for over an hour.
 
 ### Removed
 - **`scripts/andthen.py install --rules`.** The flag placed the starter unadapted and failed on every copy you had adapted; adopt the rules through `init`, or copy your own instruction file into an image. A build that pipes the one-liner with `--rules` now fails with exit 2, and `--ref v1.4.2` keeps the old behaviour.
