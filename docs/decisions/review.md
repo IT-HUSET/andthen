@@ -23,3 +23,11 @@ What counts as a fix asking for another round: a fixed CRITICAL or HIGH finding 
 Issue #4 asked for a round cap and a qualifying clause on the `Next` line after ten whole-target rounds (2026-10-20, before this narrowing); neither was added, because the narrowed follow-up removes the cost, a round follows only a fixed CRITICAL or HIGH, and the report's scope line states what was read.
 
 Reopens if a delta follow-up misses a defect a fix introduced outside the changed code and its callers.
+
+## ADR conformance is a gap-lens baseline at plan level, not a per-story check
+
+Before 1.5.0 the gap lens classed drift against an ADR but loaded only `prd`, `sourceRefs`, and `fis`, so an ADR counted only when a reviewer happened to read it. The third reach, a `Decisions` entry scoped to a changed surface, is load-bearing: a one-story plan has no `assetRefs`, and a FIS cite is optional. Only `Accepted` ADRs and Still Current lines bind, because a Pending or Proposed entry is a recommendation (`decide`), and the eval subject's Pending retry-backoff row must not become a finding. Precedence when the FIS and a baseline decision disagree: a record that names what it overrides governs it (a FIS line naming the decision, the Preflight case; an ADR or Drift Note recording a pivot from the FIS); otherwise FIS Intent and Expected Outcomes govern a decision (`fis-contract.md`'s rule); otherwise the decision governs any other FIS line. A silent contradiction is not `ambiguous-intent`, because it is the usual shape of an uncited-ADR violation and that class stops an unattended executor; code following the decision against it is `spec-stale`, so a Fix round never moves correct code toward a wrong FIS. Accepted: a deliberate departure whose FIS line does not name the decision draws one false finding, closed by naming the decision or recording the ADR the reversal needs anyway.
+
+Rejected: ADRs in Intent Context (it loads under `--quick`, putting the read on every story); requiring the FIS to restate every ADR as a Structural Criterion (a second copy; a decision-imposed invariant the diff could break is already one); reading every ADR in the index (noise).
+
+Reopens on a run where a `--quick` story review passed an ADR violation a later story built on; the cheap fix then is a symmetric clause beside `lens-code.md`'s recorded-trade-off rule.

@@ -38,7 +38,7 @@
 | Plan run | An `andthen:exec-plan` run on a plan directory or its `plan.json`, dispatching each ready story as a story run and owning the final gate (`plan-run.md`). | plan execution, orchestrated run |
 | Story run | An `andthen:exec-plan` run on one FIS (`story.md`): dispatched when a plan run launched it as a story subagent, as its request says, else direct. | FIS run, direct FIS execution, a story run no plan run dispatched |
 | sourceRefs | `plan.json` story field for PRD feature IDs, anchors, and upstream requirement references that seed FIS context; Markdown label `Source refs`. | Source Refs, citations |
-| assetRefs | `plan.json` story field for wireframes, ADRs, design-system references, or other upstream assets the FIS author needs; Markdown label `Asset refs`. | Asset Refs |
+| assetRefs | `plan.json` story field for wireframes, ADRs, design-system references, or other upstream assets the FIS author reads and the gap lens checks code against; Markdown label `Asset refs`. | Asset Refs |
 | bindingConstraints | `plan.json` top-level array of pointers (`featureId` + PRD `anchor`) to the spans that bind the plan; Markdown/prose section `Binding Constraints`. | hard requirements |
 | sharedDecisions | `plan.json` top-level array of inter-story interface or design contracts referenced by producing and consuming stories; Markdown/prose section `Shared Decisions`. | cross-story notes |
 | FIS Provenance | The FIS header pair `**Plan**:` / `**Story-ID**:` tying a FIS to its plan and story; not the story field `provenance`, which says why no source covers it. | provenance header |

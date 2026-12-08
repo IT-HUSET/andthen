@@ -15,10 +15,13 @@ Fetch a tracker item a plan's `sourceRefs` cite as the `Issue Tracker` document 
 
 **FIS baseline** – its three proof surfaces in the distinct roles `fis-contract.md` defines: Acceptance Scenarios as behavioral requirements, Structural Criteria as non-behavioral properties proved by task Verify lines, Work Areas as forward-coverage anchors. "Acceptance criteria" here means the Acceptance Scenarios when the baseline is a FIS; the generic reading holds for PRDs, issues, and ad-hoc requirements. Upstream context for a FIS resolves per `fis-contract.md` § Consuming Upstream Context. Each `## Discovered Requirements` bullet is a requirement too, read through its Interpretation and outranking FIS text it contradicts.
 
+**Decisions** – the baseline also holds each `Accepted` ADR and Still Current line of the `Decisions` document (**Project Document Index**) that binds the change: those a story's `assetRefs` or its FIS cite, and any other whose `Scope` or topic covers a changed surface.
+A FIS states only what it adds to them, so a decision it builds on has no FIS line to check the code against.
+
 
 ## Coverage Matrix
 
-The lens succeeds by proving coverage, not by summarizing requirements: in the report's Coverage Matrix, one row per primary Acceptance Scenario, Structural Criterion, Discovered Requirement, Work Area, and Expected Outcome beside the changed proof and user-facing/data surfaces.
+The lens succeeds by proving coverage, not by summarizing requirements: in the report's Coverage Matrix, one row per primary Acceptance Scenario, Structural Criterion, Discovered Requirement, Work Area, Expected Outcome, and baseline decision, beside the changed proof and user-facing/data surfaces.
 
 Re-attack Acceptance Scenarios against their `[OC<NN>]` outcomes and Intent; a claimed test or register proof that lacks the relevant falsifier is itself a gap, and external task progress proves effort, not conformance.
 
@@ -33,7 +36,17 @@ Record gaps by failure mode:
 - **Forward coverage** – a FIS Work Area has no task, scenario proof, implementation evidence, or matrix row.
 - **Integration/wiring** – component exists but is not connected end-to-end, or data contracts disagree.
 - **Requirement mismatch** – implementation, test, or docs prove a different behavior than Intent, Expected Outcomes, or acceptance text, a bound Proof whose assertions the change moved off its scenario's text included (`fis-mutability.md` § Proof assertions).
-- **Spec/design drift** – coherent, tested code contradicts the FIS Intent, Expected Outcomes, or an ADR-backed decision. Class it by the line that settles which side is wrong: a cited ADR, `Decisions` row, or Drift Note the code follows makes it `spec-stale` or `design-changed`, except that a `Proof` test's assertions moved toward the code are judged by the reading the note cites, never by the note itself (`fis-mutability.md` § Proof assertions); one the code contradicts, or without one the FIS or PRD line it contradicts, makes it `code-defect`. A FIS or PRD line that leaves the point open makes it `ambiguous-intent`, your reading stated as your own. A `design-changed` finding with no ADR recording it gets a companion reconciliation finding for the `andthen:decide` skill.
+- **Spec/design drift** – coherent, tested code contradicts the FIS Intent, Expected Outcomes, or a baseline decision.
+  Class it by the side that governs:
+  - A FIS line that names the baseline decision it departs from governs that decision, as does an ADR or Drift Note that records a departure from the FIS.
+    A `Proof` test's assertions moved toward the code are judged by the reading the note cites, never by the note itself (`fis-mutability.md` § Proof assertions).
+  - Otherwise the FIS Intent and Expected Outcomes govern a baseline decision, and a baseline decision governs any other FIS line.
+  - Code that contradicts the governing side is `code-defect`.
+  - Code that follows the governing side against the other side is `spec-stale` or `design-changed`.
+  - Without a baseline decision, the FIS or PRD line the code contradicts makes it `code-defect`.
+  - A point no baseline decision settles and the FIS or PRD leaves open makes it `ambiguous-intent`, your reading stated as your own.
+
+  A `design-changed` finding, or one whose governing side departs from a baseline decision, gets a companion reconciliation finding for the `andthen:decide` skill when no ADR records the departure.
 - **Consistency/domain language** – changed artifacts drift from project patterns, architecture, terminology, locale pairs, or user-facing copy requirements.
 - **Verification depth** – tests/checks pass but do not fail for the bad state the requirement exists to prevent.
 
