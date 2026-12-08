@@ -1823,8 +1823,9 @@ class RunnerTest(unittest.TestCase):
             self.assertFalse((home / ".codex").exists())
 
     def test_claude_wrapper_preserves_paths_and_forwarded_arguments(self):
-        """Candidate loading and restored login paths survive shell parsing;
-        quoted path characters never split argv or become shell syntax."""
+        """Candidate loading, the account's MCP connectors kept out, and restored
+        login paths survive shell parsing; quoted path characters never split argv
+        or become shell syntax."""
         for suffix in (" with spaces", " 'quoted' $HOME; & (literal)"):
             for restore_home, config_set in ((False, True), (True, True), (True, False)):
                 with self.subTest(suffix=suffix, restore_home=restore_home,
@@ -1856,7 +1857,8 @@ class RunnerTest(unittest.TestCase):
                                             capture_output=True, text=True, cwd=str(self.tmp))
                     self.assertEqual(0, result.returncode, result.stderr)
                     self.assertEqual({
-                        "argv": ["--plugin-dir", str(run / "candidate" / "plugin")] + forwarded,
+                        "argv": ["--strict-mcp-config", "--plugin-dir",
+                                 str(run / "candidate" / "plugin")] + forwarded,
                         "home": home if restore_home else "dispatch home",
                         "config": (config if config_set else None) if restore_home else "dispatch config",
                     }, json.loads(result.stdout))

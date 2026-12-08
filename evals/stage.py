@@ -452,7 +452,11 @@ def _claude_wrapper(run, restore_home):
                                else "-u CLAUDE_CONFIG_DIR",
                                shlex.quote("HOME=" + os.environ.get("HOME", "")))
     path = run / "claude"
-    write(path, "#!/bin/sh\nexec %s%s --plugin-dir %s \"$@\"\n"
+    # Project-only setting sources still load the login's claude.ai connectors,
+    # and one awaiting auth makes the host tell the subject "This session is
+    # non-interactive", which plan runs took as no user to ask (plan-asks
+    # 4/10 with it, 10/10 without, 2026-12-08).
+    write(path, "#!/bin/sh\nexec %s%s --strict-mcp-config --plugin-dir %s \"$@\"\n"
           % (env, shlex.quote(real), shlex.quote(str(run / "candidate" / "plugin"))))
     path.chmod(0o755)
     return path
