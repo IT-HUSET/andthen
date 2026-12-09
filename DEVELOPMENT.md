@@ -24,7 +24,7 @@ Run from the repo root. `{file}` is a dotted module path (not a slash path); `{t
 
 ## GitHub Pages
 
-The public guide follows `main`. In the repository's [Pages settings](https://github.com/IT-HUSET/andthen/settings/pages), select **GitHub Actions** as the publishing source. Once the site and [Publish AndThen site](../.github/workflows/pages.yml) reach `main`, changes to the site trigger deployment. To publish the current version again, run that workflow from the Actions tab with `main` selected.
+The public guide follows `main`. In the repository's [Pages settings](https://github.com/IT-HUSET/andthen/settings/pages), select **GitHub Actions** as the publishing source. Once the site and [Publish AndThen site](.github/workflows/pages.yml) reach `main`, changes to the site trigger deployment. To publish the current version again, run that workflow from the Actions tab with `main` selected.
 
 The workflow uploads `index.html`, `site/`, and `assets/`. Its deployment link gives the live address. The default project URL is `https://it-huset.github.io/andthen/`. For a local preview, open the repository's `index.html` in a browser.
 

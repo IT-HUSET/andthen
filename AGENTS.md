@@ -31,7 +31,7 @@ Create a missing document or folder and its entry here from `project-document-te
 - **Product** – `docs/PRODUCT.md`: vision, principles, non-goals, and the Proportionality facts that assess added machinery. Read before proposing or changing product scope, skills, workflows, or architecture, or triaging an issue or feature request; update when goals, non-goals, or scale facts change.
 - **Architecture** – `docs/ARCHITECTURE.md`. Read for changes to skill structure, shared references, or install-time propagation.
 - **Specs & Plans** – `docs/temp/specs/<feature>/`: gitignored PRD, `plan.json`, and one FIS per story, written by the `clarify` and `plan` skills. Read the governing FIS before implementing a story, and update the plan and FIS as execution proceeds, never the PRD. `plan.json` has one writer per copy at a time: the session executing a story writes its row, and a `plan` breakdown's story subagents never write it. An oversized FIS is a story too big: decompose it (`OVERSIZE:`), never trim it.
-- **Key Dev Commands** – `docs/KEY_DEVELOPMENT_COMMANDS.md`: test tiers, live evals, the shipped-surface word count, release and version-bump steps, install-script cautions. Read before running any check, run its rows verbatim, and update it when a command changes.
+- **Key Dev Commands** – `DEVELOPMENT.md`: test tiers, live evals, the shipped-surface word count, release and version-bump steps, install-script cautions. Read before running any check, run its rows verbatim, and update it when a command changes.
 - **Testing Strategy** – `docs/TESTING-STRATEGY.md`. Read before authoring a test; update when a convention changes.
 - **Changelog** – `CHANGELOG.md`. Read the section you write under first.
   Add a bullet only when a release changes what a user runs, gets, or must do (a skill, flag, artifact, or install step added, removed, or behaving differently), because every extra bullet buries the ones an upgrading user needs.
@@ -49,7 +49,7 @@ Create a missing document or folder and its entry here from `project-document-te
 - **Research** – `docs/temp/research/`: transient, unshipped research. Read when re-opening that investigation; write durable research there.
 - **Learnings** – `docs/LEARNINGS.md`. Read at task start for skill, packaging, or agent-workflow changes; add a bullet when bitten by a non-obvious failure.
 - **Decisions** – `docs/DECISIONS.md`: ADR index and Still Current notes. Read before proposing or changing a design or architecture choice; relitigate a settled one only on new evidence.
-- **Plugin manifests** – `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.codex-plugin/plugin.json` (Copilot reads the Claude Code pair). Write all four together on an install-metadata change. A version bump is the first commit of a `feat/<version>` branch, else made at release, per `docs/KEY_DEVELOPMENT_COMMANDS.md` § Version bump.
+- **Plugin manifests** – `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.codex-plugin/plugin.json` (Copilot reads the Claude Code pair). Write all four together on an install-metadata change. A version bump is the first commit of a `feat/<version>` branch, else made at release, per `DEVELOPMENT.md` § Version bump.
 - **Agent Temp** – `.agent_temp/`: scratch for reviews, research, and QA; never ship from it.
 
 ## Project-Specific Guidelines and Rules
@@ -76,7 +76,7 @@ Changes land by pull request from their `feat/<version>` branch, because CI runs
 Releases target `develop`; a patch may target `main`.
 Tag `v<version>` on `develop` before real users test it (`v0.40.4` is the last 0.x), and once that testing is accepted, fast-forward `main` to the tagged commit, leaving later `develop` work out.
 `develop` always contains `main`, so carry a patch merged to `main` into `develop` in the same sitting.
-Commands for both paths: `docs/KEY_DEVELOPMENT_COMMANDS.md` § Release.
+Commands for both paths: `DEVELOPMENT.md` § Release.
 
 ### Maintenance Contracts
 
