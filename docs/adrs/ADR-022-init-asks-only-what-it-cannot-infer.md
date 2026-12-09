@@ -13,6 +13,8 @@ Amended 2026-12-03, on the maintainer's decision: `init` seeds `Product` as the 
 
 Amended 2026-12-07, at the maintainer's word: `Roadmap` leaves that question, which now lists `Tech Debt` and `Ubiquitous Language`, because product-scope `clarify` writes the Roadmap document as a queue of features and creates it through `init seed Roadmap`, which stays. `init`'s closing summary also ends by telling the user to commit the setup, and push it where there is a remote, before the first feature: a story's worktree holds only what is committed, and the feature-branch question needs the remote's default branch. A newcomer run of 1.4.2 reached `exec-plan` with nothing committed.
 
+Amended 2026-12-09, at the maintainer's word: the Index catalog's defaults lean on community files. `Key Dev Commands` defaults to `DEVELOPMENT.md` at the root, merged into an existing one, and a project's `docs/KEY_DEVELOPMENT_COMMANDS.md` keeps working through its entry. `init` also indexes a `CONTRIBUTING.md` at the root, in `.github/` or in `docs/` as `Contributing`, an entry no skill writes, and ADRs kept outside `docs/adrs/`, found through `.adr-dir` or by their content, which narrows the 2026-12-03 "non-empty folder at its default path". Rationale: `Decisions` § Project documents.
+
 ## Context
 
 `init` is a new user's first contact with AndThen. Before any value, it asks about seven questions:

@@ -27,7 +27,7 @@ A branch carrying a plan bundle – `plan.json` and the FIS files beside it – 
 - **What the run publishes holds nothing private.**
   Its commit messages and pull request carry no secret, no absolute home-folder path and no `@name` outside a code span, because the host notifies whoever owns a mentioned name.
 - **Commit per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.**
-  Under `--auto` on the remote's default branch, start a feature branch before step 2 using the project's branch-start convention, else `<type>/<slug>`, so the push can open a pull request from it.
+  Under `--auto` on a shared branch, as that rule defines it, start a feature branch before step 2 the way the project's written convention says, else as `<type>/<slug>`, so the push can open a pull request from it.
   A change you cannot tie to the branch stays uncommitted, because it may be another session's work in progress.
 
 ## Workflow
@@ -38,6 +38,7 @@ The pull request's **base** is the first of:
 
 - the branch the request names;
 - this branch's open pull request's base;
+- the branch the project's written convention says pull requests merge into;
 - the remote's default branch.
 
 The **covered** stories are this `plan.json`'s stories whose rows the branch's own commits changed, and every story when the base has no `plan.json`, because each story the base holds had its own pull request.

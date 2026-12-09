@@ -56,6 +56,8 @@ A file whose hunks cannot be separated still stays uncommitted and goes in the r
 
 *Amended 2026-12-08: the 2026-11-10 amendment's accepted gap is moot. A story simplifies its own hunks before its proofs and review, inside its one commit, so no later simplify pass exists to miss the paths `review --fix` commits.*
 
+*Amended 2026-12-09, at the maintainer's word: the feature-branch question and `--auto`'s branch start fire on a shared branch, the remote's default or one the project's written convention says pull requests merge into, because a project integrating into `develop` committed there unasked. The base gains the branch that convention names, between the open pull request's base and the default branch. Closing links still need a pull request into the default branch, a platform fact.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

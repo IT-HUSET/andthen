@@ -25,7 +25,7 @@ Reopens on a run where an executed assumption shipped behaviour the plan-level r
 
 ## The model judges which forks need the user
 
-Contract-owned forks asked by rule: `plan`'s uncovered screens and its slice-or-keep question, and whether a skill that commits starts a feature branch before its first commit on the remote's default branch (`verification-evidence.md` § The commit rule). `plan` joined that rule on 2026-12-07, at the maintainer's word, asking with its first questions, because in a newcomer run of 1.4.2 no skill mentioned a branch or a commit before `exec-plan`, and `now-what`'s own branch step was dropped for it.
+Contract-owned forks asked by rule: `plan`'s uncovered screens and its slice-or-keep question, and whether a skill that commits starts a feature branch before its first commit on a shared branch (`verification-evidence.md` § The commit rule). `plan` joined that rule on 2026-12-07, at the maintainer's word, asking with its first questions, because in a newcomer run of 1.4.2 no skill mentioned a branch or a commit before `exec-plan`, and `now-what`'s own branch step was dropped for it.
 
 The feature-scope `clarify` run asks which part comes first when the input holds several, as the interview's order rather than a must-ask rule, for the reason below.
 

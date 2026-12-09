@@ -28,7 +28,7 @@ LATER_DOCUMENTS = (("Architecture", "ARCHITECTURE.md"), ("Testing Strategy", "TE
 PRODUCT_DOCUMENT = "PRODUCT.md"
 # init seeds Product bare; a filled or `unknown` Stage would stop the first proposal asking.
 UNANSWERED_STAGE = "prototype | internal | production"
-COMMANDS_DOCUMENT = "KEY_DEVELOPMENT_COMMANDS.md"
+COMMANDS_DOCUMENT = "DEVELOPMENT.md"
 TEST_COMMAND = re.compile(r"make\s+test|-m\s+unittest", re.I)
 # Every later writer's creation rule lives in this one preamble sentence.
 FIRST_WRITE = re.compile(r"seed <name>", re.I)

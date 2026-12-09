@@ -26,6 +26,19 @@ The maintainer cut the rest the same day for leanness, judging it special handli
 
 Reopens on a run where a feature cut by the measure still yields a plan too big to review as one, where the queue disagrees with what was built, where a prose `Roadmap` entry is not read as the tracker, or on a team that asks for the filing.
 
+## Project conventions live in the community files that already hold them
+
+Decided 2026-12-09 at the maintainer's word, after an `oracle` second opinion. The skills cited "the project's written convention for starting work" and a PR process with no home, and assumed work merges into the remote's default branch, which this repo breaks: it integrates into `develop` while GitHub's default is `main`, so on `develop` the feature-branch question never fired and `ship` without a named base targeted `main`. No run is cited; the need rests on what the text directed.
+
+GitHub code search counts at a repository root (approximate, 2026-12-09): `CHANGELOG.md` 1.25M, `CONTRIBUTING.md` 694k, `ARCHITECTURE.md` 161k, `DEVELOPMENT.md` 32k, `RELEASING.md` 20k, `BRANCHING.md` 0.5k. GitHub treats `CONTRIBUTING.md` as a community health file at the root, in `.github/` or in `docs/`.
+
+- **Key Dev Commands defaults to `DEVELOPMENT.md`**, because one file per role beats an AndThen-named file beside a project's own; a hand-written one gets the tier table merged in, never a `.discovered.md`. `Architecture` keeps the `.discovered.md` rule, because appending would put two system descriptions in one file. A `CONTRIBUTING.md` holding commands is a discovery source, not the entry's target, because a prose section without tiers would have every run report them missing.
+- **A shared branch is the default or one the written convention names**, defined once in `verification-evidence.md` § The commit rule. Rejected: replacing "default branch" with one "integration branch", which stops the question firing on `main` where a patch may still land, and breaks the platform fact that closing links work only into the default branch.
+- **Rejected**: a `### Git Workflow` section in the instruction file (an agent-only copy of what contributors need), a `BRANCHING.md` or `WORKFLOW.md` (no convention), indexing `RELEASING.md`, `CODEOWNERS` or `SECURITY.md` (no skill acts on them), and an `init` offer to draft branch rules in `CONTRIBUTING.md` from branch names (a minority path, and attended `ship` already shows the base before its yes).
+- **ADRs kept elsewhere are found by content**, never folder name, because this repo's `docs/decisions/` holds Decisions shards.
+
+Reopens on a run where a shared branch is missed or wrongly asked about, or where a project's conventions live somewhere neither file nor instruction file reaches.
+
 ## No `Stack` document
 
 Adopting projects showed versions drifting from the lockfile within weeks. Where its content goes instead: a library choice with a reason is a Decisions row, a rejected one a Product non-goal.

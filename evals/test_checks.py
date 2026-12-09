@@ -1404,13 +1404,13 @@ class ValidationTest(unittest.TestCase):
                               for w in cases.named_words(cases.read_text(p),
                                                          cases.OVERLAY_WORDS)])
         docs = workspace / "docs"
-        commands = docs / "KEY_DEVELOPMENT_COMMANDS.md"
+        commands = workspace / "DEVELOPMENT.md"
 
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("no AGENTS.md or CLAUDE.md", done.stderr)
 
-        index = ("- **Key Dev Commands** – `docs/KEY_DEVELOPMENT_COMMANDS.md`: dev, test, build,"
+        index = ("- **Key Dev Commands** – `DEVELOPMENT.md`: dev, test, build,"
                  " deploy commands. Read before running verification.\n"
                  "- **Product** – `docs/PRODUCT.md`: vision. Read before proposing a feature.\n"
                  "- **Decisions** – `docs/DECISIONS.md`: ADR index. Read before a design choice.\n"
@@ -1474,7 +1474,7 @@ class ValidationTest(unittest.TestCase):
         commands.unlink()
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("no KEY_DEVELOPMENT_COMMANDS.md", done.stderr)
+        self.assertIn("no DEVELOPMENT.md", done.stderr)
 
     def test_init_admits_bytecode_its_own_test_run_leaves(self):
         """Confirming Key Dev Commands by running `make test` leaves `__pycache__`
@@ -1528,7 +1528,7 @@ class ValidationTest(unittest.TestCase):
             self.assertIn("does not state %s" % missing, done.stderr)
 
         overview("Renames holiday photos by the date each one was taken.")
-        stage.write(workspace / "docs" / "KEY_DEVELOPMENT_COMMANDS.md", "# Commands\n")
+        stage.write(workspace / "DEVELOPMENT.md", "# Commands\n")
         done = self.run_oracle("init-empty", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("nothing declares a command", done.stderr)

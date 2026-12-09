@@ -50,9 +50,9 @@ Output: a `## Conventions` section for the project's root agent instruction file
 
 #### 2c. Key development commands
 
-Discover commands from the sources the KEY_DEVELOPMENT_COMMANDS.md template names, and fill its Testing tiers and run-one-test row: a document that declares no tiers leaves every reader inferring what is heavy. In a monorepo, organize commands per sub-project and identify the root-level orchestration commands.
+Discover commands from the sources the DEVELOPMENT.md template names, and fill its Testing tiers and run-one-test row: a document that declares no tiers leaves every reader inferring what is heavy. In a monorepo, organize commands per sub-project and identify the root-level orchestration commands.
 
-Output: the `Key Dev Commands` document (default `docs/KEY_DEVELOPMENT_COMMANDS.md`).
+Output: the `Key Dev Commands` document (default `DEVELOPMENT.md`).
 
 **Gate**: every analysis subagent has returned, and each output file exists with one writer.
 

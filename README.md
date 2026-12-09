@@ -192,7 +192,7 @@ To try a feature end to end before committing to it, use [`spike`](plugin/README
 `/andthen:init` works on new projects, half-set-up ones, and existing codebases. It asks which optional documents you want (`Tech Debt`, `Ubiquitous Language`), and in an empty repository also what the project is. It writes:
 
 - the **Project Document Index** in `CLAUDE.md` / `AGENTS.md`, which tells every skill where your specs and docs live (with both hosts, `AGENTS.md` holds it and `CLAUDE.md` imports it);
-- when the project has a manifest (`package.json`, `pyproject.toml`, and the like), a **Key Dev Commands** document with its fast and full test commands;
+- when the project has a manifest (`package.json`, `pyproject.toml`, and the like), a **Key Dev Commands** document (`DEVELOPMENT.md`, your own when you have one) with its fast and full test commands;
 - `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates, which `clarify`, `decide` and later work fill;
 - two `.gitignore` entries.
 

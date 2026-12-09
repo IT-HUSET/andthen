@@ -4,7 +4,7 @@ The project's checks contract: where a skill's check commands come from, how the
 
 ## Where the commands come from
 
-Read `Key Dev Commands` (**Project Document Index**; default `docs/KEY_DEVELOPMENT_COMMANDS.md`) before running checks. Run the documented commands as written for the selected scope, filling in the project's selectors.
+Read `Key Dev Commands` (**Project Document Index**; default `DEVELOPMENT.md`) before running checks. Run the documented commands as written for the selected scope, filling in the project's selectors.
 
 Its Testing section declares two tiers plus one single-test row:
 
@@ -43,7 +43,9 @@ Name the tier that ran, and any applicable check skipped and why. Skills may add
 A skill that commits its work does so unasked, because the branch history keeps it and a revert undoes it.
 A push or a pull request leaves the machine, so it waits for the user's yes.
 
-- Before the first edit of a run that will commit, outside `--auto`, when the current branch is the remote's default branch, ask once whether to start a feature branch, because commits land on the current branch and the pull request opens from it. Recommend starting it the way the project's written convention for starting work says, else as `<type>/<slug>`.
+- Before the first edit of a run that will commit, outside `--auto`, when the current branch is a **shared branch**, ask once whether to start a feature branch, because commits land on the current branch and the pull request opens from it.
+  A shared branch is the remote's default branch or one the project's written convention (the `Contributing` document, the instruction file) says pull requests merge into.
+  Recommend starting the branch the way that convention says, else as `<type>/<slug>`.
 - Commit only green work: a change whose checks fail stays in the tree.
 - Stage by path, never `-A` or `-u`, and commit by path (`git commit -- <paths>`), because a plain commit takes whatever another session has staged.
   Write the paths literally, or a long list in a file passed with `--pathspec-from-file`, never through command substitution or a shell variable or array, which can stall an unattended run on a permission prompt.

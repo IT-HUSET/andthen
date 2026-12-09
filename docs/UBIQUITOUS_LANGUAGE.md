@@ -11,7 +11,8 @@
 | Project Document Index | The list in a project's root agent instruction file that maps document types to locations. | docs table, path map |
 | Project root | The directory plan-bundle paths start from and `cmd:` proofs run in: the nearest directory above the bundle whose instruction file holds the Project Document Index, else the git root. | repo root |
 | Shard | A topic file beside an indexed document, pointed at by one index line (`learnings/<topic>.md`, an ADR in `adrs/`); the index is read whole, a shard when the task names its topic. | topic file, sub-document, split doc |
-| Key Dev Commands | The project's checks contract (Project Document Index; default `docs/KEY_DEVELOPMENT_COMMANDS.md`): the one source for build, format, lint/type, test, and run commands. | dev commands doc, command reference |
+| Key Dev Commands | The project's checks contract (Project Document Index; default `DEVELOPMENT.md`): the one source for build, format, lint/type, test, and run commands. | dev commands doc, command reference |
+| Shared branch | The remote's default branch, or one the project's written convention says pull requests merge into; committing there first asks about a feature branch. | integration branch, main branch |
 | Testing Strategy | The project's testing contract (Project Document Index; default `docs/TESTING-STRATEGY.md`): levels in use, framework and fixture conventions, the before-merge bar, and known gotchas. | test plan, testing guide |
 | Visual Validation | The project's capture contract (Project Document Index; default `docs/VISUAL-VALIDATION.md`): serving, capture tooling, routes, states, breakpoints, references – never how a screen is judged. | Visual Validation Workflow, screenshot guide |
 | Unattended run | A run invoked with `--auto`, never inferred from how it was launched (`unattended-runs.md`): it asks nothing and records each open decision as an `ASSUMPTION:`. | automation mode, headless orchestration |

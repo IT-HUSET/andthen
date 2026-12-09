@@ -71,7 +71,7 @@ Shared understanding is confirmed, not inferred. Play the settled set back in a 
 
 Record each decision at its weight:
 
-- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else `docs/adrs/`, numbered after the existing ADRs or from `ADR-001`. Status is the one the user chose, `Proposed` in an unattended run. A `Proposed` ADR the user accepts here becomes `Accepted`, in its file and its row. A second-opinion objection the decision was kept over goes under *Consequences* with your reason.
+- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else the folder already holding the project's ADRs, else `docs/adrs/`, numbered after the existing ADRs in their naming scheme or from `ADR-001`. Status is the one the user chose, `Proposed` in an unattended run. A `Proposed` ADR the user accepts here becomes `Accepted`, in its file and its row. A second-opinion objection the decision was kept over goes under *Consequences* with your reason.
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for a decision parked as open, and in an unattended run for a choice with no real alternative, since nobody settled it.
 

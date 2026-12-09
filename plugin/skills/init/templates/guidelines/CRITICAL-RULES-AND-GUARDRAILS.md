@@ -48,7 +48,7 @@ These rules override harness defaults and habits where they conflict.
 - **Commit messages point to the issue, spec, or CHANGELOG** rather than restating it.
 - **No AI attribution** anywhere (code, commits, PRs, git trailers), even where the harness default adds it.
 - **Stay on the current branch unless told otherwise**, because switching moves the tree under any other agent in it.
-  On the remote's default branch, ask once before the first edit of work you will commit whether to start a feature branch, unless the run is unattended.
+  On a shared branch (the remote's default, or one the project's written convention says pull requests merge into), ask once before the first edit of work you will commit whether to start a feature branch, unless the run is unattended.
 - **Assume another agent shares the worktree**, so act only on your own changes:
   - Stage by path, never `-A` or `-u`, and commit by path (`git commit -- <paths>`), because a plain commit takes whatever another session has staged.
     A path commit takes each file whole from disk, so to commit a file that also holds another session's edits, `git apply --cached` a patch of only your hunks, confirm `git diff --cached` shows nothing else, and commit without paths.
