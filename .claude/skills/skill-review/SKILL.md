@@ -28,7 +28,7 @@ Read the working tree as it stands, because that is what the next commit ships.
   For a change, the scope is the changed text.
 - `../../../plugin/references/review-calibration.md` owns the Anti-Leniency Protocol, Scope Discipline, the Structured Finding Contract, and the Findings Filter, so a remediation reader parses this report like any other.
   The Critic posture in `../../../plugin/references/lens-adversarial.md` is the finding pass.
-- Collect the Project Rules Context per `../../../plugin/references/intent-and-rules-context.md`, including the surfaces a parsed contract's reader lives in: README sections, tests, eval cases, Key Dev Commands.
+- Collect the Project Rules Context per `../../../plugin/references/intent-and-rules-context.md`, including what the `Decisions` document records on the scope and the surfaces a parsed contract's reader lives in: README sections, tests, eval cases, Key Dev Commands.
 - The size ledger is `wc -c` per loaded file, their sum, and how often that text loads: a skill when it fires, an instruction file or guideline every turn, an agent definition every spawn, a task-start document nearly every run.
   It is the only size claim, so "too long" without its numbers is no finding.
 - A task-start document (`LEARNINGS.md`, `DECISIONS.md`) is data.
@@ -63,6 +63,7 @@ A term its loaded instructions or skill descriptions name cannot be probed cold 
 ### 5. Filter
 
 Run the Findings Filter as Devil's Advocate over the scope: does the span fail the rule, does the model do worse because of it, and is the severity the one below?
+For a finding that a change's cut lost behaviour, name the keeper the cut relies on and the run path where it fails, because a cut whose commit message names no decision claims a keeper.
 Report the `Filter summary` line and each withdrawal's falsifier.
 
 ### Severity and readiness
