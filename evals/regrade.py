@@ -93,7 +93,7 @@ def _dispatch_judge(cell, work, request):
     config = work / "dartclaw.yaml"
     executable = stage.write_config(config, work, workspace, judge, judge, load_candidate=False)
     dispatched = stage.dispatch(work, provider, config, name, workspace, {"run_dir": work})
-    run_id, _, _ = stage.run_record(work / "stdout.jsonl")
+    run_id, _, _, _ = stage.run_record(work / "stdout.jsonl")
     if dispatched["timedOut"]:
         cell["error"] = run._dispatch_error(dispatched, "judge", executable)
         return

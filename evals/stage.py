@@ -453,9 +453,9 @@ def sweep(root=None, keep=KEEP, now=None):
                 clear_credentials(cell)
 
 
-def _claude_wrapper(run, restore_home):
-    """Every Claude process a cell spawns execs through this, which is how the
-    candidate is registered: `--plugin-dir` holds under project-only setting
+def _claude_wrapper(run, restore_home, load_candidate):
+    """Every Claude process a cell spawns execs through this. When loading the
+    candidate, `--plugin-dir` holds under project-only setting
     sources, and the executable is the one thing DartClaw's skill preflight shares
     with the steps - the preflight passes no `--settings`, so a plugin registered
     there is missing and the run is refused before its first step (0.26.2).
@@ -477,8 +477,11 @@ def _claude_wrapper(run, restore_home):
     # and one awaiting auth makes the host tell the subject "This session is
     # non-interactive", which plan runs took as no user to ask (plan-asks passed
     # 4/10 with it, 10/10 without, 2026-12-08).
-    write(path, "#!/bin/sh\nexec %s%s --strict-mcp-config --plugin-dir %s \"$@\"\n"
-          % (env, shlex.quote(real), shlex.quote(str(run / "candidate" / "plugin"))))
+    plugin_arg = ""
+    if load_candidate:
+        plugin_arg = " --plugin-dir " + shlex.quote(str(run / "candidate" / "plugin"))
+    write(path, "#!/bin/sh\nexec %s%s --strict-mcp-config%s \"$@\"\n"
+          % (env, shlex.quote(real), plugin_arg))
     path.chmod(0o755)
     return path
 
@@ -506,7 +509,7 @@ def write_config(path, run, workspace, subject, judge, load_candidate=True):
             "providers:\n" % (run / "data", TURN_TIMEOUT, provider, model, effort))
     for name in dict.fromkeys((provider, judge["provider"])):
         wrapped = name == "claude" and provider == "codex"
-        exe = (_claude_wrapper(run, wrapped) if name == "claude" and load_candidate
+        exe = (_claude_wrapper(run, wrapped, load_candidate) if name == "claude"
                else shutil.which(name) or name)
         text += "  %s:\n    executable: %s\n" % (name, exe)
         if wrapped:
@@ -736,10 +739,9 @@ def _lines(path):
 
 
 def run_record(stdout_path):
-    """(run id, [(step id, [declared output name])], [step id reached, in order]),
-    read from the workflow's own event stream so no case's steps are named in the
-    harness. The caller drops the tail's own two."""
-    run_id, steps, seen = None, [], []
+    """Run id, declared steps and their outputs, steps reached in order, and
+    the success reported by each step's completion event."""
+    run_id, steps, seen, completed = None, [], [], {}
     for event in _lines(stdout_path):
         kind = event.get("type")
         if kind == "run_started":
@@ -748,8 +750,11 @@ def run_record(stdout_path):
             steps = [(s.get("id"), sorted((s.get("outputs") or {}).keys()))
                      for s in (run.get("definitionJson") or {}).get("steps", [])]
         elif kind in ("task_status_changed", "workflow_step_completed") and event.get("stepId"):
-            seen.append(event["stepId"])
-    return run_id, steps, seen
+            step_id = event["stepId"]
+            seen.append(step_id)
+            if kind == "workflow_step_completed":
+                completed[step_id] = event.get("success")
+    return run_id, steps, seen, completed
 
 
 def run_context(run, run_id=None):

@@ -14,8 +14,10 @@
 - **Read a spawned role's tier back before claiming it** – `agentType` in `~/.claude/projects/<project>/<session>/subagents/*.meta.json` and the transcript's per-turn `effort`; an `Effort:` line in the prompt does nothing.
 - **A Skill call runs the installed plugin, never the working tree** – to try edited skill text outside the eval harness, copy `plugin/` to scratch and give a subagent the skill by absolute path, in a detached throwaway worktree of the target.
 - **A `plan.json` on disk does not mean a plan run** – every FIS has one, one-story specs included; branch on what the argument names or on the plan's story count.
-- **`plan`'s "non-interactive" Rules line is measured, not sediment** – headless Claude Code with a claude.ai connector awaiting sign-in tells the model "This session is non-interactive", and `plan` then skipped its requirement round in about half of runs (`plan-asks` asked in 8 of 20); the line restored it (15 of 15, 2026-12-08). The eval wrapper's `--strict-mcp-config` hides that notice, so `plan-asks` passes with or without the line: before cutting it, re-measure with a wrapper that drops the flag.
-- **A cut's keeper is recorded only in its sweep's scratch ledger, so each later review re-raises the cut** – the 5e71d014 sweep's own `skill-review` named keepers for `ship`'s `<details>` blank line and "runs no checks" and `visual-validation`'s explicit limits; a docs reviewer the same day and the feat/1.5.0 branch review a day later (2026-12-08), neither given the ledger, flagged all three, and the fix plan took two before a second opinion dropped them. Keep a cut sweep's ledger in `.agent_temp/` until its branch merges, hand it to every reviewer of that branch, and read a "restore this" finding as a proposal until it names the keeper it rejects.
+- **Claude Code's connector notice suppresses `plan`'s requirement round** – when a claude.ai connector awaited sign-in, `plan`'s then-`plan-asks` criterion measured 8/20 asking without the Rules line and 15/15 with it (`fc2dd5d0`).
+  The eval wrapper's `--strict-mcp-config` hides the notice from today's standalone `plan-asks` case, so re-measure without the flag before cutting the line.
+- **Reviewers re-raise cuts without the keeper ledger** – two later reviews flagged cuts the `5e71d014` sweep's ledger accounted for.
+  Keep the ledger in `.agent_temp/` until the branch merges and hand it to every reviewer of that branch.
 
 ## Eval harness (DartClaw)
 

@@ -80,9 +80,9 @@ TOP_LEVEL_KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):", re.M)
 STEP_ITEM = re.compile(r"^([ \t]*)-[ \t]+id:[ \t]*(\S+)")
 STEP_ON_FAILURE = re.compile(r"^[ \t]{4}onFailure:", re.M)
 WORKFLOW_OUTPUTS = re.compile(r"^    outputs:[ \t]*(?:#[^\n]*)?\n"
-                              r"((?:^ {6}[^\n]*(?:\n|$)|^[ \t]*(?:#[^\n]*)?\n)*)",
+                              r"((?:^ {5}[^\n]*(?:\n|$)|^[ \t]*(?:#[^\n]*)?\n)*)",
                               re.M)
-WORKFLOW_OUTPUT_NAME = re.compile(r"^      ([A-Za-z][\w-]*):", re.M)
+WORKFLOW_OUTPUT_NAME = re.compile(r"^( +)([A-Za-z][\w-]*):", re.M)
 
 
 def discover():
@@ -206,6 +206,17 @@ def _strings(value, empty_ok=False):
             and all(isinstance(v, str) and v.strip() for v in value))
 
 
+def _declared_outputs(workflow):
+    names = set()
+    for block in WORKFLOW_OUTPUTS.findall(workflow):
+        first = next((line for line in block.splitlines()
+                      if line.strip() and not line.lstrip().startswith("#")), "")
+        indent = len(first) - len(first.lstrip(" "))
+        names.update(name for spaces, name in WORKFLOW_OUTPUT_NAME.findall(block)
+                     if len(spaces) == indent)
+    return names
+
+
 def _check_errors(case_dir):
     """Value shapes as well as key names: `commands: [7]` passed the name check
     and raised during evaluation, and `requiredText: []` contributed no check
@@ -236,8 +247,7 @@ def _check_errors(case_dir):
                           "to non-negative integers")
         else:
             workflow = read_text(case_dir / "subject-workflow.yaml")
-            declared = {name for block in WORKFLOW_OUTPUTS.findall(workflow)
-                        for name in WORKFLOW_OUTPUT_NAME.findall(block)}
+            declared = _declared_outputs(workflow)
             errors.extend("check.json: outputArrayLengths names undeclared output %r" % name
                           for name in counts if name not in declared)
     oracle = check.get("oracle")

@@ -31,7 +31,7 @@ WORDING = {
     "worse": "candidate worse than baseline",
     "same": "no difference of %.1f or more found" % decide.MARGIN,
     "undecided": "undecided",
-    "stuck": "stopped: %d cells without an outcome and none with one in" % decide.STUCK,
+    "stuck": "stopped: at least %d cells without an outcome and none with one in" % decide.STUCK,
 }
 
 

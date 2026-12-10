@@ -46,13 +46,16 @@ Under `MODEL` or `MODEL_ONLY`, the same subagent emits the **Architecture Model*
 
 Document naming conventions, file organization patterns, error handling, logging, testing patterns, and code style (formatting, imports, exports).
 
-Output: a `## Conventions` section for the project's root agent instruction file. Append it to whichever of `CLAUDE.md` and `AGENTS.md` exists, keeping the section aligned in both when both exist. With neither, include the section in the completion output, so the `andthen:init` skill can insert it when it creates the file.
+Append `## Conventions` to the root `CLAUDE.md` and `AGENTS.md` that exist, keeping both aligned.
+With neither, report the section for the `andthen:init` skill to insert.
 
 #### 2c. Key development commands
 
-Discover commands from the sources the DEVELOPMENT.md template names, and fill its Testing tiers and run-one-test row: a document that declares no tiers leaves every reader inferring what is heavy. In a monorepo, organize commands per sub-project and identify the root-level orchestration commands.
+Discover commands from the `DEVELOPMENT.md` template's sources and fill its Testing tiers and run-one-test row.
+For a monorepo, group sub-project commands and identify the root orchestration commands.
 
-Output: the `Key Dev Commands` document (default `DEVELOPMENT.md`).
+Output: `Key Dev Commands`, resolved per `project-document-templates.md` § Index entries before dispatch.
+Give one writer both sections when steps 2b and 2c share an instruction file.
 
 **Gate**: every analysis subagent has returned, and each output file exists with one writer.
 

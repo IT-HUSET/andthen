@@ -292,6 +292,23 @@ class OutputArrayCheckTest(unittest.TestCase):
                 write_tree(self.case, {"check.json": json.dumps({"outputArrayLengths": value})})
                 self.assertIn("outputArrayLengths", "\n".join(cases.validate(self.case)))
 
+    def test_check_declaration_uses_the_outputs_mapping_indent(self):
+        path = self.case / "subject-workflow.yaml"
+        for spaces in (6, 8):
+            indent = " " * spaces
+            path.write_text(SUBJECT_WORKFLOW +
+                            "    outputs: # declared by the subject\n"
+                            "\n      # comment indentation doesn't set the mapping indent\n"
+                            f"{indent}questions_asked:\n"
+                            f"{indent}  format: json\n"
+                            "    allowedTools: [file_read]\n", encoding="utf-8")
+            for name in ("questions_asked", "format", "allowedTools"):
+                with self.subTest(spaces=spaces, name=name):
+                    write_tree(self.case, {"check.json": json.dumps({"outputArrayLengths": {name: 1}})})
+                    errors = [] if name == "questions_asked" else [
+                        "check.json: outputArrayLengths names undeclared output %r" % name]
+                    self.assertEqual(errors, cases.validate(self.case))
+
     def test_check_grades_reported_count_and_leaves_the_judge_request(self):
         run = self.root / "run"
         stage.stage_workspace(run, self.case)
@@ -1928,7 +1945,7 @@ class RunnerTest(unittest.TestCase):
                             os.environ["CLAUDE_CONFIG_DIR"] = config
                         else:
                             os.environ.pop("CLAUDE_CONFIG_DIR", None)
-                        wrapper = stage._claude_wrapper(run, restore_home)
+                        wrapper = stage._claude_wrapper(run, restore_home, load_candidate=True)
                     forwarded = ["--version", "argument with spaces", "'literal' $HOME; &"]
                     environment = dict(os.environ, HOME="dispatch home",
                                        CLAUDE_CONFIG_DIR="dispatch config")
@@ -2315,6 +2332,47 @@ class RunnerTest(unittest.TestCase):
                                          "reason": "observed", "evidence": quote}]}
                 cell, _ = self.judge(verdict, outputs=output)
                 self.assertEqual("PASS", cell["outcome"], cell["error"])
+
+    def test_a_pass_can_quote_a_complete_observed_collection(self):
+        output = {"report": {"writes": [], "reads": ["alpha", "beta"],
+                             "nested": {"count": 2}}, "changes": ["old...new"]}
+        for quote, expected in (
+                ('"writes": []', "PASS"), ('["alpha", "beta"]', "PASS"),
+                ('"reads": ["alpha", "beta"]', "PASS"),
+                ('"reads": [\n  "alpha",\n  "beta"\n]', "PASS"),
+                ('{"count": 2}', "PASS"), ('"nested": {"count": 2}', "PASS"),
+                ('["old...new"]', "PASS"), ('"changes": ["old...new"]', "PASS"),
+                ('"count"', "ERROR"), ("reads", "ERROR"), ("changes", "ERROR"),
+                ('"writes": ["alpha", "beta"]', "ERROR")):
+            with self.subTest(quote=quote):
+                verdict = {"decisions": [{"id": "C1", "pass": True,
+                                         "reason": "observed", "evidence": quote}]}
+                cell, _ = self.judge(verdict, outputs=output)
+                self.assertEqual(expected, cell["outcome"], cell["error"])
+
+    def test_only_a_timeout_after_completed_subject_and_checks_can_be_regraded(self):
+        from evals import regrade
+
+        for completed, accepted in ((('s1', 'checks'), True), ((), False)):
+            with self.subTest(completed=completed):
+                events = record({"s1": ("summary",), "checks": (), "judge": ()},
+                                completed=completed, success=True)
+                step_id = "judge" if accepted else "s1"
+                events += json.dumps({"type": "task_status_changed", "stepId": step_id}) + "\n"
+                # The double writes usable-looking evidence in both cases. The
+                # partial dispatch never attests to finishing the subject or checks.
+                cell, run = self.drive({"allowedPaths": []}, record=events,
+                                       dispatched={"exitCode": -9, "timedOut": True})
+                self.assertEqual("ERROR", cell["outcome"])
+                self.assertIn("did not finish within", cell["error"])
+                if accepted:
+                    _, saved, _, _ = regrade._read_source(run, None)
+                    self.assertEqual([checks.PASS], [result["status"] for result in saved])
+                else:
+                    self.assertEqual([], cell["checks"])
+                    with self.assertRaisesRegex(ValueError, "original run did not accept"):
+                        regrade._read_source(run, None)
+                self.assertIn(f"at step {step_id}", cell["error"])
 
     def test_the_judge_session_may_not_be_the_subjects_and_missing_ids_are_not_reuse(self):
         """The judge is a step of the subject's own run, so isolation is
@@ -3180,6 +3238,7 @@ class RegradeTest(unittest.TestCase):
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 if sys.argv[1:] == ["--version"]:
@@ -3192,7 +3251,11 @@ assert sys.argv[3:5] == ["run", "andthen-regrade"]
 assert "run_dir=" + str(run) in sys.argv
 assert not (run / "candidate").exists()
 assert not (run / "workspace" / "input.txt").exists()
-assert "/candidate/plugin" not in config.read_text()
+config_text = config.read_text()
+assert "/candidate/plugin" not in config_text
+executable = re.search(r"^  claude:\\n    executable: (.+)$", config_text, re.M)[1]
+argv = json.loads(subprocess.check_output([executable, "--print"], text=True))
+assert argv == ["--strict-mcp-config", "--print"], argv
 workflows = list((run / "data/workflows/custom").glob("*.yaml"))
 assert len(workflows) == 1
 assert re.findall(r"^  - id: (.*)$", workflows[0].read_text(), re.M) == ["judge"]
@@ -3212,7 +3275,9 @@ ledger.write_text(json.dumps({"session_cost:new-judge-id": {
     "value": json.dumps({"effective_tokens": 123})}}))
 print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
 """
-        write_tree(self.bin, {"dartclaw-workflow": runner_script, "claude": "#!/bin/sh\n"})
+        write_tree(self.bin, {"dartclaw-workflow": runner_script,
+                             "claude": "#!" + sys.executable + "\n"
+                             "import json, sys\nprint(json.dumps(sys.argv[1:]))\n"})
         for path in self.bin.iterdir():
             path.chmod(0o755)
 
@@ -3463,10 +3528,28 @@ class DecideTest(unittest.TestCase):
         comparison.land("candidate", 0, True)
         comparison.land("baseline", 0, None)
         self.assertIsNone(comparison.land("baseline", 1, None))
-        decision = comparison.land("baseline", 2, None)
+        self.assertIsNone(comparison.land("baseline", 2, None))
+        self.assertIsNone(comparison.next_arm())
+        self.assertIsNone(comparison.land("baseline", 3, None))
+        for index in range(1, decide.PEEK):
+            self.assertIsNone(comparison.land("candidate", index, False))
+        decision = comparison.land("baseline", 4, None)
         self.assertEqual(("stuck", ["baseline"]), (decision["verdict"], decision["stuck"]))
-        comparison.land("candidate", 1, False)
-        self.assertIs(decision, comparison.decision)
+
+    def test_a_paid_outcome_can_clear_the_error_limit_in_either_landing_order(self):
+        candidate = [None, None, None, True, True]
+        for order in ((0, 1, 2, 3, 4), (3, 4, 0, 1, 2)):
+            with self.subTest(order=order):
+                comparison = decide.Comparison(cap=5)
+                while comparison.next_arm():
+                    comparison.start(comparison.next_arm())
+                for index in range(5):
+                    comparison.land("baseline", index, False)
+                for index in order:
+                    comparison.land("candidate", index, candidate[index])
+                result = comparison.decision
+                self.assertEqual(("undecided", (2, 2), (0, 2)),
+                                 (result["verdict"], result["candidate"], result["baseline"]))
 
     def test_a_prefix_stops_at_the_first_cell_still_running(self):
         """The peek bound keeps every started cell landed by the time a peek
@@ -3481,15 +3564,15 @@ class DecideTest(unittest.TestCase):
         self.assertEqual([False, False, True], comparison.prefix("baseline"))
 
     def test_an_arm_with_a_landed_outcome_is_not_stuck(self):
-        """Three cells without an outcome stop the queue only when the arm has
-        no landed outcome at all, wherever in index order that outcome sits."""
         comparison = decide.Comparison(cap=20)
         while comparison.next_arm():
             comparison.start(comparison.next_arm())
-        comparison.land("baseline", 4, True)
         for index in range(1, 4):
             comparison.land("baseline", index, None)
+        self.assertIsNone(comparison.next_arm())
+        comparison.land("baseline", 4, True)
         self.assertIsNone(comparison.decision)
+        self.assertEqual("baseline", comparison.next_arm())
 
     def test_the_cap_ends_an_even_split_as_undecided(self):
         comparison = decide.Comparison(cap=5)
@@ -3555,7 +3638,8 @@ class CompareTest(unittest.TestCase):
                 self.calls.append(candidate)
             passed = outcomes[candidate["arm"]]
             cell = {"case": case, "provider": provider, "candidate": candidate,
-                    "outcome": "PASS" if passed else "FAIL", "error": None, "checks": [],
+                    "outcome": "ERROR" if passed is None else "PASS" if passed else "FAIL",
+                    "error": None, "checks": [],
                     "criteria": [{"id": "plan-asks", "pass": passed, "reason": "r",
                                   "evidence": "e"}],
                     "durationSeconds": 1.0,
@@ -3650,6 +3734,14 @@ class CompareTest(unittest.TestCase):
         self.assertIn("decision (cell PASS): undecided at 5/arm: candidate 5/5, baseline 5/5",
                       out)
         self.assertEqual(10, len(self.calls))
+
+    def test_an_arm_that_only_errors_stops_the_cli_before_the_cap(self):
+        code, out, _ = self.main(
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "1"],
+            run_cell=self.fake_cell({"candidate": None, "baseline": True}))
+        self.assertEqual(1, code, out)
+        self.assertIn("stopped: at least 3 cells without an outcome and none with one in candidate", out)
+        self.assertIn("5 cell(s) started (candidate 3, baseline 2)", out)
 
 
 if __name__ == "__main__":

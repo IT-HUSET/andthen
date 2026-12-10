@@ -14,7 +14,9 @@ it says nothing about the subject. An arm starts cells only up to the next peek,
 plus one per ERROR it has landed, so a decisive peek leaves no cell running and
 a wide pool cannot spend the cap while the prefix waits on a slow cell. When
 ERRORs leave an arm short of the cap's peek, the last look, once every cell the
-cap allows has landed, is at the outcomes both arms have.
+cap allows has landed, is at the outcomes both arms have. An arm reaching the
+error limit without an outcome pauses new starts. A counted outcome resumes the
+queue; only a drained queue can stop for lack of one.
 
 Computed by integration on a fixed grid, not by sampling, so a verdict never
 depends on a seed. Python 3 standard library only, 3.9-compatible.
@@ -31,8 +33,7 @@ DIFFERENCE = 0.99
 # P(|difference| < MARGIN) at or above this is "no difference of MARGIN or more".
 SAME = 0.95
 MARGIN = 0.2
-# An arm with this many cells landed without an outcome, and none with one, is not
-# going to yield one.
+# An arm with this many errors and no counted outcome pauses new starts.
 STUCK = 3
 
 # Midpoints of GRID cells; MARGIN is a whole number of cells, so F(x ± MARGIN)
@@ -110,7 +111,7 @@ class Comparison:
         candidate first, each bounded by the cap and by the next peek - widened
         by its ERRORs, since each one pushes that peek's last outcome one index
         further out."""
-        if self.decision:
+        if self.decision or any(self._may_be_stuck(arm) for arm in ARMS):
             return None
         open_arms = [arm for arm in ARMS if self.started[arm] < min(
             self.cap, self.peek + self.errors(arm))]
@@ -120,6 +121,10 @@ class Comparison:
         """Book the arm's next cell and return its index."""
         self.started[arm] += 1
         return self.started[arm] - 1
+
+    def _may_be_stuck(self, arm):
+        landed = self.landed[arm]
+        return len(landed) >= STUCK and all(outcome is None for outcome in landed.values())
 
     def prefix(self, arm):
         """The arm's outcomes in index order, up to its first cell still running."""
@@ -142,11 +147,6 @@ class Comparison:
     def _step(self):
         """Settle the next peek if its outcomes are in. True when it moved on."""
         prefixes = dict((arm, self.prefix(arm)) for arm in ARMS)
-        stuck = [arm for arm in ARMS if self.errors(arm) >= STUCK and all(
-            outcome is None for outcome in self.landed[arm].values())]
-        if stuck:
-            self._decide("stuck", prefixes, stuck=stuck)
-            return False
         k = self.peek
         if all(len(prefixes[arm]) >= k for arm in ARMS):
             found = verdict(sum(prefixes["candidate"][:k]), k,
@@ -157,6 +157,10 @@ class Comparison:
             self.peek = min(k + PEEK, self.cap)
             return True
         if self.in_flight() == 0 and self.next_arm() is None:
+            stuck = [arm for arm in ARMS if self._may_be_stuck(arm)]
+            if stuck:
+                self._decide("stuck", prefixes, stuck=stuck)
+                return False
             # Every cell the cap allows has landed and ERRORs left the cap's peek
             # short, so the last look is at the outcomes both arms have.
             n = min(len(prefixes[arm]) for arm in ARMS)

@@ -181,7 +181,7 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     dispatched = stage.dispatch(
         run, provider, config, cases.workflow_name(case_dir / "subject-workflow.yaml"),
         workspace, {"repo_root": cases.REPO_ROOT, "case_dir": case_dir, "run_dir": run})
-    run_id, steps, seen = stage.run_record(run / "stdout.jsonl")
+    run_id, steps, seen, completed = stage.run_record(run / "stdout.jsonl")
     context = stage.run_context(run, run_id)
     subject_steps = [(s, names) for s, names in steps if s not in cases.TAIL_STEPS]
     last_step = ([s for s in seen if s not in cases.TAIL_STEPS] or [None])[-1]
@@ -194,7 +194,11 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     # or left the last one's declared outputs unwritten, is a harness ERROR.
     missing = [name for step, names in subject_steps if step == last_step
                for name in names if context.get(name) is None]
-    if dispatched["timedOut"] or last_step is None or missing:
+    # A timeout can leave checks.json behind before the checks step finishes
+    # writing the judge request. Keep it for regrade only after both steps ended.
+    timed_out = dispatched["timedOut"]
+    ready_for_judge = last_step in completed and completed.get("checks") is True
+    if last_step is None or missing or (timed_out and not ready_for_judge):
         cell["error"] = _dispatch_error(dispatched, last_step, executable, missing)
         return
 
@@ -226,6 +230,9 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     if cell["outcome"] == "ERROR":
         # A check that could not run leaves a workspace nothing can be concluded
         # about; a check that failed leaves one the judge still has to weigh.
+        return
+    if timed_out:
+        cell["error"] = _dispatch_error(dispatched, "judge", executable)
         return
     _decide(cell, run, context, dispatched)
 
@@ -311,10 +318,12 @@ def _grounded(evidence, material):
     so the same text can sit in the material at any escaping depth while the
     judge always quotes it unescaped - comparing with backslashes removed
     makes the match independent of how deep the escaping went."""
-    sources, fields = material
+    sources, observations = material
+    if _squash(evidence).removesuffix(",") in observations:
+        return True
     fragments = [_squash(f) for f in re.split(r"\.{3}|\u2026", evidence) if f.strip()]
     return bool(fragments) and all(
-        fragment and (fragment.removesuffix(",") in fields
+        fragment and (fragment.removesuffix(",") in observations
                       or any(fragment in source for source in sources))
         for fragment in fragments
     )
@@ -333,32 +342,38 @@ def _material(request):
     parts = list(request["artifacts"].values())
     parts += [m for msgs in request["messages"].values() for m in msgs if isinstance(m, str)]
     parts.extend(_diff_hunks(stage.expand_judge_diff(request["diff"], request["artifacts"])))
-    fields = set()
-    for output in request["outputs"].values():
-        for key, value in _output_values(output):
-            parts.append(value if isinstance(value, str) else json.dumps(value))
-            if key is not None:
-                # The complete field can be an observation. Its key alone can be
-                # supplied by the workflow schema before the subject runs.
-                for ascii_only in (True, False):
-                    field = json.dumps({key: value}, ensure_ascii=ascii_only)[1:-1]
-                    fields.add(_squash(field))
+    observations = set()
+    for name, output in request["outputs"].items():
+        for key, value in _output_values(output, name):
+            compound = isinstance(value, (dict, list))
+            if not compound:
+                parts.append(value if isinstance(value, str) else json.dumps(value))
+            # A schema key alone proves nothing. Match complete compounds and
+            # fields, in their compact or recorded JSON form.
+            for ascii_only in (True, False):
+                for indent in ((None, 2) if compound else (None,)):
+                    if compound:
+                        observations.add(_squash(json.dumps(value, ensure_ascii=ascii_only,
+                                                            indent=indent)))
+                    if key is not None:
+                        field = json.dumps({key: value}, ensure_ascii=ascii_only, indent=indent)
+                        observations.add(_squash(field[1:-1]))
     # Match the raw text and the escaped form the judge sees when reading JSON,
     # one source at a time so a quote cannot straddle unrelated fields.
     sources = [_squash(form) for part in parts if part
                for form in (part, json.dumps(part)[1:-1])]
-    return sources, fields
+    return sources, observations
 
 
 def _output_values(value, key=None):
+    if value is not None:
+        yield key, value
     if isinstance(value, dict):
         for name, item in value.items():
             yield from _output_values(item, name)
     elif isinstance(value, list):
         for item in value:
             yield from _output_values(item)
-    elif value is not None:
-        yield key, value
 
 
 def _diff_hunks(diff):

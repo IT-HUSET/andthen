@@ -24,7 +24,9 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## Index entries
 
-> The skill that creates a document or folder appends its line below to the Index, changing the path only where the project keeps it elsewhere, so each path below is the default location. `Key Dev Commands` points at the instruction file's § Key Development Commands instead when the project keeps its commands inline, and at `docs/KEY_DEVELOPMENT_COMMANDS.md` where that file exists.
+> Use the Index entry's path if present.
+> A first writer uses the path below unless the project keeps its document elsewhere, and adds the actual path to the Index.
+> Resolve `Key Dev Commands` by its **Project Document Index** entry, else commands under the instruction file's § Key Development Commands, else existing `docs/KEY_DEVELOPMENT_COMMANDS.md`, else `DEVELOPMENT.md`.
 > `Contributing` has no writer, so its entry is added only where the file exists.
 > `Agent Temp` ships in the `init` template. An Index that already has a `Context Map` entry keeps it, read as the `Domain Map`, so the skill seeding the `Domain Map` adds no second line.
 
@@ -286,8 +288,9 @@ _No tech debt recorded yet._
 >
 > **Regeneration contract** applies. _Derived_: every command table. Hand-added commands with no discoverable source (undocumented scripts, team habits) are judgment – flag them, never drop them.
 >
-> A hand-written `DEVELOPMENT.md` without these headings gets no `.discovered.md`, because a second commands file is what this default avoids.
-> Put the Testing tier table in its own testing section, else in an appended `## Testing`, and add another section only where the file says nothing on that role.
+> A hand-written `Key Dev Commands` document or section gets no `.discovered.md`, because it owns the commands.
+> Put the tiers in the target's Testing section, else append `## Testing` to a standalone file or a Testing subsection inside an inline target.
+> Add another section only where the target says nothing on that role.
 > Never convert or delete its prose: a tier row assigns a command its role, so it is no duplicate.
 
 ```markdown

@@ -36,14 +36,16 @@ The FIS names its own plan, so no further argument passes. The subagent owns the
 
 ## Step 3: Final verification
 
-Whenever at least one story is `done`, verify the combined revision, because each story ran only its focused checks:
+Verify the combined revision whenever any story is `done`, because each story ran focused checks:
 
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations.
-2. Run each once on that tree, from the project root. Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
-3. Report the checked revision and, per obligation, the command and result that covered it, or why it is outstanding, with the evidence fields of `verification-evidence.md`, then the integration result on two lines:
+   Name the story for each missing or unreadable `done` FIS and leave its obligations outstanding.
+2. Run each available check once from the project root on that tree.
+   Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
+3. Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
 
 - `Scope: complete` or `Scope: incomplete – {failed/skipped ids}`;
-- `Verification: passed` only when every obligation passed on that revision, `failed – {evidence}` for a red gate, or `not run – {outstanding checks and reason}`.
+- `Verification: passed` only when every obligation passed on that revision, `failed – {evidence}` for any red gate, otherwise `not run – {outstanding checks and reason}`.
 
 Each repair round of a red gate is a fresh implementer subagent that invokes the `andthen:triage` skill with `--auto` and a scope naming the failing checks – the commands and what they returned – and the affected FIS paths. The assigned checks bound the work, so no original task is replayed. Require its changed paths, left uncommitted for this run, and check evidence, then re-run what the repair invalidated.
 

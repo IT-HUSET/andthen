@@ -91,7 +91,8 @@ Write the story's row: `fis` the FIS basename, `status` `pending`. Standalone, w
 
 ### 10. Commit _(skip under `--batch`)_
 
-Commit the plan's directory and each uncommitted document the plan depends on, leaving what git ignores uncommitted.
+Commit the plan files this run produced or changed, its Index edits, and attributable uncommitted documents the plan depends on.
+Use explicit file paths and leave gitignored files uncommitted.
 
 ## Output
 

@@ -71,6 +71,8 @@ A failed tracker write never ends the run on `BLOCKED:`, because the caller stil
 Accepted: re-shipping after a caller that never pushed starts by reverting the deletion commit.
 Rejected: `--no-publish`'s nothing-published contract, which the requesting host had asked for, because its pull requests lacked the captures and the issue refresh an attended run gives; and keeping it as an alias, because 1.5.0 had not shipped it.*
 
+*Amended 2026-12-10 after branch review: `plan` selects individual output and dependency files for its commit. A directory pathspec can include another session's changes, including when the PRD is at the repository root. `ship` keeps the bundle after a failed parent lookup so it can resolve the tracker route and retry with the same files.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

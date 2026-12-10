@@ -4,7 +4,8 @@ The project's checks contract: where a skill's check commands come from, how the
 
 ## Where the commands come from
 
-Read `Key Dev Commands` (**Project Document Index**; default `DEVELOPMENT.md`) before running checks. Run the documented commands as written for the selected scope, filling in the project's selectors.
+Resolve `Key Dev Commands` by its **Project Document Index** entry, else commands under the instruction file's § Key Development Commands, else existing `docs/KEY_DEVELOPMENT_COMMANDS.md`, else `DEVELOPMENT.md`.
+Run the documented commands as written for the selected scope, filling in the project's selectors.
 
 Its Testing section declares two tiers plus one single-test row:
 
@@ -14,9 +15,10 @@ Its Testing section declares two tiers plus one single-test row:
 
 ## When the document does not answer
 
-A missing document, or a Testing section without both tiers, is a **named outcome, never a silent fallback**. Derive the commands from the project's own configuration. Wherever the results are reported, say what was missing and what the commands were derived from. A guessed command that exits 0 looks exactly like a check that ran, so an unlabelled fallback makes "tests pass" uncheckable.
+When the document or either Testing tier is missing, derive the commands from project configuration and report the gap and source, because an undocumented fallback can report green for different checks.
 
-A run that writes to the project also creates the missing `Key Dev Commands` document from its template, per the Index preamble, holding the commands it derived. A read-only run writes nothing.
+A writing run creates a missing `Key Dev Commands` at the resolved location from its template, per the Index preamble, with the derived commands.
+A read-only run writes nothing.
 
 ## Substance and wiring scans
 

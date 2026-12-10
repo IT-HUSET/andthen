@@ -40,13 +40,11 @@ Projections and boards live under the `Models` Index location (default `docs/mod
 - Declining writes `<!-- AndThen critical rules: skipped -->` to the instruction file, and later runs respect it. Ignoring the offer writes nothing, so the next run offers again.
 - To adopt later, ask init to remove the marker and add the rules. Without init, ask your agent to adopt the starter in your root instruction file, preserving existing policy.
 
-**Conversation style.** [`concise-critical.md`](skills/init/templates/output-styles/concise-critical.md) asks for brief, plain answers, a critical stance, and the answer first with any ask last; a report after long work runs as long as what you must decide, not as long as the work. It belongs in the system prompt, where it survives compaction, so init configures it only when you ask. To set it yourself:
+**Conversation style.** [`concise-critical.md`](skills/init/templates/output-styles/concise-critical.md) asks for a critical stance, the answer first with any ask last, and plain words a reader coming in cold can follow. A report after work runs as long as what you must decide, not as long as the work; an explanation runs until you can act on it without a follow-up question, and output you asked for comes whole. It belongs in the system prompt, where it survives compaction, so init configures it only when you ask. To set it yourself:
 
 - Claude Code: set `"outputStyle": "andthen:concise-critical"` in `~/.claude/settings.json` and start a new session. If your version does not list that name, copy the file to `~/.claude/output-styles/` and use `"outputStyle": "concise-critical"`. A project-level `outputStyle` overrides the user-level one.
 - Codex: put the style body (everything below the frontmatter) in `~/.codex/config.toml`:
   ```toml
-  model_verbosity = "low"        # optional; use "medium" if deliverables lose needed detail
-  personality = "pragmatic"      # optional tone preset
   developer_instructions = """
   <body of skills/init/templates/output-styles/concise-critical.md>
   """
@@ -115,7 +113,9 @@ You rarely need flags. Describe what you want and the skill picks its mode or le
 
 Sets up the workflow structure for new projects, partial setups, and existing codebases. It asks one question, unless the project already has both: which optional documents (`Tech Debt`, `Ubiquitous Language`) to create. In an empty one it also asks what the project is.
 
-- **You get**: the root instruction file(s) with the Project Document Index, listing the documents the project already has, `Key Dev Commands` in `DEVELOPMENT.md` when the project has a manifest (the `fast` and `full` check tiers plus a run-one-test row, added to your own `DEVELOPMENT.md` when you have one), and `.gitignore` entries for `.agent_temp/` and review reports. A partial setup gets only what is missing.
+- **You get**: the root instruction file(s) with the Project Document Index, listing the documents the project already has, and `.gitignore` entries for `.agent_temp/` and review reports.
+  With a manifest, `init` adds the `fast` and `full` tiers and a run-one-test row to your `Key Dev Commands`, defaulting to `DEVELOPMENT.md` for a new document.
+  A partial setup gets only what is missing.
 - **Options**: `seed <Index entry>` creates one missing document from its template and adds its Index entry. Skills use it internally.
 - **Good to know**: it always creates `Product`, `Decisions` and `Learnings` from their templates; `clarify` at product scope fills `Product`, and the first proposal skill you run asks its Proportionality facts. Every other document (`Roadmap`, `Architecture`, `Testing Strategy`) is created, and its entry added, by the first skill that writes to it. It indexes files you already keep: a `CONTRIBUTING.md`, which committing skills read for your branch and pull request conventions, and an ADR folder at another path, so `decide` adds to it rather than starting a second one. The closing summary offers the rest, one line each: role agents, critical rules, `describe` for existing code without a filled-in `Architecture` document, `testing --mode strategy`, and `visual-validation --mode setup`. Take one up by replying; an offer you ignore writes nothing. The summary ends by telling you to commit the setup, and push it where there is a remote, before the first feature, because a story's worktree holds only what is committed and the feature-branch question needs the remote's default branch. Whether it writes `CLAUDE.md`, `AGENTS.md`, or both follows the hosts you use: the one running `init`, any you name, and any configured in `.claude/`, `.codex/` or `.github/`. Reports are gitignored by default; delete that `.gitignore` line to commit them.
 
@@ -188,7 +188,8 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   The walking skeleton is authored first when present, then the other stories' FIS are written in parallel.
   `dependsOn` orders execution.
   Output lands beside a PRD, intent doc, or plan story, else under `docs/specs/<feature>/`; for a tracker item, in the `issue-<number>-*` directory `clarify` wrote when one exists, so its `prd.md` is reused. No code changes.
-  It commits by path the plan's directory and each uncommitted document the plan depends on, leaving what git ignores uncommitted. On a shared branch it asks whether to start a feature branch, with its first questions.
+  It commits the plan's outputs and uncommitted documents it depends on by individual file path, leaving gitignored files uncommitted.
+  On a shared branch it asks whether to start a feature branch with its first questions.
   Each story's `sourceRefs` link the PRD's `#### FRn:` sections it covers, so the PR `ship` opens can name each outcome's FR IDs.
 - **Options**:
   - `--auto` writes each open question as an `ASSUMPTION:` instead of asking, and commits on the current branch.
@@ -220,7 +221,13 @@ Run a plan one story per fresh session: `plan` prints the first story's command 
   - A FIS that no `plan.json` holds, such as one copied from an issue, stops before any edit and names `plan` on that issue, else on the FIS, to write the plan. The run never writes one itself.
   - A discovery that affects a story still to run is appended to that story's FIS under `## Discovered Requirements` and committed before the next story starts. The later story proves it, and it outranks any FIS text it contradicts. A contradiction, or a scope change (never written into a FIS), is asked about first: on yes, the `Next (fresh session):` line names the `plan` revision of that FIS or the `clarify` PRD amendment, and an attended plan run stops there. `--auto` decides and records its reading in the appended requirement, and so does your answer to continue without a revision. The report names each FIS it changed.
   - A gap in a FIS (a broken anchor, an unbound proof) never stops the run: it takes the best reading and records it as an `ASSUMPTION:` line.
-  - Plan run: stories run one at a time in the shared tree. Each story runs only the proofs of its own scenarios and criteria, including browser or E2E checks that prove them. Any broader sweep, even one a task's `Verify` names, is deferred and recorded in the FIS's Implementation Observations. The plan then runs full and each uncovered sweep once on the combined revision, reports what covered each obligation, and repairs failures. Under `--no-full-tier`, checks left for the caller stay outstanding. A failed story's dependents are reported skipped. Other stories continue only when the failure's changes are provably isolated, which is always true under `--worktree`; otherwise the run stops.
+  - Plan run: stories run one at a time in the shared tree.
+    Each story runs only the proofs of its own scenarios and criteria, including browser or E2E checks that prove them.
+    Any broader sweep, even one a task's `Verify` names, is deferred and recorded in the FIS's Implementation Observations.
+    The plan then runs full and each uncovered sweep once on the combined revision, reports what covered each obligation, and repairs failures.
+    Checks from an unreadable `done` FIS and checks left for the caller under `--no-full-tier` stay outstanding.
+    A failed story's dependents are reported skipped.
+    Other stories continue only when the failure's changes are provably isolated, which always holds under `--worktree`.
   - A plan run, `--worktree` included, stops before its first story while a story has no FIS, naming each one. It also stops, there or before a later batch, when a state a `sharedDecisions` entry requires before a ready story runs, such as a cut branch or a version pin, does not hold, naming the step that sets it up. Under `--worktree` each story works in its own worktree whatever checkout the plan names, and a proof that needs a server on a fixed port a sibling may hold runs on another port or waits for the final verification on the merged tree.
   - A plan run says before its first story, and again in its report, when it cannot tell that the permission mode lets its subagents run git and your checks without a prompt, because a prompt nobody answers stalls the run.
   - `--worktree` needs a clean tracked tree and a committed bundle (a gitignored specs directory fails this). The fast tier runs on each merged batch before the next one branches, and a failure there is repaired first. A failed story keeps its branch and worktree, and a rerun resumes there. A merge conflict fails the story, except lines both sides appended to the changelog or `Learnings`.
@@ -326,17 +333,21 @@ Closes out the current branch and opens its pull request (a merge request on Git
     The caller opens the PR from it and uploads the attachments; its schema is [`pull-request-handoff.md`](skills/ship/references/pull-request-handoff.md).
     A tracker write that fails keeps its input, is reported with the command still to run, and never ends the run on `BLOCKED:`.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
-  - For a ready plan, the attended question before the push also asks whether to delete the bundle, recommending deletion; with no remote, it asks only about that, the design folders, and the issues.
+  - For a ready plan with no tracker lookup failure, the attended question before the push also asks whether to delete the bundle, recommending deletion.
+    With no remote, the question covers applicable cleanup and tracker operations.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.
     Kept folders are listed in the report.
   - A delete removes `plan.json`, the FIS files, any `intent.md`, and any `superseded/` folder, and `prd.md` gains a `> **Shipped**:` header line so `now-what` reads it as a record; a later `clarify` amendment removes it. `prd.md` stays unless the `Issue Tracker` document sets `Record: tracker`. `prd.md` or the PRD's issue, and the PR body, then carry the stories' intent, so a squash merge loses none of it.
-  - A ready plan whose bundle stays, by your answer or because git does not track it, gets a top-level `shipped: {at, pr}` field in `plan.json`.
+  - A ready plan whose bundle stays gets a top-level `shipped: {at, pr}` field in `plan.json`.
     A tracked one commits it before the push, and `pr` is the PR's URL once it opens, else null, which under `--no-push` the caller may set.
   - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
     With no remote, the deletion, stamp, and marker go ahead without a push.
-  - With a plan bundle and a tracker (an `Issue Tracker` document whose `Backend:` is not `none`, or without one a GitHub remote), it reads the plan's parent issue; the plan is published once that issue carries a `## Stories` checklist. A read that fails leaves the issues as they are, and the report says so.
+  - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.
+    The plan is published once that issue carries a `## Stories` checklist.
+    A lookup failure keeps the bundle and reports which read to retry.
     - A published plan: the attended question also shows what `tracker publish` will write, and on a yes, or under `--auto`, it refreshes the plan's issues before the push. A refresh that fails keeps the bundle, so you can run it again.
-    - An unpublished plan under `Record: tracker`: the same question and publish write the PRD into its issue, with no story issues. Story issues exist only once you run `tracker publish` on the plan yourself.
+    - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue, with no story issues.
+      Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
   - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. It is named and asked about once, recommending finishing first, in a question that also offers deleting the bundle, recommending keeping it; unattended, the run ends on `BLOCKED:` before any push. So a story's PR and the plan's PR ask nothing here, and a plan that is not ready keeps its bundle.
   - The plan's PR, every covered story `pending`, commits the bundle and the PRD it names; where git ignores them, there is nothing to open a PR from, and it says so.
@@ -446,7 +457,8 @@ Documents what a project already is, without modifying code. A glossary request 
 - **Options**:
   - `--model` also writes the typed model, `architecture-model.json`, under the `Models` location. A bounded context takes its `id` and `name` from the Domain Map's Bounded Contexts section when it has one, so on a domain-heavy project, run `domain --mode contexts` before the first `--model` run.
   - `--model-only` writes just the model, no documentation. It is the refresh path.
-- **Good to know**: `plan`, `domain --mode contexts`, and `visualize` read the architecture model.
+- **Good to know**: `describe` uses the project's existing `Key Dev Commands` location, including `docs/KEY_DEVELOPMENT_COMMANDS.md` before it is indexed.
+  `plan`, `domain --mode contexts`, and `visualize` read the architecture model.
 
 ```bash
 /andthen:describe                                        # map the codebase

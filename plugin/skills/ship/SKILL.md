@@ -71,9 +71,11 @@ Read every FIS's `## Implementation Observations`, those in `superseded/` includ
 
 ### 3. Write the pull request
 
-With a plan bundle and either an `Issue Tracker` document whose `Backend:` is not `none` or, without one, a GitHub remote, read the plan's parent issue read-only, through that document's operations or `gh`; otherwise say nothing about the tracker.
+Look up a plan bundle's parent read-only through its configured `Issue Tracker` backend other than `none`, or `gh` with a GitHub remote and no tracker document.
 The parent is the open issue the PRD's header or the plan's `sourceRefs` name, else the open one holding the plan's parent `andthen-projection` line, as the `andthen:tracker` skill defines it.
-The plan is **published** when the parent carries a `## Stories` checklist, which links the children.
+A lookup can succeed without finding a parent.
+A parent with a `## Stories` checklist makes the plan **published** and links its children.
+A failed lookup, ambiguity included, leaves publication unknown.
 
 Write the pull request for a reviewer deciding whether to merge the covered stories.
 The body is where the intent and proof outlive the branch, because the bundle is usually deleted and the review report usually never committed.
@@ -124,11 +126,11 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
 ### 5. Publish
 
 - Show the base branch, the commits leaving, the title, and the body in full, never as a summary or a file path, because the yes publishes it.
-- Where step 3's read succeeded, invoke the `andthen:tracker` skill with `--dry-run` before asking, and the question below covers its preview:
+- Where step 3's lookup succeeded, preview the applicable `andthen:tracker` publish with `--dry-run` before asking:
   - `publish <plan.json>` where the plan is published;
-  - else, under `Record: tracker`, `publish <prd.md>` for the file the plan's `prd` names.
+  - else, under `Record: tracker`, `publish <prd.md>` when its `prd` file exists.
 - Outside `--auto`, ask once whether to push and open it, or under `--no-push` whether to hand it off, and end the turn on the question.
-  For a ready plan's tracked bundle, the same question asks whether to delete it, recommending deletion.
+  If the tracker lookup did not fail, offer to delete a ready plan's tracked bundle and recommend deletion.
   It also names each feature folder under the `Wireframes` or `Mockups` locations that the branch added or the plan cites (`assetRefs`, its FIS files), never a location itself, and asks whether to delete them.
   Recommend deleting them unless their build is still to come: the plan is not ready, or the branch changed nothing outside design and spec folders.
   With no remote, ask only about the bundle, those folders, and the issues.
@@ -137,14 +139,14 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
 - On a yes, or under `--auto`, invoke the previewed publish without `--dry-run`.
   Add step 3's closing links from the issues it reports, and under `Record: tracker` put the parent issue's URL on `pr-section.md`'s `PRD:` line.
   Under `--no-push`, a publish that fails becomes a command still to run and never ends the run on `BLOCKED:`, because the caller still owns the delivery.
+- Keep the bundle on a failed parent lookup or plan publish, so the tracker work can be retried.
 - A deletion (step 1's delete answer included), the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push or the handoff goes ahead, or there is no remote.
 - On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
   Under `Record: tracker`, that file goes too once its issue carries the PRD, and until then it stays, because it is the PRD's only copy.
-  A failed `publish <plan.json>` keeps the bundle, so the command can still run.
 - With either deletion, repoint each committed link into a deleted file at what survives it, such as the requirements file, its issue, or an ADR, because a dead link fails silently.
   A branch commit is no such target, because a squash merge leaves it out of the base branch.
-- When a ready plan's bundle stays, by the user's answer, a failed refresh, or untracked, write its `shipped` marker, so later runs read the plan as a record.
+- When a ready plan's bundle stays, write its `shipped` marker, so later runs read the plan as a record.
   A tracked one is committed before any push, then once the pull request opens its `pr` is set, committed, and pushed.
   An untracked one is written once the pull request opens, else at the run's end with `pr` null, and left uncommitted.
   Under `--no-push`, `pr` stays null for the caller to set.
@@ -159,7 +161,7 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
 - Under `--no-push`, on a yes or under `--auto`, write the handoff instead, its attachments every kept capture and step 3's SVGs.
 
 **Gate**: every bundle or design-folder deletion and tracked `shipped` marker committed before any push or handoff, and the pull request's URL, the handoff's path, or the base branch, title, body, and the commands still to run to open it.
-Under `--auto` with a remote and without `--no-push`, an incomplete publication ends on `BLOCKED:`.
+Under `--auto` with a remote and without `--no-push`, an incomplete push, pull request, or attempted tracker publish ends on `BLOCKED:`.
 
 ## Output
 
@@ -170,5 +172,6 @@ Report:
 - each change left uncommitted, each file left in the bundle's directory, and whether the plan was marked `shipped`;
 - the pull request's URL or the handoff's path, and each issue published;
 - without either, the base branch, the title, the body verbatim, and the push and pull request commands still to run;
+- each failed tracker read with the operation to retry and how to choose the publish after it succeeds;
 - each tracker publish whose input the run kept, as a command still to run;
-- a tracker read that failed, each issue left for the user to close or left stale by a deleted bundle, and each image or recording not uploaded, with its reason.
+- each issue left for the user to close or left stale by a deleted bundle, and each image or recording not uploaded, with its reason.
