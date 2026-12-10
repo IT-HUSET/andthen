@@ -333,7 +333,7 @@ Closes out the current branch and opens its pull request (a merge request on Git
     On a shared branch it first asks whether to start a feature branch; under `--auto` it starts one before editing.
     Commits run unasked, because the branch history keeps them.
     Commit messages and the PR title and body carry no secret, no path into a home folder, and no `@name` outside a code span.
-  - Your PR template or documented PR process sets the body's layout. The key points come first and per-story detail, each story's acceptance scenarios included, collapses below them, because without published story issues no other record keeps the scenarios after the merge. A flow or structure change gets a diagram where a picture reads faster: Mermaid where the host renders it, and an SVG only when you ask for one. For a UI change it captures screenshots or a recording of the pushed commit when you ask, and otherwise offers them in that one question: screenshots, recommended when the project has a `Visual Validation` document, and a recording when that document's Recording section covers the change. A recording is kept only when its frames show the flow. Images and recordings upload with the PR (`gh pr create --attach`, gh 2.99 or later). One that cannot be uploaded is listed for you to attach, and the PR still opens. The PR carries a closing link for each issue the merge finishes, in both record modes: the parent once the plan is ready, and the child of each covered story `done` or `skipped`; without a plan, the tracker item the request cites. A link closes only from a PR into the default branch, so for another base `ship` names the issues left open for you to close after the merge.
+  - Your PR template or documented PR process sets the body's layout. The key points come first and per-story detail, each story's acceptance scenarios included, collapses below them, because without published story issues no other record keeps the scenarios after the merge. A flow or structure change gets a diagram where a picture reads faster: Mermaid where the host renders it, and an SVG only when you ask for one. For a UI change it captures screenshots or a recording of the pushed commit when you ask, and otherwise offers them in that one question: screenshots, recommended when the project has a `Visual Validation` document, and a recording when that document's Recording section covers the change. A recording is kept only when its frames show the flow. Images and recordings upload with the PR (`gh pr create --attach`, gh 2.99 or later). One that cannot be uploaded is listed for you to attach, and the PR still opens. The PR links the parent for closure once the plan is ready and each verified open child of a covered story marked `done` or `skipped`, subject to the tracker rules below. Without a plan, it links the tracker item the request cites. A link closes only from a PR into the default branch, so for another base `ship` names the issues left open for you to close after the merge.
   - The PR's base is the branch your request names, else the base of the branch's open PR, else the branch your written convention says pull requests merge into, else the default branch. The PR covers the stories whose `plan.json` rows the branch's own commits changed, every story when the base has no `plan.json`.
   - `--auto` authorizes the branch push, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and PR creation with its images without a question.
     It takes the recommendation on the bundle (delete, for a ready plan), the design folders, and captures, and records an `ASSUMPTION:` line in its report.
@@ -341,9 +341,9 @@ Closes out the current branch and opens its pull request (a merge request on Git
     It does everything else: the tracker writes, the captures, and the deletion, stamp, and marker, committed as if the push goes ahead.
     It then writes `pull-request.json` (base, head, title, body, attachments) with the captures and SVGs beside it into `--output-dir`, by default `ship/` under the agent temp location, and prints that path.
     The caller opens the PR from it and uploads the attachments; its schema is [`pull-request-handoff.md`](skills/ship/references/pull-request-handoff.md).
-    A tracker write that fails keeps its input, is reported with the command still to run, and never ends the run on `BLOCKED:`.
+    A failed tracker refresh keeps its input, gives the retry command, and leaves its issues' closing links out of the handoff.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
-  - For a ready plan, the attended question before the push also asks whether to delete the bundle unless its parent lookup or plan preview failed.
+  - For a ready plan, the attended question before the push also asks whether to delete the bundle unless tracker resolution or a required preview failed.
     It recommends deletion when offered.
     With no remote, the question covers applicable cleanup and tracker operations.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.
@@ -354,11 +354,12 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
     With no remote, the deletion, stamp, and marker go ahead without a push.
   - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.
-    The plan is published once the tracker's `## Stories` checklist links children in the projection for that plan's source.
-    A lookup failure keeps the bundle and reports which read to retry.
+    A plan is published when the tracker verifies the child identities linked in its parent projection.
+    A lookup failure or unverifiable checklist keeps the bundle and reports the failed read.
     - A published plan: the attended question shows what `tracker publish` will write.
       After a successful preview, on a yes or under `--auto`, it refreshes the plan's issues before the push.
-      If the preview or refresh fails, the bundle stays and the report gives the command to retry.
+      A refresh that needs a new story issue stops before writing and reports the explicit publish command.
+      If a required preview or update fails, ordinary remote shipping stops before push and keeps the bundle for retry.
     - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue, with no story issues.
       Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.

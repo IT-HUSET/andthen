@@ -24,8 +24,11 @@ Extends ADR-026: `ship` gains the final tracker refresh. It reverses one recorde
 
 *Amended 2026-12-08: `ship` creates no story issue. Under `Record: tracker` it publishes the PRD alone (`publish <prd.md>`), and the first-publication offer under `Record: repo` goes, so child issues exist only after the user runs `tracker publish <plan.json>`; a published plan is still refreshed whole, because the 2026-11-23 defect returns otherwise. The maintainer judged child issues noise on most plans, and Spec Kit, BMAD and Matt Pocock's `to-tickets` all make per-task issues opt-in. This reverses the first-publication note (2026-11-23), "one issue shape" (Kept, and Decision), and narrows "`ship` writes the final record" to the PRD. Alternative 9's "only through `tracker publish`" is now the rule for children; its objection, a forgotten final refresh, stays answered by `ship`'s refresh. Under `Record: tracker` only `prd.md` waits for its publish, since a PRD-only publish reads no other bundle file, and an unpublished plan with `prd: null` makes no tracker write. Acceptance Scenarios move into the pull request's per-story detail, so the record keeps them without a child issue. `publish` labels the issue holding the PRD with the `prd` role, add-only, so a person can filter for it. One `oracle` second opinion, 2026-12-07: it found the bundle-deletion wait and had the label optional, add-only, and read before added.*
 
-*Amended 2026-12-10: `ship` recognizes a published plan by the tracker checklist linking children in the projection for that plan's source.
-It preserves the bundle if the parent lookup, whole-plan preview, or whole-plan publish fails, so a failed preview leaves the same inputs available for retry as a failed publish.*
+*Amended 2026-12-10: the tracker verifies checklist entries against the existing child projection lines for the same story and source.
+A `ship` refresh that needs a new child stops before writes and gives the explicit `tracker publish` command.
+Lookup, preview and publication failures keep the bundle for retry.
+A required preview or publication failure stops ordinary remote shipping before push.
+Handoff still proceeds with closing directives withheld for the affected issues, because closing a stale record defeats retry.*
 
 ## Context
 

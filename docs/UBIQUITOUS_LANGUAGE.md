@@ -49,7 +49,7 @@
 | Spike Verdict | The block the `andthen:spike` skill prints answering its one question. | spike result |
 | Agent Brief | The `ready-for-agent` handoff block `tracker triage` appends to an issue body. | handoff comment |
 | Tracker resolution | Resolving the `Issue Tracker` document before any issue operation, stated once in the `andthen:tracker` skill. | backend switch |
-| Published plan | A plan whose parent issue's matching tracker projection carries the `## Stories` checklist linking its child issues. | synced plan, tracked plan |
+| Published plan | A plan whose parent projection links verified child issues in its `## Stories` checklist. | synced plan, tracked plan |
 | Proportionality | The `PRODUCT.md` section stating the facts a proposal is sized against: stage, scale, and standing technical non-goals. | lean mode, complexity score, simplicity principles |
 | Floor option | The smallest option that still satisfies the stated criteria – do nothing, or extend what exists – carried by every alternative set. | do-nothing baseline, minimal alternative, null option |
 | Preflight | Closing step of the `andthen:plan` skill. Asks outstanding decisions in one sitting and reports assumptions. Exec-side pre-run checks are admission. | decision closure, convergence gate, closure verdict |

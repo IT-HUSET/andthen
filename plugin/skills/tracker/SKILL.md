@@ -75,7 +75,16 @@ Each body you write is projected from one hidden line down. On the parent the li
 
 #### Find them
 
-The parent is the first open issue among the issue the PRD's header names, a tracker item the plan's `sourceRefs` cite, and the issue `list issues` finds with the line as the body-search phrase. With none open, create the parent, and when a candidate was closed, link it in the text above the line. A child is the issue the parent's checklist links for its story, else the open issue `list issues` finds with its line, because a run that stopped before the checklist write left it unlinked. Two open candidates at one step, for the parent or a child, stop the run, naming both.
+Find the first open parent by PRD header, plan `sourceRefs`, then exact marker search.
+With none open, plan a new parent and link any closed candidate above the marker.
+Use only a terminal Stories checklist in the matching parent projection.
+Fetch each referenced issue, including closed ones, and verify a one-to-one mapping by its exact child marker for the story and source.
+Stop before writes if any entry is unverifiable, including when preserving the checklist on a PRD-only publish.
+For unlisted children, search for open issues by their markers to recover interrupted publishes.
+Two open candidates at one step stop the run, naming both.
+
+A plan refresh from `ship` requires the supplied open parent, a verified nonempty checklist and an existing child for every story, on preview and send.
+If it needs new children, stop before writes and give the explicit `tracker publish <plan.json>` command.
 
 On GitHub, `list issues` for a line is `gh issue list --state all --json number,state,body --search` with one argument, `"<line text>" in:body`: the text inside the comment markers, quoted as one phrase, because unquoted its words match unrelated issues. Only a hit whose body holds the exact line counts.
 
@@ -84,7 +93,8 @@ On GitHub, `list issues` for a line is `gh issue list --state all --json number,
 Compare each composed body with the issue's text below its line. Show each issue to create, what each update changes, and the tracker links and label to add, and ask once before the first write, because an update replaces an edit made in the tracker since the last publish. An edit worth keeping goes into its source first: `prd.md` through the `andthen:clarify` skill, or the story's FIS. When the skill that invoked this run already showed this preview and got a yes, as the `andthen:ship` skill does, that answer is the ask.
 A body over the tracker's limit (GitHub: 65,536 characters) stops the run at the preview, never shortened, because the issue can become the PRD's only copy.
 
-`--dry-run` prints the preview and stops before any write. An unattended run skips the ask.
+`--dry-run` stops after preview without writing.
+An unattended run skips the ask.
 
 Write each body as a UTF-8 file under `.agent_temp/tracker-bodies/` and send it as the body file. Create the missing issues, parent first and stories in plan order, and add each child to the parent's checklist as soon as it exists. Then edit each body still missing an issue reference it names, and send the other updates.
 Add the tracker links and the label last.
@@ -113,3 +123,5 @@ Ask which backend the tracker uses, for any backend but GitHub the command each 
 - the open child of a dropped story, for the user to close;
 - in one line, the tracker links and label it added and each it could not, with the reason;
 - in an unattended run, what each update replaced.
+
+On success, return the resolved parent and story-to-child mapping with issue states to the invoking skill.
