@@ -11,8 +11,9 @@ Write the root agent instruction file(s) and the defaults the AndThen skills rel
 
 `$ARGUMENTS` is the project name, optional: absent, infer it from the directory name or the package config.
 
+Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
+
 - `seed <Index entry>` is a first write, run by a subagent.
-  Resolve its location per [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries.
   When the document is missing and has a template there, create it from that template with any content the prompt carries.
   When it exists and its template note says how to merge, merge into it as that note says.
   A document without a template gets only its entry.

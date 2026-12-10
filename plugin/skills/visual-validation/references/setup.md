@@ -17,7 +17,8 @@ Identify the layouts that actually change across supported viewports and content
 
 ### 2. Prove the capture paths
 
-Start the UI using `Key Dev Commands` and exercise each distinct way of reaching and capturing a view with the available tooling, and the recording path when the request or an existing **Recording** section asks for one.
+Start the UI using `Key Dev Commands`, resolved per `verification-evidence.md`.
+Exercise each distinct way of reaching and capturing a view with the available tooling, including the recording path when the request or an existing **Recording** section asks for one.
 Open a representative shot from each path and identify the intended state at the requested size.
 For a recording, check that its frames show the flow's result.
 A login redirect, blank page, or unloaded font cannot prove the procedure.

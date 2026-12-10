@@ -68,6 +68,7 @@ _skill_assets_now_what="plan-schema.md"
 _skill_assets_ui_ux_design="unattended-runs.md"
 _skill_assets_simplify_code="unattended-runs.md verification-evidence.md"
 _skill_assets_tracker="unattended-runs.md"
+_skill_assets_visual_validation="verification-evidence.md"
 
 CANONICAL_ASSETS = _canonical_assets.split()
 

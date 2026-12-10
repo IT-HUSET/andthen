@@ -198,8 +198,10 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     # writing the judge request. Keep it for regrade only after both steps ended.
     timed_out = dispatched["timedOut"]
     ready_for_judge = last_step in completed and completed.get("checks") is True
+    last_observed_step = seen[-1] if seen else None
     if last_step is None or missing or (timed_out and not ready_for_judge):
-        cell["error"] = _dispatch_error(dispatched, last_step, executable, missing)
+        step = last_observed_step if timed_out else last_step
+        cell["error"] = _dispatch_error(dispatched, step, executable, missing)
         return
 
     worktrees = workspace / ".dartclaw" / "worktrees"
@@ -232,7 +234,7 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
         # about; a check that failed leaves one the judge still has to weigh.
         return
     if timed_out:
-        cell["error"] = _dispatch_error(dispatched, "judge", executable)
+        cell["error"] = _dispatch_error(dispatched, last_observed_step, executable)
         return
     _decide(cell, run, context, dispatched)
 

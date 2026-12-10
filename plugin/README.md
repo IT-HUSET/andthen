@@ -333,7 +333,8 @@ Closes out the current branch and opens its pull request (a merge request on Git
     The caller opens the PR from it and uploads the attachments; its schema is [`pull-request-handoff.md`](skills/ship/references/pull-request-handoff.md).
     A tracker write that fails keeps its input, is reported with the command still to run, and never ends the run on `BLOCKED:`.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
-  - For a ready plan with no tracker lookup failure, the attended question before the push also asks whether to delete the bundle, recommending deletion.
+  - For a ready plan, the attended question before the push also asks whether to delete the bundle unless its parent lookup or plan preview failed.
+    It recommends deletion when offered.
     With no remote, the question covers applicable cleanup and tracker operations.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.
     Kept folders are listed in the report.
@@ -343,9 +344,11 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
     With no remote, the deletion, stamp, and marker go ahead without a push.
   - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.
-    The plan is published once that issue carries a `## Stories` checklist.
+    The plan is published once the tracker's `## Stories` checklist links children in the projection for that plan's source.
     A lookup failure keeps the bundle and reports which read to retry.
-    - A published plan: the attended question also shows what `tracker publish` will write, and on a yes, or under `--auto`, it refreshes the plan's issues before the push. A refresh that fails keeps the bundle, so you can run it again.
+    - A published plan: the attended question shows what `tracker publish` will write.
+      After a successful preview, on a yes or under `--auto`, it refreshes the plan's issues before the push.
+      If the preview or refresh fails, the bundle stays and the report gives the command to retry.
     - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue, with no story issues.
       Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
@@ -487,7 +490,9 @@ UX research, design systems, wireframes, and clickable mockups, singly or chaine
 Checks a built UI or supplied screenshots against the feature's mockup, wireframe, design requirements, or baseline. It compares each state and viewport against the expectations that apply there, inspects the whole layout and its regions at readable size, and exercises the requested journey when the UI is available. The current design system governs colours, type, and sizes.
 
 - **You get**: findings and passes tied to captures by screen, state, viewport, and region. A P1 Critical or P2 Major finding fails validation. Any required view without readable evidence is marked `not judged` and keeps the run incomplete. Both block story completion in `exec-plan`. P3 is reported. After a fix, the affected views are recaptured and both verdicts are retained.
-- **Options**: `--mode setup` writes or updates the `Visual Validation` document (default `docs/VISUAL-VALIDATION.md`). It maps journeys to states, visible results, viewports, and references, exercises each distinct capture procedure, including a recording procedure when you ask for one (H.264 `.mp4`, kept under GitHub's 10 MB video upload limit on free plans), and records missing prerequisites beside the affected views.
+- **Options**: `--mode setup` writes or updates the `Visual Validation` document (default `docs/VISUAL-VALIDATION.md`).
+  It reads the project's `Key Dev Commands`, including an unindexed `docs/KEY_DEVELOPMENT_COMMANDS.md`, for the start command.
+  It maps journeys to states, visible results, viewports, and references, exercises each distinct capture procedure, including a recording procedure when you ask for one (H.264 `.mp4`, kept under GitHub's 10 MB video upload limit on free plans), and records missing prerequisites beside the affected views.
 - **Good to know**: the project document supplies capture instructions. Each run derives its coverage from the work under review, including states the document omits. Without a document it uses available capture tooling. When you or the document ask, it also records an interaction, transition, or flow. A recording counts as evidence only through the frames it opens (the recording tool's contact sheet, or frames extracted with ffmpeg), and every view still needs its stills.
 
 ```bash

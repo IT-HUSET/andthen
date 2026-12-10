@@ -9,7 +9,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 ## [1.5.0]
 
 ### Added
-- **`ship --no-push` leaves the push and the pull request to its caller.** It handles tracker writes and captures, then writes `pull-request.json` (base, head, title, body, attachments) and the captures to `--output-dir`, defaulting to `ship/` under the agent temp folder. A failed tracker lookup or write keeps its input and reports what to retry while the handoff proceeds.
+- **`ship --no-push` leaves the push and the pull request to its caller.** It handles tracker writes and captures, then writes `pull-request.json` (base, head, title, body, attachments) and the captures to `--output-dir`, defaulting to `ship/` under the agent temp folder.
+  A failed tracker lookup, preview, or write keeps the inputs needed for retry and the run reports what to retry while the handoff proceeds.
 
 ### Changed
 - **`spike` accepts whole features and user journeys.** Its verdict gives you the commands and sample data to try an interactive prototype after cleanup. With `--delusional`, you choose between the original question and a bolder experiment that challenges one of its assumptions.

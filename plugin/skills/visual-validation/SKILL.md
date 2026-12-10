@@ -11,7 +11,8 @@ Judge the requested UI from rendered evidence, accounting for every required vie
 
 `$ARGUMENTS` minus flags names the screens, states, URLs, screenshots, Mockups, wireframes, baselines, or design requirements to validate.
 
-- `--mode setup` writes the project's capture strategy without judging the UI, following [`setup.md`](references/setup.md).
+- `--mode setup` writes the project's capture strategy without judging the UI.
+  Read [`setup.md`](references/setup.md) and [`verification-evidence.md`](../../references/verification-evidence.md) § Where the commands come from.
 
 ## Rules
 

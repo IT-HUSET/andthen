@@ -2353,12 +2353,16 @@ class RunnerTest(unittest.TestCase):
     def test_only_a_timeout_after_completed_subject_and_checks_can_be_regraded(self):
         from evals import regrade
 
-        for completed, accepted in ((('s1', 'checks'), True), ((), False)):
-            with self.subTest(completed=completed):
+        for completed, step_id, accepted in (
+                (("s1", "checks"), "judge", True),
+                (("s1", "checks"), None, True),
+                (("s1",), "checks", False),
+                ((), "s1", False)):
+            with self.subTest(completed=completed, step_id=step_id):
                 events = record({"s1": ("summary",), "checks": (), "judge": ()},
                                 completed=completed, success=True)
-                step_id = "judge" if accepted else "s1"
-                events += json.dumps({"type": "task_status_changed", "stepId": step_id}) + "\n"
+                if step_id:
+                    events += json.dumps({"type": "task_status_changed", "stepId": step_id}) + "\n"
                 # The double writes usable-looking evidence in both cases. The
                 # partial dispatch never attests to finishing the subject or checks.
                 cell, run = self.drive({"allowedPaths": []}, record=events,
@@ -2372,7 +2376,7 @@ class RunnerTest(unittest.TestCase):
                     self.assertEqual([], cell["checks"])
                     with self.assertRaisesRegex(ValueError, "original run did not accept"):
                         regrade._read_source(run, None)
-                self.assertIn(f"at step {step_id}", cell["error"])
+                self.assertIn(f"at step {step_id or completed[-1]}", cell["error"])
 
     def test_the_judge_session_may_not_be_the_subjects_and_missing_ids_are_not_reuse(self):
         """The judge is a step of the subject's own run, so isolation is
