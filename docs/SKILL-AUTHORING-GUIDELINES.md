@@ -1,6 +1,7 @@
 # Skill-Authoring Guidelines
 
-How to write a prompt-like file – a skill bundle, a reference, an agent definition, an instruction file, an output style – for the current frontier models (Claude Fable 5.1, Fable 5, Opus 5, Sonnet 5; GPT-6 Astra, GPT-5.6) at the smallest context cost. Model and effort choice is `docs/MODEL-EFFORT-SELECTION-GUIDE.md`'s.
+How to write a prompt-like file – a skill bundle, a reference, an agent definition, an instruction file, an output style – for the current frontier models, as `docs/ROLE-PINS.md` compares them, at the smallest context cost.
+Model and effort choice is `docs/MODEL-EFFORT-SELECTION-GUIDE.md`'s.
 
 ## The one test
 
@@ -22,7 +23,8 @@ Each was written for models that needed it, and on current ones at best dilutes 
   - MUST, NEVER, CRITICAL over-apply and set an anxious register.
   - A hedge ("try to", "if possible") on a real requirement reads as permission to skip it.
   - Emphasis, in capitals or bold, is a tested fix for one underweighted instruction, never a register.
-- **Thinking scaffolds** – "think step by step", "plan first", "be thorough" cause over-planning; depth is an effort setting. Never ask a model to show its reasoning, which Fable 5.1 can refuse.
+- **Thinking scaffolds** – "think step by step", "plan first", "be thorough" cause over-planning; depth is an effort setting.
+  Never ask a model to show its reasoning, which Opus 5.5 can decline.
 - **Step choreography for judgment work** – micro-steps, a fixed order of topics, or tool mechanics the host already handles, where the model's own plan does better.
   Spell out a sequence only for a narrow bridge where one alone is safe: destructive commands, migrations, auth.
 - **Prohibitions without provenance** – a "never" against a failure the model would not make anchors it toward that failure. Keep one that encodes a real constraint or a reproduced failure, with its reason, and rewrite the rest as the wanted behaviour plus a check.
@@ -166,7 +168,12 @@ Script source never enters context, only its output. Deterministic work goes to 
 Most changes are a few lines in an existing file, and most bloat arrives that way.
 
 - **Rework, don't accrete.** Rewrite the sentence or step the change touches, so the file reads as if the behaviour was always there and holds or shrinks its size. An appended clause or a sentence bolted on beside the old one leaves a seam.
-- **An added sentence names its cause** (the **Product** document's Decision Rule): the outcome it enables or the failure it prevents, or the contract it carries. Analysis establishes the cause when the text omits a step, gives an output no home, or directs the wrong behaviour; a claim that the model goes wrong where the text is silent names the run where it did. A sentence for a rare path, a review finding's included, is only a one-sentence guard against a destructive or silent failure.
+- **An added sentence names its cause** (the **Product** document's Decision Rule): the outcome it enables or the failure it prevents, or the contract it carries.
+  - Analysis establishes the cause when the text omits a step, gives an output no home, or directs the wrong behaviour.
+  - A claim that the model goes wrong where the text is silent names the run where it did.
+  - Rerun that run one effort level higher first, because depth is an effort setting.
+    A failure that higher effort fixes is evidence for the role's effort pin (`docs/MODEL-EFFORT-SELECTION-GUIDE.md`), not for skill text.
+  - A sentence for a rare path, a review finding's included, is only a one-sentence guard against a destructive or silent failure.
 - **A rule several skills need** is one sentence built on its leading word, identical in each, plus only that skill's own exception. Search the shipped surface for the concept before writing it, because a paraphrase drifts from its siblings on the first edit.
 - **Preserve behaviour the request does not change**, and keep cleanup inside the files the change touches.
 - **The shipped surface has one word budget** (`tests/surface-budget.json`, ADR-018): a round ceiling a few percent above the count, so an ordinary fix fits under it. Growth past it cuts elsewhere or raises it in the same commit to a new round number with that headroom, as one reviewed line.
@@ -228,5 +235,5 @@ The `skill-review` skill's `--fix` runs this.
 ## References
 
 - Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices, https://agentskills.io/specification, https://code.claude.com/docs/en/skills, https://developers.openai.com/codex/skills, https://developers.openai.com/codex/guides/agents-md
-- Prompting: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices, the migration and prompt-audit guides bundled with the Claude Code `claude-api` skill, and https://developers.openai.com/api/docs/guides/latest-model (Astra, with the tested snippets)
+- Prompting: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5, the migration and prompt-audit guides bundled with the Claude Code `claude-api` skill, Claude Code's `/doctor prompt-audit`, https://claude.dev/blog/unhobbling-agent-harnesses/ (Anthropic, 2026-12-08), and https://developers.openai.com/api/docs/guides/latest-model (Astra, with the tested snippets)
 - Evidence: IFScale, arXiv:2507.11538; Instruction Stacking Collapse, arXiv:2608.02639; Instruction Adherence in Coding Agent Configuration Files, arXiv:2605.10039; ETH SRI, Evaluating AGENTS.md (2026); The Few-shot Dilemma, arXiv:2509.13196

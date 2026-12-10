@@ -87,6 +87,7 @@ Commands for both paths: `DEVELOPMENT.md` § Release.
 - A change to a `gh` command the `tracker` skill spells gets the live GitHub check (`docs/TESTING-STRATEGY.md` § Live GitHub Check) before merge.
 - Release-time flips carry a `pre-release` comment (found by `rg 'pre-release[:]'`) at their site, each stating its own flip.
 - Before a release, and when a provider ships or reprices a model, run the project-level `recalibrate-roles` skill (`.claude/skills/recalibrate-roles/`) over `plugin/skills/init/templates/agents/`.
+  When a provider ships a model, also run the **Skill-authoring guidelines**' model-release re-audit (§ Writing).
 
 ## Documentation Lookup Tools
 
