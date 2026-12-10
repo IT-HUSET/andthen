@@ -76,6 +76,7 @@ Then set up your project once and build a first feature. Run each command in a f
 ```
 
 Not sure where to start, or where you are? `/andthen:now-what` reads your project state and sends you to the right skill.
+If your PRD covers several independently useful features, it recommends one to deliver first and explains why.
 A whole new product, or a codebase AndThen has never run in, takes a few steps first: [starting a project](#starting-a-project).
 
 > [!NOTE]
@@ -101,6 +102,13 @@ Steps in brackets are optional. Five terms you will see throughout:
 - **FIS** (Feature Implementation Specification) – the spec for one story: what to build, the tests that prove it, and the tasks. `plan` writes one per story.
 - **Plan** (`plan.json`) – the list of stories, their order, and each one's status, kept beside the FIS files.
 - **Fresh session** – a new conversation (`/clear` in Claude Code). Each step reads the files the previous step wrote, so it starts on a clean context.
+
+**How we recommend organizing work.** Give each feature one roadmap item.
+In an issue tracker, the feature issue can hold its PRD.
+Use an epic as the parent issue when several features contribute to a goal you want to track together.
+Keep each story's FIS on the feature branch by default.
+Adapt this to your team, including publishing story issues when people want to claim them individually.
+See the [GitHub Projects roadmap recipe](COOKBOOK.md#github-projects-as-your-roadmap).
 
 What each step does:
 
@@ -207,7 +215,8 @@ To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/
 </p>
 
 After `init`, commit its setup, and push it where there is a remote, before the first feature: story worktrees and `plan`'s feature-branch question need it.
-`clarify` at product scope also writes `ROADMAP.md`, the features not started, and each feature starts as `clarify --mode feature` on its top line.
+`clarify` at product scope also writes `ROADMAP.md` for features not started, unless your `Roadmap` index entry points to the tracker.
+Start `clarify --mode feature` from the file's top line or from the issue your team picks.
 `plan`, the first skill that commits, asks on the default branch whether to start a feature branch.
 Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)), and how a plan runs and ships is [one table](COOKBOOK.md#how-a-plan-runs-and-ships).
 

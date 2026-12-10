@@ -10,7 +10,7 @@ Each recipe has a **Situation** (skim these to find yours), a paste-ready prompt
 - **[The design stage](#the-design-stage)**: [Technical decisions or an architecture question](#technical-decisions-or-an-architecture-question) · [Event storming](#event-storming-a-new-domain-or-a-system-to-rewrite) · [Domain Map first](#the-domain-map-for-a-domain-heavy-project) · [Research, design system, wireframes](#research-a-design-system-wireframes-mockups) · [A second opinion](#a-second-opinion-before-committing-to-a-decision)
 - **[Running unattended](#running-unattended)**: [Unattended execution and CI chaining](#unattended-execution)
 - **[Reviewing](#reviewing)**: [Quick look, big PR, one pass](#review-phrasing-a-quick-look-a-big-pr-one-pass) · [Spec fit vs problem fit](#does-it-match-the-spec-or-does-it-solve-the-problem) · [Review, then remediate](#review-then-remediate) · [Review/fix loop](#review-and-fix-until-clean-from-a-coordinating-session)
-- **[Across people and sessions](#across-people-and-sessions)**: [Working in a team](#working-in-a-team) · [The story cut first](#seeing-the-story-cut-first) · [Resuming interrupted work](#resuming-interrupted-work) · [A recipe you run every week](#a-recipe-you-run-every-week)
+- **[Across people and sessions](#across-people-and-sessions)**: [GitHub Projects as your roadmap](#github-projects-as-your-roadmap) · [Working in a team](#working-in-a-team) · [The story cut first](#seeing-the-story-cut-first) · [Resuming interrupted work](#resuming-interrupted-work) · [A recipe you run every week](#a-recipe-you-run-every-week)
 - **[Backlog](#backlog)**: [A bounded backlog pass](#a-bounded-backlog-pass)
 - **Reference**: [How the workflow fits together](#how-the-workflow-fits-together) (steps, artifacts, the two loops, terms) · [Coming from Spec Kit, Kiro, BMAD, or GSD](#coming-from-spec-kit-kiro-bmad-or-gsd)
 - **[The worked example](#the-worked-example-workspace-invitations)**: one initiative from rough request to its pull request, in six turns
@@ -437,9 +437,25 @@ The loop ends on the hand-off, never on the verdict or a severity count: a `Note
 
 ## Across people and sessions
 
+### GitHub Projects as your roadmap
+
+Keep one issue per feature on the roadmap and its stories and FIS files on the feature branch.
+
+1. In your Project Document Index, point `Roadmap` at the GitHub Projects view where your team orders upcoming features.
+   For example, `- **Roadmap** – the Ready column of the Product board, highest priority first.`
+2. In the project's **… → Workflows → Auto-add to project → Edit**, select your repository, enter `is:issue label:prd`, and choose **Save and turn on workflow**.
+   Use your team's label if it maps the `prd` role to another name.
+   Auto-add runs when an issue is created or updated, so add existing matches once if you want them on the roadmap immediately.
+3. Set `Record: tracker` in the `Issue Tracker` document so `clarify` publishes each agreed PRD to its feature issue and labels it.
+   When the team picks that feature, pass its issue URL to `plan`.
+
+For an epic that spans several features, link each feature issue to the epic as a sub-issue.
+Track sprints with an **Iteration** field so a feature can move to a later sprint and keep its place in the epic.
+
 ### Working in a team
 
-While a plan runs, `plan.json` is agent truth and the tracker its projection, never a second source of truth. A feature is one branch and one pull request, and `ship` is where its work goes public: its one question covers the pull request and the issues. Five steps:
+When teammates want to claim individual stories in the tracker, they can publish one issue per story.
+The team shares one feature branch and one pull request, and `plan.json` owns execution status.
 
 1. **A request arrives** as a tracker item – one line or a long brief.
 2. **Outer loop, once per PRD** – `clarify <item-url>` → `prd.md` → `plan`, which on the default branch asks with its first questions whether to start a feature branch, then commits the PRD and the bundle there. An item that already states its requirements goes straight to `plan <item-url>`. Push the branch, so the team reads the PRD and the plan before any story runs.
@@ -452,9 +468,8 @@ While a plan runs, `plan.json` is agent truth and the tracker its projection, ne
 
 **Requirements only in the tracker.** Set `Record: tracker` in the `Issue Tracker` document. `clarify` then saves the PRD to its issue, and `plan <issue-url>` copies it back into the bundle; [what stays](#what-a-feature-leaves-behind) is below.
 
-**Roadmap in the tracker.** Write the `Roadmap` Index entry as the board, milestone, or query that holds your queue, with no path, for example `- **Roadmap** – the Ready column of the Product board: features not started, top first.`
-No `ROADMAP.md` is written then, so pick the next item yourself and start `clarify` from its URL.
-Start a feature from its item's URL, because the PRD then carries the issue and `ship`'s closing link closes it with the feature.
+**Other tracker roadmaps.** The `Roadmap` Index entry can also name a milestone or saved query in place of a local file.
+Pick the next request there and start `clarify` with its issue URL so `ship` can link the feature's pull request back to it.
 
 A single story is the same flow with a different argument:
 

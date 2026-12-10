@@ -128,7 +128,17 @@ Sets up the workflow structure for new projects, partial setups, and existing co
 
 `[brief description of what you want to do]`
 
-Inspects project state and hands off to the skill that fits. With no work named, it offers the first line of `ROADMAP.md` as the idea, else asks what you want to build. Settled requirements go to `plan`, whatever their size. Open requirements go to `clarify`, as does a description of the whole product. A finished plan without a plan-level review goes to `review`; a failing load-bearing check goes to `triage`. Shipping readiness follows the canonical plan contract. Finished work counts as a record, not work in progress: a plan bundle whose `plan.json` carries `shipped`, or whose `prd.md` carries the `Shipped` line `ship` adds when it deletes the plan, and a review report whose `plan.json` is gone. Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
+Inspects project state and hands off to the skill that fits.
+With no work named, it offers the first line of `ROADMAP.md` as the idea, else asks what you want to build.
+Open requirements go to `clarify`, as does a description of the whole product.
+Before planning a PRD that covers several independently useful features, it recommends one to deliver first, explains why and offers `clarify` to confirm the scope with you.
+A single feature with settled requirements goes to `plan` even when it takes several stories.
+
+A finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
+Shipping readiness follows the canonical plan contract.
+A plan bundle counts as shipped when its `plan.json` carries `shipped` or its `prd.md` carries the `Shipped` line added when `ship` deletes the plan.
+A review report whose `plan.json` is gone also counts as a record.
+Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
 
 - **Good to know**: it invokes the skill it recommends. Ask for a recommendation only, or decline, and it prints the route and stops. It has no unattended form. It starts no branch: `plan`, the first skill that commits, asks on a shared branch whether to start one, as every committing skill does.
 
