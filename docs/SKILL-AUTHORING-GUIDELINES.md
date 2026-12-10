@@ -48,7 +48,8 @@ Each was written for models that needed it, and on current ones at best dilutes 
 - **Dispatch sites** – a delegating step names the skill the subagent invokes, fresh or in-session context, the values it cannot derive as that skill's arguments, and the return shape the caller parses. It names the target in words and passes only switches such as `--fix`, `--quick`, and `--auto` as flags, never a mode or lens the invoked skill resolves from its target. The loaded skill is the **Single Authority**, and a hand-rolled prompt is a second copy that drifts. GPT models delegate in parallel only when told to.
 - **Prose for one rule, a list for several**:
   - A rule is one sentence with its reason.
-  - A step or rule carrying three or more instructions is a lead line plus one bullet per instruction, because a paragraph hides each instruction.
+  - A step or rule carrying three or more instructions or parallel items is a lead line plus one bullet per item, numbered where order matters, because a paragraph hides each one.
+    Items written one sentence per line hide them too, because they render as one paragraph.
   - Data is what the model looks up – a token mapped to an action, a route by flag or host, a return shape – and takes a list, one key per item.
   - A reshaped list directly above another list at the same indent merges with it, so keep a line of prose between them.
   - A table cell is a phrase; `tests/test_table_legibility.py` fails one over 200 chars.
@@ -62,7 +63,7 @@ Each was written for models that needed it, and on current ones at best dilutes 
 - **One sentence per source line** (semantic line breaks) in the text a change writes, in paragraphs and list items alike.
   Markdown renders the paragraph unchanged, and a diff or merge acts on the changed sentence instead of the whole paragraph.
   A sentence that only makes sense with the line before ("So is…", "It runs…", "replaces this one") reads as a stray rule, so name its subject or merge it into that sentence.
-  Reflow an old paragraph only when the change rewrites most of it.
+  Reflow each paragraph a change edits, so no paragraph mixes the two styles.
 - **Contrast only a named failure** – write "X, not Y" only where Y is behaviour a recorded run produced.
 - **One concern per paragraph**, so an "otherwise" never reaches back past its condition.
   Layout adds markup, never instructions, so it does not count against concision.
