@@ -71,23 +71,24 @@ Read every FIS's `## Implementation Observations`, those in `superseded/` includ
 
 ### 3. Write the pull request
 
-Read `andthen:tracker` §§ Tracker resolution and Publish.
-When a tracker applies, resolve the plan's parent and checklist read-only without setup.
+With a plan and a tracker that resolves without setup, resolve the plan's parent and checklist read-only under the `andthen:tracker` skill's Rules, Tracker resolution and Publish.
 A verified nonempty checklist makes the plan **published**.
-Treat an unverifiable checklist as a failed lookup.
-A failed lookup leaves publication unknown, so skip tracker writes.
+A conflicting parent projection or unverifiable checklist fails lookup.
+On failure, skip tracker writes.
 
-Write the pull request for a reviewer deciding whether to merge the covered stories.
-The body is where the intent and proof outlive the branch, because the bundle is usually deleted and the review report usually never committed.
-A project's pull request template or named PR process sets the layout, and this content fills it.
-Put what the merge decision needs first, because a body the reviewer must scroll goes unread.
-Collapse per-story detail, the story's Acceptance Scenarios without their Proof lines included, in a `<details>` block where the host renders one.
+Write for the merge decision using the project's PR template or process.
+The body preserves intent and proof after bundle deletion.
+Put what the reviewer needs first.
+Collapse per-story detail, including Acceptance Scenarios without Proof lines, where the host renders `<details>`.
 - **Intent and outcomes.**
-  Take them from each FIS's Intent and Expected Outcomes and from the plan's source: the file its `prd` names, else what its stories' `sourceRefs` cite.
-  Without a plan, take them from the commits and the request.
-  Draft a closing link for the parent once the plan is ready and for each verified open child of a covered story marked `done` or `skipped`.
-  Without a plan, add the closing link for the tracker item the request cites.
-  A link closes only from a pull request into the remote's default branch, so for another base the step 5 question and the output name the issues that stay open for the user to close after the merge.
+  Use each FIS's Intent and Expected Outcomes.
+  For the plan's source use its `prd` file, else what its stories' `sourceRefs` cite.
+  Without a plan, use the commits and request.
+  A ready plan qualifies its open parent, or the parent the publish preview proposes creating, for closure.
+  A whole-plan refresh also qualifies verified open children of covered `done` or `skipped` stories.
+  Without a plan, link the tracker item the request cites for closure.
+  Only a pull request into the remote's default branch closes issues.
+  For another base, name the issues to close manually in the step 5 question and output.
 - **Proof** of each outcome, from each story's `verified.summary` in `plan.json`, the latest `Reviewed:` line in its FIS, and the latest review report's verdict.
   Where that report carries a `**Remediated**:` line, say its verdict predates the fixes, because a FAIL alone reads as findings still open.
 - **Door and blast radius.**
@@ -126,13 +127,14 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
 
 ### 5. Publish
 
-- Preview the applicable tracker publish with `--dry-run`:
-  - `publish <plan.json>` for a published plan, passing the same parent and refresh-only constraint on preview and send;
+- Preview tracker publish with `--dry-run`, supplying the plan context and resolved parent or proposed creation:
+  - `publish <plan.json>` for a published plan;
   - `publish <prd.md>` for a confirmed unpublished plan under `Record: tracker` when the PRD exists.
 - A failed lookup, preview or publish keeps the bundle despite earlier delete consent and withholds affected closing links.
   If a required preview or publish fails during ordinary remote delivery, stop before push and report the retry command (`BLOCKED:` under `--auto`).
   Under `--no-push` still deliver the handoff.
-- Show the base, outgoing commits, title and full body for approval after preview.
+- Show the base, outgoing commits, title and full body for approval.
+  If publishing, show closing links from the previewed identities and disclose any planned closure of the parent to be created by title.
 - Outside `--auto`, ask once whether to push and open it, or under `--no-push` whether to hand it off, and end the turn on the question.
   Offer and recommend deleting a ready plan's tracked bundle unless tracker lookup or preview failed.
   It also names each feature folder under the `Wireframes` or `Mockups` locations that the branch added or the plan cites (`assetRefs`, its FIS files), never a location itself, and asks whether to delete them.
@@ -140,8 +142,8 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
   With no remote, ask only about the bundle, those folders, and the issues.
   Where the branch changes visible UI and the request says nothing about captures, the question offers screenshots, recommending them where the `Visual Validation` document exists.
   It also recommends a recording where that document's **Recording** section covers the change.
-- On a yes or under `--auto`, send the successfully previewed publish without `--dry-run`.
-  On success, recompute step 3's links from the returned parent and story-to-child mapping.
+- On a yes or under `--auto`, send the previewed publish with the same inputs and previewed mapping, without `--dry-run`.
+  On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, put the parent URL on the `PRD:` line.
 - A deletion, the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push or the handoff goes ahead, or there is no remote.
 - On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.

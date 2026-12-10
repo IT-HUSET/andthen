@@ -83,8 +83,11 @@ Stop before writes if any entry is unverifiable, including when preserving the c
 For unlisted children, search for open issues by their markers to recover interrupted publishes.
 Two open candidates at one step stop the run, naming both.
 
-A plan refresh from `ship` requires the supplied open parent, a verified nonempty checklist and an existing child for every story, on preview and send.
-If it needs new children, stop before writes and give the explicit `tracker publish <plan.json>` command.
+On `ship` preview and send, use its plan context to recheck the supplied open parent or proposed creation.
+Fail before writes on a conflicting projection or changed parent selection, publication status, or previewed child identities.
+A `ship` PRD-only publish requires a confirmed unpublished plan.
+A whole-plan refresh from `ship` requires a verified nonempty checklist and existing children for all stories.
+If any child is missing, give the explicit `tracker publish <plan.json>` command and stop before writes.
 
 On GitHub, `list issues` for a line is `gh issue list --state all --json number,state,body --search` with one argument, `"<line text>" in:body`: the text inside the comment markers, quoted as one phrase, because unquoted its words match unrelated issues. Only a hit whose body holds the exact line counts.
 
@@ -93,6 +96,8 @@ On GitHub, `list issues` for a line is `gh issue list --state all --json number,
 Compare each composed body with the issue's text below its line. Show each issue to create, what each update changes, and the tracker links and label to add, and ask once before the first write, because an update replaces an edit made in the tracker since the last publish. An edit worth keeping goes into its source first: `prd.md` through the `andthen:clarify` skill, or the story's FIS. When the skill that invoked this run already showed this preview and got a yes, as the `andthen:ship` skill does, that answer is the ask.
 A body over the tracker's limit (GitHub: 65,536 characters) stops the run at the preview, never shortened, because the issue can become the PRD's only copy.
 
+Return the resolved parent and story-to-child mapping with issue states to the invoking skill on preview and success.
+For a proposed parent creation, return its title instead of an issue ID.
 `--dry-run` stops after preview without writing.
 An unattended run skips the ask.
 
@@ -123,5 +128,3 @@ Ask which backend the tracker uses, for any backend but GitHub the command each 
 - the open child of a dropped story, for the user to close;
 - in one line, the tracker links and label it added and each it could not, with the reason;
 - in an unattended run, what each update replaced.
-
-On success, return the resolved parent and story-to-child mapping with issue states to the invoking skill.

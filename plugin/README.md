@@ -355,12 +355,13 @@ Closes out the current branch and opens its pull request (a merge request on Git
     With no remote, the deletion, stamp, and marker go ahead without a push.
   - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.
     A plan is published when the tracker verifies the child identities linked in its parent projection.
-    A lookup failure or unverifiable checklist keeps the bundle and reports the failed read.
+    If the parent projection or checklist cannot be verified, the bundle stays and the report names the failed lookup.
+    The preview identifies the issues to update and close, including any parent it will create. If their identities or the publication mode change before the write, rerun the preview.
     - A published plan: the attended question shows what `tracker publish` will write.
       After a successful preview, on a yes or under `--auto`, it refreshes the plan's issues before the push.
       A refresh that needs a new story issue stops before writing and reports the explicit publish command.
       If a required preview or update fails, ordinary remote shipping stops before push and keeps the bundle for retry.
-    - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue, with no story issues.
+    - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue. Only a whole-plan refresh can supply story closing links.
       Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
   - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. It is named and asked about once, recommending finishing first, in a question that also offers deleting the bundle, recommending keeping it; unattended, the run ends on `BLOCKED:` before any push. So a story's PR and the plan's PR ask nothing here, and a plan that is not ready keeps its bundle.

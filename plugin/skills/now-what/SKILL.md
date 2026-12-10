@@ -18,8 +18,9 @@ Inspect project state and route the user to the one AndThen skill that fits next
 - **Detect first, ask second.** Ask only what state cannot reveal: the user's actual idea or framing.
 - **Two questions at most, never a menu.** One to hear the idea, one to disambiguate, then commit.
 - **One handoff per invocation.** For a sequenced route, recommend the first hop and have the user invoke the `andthen:now-what` skill again; never auto-chain.
-- **Before recommending `plan` for an unplanned PRD**, if several in-scope features each deliver value to users on their own, recommend which to deliver first and why.
-  Include the PRD path or issue URL and the scope question in the `andthen:clarify` command so the user can confirm the proposed feature before the PRD is amended.
+- **Planning route.** For an unplanned PRD covering several independently useful features, recommend one to deliver first and explain why.
+  Route to the `andthen:clarify` skill with the PRD path or issue URL and the scope question.
+  Otherwise route to the `andthen:plan` skill, even for a feature with several stories.
 - **Use the user's words, not workflow vocabulary.** A first-time user does not know "FIS" or "PRD": introduce the term at handoff.
 
 ## Workflow
@@ -66,7 +67,7 @@ Offer the `andthen:describe` skill; on decline, fall through to Branch C.
 **Classify the request silently, and commit.** Match the framing against the skills' frontmatter `description` fields. They leave three things unsettled:
 
 - **Scope and completeness.** Open requirements go to the `andthen:clarify` skill.
-  Settled requirements go to the `andthen:plan` skill even when a feature takes several stories.
+  Settled requirements take the planning route.
 - **The domain.** A request that turns on the business's parts or their boundaries, where no `Domain Map` describes the domain's parts and boundaries → the `andthen:domain` skill first. An Index entry still named `Context Map` is read as the `Domain Map`. On decline, route the request by the other bullets.
   - A library or a CRUD tool, as the `Product` document or the code shows, skips it.
   - A request describing the product as a whole goes to the `andthen:clarify` skill.
@@ -88,7 +89,7 @@ When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../refe
 - **`prd.md` exists, no `plan.json`** – first match:
   - The user asks to compare options for an open technical choice, or the PRD's `Decisions Log` supersedes a recorded constraint or ADR → the `andthen:decide` skill.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
-  - Otherwise → the `andthen:plan` skill.
+  - Otherwise take the planning route.
 - **`plan.json` with a story neither `done` nor `skipped`** – the `andthen:exec-plan` skill on the FIS of the first dependency-ready story in source order; with none, on the plan directory.
 - **Review report present (any lens) with findings and no `## Remediation Status`, not retained evidence** – the `andthen:implement-fix` skill.
 - **Every plan story `done` or `skipped`, and no plan review yet, or its `## Remediation Status` marks a CRITICAL or HIGH finding RESOLVED or a Fix finding PARTIALLY RESOLVED** – the `andthen:review` skill on `<plan.json>` with `--fix`, because fixes need a reading their own session did not write.
