@@ -65,7 +65,7 @@ Paste the answers back, or point the run at the issue, to continue ([recipe](../
 
 **Unattended runs (`--auto`).** The flag makes a run ask nothing.
 It records each open decision as `ASSUMPTION: <what> – <what would change it>`, skips incidental actions without consent, and stops with `BLOCKED: <what is needed>` when the call is unusable.
-`ship --auto` supplies consent for its publication, unless `--no-publish` leaves it to the caller.
+`ship --auto` supplies consent for its publication, less the push and the PR under `--no-push`.
 Only the flag does this, never how the run was launched, and the run passes it on to every skill it invokes.
 `clarify` has no unattended form, because the interview is the skill.
 
@@ -305,7 +305,7 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
 
 ### `ship`
 
-`[--auto] [--no-publish] [plan.json path] [notes for the pull request]`
+`[--auto] [--no-push] [--output-dir <path>] [plan.json path] [notes for the pull request]`
 
 Closes out the current branch and opens its pull request (a merge request on GitLab). On a branch with a plan bundle it first lands what the FIS files learned, `superseded/` ones included, then deletes the bundle if you agree, because a plan's specs govern one branch and go stale once it merges. On any other branch it commits and opens the request.
 
@@ -320,21 +320,22 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - The PR's base is the branch your request names, else the base of the branch's open PR, else the branch your written convention says pull requests merge into, else the default branch. The PR covers the stories whose `plan.json` rows the branch's own commits changed, every story when the base has no `plan.json`.
   - `--auto` authorizes the branch push, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and PR creation with its images without a question.
     It takes the recommendation on the bundle (delete, for a ready plan), the design folders, and captures, and records an `ASSUMPTION:` line in its report.
-  - `--no-publish`, with or without `--auto`, is for a caller that pushes and opens the PR itself, such as a workflow host.
-    It pushes nothing, opens no PR, writes nothing to the tracker, and captures nothing, so it never asks about the push or ends on `BLOCKED:` for it.
-    It deletes, stamps, and marks as if the push goes ahead, commits that, and ends on the base branch, the PR title and body, and the commands still to run.
-    A published plan's issues go unrefreshed, and once its bundle is deleted the report names them as stale.
+  - `--no-push`, with or without `--auto`, is for a caller that pushes and opens the PR itself, such as a workflow host.
+    It does everything else: the tracker writes, the captures, and the deletion, stamp, and marker, committed as if the push goes ahead.
+    It then writes `pull-request.json` (base, head, title, body, attachments) with the captures and SVGs beside it into `--output-dir`, by default `ship/` under the agent temp location, and prints that path.
+    The caller opens the PR from it and uploads the attachments; its schema is [`pull-request-handoff.md`](skills/ship/references/pull-request-handoff.md).
+    A tracker write that fails keeps its input, is reported with the command still to run, and never ends the run on `BLOCKED:`.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
   - For a ready plan, the attended question before the push also asks whether to delete the bundle, recommending deletion; with no remote, it asks only about that, the design folders, and the issues.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.
     Kept folders are listed in the report.
   - A delete removes `plan.json`, the FIS files, any `intent.md`, and any `superseded/` folder, and `prd.md` gains a `> **Shipped**:` header line so `now-what` reads it as a record; a later `clarify` amendment removes it. `prd.md` stays unless the `Issue Tracker` document sets `Record: tracker`. `prd.md` or the PRD's issue, and the PR body, then carry the stories' intent, so a squash merge loses none of it.
   - A ready plan whose bundle stays, by your answer or because git does not track it, gets a top-level `shipped: {at, pr}` field in `plan.json`.
-    A tracked one commits it before the push, and `pr` is the PR's URL once it opens, else null.
-  - If you decline the push, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
+    A tracked one commits it before the push, and `pr` is the PR's URL once it opens, else null, which under `--no-push` the caller may set.
+  - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
     With no remote, the deletion, stamp, and marker go ahead without a push.
   - With a plan bundle and a tracker (an `Issue Tracker` document whose `Backend:` is not `none`, or without one a GitHub remote), it reads the plan's parent issue; the plan is published once that issue carries a `## Stories` checklist. A read that fails leaves the issues as they are, and the report says so.
-    - A published plan: the attended question also shows what `tracker publish` will write, and on a yes, or under `--auto`, it refreshes the plan's issues before the push.
+    - A published plan: the attended question also shows what `tracker publish` will write, and on a yes, or under `--auto`, it refreshes the plan's issues before the push. A refresh that fails keeps the bundle, so you can run it again.
     - An unpublished plan under `Record: tracker`: the same question and publish write the PRD into its issue, with no story issues. Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
   - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. It is named and asked about once, recommending finishing first, in a question that also offers deleting the bundle, recommending keeping it; unattended, the run ends on `BLOCKED:` before any push. So a story's PR and the plan's PR ask nothing here, and a plan that is not ready keeps its bundle.
