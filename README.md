@@ -79,7 +79,7 @@ Not sure where to start, or where you are? `/andthen:now-what` reads your projec
 A whole new product, or a codebase AndThen has never run in, takes a few steps first: [starting a project](#starting-a-project).
 
 > [!NOTE]
-> AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading-from-0x), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
+> AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
 
 
 ## The workflow
@@ -286,9 +286,9 @@ python3 scripts/andthen.py install --loose --skills-dir <path>
 
 Without `--skills-dir` it refuses while the AndThen Codex plugin is installed, because Codex reads `~/.agents/skills` too. A reinstall replaces the skills it installed before but leaves retired ones in place.
 
-### Upgrading from 0.x
+### Upgrading
 
-1.0 ships from the same marketplace as 0.x: `andthen`, added from `IT-HUSET/andthen`. Refresh the marketplace and update the plugin:
+Refresh the `andthen` marketplace and update the plugin:
 
 ```bash
 # Claude Code (auto-update, when on, does this at startup)
@@ -306,7 +306,13 @@ copilot plugin update andthen@andthen
 
 A marketplace added with a tag, such as `IT-HUSET/andthen@v0.40.4`, stays on that tag: remove it and add it again as in the [quick start](#quick-start). Hosts upgrade with their own commands, and `scripts/andthen.py` is for a [checkout or a container](#from-a-checkout-or-in-a-container); it re-registers the `andthen` marketplace from a local tree, so afterwards these commands no longer follow GitHub.
 
-Updating replaces the skills, not your 0.x specs, which need rewriting before they run: [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md) covers that and the retired skill names.
+Then rerun `/andthen:init` in each project.
+It adds what the release introduced: Index entries for documents it now recognises, missing documents and sections, and the current Index preamble.
+It never moves a file or rewrites an existing Index line, so a project set up earlier keeps its paths.
+Its closing summary offers the role agents again, and it names each installed one that differs from the current template before replacing it.
+An installed critical-rules block stays until you ask `init` to update it, which shows the diff first.
+
+From 0.x, 1.0 ships from the same marketplace, so the same commands apply. Updating replaces the skills, not your 0.x specs, which need rewriting before they run: [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md) covers that and the retired skill names.
 
 ### Staying on 0.x
 
