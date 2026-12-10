@@ -8,6 +8,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.5.0]
 
+### Added
+- **`ship --no-publish` leaves the push and the pull request to a caller that delivers them itself, such as a workflow host.** It lands the observations, writes the pull request, and commits the bundle cleanup as if the push goes ahead, then ends on the base branch, the title, the body, and the commands still to run. It never pushes, opens a pull request, or writes to the tracker, so `--auto --no-publish` never ends on `BLOCKED:` for a publication its caller owns.
+
 ### Changed
 - **`spike` accepts whole features and user journeys.** Its verdict gives you the commands and sample data to try an interactive prototype after cleanup. With `--delusional`, you choose between the original question and a bolder experiment that challenges one of its assumptions.
 - **The critical-rules starter is presented as defaults to adapt, and is regrouped.** `init` tells you to read the placed rules through and change or delete what does not fit, and the starter gains `Git Discipline` and `Skill Runs` sections and drops its worktree-cleanup and auto-loaded-instruction-file rules. An adopted copy stays as it is, and asking `init` for an update shows the diff first.

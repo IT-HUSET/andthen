@@ -58,6 +58,14 @@ A file whose hunks cannot be separated still stays uncommitted and goes in the r
 
 *Amended 2026-12-09, at the maintainer's word: the feature-branch question and `--auto`'s branch start fire on a shared branch, the remote's default or one the project's written convention says pull requests merge into, because a project integrating into `develop` committed there unasked. The base gains the branch that convention names, between the open pull request's base and the default branch. Closing links still need a pull request into the default branch, a platform fact.*
 
+*Amended 2026-12-10: `ship --no-publish`, with or without `--auto`, publishes nothing: no push, no pull request, no tracker write, no capture.
+A workflow host that runs `ship --auto` and then pushes and opens the pull request itself, under its own approval of the reviewed commit, got a pull request it did not open, and its own publish failed.
+The deletion, the `> **Shipped**:` stamp, and the `shipped` marker (`pr` null) go ahead as if the push does, because the caller pushes those commits, and the run ends on the base branch, the title, the body, and the commands still to run.
+This brings back the original decision's local-only `--auto` as an opt-in and leaves the 2026-11-15 amendment standing for runners that automate through the open pull request, except that a kept bundle's `pr` stays null under the flag.
+The flag removes the publication, not a question about it, so "only `--auto` reduces a run's asks" holds: attended, step 1's question and the bundle and design-folder question stay.
+Accepted: a published plan whose bundle the run deletes gets no issue refresh, because `publish <plan.json>` has no input left, so the report names those issues as stale; and re-shipping after a caller that never pushed starts by reverting the deletion commit.
+Rejected: renaming it `--no-push` and keeping the tracker writes (the second opinion's recommendation), because the requesting host wants nothing published.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

@@ -65,7 +65,7 @@ Paste the answers back, or point the run at the issue, to continue ([recipe](../
 
 **Unattended runs (`--auto`).** The flag makes a run ask nothing.
 It records each open decision as `ASSUMPTION: <what> – <what would change it>`, skips incidental actions without consent, and stops with `BLOCKED: <what is needed>` when the call is unusable.
-`ship --auto` supplies consent for its publication.
+`ship --auto` supplies consent for its publication, unless `--no-publish` leaves it to the caller.
 Only the flag does this, never how the run was launched, and the run passes it on to every skill it invokes.
 `clarify` has no unattended form, because the interview is the skill.
 
@@ -305,7 +305,7 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
 
 ### `ship`
 
-`[--auto] [plan.json path] [notes for the pull request]`
+`[--auto] [--no-publish] [plan.json path] [notes for the pull request]`
 
 Closes out the current branch and opens its pull request (a merge request on GitLab). On a branch with a plan bundle it first lands what the FIS files learned, `superseded/` ones included, then deletes the bundle if you agree, because a plan's specs govern one branch and go stale once it merges. On any other branch it commits and opens the request.
 
@@ -320,6 +320,10 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - The PR's base is the branch your request names, else the base of the branch's open PR, else the branch your written convention says pull requests merge into, else the default branch. The PR covers the stories whose `plan.json` rows the branch's own commits changed, every story when the base has no `plan.json`.
   - `--auto` authorizes the branch push, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and PR creation with its images without a question.
     It takes the recommendation on the bundle (delete, for a ready plan), the design folders, and captures, and records an `ASSUMPTION:` line in its report.
+  - `--no-publish`, with or without `--auto`, is for a caller that pushes and opens the PR itself, such as a workflow host.
+    It pushes nothing, opens no PR, writes nothing to the tracker, and captures nothing, so it never asks about the push or ends on `BLOCKED:` for it.
+    It deletes, stamps, and marks as if the push goes ahead, commits that, and ends on the base branch, the PR title and body, and the commands still to run.
+    A published plan's issues go unrefreshed, and once its bundle is deleted the report names them as stale.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
   - For a ready plan, the attended question before the push also asks whether to delete the bundle, recommending deletion; with no remote, it asks only about that, the design folders, and the issues.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.

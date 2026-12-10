@@ -332,6 +332,7 @@ Every skill in the chain takes the same flag:
 - `review --fix` passes the flag on to `implement-fix`, which gives every `Note` and `NOTICED BUT NOT TOUCHING` item an interactive run would hand back one disposition: applied, deferred to the Tech Debt Backlog, or closed with a reason.
 - `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.
+  A runner that pushes and opens the PR itself adds `--no-publish`: `ship` commits, publishes nothing, and returns the base branch, the PR title and body, and the commands still to run.
 
 **Chaining the stages.** An authoring skill prints one next-step line and stops, because the next stage wants a clean context. Put the chain where the trigger and authorization already live, such as a CI job keyed to the merge:
 

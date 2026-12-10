@@ -1,6 +1,6 @@
 ---
 description: Ship the current branch – land the plan's FIS Implementation Observations worth keeping, delete or keep its bundle and design folders, commit, then push and open the pull request. Trigger on 'ship it', 'open the PR', 'close out the plan'.
-argument-hint: "[--auto] [plan.json path] [notes for the pull request]"
+argument-hint: "[--auto] [--no-publish] [plan.json path] [notes for the pull request]"
 ---
 
 # Ship
@@ -13,6 +13,7 @@ A branch carrying a plan bundle – `plan.json` and the FIS files beside it – 
 `$ARGUMENTS` minus flags is optional: a `plan.json` path, and anything the pull request should target or say.
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
+- `--no-publish` leaves delivery to a caller that pushes and opens the pull request itself, such as a workflow host.
 - A branch with a plan bundle: read [`plan-schema.md`](../../references/plan-schema.md), whose § Shipping says when the plan is ready.
 
 `Learnings`, `Decisions`, `Issue Tracker`, `Visual Validation`, `Wireframes`, `Mockups`, and `Agent Temp` are **Project Document Index** entries.
@@ -24,6 +25,7 @@ A branch carrying a plan bundle – `plan.json` and the FIS files beside it – 
 
 - **Publishing needs the user's yes.**
   `--auto` supplies it for pushing the branch, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and opening the pull request with its images.
+  `--no-publish`, with or without `--auto`, pushes nothing, opens no pull request, writes nothing to the tracker, and captures and uploads nothing, so the body references no image file.
 - **What the run publishes holds nothing private.**
   Its commit messages and pull request carry no secret, no absolute home-folder path and no `@name` outside a code span, because the host notifies whoever owns a mentioned name.
 - **Commit per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.**
@@ -121,10 +123,10 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
 ### 5. Publish
 
 - Show the base branch, the commits leaving, the title, and the body in full, never as a summary or a file path, because the yes publishes it.
-- Where step 3's read succeeded, invoke the `andthen:tracker` skill with `--dry-run` before asking, and the question below covers its preview:
+- Where step 3's read succeeded and `--no-publish` is absent, invoke the `andthen:tracker` skill with `--dry-run` before asking, and the question below covers its preview:
   - `publish <plan.json>` where the plan is published;
   - else, under `Record: tracker`, `publish <prd.md>` for the file the plan's `prd` names.
-- Outside `--auto`, ask once whether to push and open it, and end the turn on the question.
+- Outside `--auto`, ask once whether to push and open it, or under `--no-publish` only about the bundle and those folders, and end the turn on the question.
   For a ready plan's tracked bundle, the same question asks whether to delete it, recommending deletion.
   It also names each feature folder under the `Wireframes` or `Mockups` locations that the branch added or the plan cites (`assetRefs`, its FIS files), never a location itself, and asks whether to delete them.
   Recommend deleting them unless their build is still to come: the plan is not ready, or the branch changed nothing outside design and spec folders.
@@ -133,7 +135,7 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
   It also recommends a recording where that document's **Recording** section covers the change.
 - On a yes, or under `--auto`, invoke the previewed publish without `--dry-run`.
   Add step 3's closing links from the issues it reports, and under `Record: tracker` put the parent issue's URL on `pr-section.md`'s `PRD:` line.
-- A deletion (step 1's delete answer included), the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push goes ahead or there is no remote.
+- A deletion (step 1's delete answer included), the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push goes ahead, under `--no-publish`, or with no remote.
 - On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
   Under `Record: tracker`, that file goes too once its issue carries the PRD, and until then it stays, because it is the PRD's only copy.
@@ -151,8 +153,8 @@ Collapse per-story detail, the story's Acceptance Scenarios without their Proof 
   A create that exits non-zero after printing its URL opened the pull request, and the publication is complete.
   Remove the body's reference to each file not uploaded, and list it for the user.
 
-**Gate**: no push before any bundle or design-folder deletion or tracked `shipped` marker is committed, and the pull request's URL, or its title, body, and the commands still to run to open it.
-Under `--auto` with a remote, an incomplete publication ends on `BLOCKED:`.
+**Gate**: every bundle or design-folder deletion and tracked `shipped` marker committed before any push, or under `--no-publish` before the run ends, and the pull request's URL, or its base branch, title, body, and the commands still to run to open it.
+Under `--auto` with a remote and without `--no-publish`, an incomplete publication ends on `BLOCKED:`.
 
 ## Output
 
@@ -161,4 +163,5 @@ Report:
 - each `Learnings` bullet written, each recommendation, and each observation judged not worth keeping, with its reason;
 - the commits made, the bundle files and design folders deleted, and the bundle or each design folder kept, with the `ASSUMPTION:` line of an unattended run;
 - each change left uncommitted, each file left in the bundle's directory, and whether the plan was marked `shipped`;
-- the pull request's URL, each issue published, a tracker read that failed, each issue left for the user to close, and each image or recording not uploaded, with its reason, or its title, body, and the commands still to run.
+- the pull request's URL and each issue published, or the base branch, the title, the body verbatim, and the commands still to run: the push, the pull request, and each tracker publish whose input the run kept;
+- a tracker read that failed, each issue left for the user to close or left stale by a deleted bundle, and each image or recording not uploaded, with its reason.
