@@ -118,6 +118,7 @@ The line takes the first case of the skill's Follow-up that applies. The Archite
 
 2026-12-07: `clarify` may print one `Or:` line under its `Next` line: at feature scope offering `decide` where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, at product scope offering `domain` where the interview named several teams. `decide` is the `Next` line only when the user asked to compare options or a PRD row reverses a recorded decision, because in the 1.5.0 newcomer run that single line cost 21 questions and $10.87 before planning started. Whether users take the `Or:` line is untested.
 2026-12-07: at product scope `clarify` also offers `decide` on an `Or:` line where the `Product` document leaves open a technical choice every feature builds on, so both product-scope `Or:` lines can print, and a `decide` run that served the `Product` document closes on the Roadmap's first line.
+2026-12-11: `clarify` never scores a technical choice itself, and pauses for `decide` mid-interview when the user asks to weigh one now or the remaining questions wait on it, saving the interview with that question tagged `(interview paused)` for the run that resumes it. In an observed run, a subagent scored such a choice inline with criteria weights the user never set. A choice nothing waits on stays an Open Question on the `Or:` route above, and a `--brief` run never pauses.
 
 Reopens if a host starts skill hand-offs in a fresh context on its own.
 

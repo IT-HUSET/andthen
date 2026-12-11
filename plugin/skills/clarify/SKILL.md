@@ -24,7 +24,7 @@ Step 1 resolves which.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **The interview is the attended deliverable.** Ask at least one round and wait for real answers before writing, even when the input only leaves recommendations to confirm.
-  Skip the interview for an amendment carrying only settled decisions to a document with no `(interview paused)` question, such as a Preflight answer from the `andthen:plan` skill, or a re-run that only prints an existing PRD's path.
+  Skip the interview for an amendment carrying only settled decisions, such as a Preflight answer from the `andthen:plan` skill, or a re-run that only prints an existing PRD's path.
   Gaps or notes another skill supplies scope the interview to what its artifact leaves open.
 - **Cite, then ask.** A point the source, code or a project document settles needs a citation to the line that states it.
   In an attended run, ask about readings you drew, ambiguities, and conflicts between `INPUT` and what exists.
@@ -38,7 +38,7 @@ Step 1 resolves which.
 - A first write to `Specs & Plans` with no Index entry, or to a missing `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
   A `Roadmap` Index entry that names a place in the tracker gets no `Roadmap` document.
 - **Delegate research read-only**, one concrete question each, to a `worker` for a fact lookup or an `implementer` where sources must be weighed, returning distilled findings with sources.
-  Research gathers and weighs evidence; choosing between options, criteria weights included, is never delegated – it is the `andthen:decide` skill's work with the user.
+  Research gathers and weighs evidence; it never chooses a technical option or sets criteria weights.
 - Every dispatch is a fresh subagent: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
 
 ## Workflow
@@ -90,7 +90,7 @@ For each remaining gap, take the supported recommendation within the existing fe
 State the resulting requirement where it applies and record `ASSUMPTION: <choice> – <what would change it>` with its rationale in the affected PRD decision or requirement.
 Use Steps 3–5 to save and review the local PRD, then go to Follow-up.
 
-An attended amendment containing only settled decisions, on a baseline with no `(interview paused)` question, goes straight to Step 3.
+An attended amendment containing only settled decisions goes straight to Step 3; a baseline holding an `(interview paused)` question is an unfinished interview, never such an amendment, and resumes Step 2 at the open frontier.
 Attended gaps or notes take Step 2 before writing.
 
 **Assess and list the gaps.** Record what the source states, and list everything else as a gap: the problem and who has it, the outcome and end state that count as solved (what users are left with, the old way included) and how they are measured, functional requirements, user flows, edge cases, scope boundaries, MVP scope.
@@ -125,8 +125,8 @@ Probe a request or answer that states a solution until you hold the need behind 
 
 **Answer-by-building.** A load-bearing question hinging on an empirical unknown that only runnable code settles (feasibility, performance, integration shape) goes to the `andthen:spike` skill, rather than ratifying a guess.
 
-**Answer-by-deciding.** A load-bearing question that is a technical choice between viable options, binding beyond this work or costly to reverse, or one the user asks to weigh now, goes to the `andthen:decide` skill in a fresh session, never scored here. Save the interview so far as the output document with that choice as an Open Question, and close on `Next (fresh session):` with `andthen:decide` on the fork. The next clarify run resumes from that document.
-That save writes only the output document, skipping the playback, the Step 2 gate and Steps 4–7, and tags the question `(interview paused)`; a run on a document holding that tag resumes Step 2 at the open frontier and drops the tag when it writes.
+**Answer-by-deciding.** A load-bearing technical choice between viable options is never scored here: it travels as an Open Question for the `andthen:decide` or `andthen:plan` skill to settle. When the user asks to weigh it now, or the remaining questions wait on its answer, the interview pauses for `andthen:decide` in a fresh session. Save the interview so far as the output document with that choice as an Open Question, and close on `Next (fresh session):` with `andthen:decide` on that document, naming the fork. The next clarify run resumes from that document.
+That save writes only the output document, skipping the playback, the Step 2 gate and Steps 4–7, and tags the question `(interview paused)`, which the resuming run drops when it writes.
 
 **Settled terms land where the project keeps them.** Read the `Ubiquitous Language` document (Project Document Index) before settling a name: a synonym its rows already ban must not be re-settled under a new spelling. Record a name the user chooses or corrects in that same turn, as a glossary row where that document exists, otherwise in the output's `Decisions Log`, because a batch at the end loses what settled them. Where the vocabulary warrants a document the project does not have, offer the `andthen:domain` skill in `--mode glossary`.
 
@@ -200,6 +200,7 @@ With `Record: tracker` in the `Issue Tracker` document, invoke the `andthen:trac
 ## Follow-up
 
 Close on one `Next (fresh session):` line for the first case that applies, carrying `--auto` on unattended commands that accept it.
+A paused interview (answer-by-deciding) closes on its `andthen:decide` line alone, before any case here or in a mode file.
 On an attended `Next` from the last two cases, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.
 A run another skill invoked returns the PRD path, anchored decisions and evidence, and any blocker or next action to its caller without printing `Next`.
 
@@ -212,6 +213,6 @@ Otherwise the next action is `andthen:implement-fix --auto` on the original repo
   - Only `pending` stories change: the `andthen:plan` skill on `"story <id> of <plan.json> – <what the amendment changed, and the FIS's Discovered Requirements>; revise its FIS"` for the first, because planning the PRD again rewrites `plan.json` over the stories already run, and `plan` never reads the old FIS.
     Append the amendment now to each other changed pending FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
   - Otherwise: move the old `plan.json` and FIS files into `superseded/` beside the PRD now (`git mv`, else `mv`), then close on the `andthen:plan` skill on `<prd-dir>`, naming the change, the done stories to keep out, and that new stories number after the highest superseded ID.
-- **An open design fork** – the interview stopped at one (answer-by-deciding), naming the document the interview resumes from; the user asked to compare options for a technical choice the PRD leaves open; or a `Decisions Log` row superseding a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork.
+- **An open design fork** – the user asked to compare options for a technical choice the PRD leaves open; or a `Decisions Log` row superseding a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **Otherwise** – the `andthen:plan` skill on `<prd-dir>`, whatever the size: the story count is `plan`'s call.
