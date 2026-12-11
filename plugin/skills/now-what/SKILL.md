@@ -91,13 +91,18 @@ When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../refe
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
   - Otherwise take the planning route.
 - **`plan.json` with a story neither `done` nor `skipped`** – the `andthen:exec-plan` skill on the FIS of the first dependency-ready story in source order; with none, on the plan directory.
+- **All stories `done` or `skipped`, with a plan review** – take the first blocker route matching the current disposition, or continue below:
+  - **Open CRITICAL or HIGH finding is a PRD-side outcome gap or unsettled reconciliation** – the `andthen:clarify` skill on the PRD with the gap, or the `andthen:decide` skill on the report with the design decision needed.
+  - **Open CRITICAL or HIGH finding has an authorized repair in `implement-fix` scope still to attempt** – the `andthen:implement-fix` skill on the report with the finding and any decision authorizing its repair.
+  - **CRITICAL or HIGH finding is still open as a Note, `DEFERRED` or `UNRESOLVED`** – `Next: blocked –` with each finding and what clears it.
+    A `PARTIALLY RESOLVED` finding is an attempted Fix even if it originally routed Note.
+  - **Load-bearing check still failing** – the `andthen:triage` skill with the failure and report.
+    Credit newer verification for the current tree when the review predates a repair.
+
 - **Review report present (any lens) with findings and no `## Remediation Status`, not retained evidence** – the `andthen:implement-fix` skill.
-- **Every plan story `done` or `skipped`, no plan review yet** – the `andthen:review` skill on `<plan.json>` with `--fix`.
-- **Terminal stories, remediation left a Fix PARTIALLY RESOLVED or fixed a CRITICAL or HIGH without independent regression evidence for the current patch and affected callers under each applicable original lens** – the `andthen:review` skill with `--fix` on the same target and lenses, naming the report and remaining work.
-  Treat `RESOLVED` as fixed that round unless its evidence says otherwise.
-- **Every plan story `done` or `skipped`, and the plan review has a CRITICAL or HIGH finding `DEFERRED`** – `Next: blocked –`; once the user decides, the `andthen:implement-fix` skill on the report, carrying that decision.
-- **Every plan story `done` or `skipped`, and the plan review reports a failing load-bearing check** – name the check and route to the `andthen:triage` skill with the failure and review report.
-- **Every plan story `done` or `skipped`, otherwise** – if § Shipping holds, the branch is ready: the `andthen:ship` skill. Else `Next: blocked –` with the unmet condition.
+- **All stories `done` or `skipped`, no plan review** – the `andthen:review` skill on `<plan.json>` with `--fix`.
+- **All stories `done` or `skipped`, partial Fix or CRITICAL or HIGH repair since the plan review's Revision with independent regression coverage still due** – the `andthen:review` skill with `--fix` on the same target and lenses, naming the report and what still needs review.
+- **All stories `done` or `skipped`** – the `andthen:ship` skill on `<plan.json>` if § Shipping holds, else `Next: blocked –` with the unmet condition.
 - **A domain report whose `contexts` run first registered the `Domain Map`'s Bounded Contexts, and the `Roadmap` document holds a line** – the `andthen:clarify` skill in `--mode feature` on its first line.
 - **Architecture or domain report present (any mode), its recommended next step not yet taken** – that step, else the `andthen:decide` skill on the report.
 - **UI/UX wireframes, Mockups, or design-system output not yet implemented, no plan** – the `andthen:plan` skill on the requirements they were drawn from.
@@ -110,7 +115,7 @@ Name the workflow position, print each step of the route on its own line, then a
 
 Two routes print in place of that format and end the run:
 
-- **`Next: blocked –`** and what keeps the plan from meeting § Shipping, each deferred finding with its blocker: clearing it is the user's decision.
+- **`Next: blocked –`** and what keeps the plan from meeting § Shipping, with the decision or work that clears each blocker.
 - **`Next (fresh session):`** and the `andthen:ship` skill on `<plan.json>`.
 
 ## Follow-up

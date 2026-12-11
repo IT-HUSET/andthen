@@ -149,9 +149,11 @@ The lines that stay: a re-run's own edits are not foreign; a failed worktree sto
 
 Reopens on a recorded re-run that loses or duplicates work.
 
-## Unattended remediation dispositions Notes on its own recommendation; attended remediation asks before any Tech Debt write
+## Unattended remediation settles decisions and repairs findings within the authorized scope
 
 The reviewer's `Fix` bar is unchanged, but an unattended run has nobody to answer the list an interactive `implement-fix` returns, and 1.0 runs left `Note` and `NOTICED BUT NOT TOUCHING` items piling up unread. An attended run lists every `DEFERRED` finding with its blocker and remedy, because the backlog should not grow without a human choosing it (2026-09-29).
+
+In 1.5.0, pausing for an owner decision left unattended remediation unable to finish. The mode now delegates in-scope choices, records each choice as an `ASSUMPTION:` with its rationale, and uses the owning skill when the requirement or decision record needs to change. Scope and verification still govern which work can land.
 
 Reopens if an eval shows it applying marginal observations.
 

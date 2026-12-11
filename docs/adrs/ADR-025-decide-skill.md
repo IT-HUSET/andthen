@@ -55,12 +55,12 @@ No skill interviews the user across the decisions a technical solution needs.
 **Each decision is recorded at its weight.**
 - A decision with real alternatives and consequences gets an ADR from the unchanged template, registered in the `Decisions` document as today.
 - A load-bearing choice with no real alternative gets a Still Current line.
-- The playback that confirms the settled set also asks whether its ADRs go in `Accepted` or `Proposed` for others to sign off, with `Accepted` recommended. An unattended run writes `Proposed`, and its choices with no real alternative go to Pending.
+- Attended playback asks whether ADRs go in `Accepted` or `Proposed`, with `Accepted` recommended. Unattended decisions go in `Accepted` or Still Current with the assumptions and rationale that produced them, so a downstream repair can act and the owner can review the choice later.
 - Only an `Accepted` ADR or a Still Current line settles a decision. A later run asks a `Proposed` ADR or a Pending entry again.
 
 **`architecture` keeps advice and analysis.** It loses the `trade-off` mode and `advise`'s Design sub-mode. A fork that `advise` or an analysis mode surfaces is handed to `decide`.
 
-**`--auto` stays.** An unattended run settles the decisions `INPUT` names by conservative inference, records the assumptions, and writes `Proposed`. The `architecture` eval case calls `decide`, and its directory keeps its name, as under ADR-020.
+**`--auto` stays.** An unattended run settles the decisions `INPUT` names using project evidence and conservative inference, records the assumptions, and leaves Pending only choices still missing a technical prerequisite after investigation. The `architecture` eval case calls `decide`, and its directory keeps its name, as under ADR-020.
 
 **Result:** 17 skills become 18. In the README, `decide` takes `architecture`'s place among the eight core skills, and the pipeline reads `[clarify] → [decide] → plan → exec-plan → review --fix → PR`.
 

@@ -38,7 +38,9 @@ Each returns distilled **Objective / Method / Findings / References**, its Findi
 Cross-check decisive claims against independent sources, distinguish inference from evidence, and report contradictions.
 If new evidence changes the shortlist or criteria, revisit Step 1 before scoring.
 
-Spikes for a criterion research cannot settle run serially from the orchestrating context, never inside the research subagents: each opens its own worktree and branch off the caller checkout, which the orchestrating context owns. In an unattended run, record the criterion as an open evidence gap instead.
+Run spikes for decisive unknowns serially from the orchestrating context, which owns the checkout.
+Give each spike the deciding observation so it can run unattended.
+Record any evidence still missing and choose among the options the evidence supports.
 
 ## Step 4 – Analysis
 
@@ -58,8 +60,8 @@ Its prompt carries the decision, the scored comparison with the research evidenc
 Apply the returned verdicts, then recommend a shortlisted option and state what it buys over the floor.
 Name the decisive criteria and tie-breakers with their evidence, implementation path, risks and mitigations, confidence, and alternatives worth reconsidering if conditions change.
 
-Where the host can draw an interactive visual, show the weighted scores with weights the user can move; weights they keep are a refine.
-Then ask it as the decision's question: accept, **refine** (adjust criteria, weights, or options and re-run), or **deeper analysis** of one option.
+Attended, show movable weights where supported and ask whether to accept, refine, or analyze an option further.
+Unattended, take the recommendation and record it with its rationale.
 
 ## Step 6 – Artifacts
 

@@ -9,6 +9,7 @@
 Build one target map: review target, implementation scope, requirements baseline, and user intent; the resolved lens set and why; the Intent Context source or `none discoverable`; and any recorded Drift Notes from the governing FIS's `## Implementation Observations`.
 
 Read the latest earlier report on this target, including `## Remediation Status`, beside the named follow-up report or otherwise at the Output destination.
+When a repair plan replaced the named report's target, take that report as the earlier review and keep its implemented surfaces and uncovered callers in scope.
 Read each governing FIS's open `## Implementation Observations`, including quick-review findings and `NOTICED BUT NOT TOUCHING`.
 
 Narrow the scope only when all three hold, and otherwise name the failed one on the scope line:
@@ -127,16 +128,36 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-**`--fix`** invokes the `andthen:implement-fix` skill with `<report-path>`, plus `--auto` in an unattended run. Commit the verified change it returns per `verification-evidence.md` § The commit rule. A backlog question it returns ends your output, after any `Next` line. Skip it, stating the reason, only for a clean report, a single-lens gap PASS with no findings, or a report whose every finding is routed Note outside an unattended run. Unattended, that pass is what dispositions the Notes.
+**`--fix`** invokes the `andthen:implement-fix` skill on `<report-path>`, with `--auto` when unattended.
+Skip and say why if there are no findings or, attended, only Notes.
+Unattended remediation settles decisions with the owning skills, records them in the report, and repairs or hands off the remaining work.
+Commit verified changes per `verification-evidence.md` § The commit rule.
+Attended, ask the returned questions after `Next` unless the handoff covers them.
 
 **A recurring trap** – the same mistake made at two or more sites, in one finding or several – is appended to the `Learnings` document (**Project Document Index**) under the fitting topic, admitted against its header note, each site counting as one time it was made.
 
-**On completion**, print the report path relative to the project root, absolute in an unattended run. Then close on one `Next` line for the first case that applies, never a menu: a command prints as `Next (fresh session):`. It is printed, never invoked: the next run is the orchestrator's to spend. A run another skill invoked prints none, because its caller owns the next step.
+**On completion**, print the report path relative to the project root, absolute when unattended.
+For a PR target, stop at the report because its detached checkout is disposable.
+Take the first matching `Next` route.
+Print commands as `Next (fresh session):` or return the handoff to the calling skill.
+Under `--auto`, keep `--auto` on remediation, triage, planning, and review handoffs.
+A read-only review hands off repairs to a separate invocation.
+Publication consent belongs to the `ship` invocation.
 
+- **Unattended remediation returned a plan handoff** – use it with `<report-path>` and the original review target and lenses for the follow-up after implementation.
+- **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
+- **An open CRITICAL or HIGH finding matches a finding route below** – take that route using the current disposition.
+- **Attended, any other open CRITICAL or HIGH Note, `DEFERRED` or `UNRESOLVED` finding** – `Next: blocked –` with what clears it. Ask any outstanding decision, recommendation first.
+- **A load-bearing check still fails** – the `andthen:triage` skill with the failure and report path.
+  Supply the same review command for triage to print after a verified repair.
+- **Unattended remediation could not clear a CRITICAL or HIGH finding** – report the technical failure and what was attempted. Keep any review debt in the report.
 - **Remediation returned a follow-up** – print its `andthen:review` command with the partial fix or missing coverage it named.
-- **A PRD-side outcome finding, unless a `plan.json` target is ready under `plan-schema.md` § Shipping** – the `andthen:clarify` skill on the PRD with: `<the listed gaps>`.
-- **A reconciliation finding for the `andthen:decide` skill** – that skill on `<report-path>`.
-- **Fix-routed findings, without `--fix`** – the `andthen:implement-fix` skill on `<report-path>`.
+- **Another open finding matches a finding route below** – take that route.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
-- **A `plan.json` target not ready under `plan-schema.md` § Shipping because a CRITICAL or HIGH finding is `DEFERRED`** – `Next: blocked –` then each such finding with the blocker its `## Remediation Status` entry names.
 - **Otherwise** – no line.
+
+**Finding routes**, first match:
+
+- **Attended, a PRD-side outcome finding, unless a `plan.json` target is ready under § Shipping** – the `andthen:clarify` skill on the PRD with the listed gaps.
+- **Attended, an unsettled reconciliation finding** – the `andthen:decide` skill on `<report-path>` with the finding and decision needed.
+- **An authorized repair in `implement-fix` scope is still to attempt** – the `andthen:implement-fix` skill on `<report-path>` with the findings and any decision authorizing their repair.

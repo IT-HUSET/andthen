@@ -8,7 +8,8 @@ The two marks Phase 5 writes into the input report: the `## Remediation Status` 
   - `{N}` is the report's finding number, so a reader joins each bullet to its finding. A report that numbers no findings gets `**{finding title or short quote}**` instead.
   - `{STATUS}` is the Phase 4 re-check status: `RESOLVED`, `PARTIALLY RESOLVED`, `UNRESOLVED`, `DEFERRED`, or `SURFACED`.
   - A `SURFACED` justification names the upstream route as `routed Note`, never as a `Routing:` tag, which a parser would read as the finding's own. Otherwise it names the Phase 2 Intent anchor or reading, or the unattended recommendation against the finding.
-- Include the round's `Reviewed:` line.
+  - Carry forward the finding's `ASSUMPTION:` and decision reference while they still apply.
+- Include the round's `Reviewed:` line with applicable prior independent coverage and any review still due, including when this round makes no edits.
 - **Header marker, written once**: append this line verbatim to the report's bold-label header under the H1, unless already marked. Omit it on a report without that header.
 
   ```markdown

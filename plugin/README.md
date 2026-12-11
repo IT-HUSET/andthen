@@ -61,11 +61,11 @@ Every skill works standalone. The cookbook covers [how the workflow fits togethe
 Ask `clarify` or `decide` for the complete set of questions to pass on, to a colleague or as a reply on an issue, and you get them in one list, each follow-up naming the earlier answer it assumes.
 Paste the answers back, or point the run at the issue, to continue ([recipe](../COOKBOOK.md#questions-for-someone-else-to-answer)).
 
-**Unattended runs (`--auto`).** The flag makes a run ask nothing.
-It records each open decision as `ASSUMPTION: <what> – <what would change it>`, skips incidental actions without consent, and stops with `BLOCKED: <what is needed>` when the call is unusable.
+**Unattended runs (`--auto`).** The flag makes a run settle in-scope decisions and continue without questions.
+It records each choice as `ASSUMPTION: <what> – <what would change it>` with its rationale, skips incidental actions without consent, and reports what it could not complete when a necessary prerequisite is unavailable.
 `ship --auto` supplies consent for its publication, less the push and the PR under `--no-push`.
 Only the flag does this, never how the run was launched, and the run passes it on to every skill it invokes.
-`clarify` has no unattended form, because the interview is the skill.
+`clarify --auto` amends an existing PRD for named gaps or decisions. New discovery uses the interview.
 
 **Fresh sessions.** Start `plan` on several stories and `exec-plan` in a fresh session, because the plan or FIS is their whole context. Each step of the pipeline – `clarify`, `decide`, `ui-ux-design`, `plan`, `exec-plan`, `review` – ends on one `Next (fresh session):` command, never a menu (`clarify` may add `Or:` lines below it), and skips a step with nothing to do. With the critical rules adopted, the run never swaps that command for a question of its own or skips it without your word. Where your host can start a new session, the run offers to start the command in one. A skill you run on a spec, plan, report, or issue in a session that already did other work first offers a fresh one. Every skill recommendation includes the full invocation in your host's syntax, with its target or request and required arguments, ready to paste. `handoff` compacts a session that has to end mid-work.
 
@@ -151,6 +151,8 @@ Wireframes, mockups, and a design system count as work in progress only until th
 
 `[--brief] [--mode product|feature] <description | file path | tracker item URL | other URL | specs directory>`
 
+`--auto <existing PRD path, directory, or tracker item URL> <gaps or decision>`
+
 The requirements skill. It interviews you in rounds about gaps, edge cases, scope, and alternatives you had not considered, then writes the document. Scope is stated before the interview, so you can switch.
 **Product scope** writes `PRODUCT.md`: vision, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts. It then writes `ROADMAP.md`, unless one exists: the first unbuilt theme cut into features in build order, as its playback round recommends, then one line per later theme. It closes on `clarify --mode feature` for the first queued feature or the one agreed in playback, with an `Or:` line for `domain --mode subdomains,contexts` where the interview named several teams, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on.
 A tracker roadmap stays in the tracker. Use the selected issue URL for the feature interview.
@@ -160,7 +162,8 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
 - **You get**: a self-contained PRD with a problem definition and success metrics. Settled domain terms go to the `Ubiquitous Language` document when one exists, and concepts you explicitly reject to the `Product` document's Non-Goals, where a Non-Goal this PRD overturns is narrowed or removed, with every other line there stating it. The `ROADMAP.md` line this PRD starts is removed, and each part you defer as a feature of its own gets a line.
 - **Options**: `--brief` stops at `intent.md` (problem, outcome, affected systems, constraints, open questions, plus a decisions log). Edit or share it, then run `clarify` on its directory: only what is still open is asked. `--brief` is feature scope unless you name product scope, which ignores the flag. `--mode product` or `--mode feature` names the scope outright; neither is needed, since saying it in the request does the same.
 - **Tracker record**: with `Record: tracker` in the `Issue Tracker` document, it asks once and then saves the PRD to its issue, creating one when the input was not an issue. `plan` on that issue takes the PRD back, so the local `prd.md` is optional to keep. `clarify` on the issue amends it and saves it back, unless a plan is under way, whose next `publish` or `ship` carries the change.
-- **Good to know**: every run asks at least one round and waits for real answers, even when your input looks complete. You confirm the settled picture before anything is written; when the scope adds screens no wireframes or mockups cover, that question also asks whether design comes first. Reviewer notes marked `blocks: no` are not asked: they go under the PRD's Assumptions marked `(from review)` and into the closing reply, and stand unless you strike them. A feature run closes on `plan`, or on `ui-ux-design` if you chose design first. Where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, one `Or:` line offers `decide` to compare the options first; `decide` is the next step itself when you asked to compare options or the PRD reverses a recorded decision. An amendment to a plan already under way closes on a `plan` revision of the first pending story it changes, and is appended to each other changed pending FIS as a discovered requirement. When it changes done work or adds or drops a story, it moves the old `plan.json` and FIS files into `superseded/` beside the PRD and closes on `plan` for the whole PRD, with new stories numbered after the highest old ID; `ship` later lands that folder's Observations and deletes it.
+- **Unattended amendments** settle named gaps in an existing PRD, record the choice and what would change it, and validate and independently review the amended PRD. The local update can return to the original review report or hand off to `plan --auto` if story intent changes.
+- **Good to know**: an attended run confirms the settled picture before writing. When scope adds screens no wireframes or mockups cover, it asks whether design comes first. Reviewer notes marked `blocks: no` go under the PRD's Assumptions marked `(from review)` and stand unless you strike them. A feature run closes on `plan`, or on `ui-ux-design` if you chose design first. Where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, one `Or:` line offers `decide` to compare options first. `decide` is the next step itself when you asked to compare options or the PRD reverses a recorded decision. An amendment to a plan already under way closes on a `plan` revision of the first pending story it changes and is appended to each other changed pending FIS as a discovered requirement. When it changes done work or adds or drops a story, it moves the old `plan.json` and FIS files into `superseded/` and closes on `plan` for the whole PRD with new story IDs. `ship` later lands that folder's Observations and deletes it.
 
 ```bash
 /andthen:clarify "users should be able to export their data"
@@ -177,7 +180,7 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
 Makes the technical decisions a solution needs and records them. It sits between `clarify` (what to build) and `plan` (one story's how). It lists the decision points and sorts each: a choice that binds beyond one story or is costly to reverse is decided here, a story-local one is left to `plan`, a user-visible requirement goes back to the PRD via `clarify`, and anything the code or an earlier decision settles is cited, not asked.
 
 - **You get**: one ADR per decision with real alternatives, registered in `DECISIONS.md` (superseded rows move, never disappear), or a one-line Still Current entry for a load-bearing choice with no alternative. You pick `Accepted` or `Proposed` when you confirm the closing summary. Parked decisions go under Pending. Run on a PRD or `PRODUCT.md`, each line that parks a decision it settled names the decision that closes it. Run on `describe`'s `decisions-discovered.md`, it registers the ADRs listed there, asks you to confirm its Still Current lines in one question, records those you confirm, and decides any you reopen.
-- **Options**: `--output-dir <path>` sets where trade-off research lands (default: the Research location, else `docs/research/`). `--auto` settles the named decisions on its own recommendations and writes `Proposed` ADRs, which a later run asks you again.
+- **Options**: `--output-dir <path>` sets where trade-off research lands (default: the Research location, else `docs/research/`). `--auto` records its chosen alternative as an `Accepted` ADR or a Still Current entry, with the assumptions and rationale for later review.
 - **Weighted trade-off**: ask it to compare approaches, or name the options or count you want. It surveys alternatives and explains each suggested weight. You can adjust the shortlist, criteria and weights before it researches each contender. Where the host supports it, you can also move the weights on the scored comparison.
 - **Good to know**: each decision is labelled a one-way or two-way door (costly or cheap to reverse), and its ADR says what reversing takes. Missing evidence also triggers a comparison, as do closely matched options on a one-way door. Before you confirm, the one-way doors decided in the run get one second opinion from the `oracle` role, and the closing summary shows any objection the decision was kept over. A question only running code can answer goes to `spike`. No code changes. Run on a PRD, it closes on `plan` (or `ui-ux-design` when the PRD puts design first); run on `PRODUCT.md`, it passes the selected feature and any new requirements to its feature interview; run on `decisions-discovered.md`, it names what it recorded and no next step; run from `plan`'s Preflight, it records the answer you already gave and closes on `exec-plan`.
 
@@ -273,15 +276,19 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
     It records whether each open finding is resolved. A surfaced or deferred MEDIUM or LOW stays in the summary.
     With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers and open findings.
     An added lens or a Revision outside the current history brings the whole target into scope.
-  - A `PARTIALLY RESOLVED` Fix always gets a `Next (fresh session):` follow-up.
-    For a CRITICAL or HIGH fixed that round, only gaps in independent regression review of the final patch and affected callers under the applicable original lenses trigger a follow-up.
-    The report's `Reviewed:` line records that coverage.
-    An older report missing that evidence still calls for review.
-    A remediation follow-up keeps the same target and lenses.
-  - A full review closes on one next step, starting with any follow-up review `--fix` owes.
-    The other routes are `clarify` for a PRD-side gap unless the plan is ready to ship, `decide` for an unrecorded design change, or `implement-fix` for Fix-routed findings.
-    A plan is ready for the `Next (fresh session):` line for `ship` when its stories are all `done` or `skipped` (cut from scope), its review leaves no CRITICAL or HIGH open, and its load-bearing checks pass.
-    A plan held by a deferred CRITICAL or HIGH finding ends on `Next: blocked –` with each finding and its blocker.
+  - A full review routes open CRITICAL or HIGH findings first, including Notes that still need a decision.
+    An attended review can route to `clarify` for a PRD-side gap or `decide` for an unsettled design.
+    An authorized repair still to attempt goes to `implement-fix`.
+    An accepted decision from `decide` can return to `implement-fix` with the original report.
+    A blocker needing your approval or other work ends on `Next: blocked –` with what would clear it.
+    With `--auto --fix`, remediation settles and records in-scope decisions, then applies the repair or carries `--auto` through planning and implementation when more work is needed.
+    `review --auto` by itself produces the report and can hand off to unattended remediation as a separate invocation.
+  - The report's `Reviewed:` line carries applicable independent regression coverage and what remains due across fix rounds.
+    Once the blockers are cleared, a partial Fix or missing coverage for a CRITICAL or HIGH repair gets a follow-up on the same target and lenses.
+    The follow-up checks the final patch and affected callers under the applicable original lenses.
+  - A plan is ready for the `Next (fresh session):` line for `ship` when its stories are all `done` or `skipped` (cut from scope), its review leaves no CRITICAL or HIGH open, and its load-bearing checks pass.
+    A failing load-bearing check routes to `triage`.
+    A caller authorized to publish supplies `--auto` to `ship` separately.
   - The `gap` lens also checks the code against each accepted ADR and Still Current decision that binds the change: those the plan's `assetRefs` or the FIS cite, and any other whose scope covers a changed file. Each gets a coverage-matrix row. A FIS line overrides a decision only when it names that decision or states the FIS Intent or an Expected Outcome, and a departure no ADR records adds a finding for `decide`.
   - The `security` lens sets severity by exposure and records unavailable scanners rather than reading them as clean.
   - A PR (`PR 42` or its URL; a bare `#42` is ambiguous) is checked out in a scratch worktree and reviewed with every lens. Checks run only when the head branch is in the repository itself. Fork PRs get a static pass unless you say "run the checks". `--fix` is rejected for PRs.
@@ -324,9 +331,9 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
   - A request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
   - It is one round: re-validate, fix, verify once, re-check each finding. What stays open is escalated with evidence.
-  - Run on a report, it uses the [same follow-up and plan-readiness rules as `review --fix`](#review).
-  - A Fix finding blocked by a named reason (an open decision, a file outside scope, a new test harness, a migration, a caller API change, a concrete risk) is deferred to the `Tech Debt` backlog. Attended, you answer once for all of them, together with each open Note and decision, and "go" takes every recommendation. Unattended, all are written.
-  - Unattended, it dispositions each `Note` item itself (apply, defer, or surface with a reason).
+  - Run on a report, it applies the [same blocker priority and review coverage requirements as `review --fix`](#review).
+  - Attended, you answer once for open Notes, decisions, and proposed `Tech Debt` writes. "Go" takes every recommendation.
+  - Unattended, it resolves in-scope findings, including Notes. Local choices go in the report, binding technical choices go through `decide --auto`, and gaps in an existing PRD go through `clarify --auto`. Larger repairs go to `plan --auto` with those decisions.
   - It never edits `plan.json`.
 
 ```bash

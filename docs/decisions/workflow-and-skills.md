@@ -8,11 +8,11 @@ The two questions are independent, which is why `plan` decides the story count, 
 
 A PRD is never mandatory: an issue that already specifies the work is its source, and a PRD for every feature would be ceremony. `sourceRefs` already carry an issue URL, so `prd` needs no URL form; ADR-028 relies on both.
 
-## `clarify` writes the brief too, and has no unattended form
+## `clarify` writes briefs and amends existing PRDs unattended
 
 `--brief` works on any subject. `intent.md` was dropped at the `prd` merge because 0.x users picked between two skills by how complete the input looked; a flag on one skill is a stated choice.
 
-Reopens if an unattended pipeline needs a PRD `plan` cannot give it.
+An unattended review can expose a requirements gap only the governing PRD can settle. `clarify --auto` applies a named amendment against that baseline, records the choice, and uses the same validation as an attended amendment. New requirements discovery still starts with the interview or with an existing requirements source for `plan`.
 
 ## One authoring subagent per story
 

@@ -324,12 +324,14 @@ Every skill in the chain takes the same flag:
 /andthen:ship --auto docs/specs/workspace-invitations/plan.json   # pushes the branch and opens the PR
 ```
 
-**Expect.** Every pipeline skill after requirements reads `--auto` the same way: no prompts, and a stop only on an unusable call, ending on `BLOCKED: <what is needed>`.
+**Expect.** `--auto` runs without questions and records the decisions it makes.
+An unusable call ends on `BLOCKED: <what is needed>`.
 
-- `clarify` has no unattended form (the interview is what `--auto` cannot buy), so the pipeline starts at `plan` from a requirements file or tracker item.
+- `clarify --auto` settles named gaps in an existing PRD. A pipeline starting from an existing requirements file or issue can begin at `plan`.
 - `plan` records each open question's recommendation in the FIS as an `ASSUMPTION:`. Its `Next` line names the first story's FIS, for a person running story by story; the chain runs the plan directory.
 - `exec-plan` on a plan leaves a failed story `in-progress`, skips its dependents, finishes the rest, and ends with the aggregate report. It never reviews the plan itself: the `Next (fresh session):` line is the review, and something has to launch it.
-- `review --fix` passes the flag on to `implement-fix`, which gives every `Note` and `NOTICED BUT NOT TOUCHING` item an interactive run would hand back one disposition: applied, deferred to the Tech Debt Backlog, or closed with a reason.
+- `review --fix` passes the flag to `implement-fix`, which settles and records in-scope choices before fixing findings. It uses `decide --auto` for binding technical decisions and `clarify --auto` for named gaps in an existing PRD.
+  Local repair, planning, and independent review handoffs keep `--auto`. Follow those handoffs until the review is clear or an attempted repair fails for a technical reason.
 - `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.
   A runner that pushes and opens the PR itself adds `--no-push`: `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir` for the runner to push the prepared commit and open the PR.
@@ -420,19 +422,19 @@ pass the same lenses, the previous report's path and the gap the fix round named
 Each fix subagent invokes the andthen:implement-fix skill on the report that review
 wrote. Every subagent brief passes --auto.
 
-Stop when a fix round fixes nothing or its Next line asks for no follow-up review. Also
-stop, and report, when a finding survives a fix round unchanged or a fix needs a
-decision. Finish with the final verdict, the report paths, and the remaining Note and
-DEFERRED findings.
+Follow the blocker handoff first. If a finding needs a decision or work outside the
+round, stop and report what would clear it. Once it clears, resume any review the
+report still shows as due. Stop when no review is due or a finding survives unchanged
+with no new remedy. Finish with the final verdict, report paths, and remaining Note
+and DEFERRED findings.
 ```
 
 **Expect.** One full review, then the follow-ups the `Next` lines call for, each with its own verdict and `Follows` header.
 A follow-up reviews changes since the previous report, including new files, affected callers, and open findings, and says which findings are resolved.
 If the reviewed commit is gone, it reads the whole target.
 
-A partial Fix always gets a follow-up.
-For a resolved CRITICAL or HIGH finding, the follow-up picks up any regression coverage the fix round still owes.
-An open CRITICAL or HIGH, including a deferred one, still blocks shipping.
+An open CRITICAL or HIGH, including a Note awaiting a decision or a deferred finding, goes to the step that can clear it before another review.
+After that, a partial Fix or a CRITICAL or HIGH repair with missing independent regression coverage gets a follow-up.
 
 **Elsewhere.** One round is `review --fix` above. Contract: [`review`](plugin/README.md#review).
 

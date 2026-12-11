@@ -75,3 +75,5 @@ Close on one `Next (fresh session):` line, never a menu or a question of your ow
 - **Otherwise** – this skill on the plan directory.
 
 The plan-level review is the `andthen:review` skill with `--fix {plan.json}`.
+Keep `--auto` on unattended handoffs.
+After an unattended review repair, follow the original report on its target and lenses. If a replacement plan superseded that target, review the replacement and carry forward the original review's implemented surfaces and uncovered callers.

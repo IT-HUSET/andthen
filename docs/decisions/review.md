@@ -25,6 +25,10 @@ The fourth 1.5.0 review recommended another round from severity alone, although 
 For a CRITICAL or HIGH fixed this round, `Reviewed:` records independent regression coverage of the final patch and affected callers under each applicable original lens.
 An earlier patch, the fixer’s own pass, green checks, or an original-symptom re-check leave that independent coverage due.
 The follow-up retains the same target and lenses, with new changes and open findings in scope.
+In DartClaw, fixing one HIGH left four HIGH Notes awaiting decisions, and the next line sent the same work to another review.
+The next step now clears an open CRITICAL or HIGH blocker before repeating review, while remediation evidence carries any review still due across rounds.
+Unattended fix rounds settle and record binding decisions through `decide --auto` or an existing PRD amendment through `clarify --auto`. They carry `--auto` into local repairs and follow-up review.
+The caller supplies publication consent to `ship` separately.
 A `plan.json` remedy is a Note because a fix round cannot write the file.
 Issue #3's fourth round was held open by surfaced and deferred MEDIUM and LOW findings returning as findings (2026-10-15).
 

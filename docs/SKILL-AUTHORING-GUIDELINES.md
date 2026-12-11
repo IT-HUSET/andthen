@@ -148,7 +148,7 @@ The only text seen before the skill fires, loaded every turn. Codex trims descri
 - One condition per branch point, read off the input or an artifact. Nested branches are two flows, and the second is a reference or another skill.
 - One case, one rule: where two rules can apply to one case with different outcomes, rewrite until one does.
 - One home per fact, and every other mention points at it.
-- Only `--auto` stops a skill asking what its text says to ask (`docs/DECISIONS.md`), and only then does it read `plugin/references/unattended-runs.md`. A skill whose interview is the deliverable takes no `--auto`.
+- Only `--auto` stops a skill asking what its text says to ask (`docs/DECISIONS.md`), and only then does it read `plugin/references/unattended-runs.md`. An unattended amendment operates on an existing baseline. Discovery interviews stay attended.
 
 ### Scripts and references
 

@@ -131,6 +131,7 @@ Each `--batch` open item carries a `blocks: requirements | architecture | empiri
 Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies, never a menu: the FIS is the whole hand-off. An unattended run prints it too.
 
 - **The run stopped for another skill** – that skill on the source.
+- **An unattended review repair is planned** – the `andthen:exec-plan` skill with `--auto` on the repair FIS or plan directory, carrying the original review target, report and lenses.
 - **Otherwise** – the `andthen:exec-plan` skill on `<fis-path>`.
 
 Before a story's `Next` line, say how the plan goes on: each story run prints the next command, the last one the plan's review, and the `andthen:ship` skill then opens the pull request.
