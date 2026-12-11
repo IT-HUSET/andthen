@@ -87,6 +87,7 @@ When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../refe
 
 - **`intent.md` present, no sibling `prd.md` or `plan.json`** – the `andthen:clarify` skill, which folds it into the PRD.
 - **`prd.md` exists, no `plan.json`** – first match:
+  - An Open Question tagged `(interview paused)` → the `andthen:clarify` skill on the PRD when it names the ADR or Still Current line settling it, else the `andthen:decide` skill on that fork.
   - The user asks to compare options for an open technical choice, or the PRD's `Decisions Log` supersedes a recorded constraint or ADR → the `andthen:decide` skill.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
   - Otherwise take the planning route.
