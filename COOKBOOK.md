@@ -402,25 +402,23 @@ Each `-p` call is its own session, so fresh context holds by construction. Codex
 
 - In an attended run, `Note` findings are not edited without your direction, whatever their severity. They come back to you in the `## Remediation Status` the pass writes into the report. Under `--auto`, eligible Notes can be promoted to Fix as [unattended execution](#unattended-execution) describes.
 - A Fix whose repair would settle a decision the project leaves open is `DEFERRED`: offered to you, or written to the Tech Debt Backlog in an unattended run.
-- When the round fixed a CRITICAL or HIGH finding or left a Fix finding partly fixed, the run ends on a `Next (fresh session):` line for a follow-up review; otherwise one round is the whole job.
-- The verified round is committed by path, so each fix round in [the loop below](#review-and-fix-until-clean-from-a-coordinating-session) is its own commit. Push and PR stay with `ship`.
+- The verified round is committed by path, so each fix round is its own commit. Push and PR stay with `ship`.
 
 **Elsewhere.** "This should be cleaned up" is not authorization: the review stays read-only and names `--fix`. `--fix` on a PR target is rejected – the scratch tree is discarded, so there is nothing to remediate. More than one round is [the loop below](#review-and-fix-until-clean-from-a-coordinating-session). Contract: [`implement-fix`](plugin/README.md#implement-fix).
 
 ### Review and fix until clean, from a coordinating session
 
-**Situation.** A plan is built and you want review and remediation repeated until the review comes back clean, without the reports and diffs filling the session you steer from.
+**Situation.** A plan is built and you want one session to coordinate the remaining review and fix rounds, with the reports and diffs handled by fresh subagents.
 
 ```
 Run a review/fix loop on the implementation of docs/specs/<feature>/plan.json.
 Delegate every review and every fix round to its own fresh subagent; this conversation
 only coordinates and reports.
 
-Each review subagent invokes the andthen:review skill on that plan; from the
-second review on, it also asks for a follow-up on the previous report, by its
-path. Each fix subagent invokes the
-andthen:implement-fix skill on the report that review wrote. Every subagent brief
-passes --auto.
+Each review subagent invokes the andthen:review skill on that plan. On a follow-up,
+pass the same lenses, the previous report's path and the gap the fix round named.
+Each fix subagent invokes the andthen:implement-fix skill on the report that review
+wrote. Every subagent brief passes --auto.
 
 Stop when a fix round fixes nothing or its Next line asks for no follow-up review. Also
 stop, and report, when a finding survives a fix round unchanged or a fix needs a
@@ -428,9 +426,13 @@ decision. Finish with the final verdict, the report paths, and the remaining Not
 DEFERRED findings.
 ```
 
-**Expect.** One full review, then follow-up reviews on the same lenses, each with its own report and verdict and a `Follows` header naming the report before it. A follow-up covers the work since that report, the callers of that code, and its open findings (the whole target if the reviewed commit is gone), and says which of those findings are now resolved.
+**Expect.** One full review, then the follow-ups the `Next` lines call for, each with its own verdict and `Follows` header.
+A follow-up reviews changes since the previous report, including new files, affected callers, and open findings, and says which findings are resolved.
+If the reviewed commit is gone, it reads the whole target.
 
-The loop ends on the hand-off, never on the verdict or a severity count: a `Note` no fix round may apply can hold readiness at FAIL, so "until PASS" or "until no MEDIUM remains" may never terminate, while the `Next` line asks for another review only after a round fixed a CRITICAL or HIGH finding or left a fix partial. A blocked CRITICAL or HIGH fix is deferred and escalated, which is the "needs a decision" stop. Both come back to you with the last report.
+A partial Fix always gets a follow-up.
+For a resolved CRITICAL or HIGH finding, the follow-up picks up any regression coverage the fix round still owes.
+An open CRITICAL or HIGH, including a deferred one, still blocks shipping.
 
 **Elsewhere.** One round is `review --fix` above. Contract: [`review`](plugin/README.md#review).
 
@@ -583,7 +585,10 @@ Reference for [the workflow](README.md#the-workflow): what each step reads and w
 | Review and fix | `review --fix` | `plan.json` – its PRD and FIS files – and the code | a review report beside `plan.json`, and the fixes |
 | Ship | `ship` | each FIS (Intent, Expected Outcomes, Implementation Observations), `plan.json`, the plan's source, and the branch's commits | `Learnings` and recommendations; bundle and design folders deleted, or kept (the bundle marked `shipped`); commits; PR, and a published plan's issues or, under `Record: tracker`, the PRD's issue, after confirmation or under `--auto` |
 
-`plan` sizes the work before it writes a FIS. When a story still turns out too big for one run, it offers to split it – in the same run for a written source, through `clarify` for a description. `review --fix` is one review and one fix round; when it fixed a CRITICAL or HIGH finding or left a Fix finding partly fixed, it prints a follow-up review as its `Next (fresh session):` line. Once the plan's stories are all `done` or `skipped` (cut from scope) and nothing CRITICAL or HIGH is open, its `Next (fresh session):` line runs `ship` instead; `implement-fix` run on the report closes the same way.
+`plan` sizes the work before it writes a FIS.
+When a story still turns out too big for one run, it offers to split it in the same run for a written source, or through `clarify` for a description.
+`review --fix` runs one review and one fix round. [Review and fix until clean](#review-and-fix-until-clean-from-a-coordinating-session) shows how to follow the `Next (fresh session):` lines when review is still due.
+Once the plan is ready to ship, the `Next (fresh session):` line names `ship`.
 
 ### The design stage and ADRs
 

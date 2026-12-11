@@ -421,7 +421,7 @@ window.skillCards = [
           ],
           [["Verify and review","Session","Run checks over the combined result and review the diff yourself against the input."]],
           [["Review if needed","Reviewer","Check correctness with fresh context when a defect would be hard to spot in the diff."]],
-          [["Record each outcome", "Session", "Recheck every finding, annotate the report when writable, and commit verified work. A new Tech Debt backlog for deferred fixes uses the loaded template or is seeded by a subagent through init under the project's index rules. A critical, high, or partial fix gets a separate fresh-session review recommendation.", [["Subagent", "Seed a missing backlog when needed"]]]],
+          [["Record each outcome", "Session", "Recheck every finding, annotate the report when writable, and commit verified work. A new Tech Debt backlog for deferred fixes uses the loaded template or is seeded by a subagent through init under the project's index rules. Request follow-up for partial fixes and for critical or high fixes with gaps in independent regression review.", [["Subagent", "Seed a missing backlog when needed"]]]],
         ],
       },
     ],

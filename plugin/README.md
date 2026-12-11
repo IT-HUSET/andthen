@@ -260,14 +260,28 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
 
 - **You get**: a report with an executive summary, coverage matrix, findings, verdict, and next steps. It lands beside the reviewed spec, else under `reviews/` in the Agent Temp location, named `<feature>-andthen-<suffix>-<agent>-<YYYY-MM-DD>.md`. Each finding is routed `Fix` (mechanical, safe to auto-apply) or `Note` (surfaced for you).
 - **Options**:
-  - `--fix` applies Fix-routed findings through `implement-fix` after the report, one round, with no re-review, and commits the verified change (under `--quick` too, unless `exec-plan` runs it, which commits the fixes with its story). On a shared branch it first asks whether to start a feature branch. When that round fixed a CRITICAL or HIGH finding or left a Fix finding partly fixed, it ends on a `Next (fresh session):` line for a follow-up review. A direct request such as "review this and fix what you find" counts as the flag. Vaguer wording such as "this should be cleaned up" stays read-only.
+  - `--fix` applies Fix-routed findings through `implement-fix` after the report, in one round, and commits the verified change (under `--quick` too, unless `exec-plan` runs it, which commits the fixes with its story).
+    On a shared branch it first asks whether to start a feature branch.
+    A direct request such as "review this and fix what you find" counts as the flag.
+    Vaguer wording such as "this should be cleaned up" stays read-only.
   - `--quick` returns one pass's findings inline: no report file, coverage matrix, or verdict. `exec-plan` uses it for the per-story review.
   - `--output-dir <path>` overrides the report directory.
 - **Good to know**:
   - The review pass runs in a fresh reviewer subagent unless this session neither wrote nor reasoned about the target. A chained review always uses one.
   - Very large diffs (20+ files, 1000+ changed lines, or 3+ top-level modules) are split across several passes.
-  - The latest earlier report on the same target is read, and each finding it left open is marked resolved or still open. A MEDIUM or LOW one the fix round surfaced to you or deferred stays in that list rather than coming back as a finding. When that report carries `**Remediated**:`, the follow-up covers only the work since its Revision, new files included, the callers of that code, and its open findings. It reviews the whole target instead when it adds a lens that report did not run, or when the Revision is no longer in the history.
-  - A full review closes on one next step: the follow-up review `--fix` owes, else `clarify` for a PRD-side gap unless the plan is ready to ship, `decide` for an unrecorded design change, or `implement-fix` for Fix-routed findings. A clean review of a plan whose stories are all `done` or `skipped` (cut from scope), nothing CRITICAL or HIGH left open (a deferred one counts), ends on a `Next (fresh session):` line for `ship`. A plan held by a deferred CRITICAL or HIGH finding ends on `Next: blocked –` with each finding and its blocker instead.
+  - A follow-up reads the latest report on the same target beside the report you name, or in the usual output directory.
+    It records whether each open finding is resolved. A surfaced or deferred MEDIUM or LOW stays in the summary.
+    With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers and open findings.
+    An added lens or a Revision outside the current history brings the whole target into scope.
+  - A `PARTIALLY RESOLVED` Fix always gets a `Next (fresh session):` follow-up.
+    For a CRITICAL or HIGH fixed that round, only gaps in independent regression review of the final patch and affected callers under the applicable original lenses trigger a follow-up.
+    The report's `Reviewed:` line records that coverage.
+    An older report missing that evidence still calls for review.
+    A remediation follow-up keeps the same target and lenses.
+  - A full review closes on one next step, starting with any follow-up review `--fix` owes.
+    The other routes are `clarify` for a PRD-side gap unless the plan is ready to ship, `decide` for an unrecorded design change, or `implement-fix` for Fix-routed findings.
+    A plan is ready for the `Next (fresh session):` line for `ship` when its stories are all `done` or `skipped` (cut from scope), its review leaves no CRITICAL or HIGH open, and its load-bearing checks pass.
+    A plan held by a deferred CRITICAL or HIGH finding ends on `Next: blocked –` with each finding and its blocker.
   - The `gap` lens also checks the code against each accepted ADR and Still Current decision that binds the change: those the plan's `assetRefs` or the FIS cite, and any other whose scope covers a changed file. Each gets a coverage-matrix row. A FIS line overrides a decision only when it names that decision or states the FIS Intent or an Expected Outcome, and a departure no ADR records adds a finding for `decide`.
   - The `security` lens sets severity by exposure and records unavailable scanners rather than reading them as clean.
   - A PR (`PR 42` or its URL; a bare `#42` is ambiguous) is checked out in a scratch worktree and reviewed with every lens. Checks run only when the head branch is in the repository itself. Fork PRs get a static pass unless you say "run the checks". `--fix` is rejected for PRs.
@@ -310,7 +324,7 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
   - A request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
   - It is one round: re-validate, fix, verify once, re-check each finding. What stays open is escalated with evidence.
-  - Run on a report, it closes like `review --fix`: a `Next (fresh session):` follow-up review when it fixed a CRITICAL or HIGH finding or left a Fix partly fixed, else a `Next (fresh session):` line for `ship` for a plan whose stories are all `done` or `skipped` with nothing CRITICAL or HIGH left open, a deferred one included.
+  - Run on a report, it uses the [same follow-up and plan-readiness rules as `review --fix`](#review).
   - A Fix finding blocked by a named reason (an open decision, a file outside scope, a new test harness, a migration, a caller API change, a concrete risk) is deferred to the `Tech Debt` backlog. Attended, you answer once for all of them, together with each open Note and decision, and "go" takes every recommendation. Unattended, all are written.
   - Unattended, it dispositions each `Note` item itself (apply, defer, or surface with a reason).
   - It never edits `plan.json`.

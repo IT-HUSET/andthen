@@ -16,11 +16,20 @@ The target is `PR <n>` or a URL. `git fetch refs/pull/<n>/head` plus a detached 
 
 ## A review reads earlier reports as input, and a remediated one narrows scope
 
-The delta is the work since the Revision, untracked files included, because `implement-fix` leaves its fixes and any new test file uncommitted before the follow-up. Two conditions return the review to the whole target: a lens the report did not run has no earlier report to follow, and a Revision outside HEAD's history cannot be diffed. This refines the decision and reverses nothing. No shared-contract rule decides when to widen either. rc.4 cut follow-up narrowing and every follow-up became a full run, which in trellis cost four to six reviewers per round, about 70% of the slice's review spend; the round that found a late HIGH was a `--quick --fix` over `git diff d805add`, so a delta still finds real defects.
+The delta includes untracked files so a newly added test comes into scope even before it is committed.
+A lens the report did not run has no earlier review to follow, and a Revision outside HEAD's history cannot be diffed.
+When rc.4 made every follow-up a whole-target review, trellis spent about 70% of the slice's review budget on rounds of four to six reviewers.
+A `--quick --fix` over `git diff d805add` found the late HIGH.
 
-What counts as a fix asking for another round: a fixed CRITICAL or HIGH finding or a partly fixed one, never an UNRESOLVED one the next round fails the same way. A `plan.json` remedy is a Note because no fix round may write the file. Issue #3's fourth round was held open by surfaced and deferred MEDIUM and LOW findings returning as findings (2026-10-15).
+The fourth 1.5.0 review recommended another round from severity alone, although a fresh reviewer had already traced several repaired paths (2026-12-11).
+For a CRITICAL or HIGH fixed this round, `Reviewed:` records independent regression coverage of the final patch and affected callers under each applicable original lens.
+An earlier patch, the fixer’s own pass, green checks, or an original-symptom re-check leave that independent coverage due.
+The follow-up retains the same target and lenses, with new changes and open findings in scope.
+A `plan.json` remedy is a Note because a fix round cannot write the file.
+Issue #3's fourth round was held open by surfaced and deferred MEDIUM and LOW findings returning as findings (2026-10-15).
 
-Issue #4 asked for a round cap and a qualifying clause on the `Next` line after ten whole-target rounds (2026-10-20, before this narrowing); neither was added, because the narrowed follow-up removes the cost, a round follows only a fixed CRITICAL or HIGH, and the report's scope line states what was read.
+Issue #4 asked for a round cap and a qualifying clause on the `Next` line after ten whole-target rounds (2026-10-20, before this narrowing).
+The decision kept the loop uncapped because follow-ups read the delta, and the report's scope line states what was read.
 
 Reopens if a delta follow-up misses a defect a fix introduced outside the changed code and its callers.
 

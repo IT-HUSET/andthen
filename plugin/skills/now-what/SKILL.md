@@ -92,7 +92,9 @@ When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../refe
   - Otherwise take the planning route.
 - **`plan.json` with a story neither `done` nor `skipped`** – the `andthen:exec-plan` skill on the FIS of the first dependency-ready story in source order; with none, on the plan directory.
 - **Review report present (any lens) with findings and no `## Remediation Status`, not retained evidence** – the `andthen:implement-fix` skill.
-- **Every plan story `done` or `skipped`, and no plan review yet, or its `## Remediation Status` marks a CRITICAL or HIGH finding RESOLVED or a Fix finding PARTIALLY RESOLVED** – the `andthen:review` skill on `<plan.json>` with `--fix`, because fixes need a reading their own session did not write.
+- **Every plan story `done` or `skipped`, no plan review yet** – the `andthen:review` skill on `<plan.json>` with `--fix`.
+- **Terminal stories, remediation left a Fix PARTIALLY RESOLVED or fixed a CRITICAL or HIGH without independent regression evidence for the current patch and affected callers under each applicable original lens** – the `andthen:review` skill with `--fix` on the same target and lenses, naming the report and remaining work.
+  Treat `RESOLVED` as fixed that round unless its evidence says otherwise.
 - **Every plan story `done` or `skipped`, and the plan review has a CRITICAL or HIGH finding `DEFERRED`** – `Next: blocked –`; once the user decides, the `andthen:implement-fix` skill on the report, carrying that decision.
 - **Every plan story `done` or `skipped`, and the plan review reports a failing load-bearing check** – name the check and route to the `andthen:triage` skill with the failure and review report.
 - **Every plan story `done` or `skipped`, otherwise** – if § Shipping holds, the branch is ready: the `andthen:ship` skill. Else `Next: blocked –` with the unmet condition.
