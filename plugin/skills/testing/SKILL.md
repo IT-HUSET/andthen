@@ -61,6 +61,9 @@ Read and follow:
 
 3. **Author**, following the mode's reference where it has one. Every mode follows the design below. Canon, assumed known: GOOS (Freeman & Pryce), Dodds' Testing Trophy, Farley's diagnosability and friction-as-feedback, Beck's Test Desiderata.
 
+   When adding or changing an acceptance test, cite the source of the behavior it asserts if that source survives merge: the PRD path and requirement anchor, the tracker issue and relevant clause, or the governing ADR.
+   Cite once at group level when the source applies to every test in the group.
+
    **Structure-insensitive: test behavior, not implementation.** A test drives the public interface and asserts what a caller observes, so only a behavior change turns it red; a structure-sensitive one looks identical while green. Any one of these signals means a rewrite:
    - reaching past the public interface – private members, internal state, collaborators the caller never sees;
    - assertions on internal call counts, unless the repetition *is* the behavior (retries);
@@ -77,7 +80,8 @@ Read and follow:
 
    **FIS scenario → test mapping:**
    - Reuse a bound `**Proof**:` only when its target resolves and runs; its annotated state then overrides the mode's initial state. Its name stays, because its selector is the binding.
-   - Name a test written for a scenario for its behavior, in the scenario's words, never its `S<NN>` id alone: the FIS bundle may be deleted at ship, and the test is the record of intent that stays.
+   - Name a new scenario test for the behavior in the scenario's words.
+     Keep FIS paths and local IDs out of the test because the bundle is normally deleted at ship.
    - A report, screenshot, or other documented artifact may support an unbound scenario, but is never a Proof binding.
    - Where nothing executable can observe the outcome, the FIS declares that with an `inspect: path:LINE` Proof rather than dressing an artifact as a test.
    - A purely visual case names that supporting artifact and routes to the `andthen:visual-validation` skill.

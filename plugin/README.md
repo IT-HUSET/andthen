@@ -35,7 +35,8 @@ Projections and boards live under the `Models` Index location (default `docs/mod
 
 ### Foundational Rules and Conversation Style
 
-**Project rules.** At the end of a run, `init` offers the [critical-rules starter](skills/init/templates/guidelines/CRITICAL-RULES-AND-GUARDRAILS.md) for your root instruction file. The rules then travel with the checkout into CI and containers. They are sensible defaults and a starting point, not a standard: read them one by one, and change or delete any that do not fit your team. `init` leaves an adopted block alone unless you ask for an update, and shows the diff first. Among them, outside subagents and `--auto`, a skill you run by name without choosing a flag or mode first asks for any required input it lacks and each mode or main flag that applies, recommending the defaults.
+**Project rules.** At the end of a run, `init` offers the [critical-rules starter](skills/init/templates/guidelines/CRITICAL-RULES-AND-GUARDRAILS.md) for your root instruction file. The rules then travel with the checkout into CI and containers. They are sensible defaults and a starting point, not a standard: read them one by one, and change or delete any that do not fit your team. `init` leaves an adopted block alone unless you ask for an update, and shows the diff first. Outside subagents, a skill you run by name without choosing a flag or mode first asks for any missing required input and applicable modes or main flags, recommending the defaults.
+With a request or report, `implement-fix` skips the mode question because its only flag is `--auto`.
 
 - Declining writes `<!-- AndThen critical rules: skipped -->` to the instruction file, and later runs respect it. Ignoring the offer writes nothing, so the next run offers again.
 - To adopt later, ask init to remove the marker and add the rules. Without init, ask your agent to adopt the starter in your root instruction file, preserving existing policy.
@@ -234,6 +235,8 @@ Run a plan one story per fresh session: `plan` prints the first story's command 
   - A FIS that no `plan.json` holds, such as one copied from an issue, stops before any edit and names `plan` on that issue, else on the FIS, to write the plan. The run never writes one itself.
   - A discovery that affects a story still to run is appended to that story's FIS under `## Discovered Requirements` and committed before the next story starts. The later story proves it, and it outranks any FIS text it contradicts. A contradiction, or a scope change (never written into a FIS), is asked about first: on yes, the `Next (fresh session):` line names the `plan` revision of that FIS or the `clarify` PRD amendment, and an attended plan run stops there. `--auto` decides and records its reading in the appended requirement, and so does your answer to continue without a revision. The report names each FIS it changed.
   - A gap in a FIS (a broken anchor, an unbound proof) never stops the run: it takes the best reading and records it as an `ASSUMPTION:` line.
+  - `exec-plan` keeps references to a FIS and its local IDs out of code, tests, and lasting docs.
+    Where a durable ADR or requirement explains a non-obvious implementation choice, its reason and source belong beside the choice.
   - Plan run: stories run one at a time in the shared tree.
     Each story runs only the proofs of its own scenarios and criteria, including browser or E2E checks that prove them.
     Any broader sweep, even one a task's `Verify` names, is deferred and recorded in the FIS's Implementation Observations.
@@ -422,6 +425,9 @@ Test strategy, coverage, and test authoring. With no mode it writes tests for th
 - **Good to know**:
   - Test-first applies wherever your `Testing Strategy` document or your request requires it, and each test is shown failing for the missing behavior before the code that passes it. `exec-plan` stories follow it too, and a plan run's stories take it only from the `Testing Strategy` document.
   - A test the run wrote only to drive its own implementation is deleted before it finishes, once a test entering where the caller acts was seen to fail on the same break; the report names both.
+  - An acceptance test you add or change cites the durable PRD requirement, tracker issue and clause, or ADR it verifies, when one exists.
+    A group protecting the same requirement can share one citation.
+    New scenario tests use behavior names without FIS paths or local IDs.
   - A test is never deleted, disabled, or weakened to make a build green. A test a FIS scenario's proof already ran changes what it asserts only to match the scenario's text, never the code, and `review` flags one moved toward the code.
 
 ```bash

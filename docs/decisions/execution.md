@@ -43,6 +43,7 @@ A scripted attended run, such as `claude -p "/andthen:review src/"`, now stops o
 The first starter trigger, an input with no default, fired only where the skill asked anyway, because `review`, `testing`, `describe`, and `simplify-code` default their mode or input; it gave way on 2026-11-25, because the user wants a skill to ask rather than take a default.
 The second, a run without arguments, gave way on 2026-11-26, because a path counts as an argument, so `exec-plan <plan.json>` never offered `--worktree` (oracle, 2026-11-26).
 Only a mode or flag that applies to the input is offered, so a single FIS is not offered `--worktree`, a plan-run flag, and a skill with nothing to choose, such as `handoff`, runs without a question.
+When `--auto` is the only applicable option, `implement-fix` and other skills skip the mode question and ask only for any missing required input.
 Each default is recommended, so it stays one choice away, and an input with a default is not asked for.
 In a session that already did other work, the fresh-session offer below comes before this question, so a restarted run asks it once, in the new session.
 A skill with its own opening question, as `init`, `now-what`, `architecture`, `domain`, and `ui-ux-design` have, keeps it, so the run asks once (oracle, 2026-11-25).

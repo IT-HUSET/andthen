@@ -72,7 +72,9 @@ These rules override harness defaults and habits where they conflict.
 
 ## Skill Runs
 
-- **Outside a subagent, a skill the user runs by name without choosing a flag or mode asks before it starts**, in a choice question, for any required input it lacks and each mode or main flag that applies to that input, recommending the defaults, unless the skill has its own opening question.
+- **Outside a subagent, when the user runs a skill by name without choosing a flag or mode**, use its own opening question if it has one.
+  Otherwise ask one choice question for missing required input and applicable modes or main flags, recommending the defaults.
+  Omit `--auto` when no other mode or main flag applies, and skip the question if nothing remains to ask.
 - **A skill the user runs on a spec, plan, report, or issue starts fresh**: in a session that already did other work, it offers a choice to restart in a new one before any other question, unless the run is unattended.
 - **A skill's closing `Next (fresh session):` line is binding**: never run it here, skip it, or swap it for your own question unless the user says so.
   Outside a subagent, where the host can start a new session, offer a closing `Next` line as a choice that starts it there, unless the run is unattended.

@@ -16,6 +16,9 @@
 
 Read `Learnings` and the `Tech Debt` item for the story's area.
 
+Keep FIS references, including local IDs, out of the code, tests, and lasting documentation you write because the bundle is normally deleted at ship.
+When a durable ADR or requirement explains a non-obvious implementation choice, give the reason and cite that source at the choice.
+
 **Baseline the tree before the first edit**, because the worktree may be shared. What `git status` shows then is foreign, except on a re-run of this story the changes implementing its FIS tasks. Never revert, stash, or stage a foreign change. Then set the row's `status` to `in-progress`, before the first task edit, so a reader of `plan.json` sees the story executing.
 
 - **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next – in a dispatched story run, only the part the next bullet keeps.
@@ -26,7 +29,10 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
     A scenario's bound `Proof` runs whole.
   - A scenario or criterion left with no local proof gets a focused one.
   - Record each deferred check under `## Implementation Observations` with its source item, exact command, and assertion, marked deferred to plan-final verification.
-- **Tests go through the `andthen:testing` skill** for every unbound scenario, each written before the code it proves wherever the `Testing Strategy` document or the request requires test-first. A task that fixes a defect, and any defect surfaced mid-run, takes a failing test that proves the defect: it precedes the fix and stays as the regression guard.
+- **Tests go through the `andthen:testing` skill** for every unbound scenario.
+  Apply its guidance on citing requirements when editing a bound acceptance test too.
+  Write each new test before the code it proves wherever the `Testing Strategy` document or the request requires test-first.
+  A task that fixes a defect, and any defect surfaced mid-run, takes a failing test that proves the defect: it precedes the fix and stays as the regression guard.
 - **UI work with no design contract in the FIS** writes one to `.agent_temp/ui-spec-<feature>.md` before the first screen is built, sourced from the design system, then the UX guidelines, then defaults.
 - **The FIS changes only as `fis-mutability.md` allows.** A pivot records its ADR with the `andthen:decide` skill before the amendment.
 - **Simplify once the last task's `Verify` passes**, before the Direct Checks, which must see what it deletes.
@@ -38,7 +44,8 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
   Where no subagent can be spawned, run it yourself.
 - **Direct Checks before Step 3**: the substance and wiring scans of `verification-evidence.md`, and test integrity. **Falsifiability** – removing the protected behavior makes its owning test fail. A suppression this diff adds needs a recorded reason. A deleted test whose behavior still ships is a red objective gate.
 
-Close with the **Chain Attestation**: one sentence per Expected Outcome over its `[OC<NN>]`-tagged scenarios and the tasks whose `SATISFIES` name them, and one per Discovered Requirement it did not append itself, over its proof. A link missing from the change is unfinished work, not a caveat.
+Close with the **Chain Attestation**: one sentence per Expected Outcome over its `[OC<NN>]`-tagged scenarios and the tasks whose `SATISFIES` name them, and one per Discovered Requirement it did not append itself, over its proof.
+A missing link in that chain is unfinished work.
 
 ## Step 3: Verify and review
 
