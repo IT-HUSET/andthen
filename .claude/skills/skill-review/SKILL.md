@@ -28,7 +28,7 @@ Read the working tree as it stands, because that is what the next commit ships.
   For a change, the scope is the changed text.
 - `../../../plugin/references/review-calibration.md` owns the Anti-Leniency Protocol, Scope Discipline, the Structured Finding Contract, and the Findings Filter, so a remediation reader parses this report like any other.
   The Critic posture in `../../../plugin/references/lens-adversarial.md` is the finding pass.
-- Collect the Project Rules Context per `../../../plugin/references/intent-and-rules-context.md`, including the surfaces a parsed contract's reader lives in: README sections, tests, eval cases, Key Dev Commands.
+- Collect the Project Rules Context per `../../../plugin/references/intent-and-rules-context.md`, including what the `Decisions` document records on the scope and the surfaces a parsed contract's reader lives in: README sections, tests, eval cases, Key Dev Commands.
 - The size ledger is `wc -c` per loaded file, their sum, and how often that text loads: a skill when it fires, an instruction file or guideline every turn, an agent definition every spawn, a task-start document nearly every run.
   It is the only size claim, so "too long" without its numbers is no finding.
 - A task-start document (`LEARNINGS.md`, `DECISIONS.md`) is data.
@@ -49,9 +49,8 @@ Each finding names the span (file and line), the guideline rule it fails, and wh
 ### 3. Branch ledger
 
 One row per branch and aspect in scope: the span, its aspect, its skeleton section on a bundle, and the verdict its allowance sets.
-A cut row carries the characters it frees and its keeper, or `decision`.
-The ledger is the rewrite's plan, and text past its allowance is a finding only where a change adds it, or it is a truism or a span the guideline's `What no longer belongs` catalogue names.
-A ledger without a cut on a body written before the current model generation is the reviewer under-firing, so re-walk it before reporting `Ready`.
+For every cut, record the characters it frees and what preserves the behaviour on every affected path (its keeper), or mark it `decision`.
+Grade text past its allowance as a finding only when a change adds it, it is a truism, or the guideline's `What no longer belongs` catalogue names it.
 
 ### 4. Leading-word probe
 
@@ -64,6 +63,7 @@ A term its loaded instructions or skill descriptions name cannot be probed cold 
 ### 5. Filter
 
 Run the Findings Filter as Devil's Advocate over the scope: does the span fail the rule, does the model do worse because of it, and is the severity the one below?
+For a finding that a change's cut lost behaviour, name the keeper the cut relies on and the run path where it fails, because a cut whose commit message names no decision claims a keeper.
 Report the `Filter summary` line and each withdrawal's falsifier.
 
 ### Severity and readiness
@@ -81,5 +81,6 @@ A change to a parsed contract, or a move that changes a registration, routes `No
 
 ## Output
 
-Verdict first, per the calibration: the readiness line, the size ledger with the characters the cuts free, the conflict audit, the findings in the contract's shape, the branch ledger, the `Filter summary`, and `Critic Coverage`.
+After the readiness line, the size ledger names each proposed cut and its saving, even on `Ready`.
+Then report the conflict audit, the findings in the contract's shape, the branch ledger, the `Filter summary`, and `Critic Coverage`.
 Under `--fix`, add every item of the gate in `fix.md`.

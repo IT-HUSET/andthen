@@ -6,8 +6,8 @@
 Drives the real scripts with Claude Code's documented hook input. Shims on PATH
 record what would have been announced without putting anything on screen or on the
 speakers: `uname` reports Linux and `notify-send` logs its arguments for the desktop
-script; `claude` logs the prompt it is asked to phrase and `curl` logs the request for
-the voice script, which does that work in a detached background process.
+script; `claude` returns its prompt and `curl` logs the request for the voice
+script, which does that work in a detached background process.
 """
 
 import json
@@ -92,7 +92,7 @@ class DesktopNotifyTest(unittest.TestCase):
 class VoiceNotifyTest(DesktopNotifyTest):
     SCRIPT = REPO / "extras/hooks/scripts/notify-elevenlabs.sh"
     TURN_FILE = "claude-tts-notify-turn-s1"
-    SHIMS = {"claude": 'echo "claude $@" >> "$SHIM_LOG"; echo "Done"',
+    SHIMS = {"claude": 'for arg do :; done; printf "%s\\n" "$arg"',
              "curl": 'echo "curl $@" >> "$SHIM_LOG"; echo 500'}
     PERMISSION_TEXT = "approve something"
     STOP_TEXT = "finished its task"

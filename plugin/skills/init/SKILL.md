@@ -11,7 +11,14 @@ Write the root agent instruction file(s) and the defaults the AndThen skills rel
 
 `$ARGUMENTS` is the project name, optional: absent, infer it from the directory name or the package config.
 
-- `seed <Index entry>` is a first write, run by a subagent. Its location is the Index entry's path, else the default its line in [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries names. When the document is missing and has a template there, create it from that template with any content the prompt carries; a document without one gets only its entry. Add that line to the Index when the entry is absent, then return the path. Nothing below runs.
+Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
+
+- `seed <Index entry>` is a first write, run by a subagent.
+  When the document is missing and has a template there, create it from that template with any content the prompt carries.
+  When it exists and its template note says how to merge, merge into it as that note says.
+  A document without a template gets only its entry.
+  Add that line to the Index when the entry is absent, then return the path.
+  Nothing below runs.
 
 ## Rules
 
@@ -29,6 +36,9 @@ Scan the project for:
 
 - **The existing setup** – root agent instruction files (`CLAUDE.md`, `AGENTS.md`), `docs/` and its documents, each non-empty folder at its default path in `project-document-templates.md` § Index entries, guidelines in `docs/guidelines/`, and the package manifest for the project name and tech stack.
   The `*discovered.md` drafts the `andthen:describe` skill writes are unvalidated, never an AndThen document, so they get no Index entry.
+  ADRs kept elsewhere count as the `ADRs` folder: the folder `.adr-dir` names, else one whose files are decision records, judged by their content, because a `decisions/` folder may hold other notes.
+  `CONTRIBUTING.md` at the root, in `.github/` or in `docs/` counts as `Contributing`.
+  Resolve `Key Dev Commands` per § Index entries.
 - **A monorepo or workspace** – note the workspace tool and list the sub-projects.
 - **A test suite and a served UI** – a test directory or a manifest test script; a UI framework dependency, HTML templates, or a dev or serve script.
 - **The hosts in play** – the host running this skill, each host the request names, and each host the project already configures: `.claude/` for Claude Code, `.codex/` for Codex, `.github/agents/` or `.github/copilot-instructions.md` for Copilot.
@@ -36,7 +46,7 @@ Scan the project for:
 Then, before writing anything, ask in one turn:
 
 - in an empty repository, with no manifest, README or source file, what the project is;
-- unless all exist, one multi-select question: which of `Roadmap`, `Tech Debt` and `Ubiquitous Language` to create.
+- unless both exist, one multi-select question: which of `Tech Debt` and `Ubiquitous Language` to create.
 
 **Gate**: The questions answered, and one path taken – no `CLAUDE.md` or `AGENTS.md` → Step 2a; one exists → Step 2b.
 
@@ -58,16 +68,16 @@ Append `.agent_temp/` and `*-andthen-*-review-*.md` to `.gitignore` when absent,
 
 When Step 1 found a manifest, derive per-story `fast` checks (with package or component selectors in a workspace), integrated `full` sweeps and the run-one-test command from it and the project's task runner or CI.
 
-Last, after this run's own edits to the instruction file(s), seed each missing document below through one subagent you await, so the template set stays out of this run's context.
+Last, after this run's own edits to the instruction file(s), seed each document below through one subagent you await, so the template set stays out of this run's context.
 The subagent is the installed `worker` role agent when available, else a generic inherited one, and invokes this skill with `seed <Index entry>` for each in turn:
 
 - `Product`, as the bare template, so the first proposal skill asks for its facts;
 - `Decisions`, with a Current ADRs row per ADR found;
 - `Learnings`;
-- `Key Dev Commands`, with the commands above, when Step 1 found a manifest;
+- `Key Dev Commands`, with the commands above, when Step 1 found a manifest, merged into an existing one that declares no tiers;
 - each optional document the user chose.
 
-**Gate**: The instruction file(s) carry the preamble's first-write sentences, the `Agent Temp` entry, an Index entry for each other AndThen document or folder Step 1 found or this run seeded and none for one that does not exist, and no `TODO`; `.gitignore` carries both entries; each document above that applies exists; nothing else was created – then Step 3.
+**Gate**: The instruction file(s) carry the preamble's first-write sentences, the `Agent Temp` entry, an Index entry for each other AndThen document or folder Step 1 found or this run seeded and none for one that does not exist, and no `TODO`; `.gitignore` carries both entries; each document above that applies exists, and with a manifest `Key Dev Commands` declares the tiers; nothing else was created – then Step 3.
 
 ### 2b. An instruction file exists
 
@@ -102,6 +112,8 @@ A host-file offer from Step 2b taken up follows `partial-setup.md`.
 ## Output
 
 The closing summary lists only what this run created or changed, one line per file with its purpose, then the offers. Write project paths relative to the project root and host paths with `~`.
+
+Run `git remote` separately. Before the first feature, recommend committing those files for story worktrees and, if a remote is listed, pushing them for branch discovery.
 
 Say how to commit review reports instead: delete the `*-andthen-*-review-*.md` line from `.gitignore`.
 

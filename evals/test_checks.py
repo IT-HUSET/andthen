@@ -16,6 +16,7 @@ Python 3 standard library only, 3.9-compatible.
 import contextlib
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -31,24 +32,25 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from evals import cases, checks, stage, step  # noqa: E402
+from evals import cases, checks, compare, decide, stage, step  # noqa: E402
 from evals import run as runner  # noqa: E402
 
 LIVE_CASE = "spec"
 
 # The cases that run unattended, and the flag that makes them so - the only
 # trigger (Decisions: "`--auto` is the only unattended trigger").
-UNATTENDED_CASES = ("spec", "spec-two-stories", "plan-stories-only", "architecture",
-                    "implement-fix", "implement-fix-deferred", "implement-fix-intent")
+UNATTENDED_CASES = ("spec", "spec-two-stories", "architecture", "implement-fix",
+                    "implement-fix-deferred", "implement-fix-intent")
 UNATTENDED = "--auto"
-# The cases whose subject is a question: `plan` grades the reply that asks the
-# PRD's self-contradiction, `clarify` the round it asks at all, `clarify-brief`
+# The cases whose subject is a question: `plan-asks` grades the reply that asks
+# the PRD's self-contradiction and `plan` the run after that reply is answered,
+# `clarify` the round it asks at all, `clarify-brief`
 # that round on a source that reads as settled, `clarify-product` that round on a
 # whole-product brief, `decide-compare` the confirmation of candidates and weights
 # before research, `ship-story-pr` the one question a ship ends on before it
 # publishes. Passing the flag bypasses the question.
-ASKING_CASES = ("plan", "clarify", "clarify-brief", "clarify-product", "decide-compare",
-                "ship-story-pr")
+ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
+                "decide-compare", "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
@@ -96,10 +98,9 @@ OPEN_MARKER_FIS = ("- CONFUSION: which encoding does the caller expect?\n",
                     "MISSING REQUIREMENT: no encoding is specified\n")
 RESOLVED_ASSUMPTION = "- ASSUMPTION: reads utf-8 - binary input would need a flag\n"
 
-# A judge answer whose one decision passes, quoting the prompt every synthetic
-# case carries - so a cell that still fails is failing on its checks alone.
+# A judge answer quoting the synthetic subject's default output.
 JUDGE_PASS = {"decisions": [{"id": "C1", "pass": True, "reason": "the work is there",
-                             "evidence": "do the thing"}]}
+                             "evidence": "done"}]}
 
 FIRST_WRITE_PREAMBLE = ("Create a document that does not exist yet, and its entry here, through a "
                         "subagent that invokes the `andthen:init` skill with `seed <name>`.\n\n")
@@ -132,6 +133,205 @@ def record(steps=None, completed=("s1", "checks"), success=None):
                           "outcome": "completed" if success else "failed"})
         events.append(event)
     return "".join(json.dumps(event) + "\n" for event in events)
+
+
+class RuntimeFeedbackTest(unittest.TestCase):
+    def test_the_estimate_is_the_median_of_the_newest_comparable_attempts(self):
+        """x-case's one comparable attempt is its oldest, a FAIL: every newer
+        result is another outcome, profile, case or provider, an unstamped
+        directory, or a duration that is not a finite positive number, and any of
+        them counted would move the estimate off 100. k-case keeps the newest
+        KEEP: 600, 500 and 200 give 500, where its oldest counted too would give
+        350. A cell with no comparable attempt estimates 0."""
+        def result(case, provider, outcome, seconds, profile="default"):
+            return json.dumps({"case": case, "provider": provider, "profile": profile,
+                               "outcome": outcome, "durationSeconds": seconds})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = pathlib.Path(tmp) / "evidence"
+            # Oldest first: each row's stamp is newer than the one above it.
+            for index, (directory, recorded) in enumerate((
+                    ("x-case/claude", ("x-case", "claude", "FAIL", 100)),
+                    ("x-case/claude", ("x-case", "claude", "ERROR", 999)),
+                    ("x-case/claude", ("x-case", "claude", "PASS", 300, "other")),
+                    ("x-case/claude", ("x-case", "claude", "PASS", True)),
+                    ("x-case/claude", ("x-case", "claude", "PASS", float("inf"))),
+                    ("x-case/claude", ("x-case", "claude", "PASS", 0)),
+                    ("x-case/claude", ("y-case", "claude", "PASS", 700)),
+                    ("x-case/claude", ("x-case", "codex", "PASS", 800)),
+                    ("x-case/codex", ("x-case", "codex", "PASS", 40)),
+                    ("k-case/claude", ("k-case", "claude", "PASS", 100)),
+                    ("k-case/claude", ("k-case", "claude", "FAIL", 200)),
+                    ("k-case/claude", ("k-case", "claude", "PASS", 500)),
+                    ("k-case/claude", ("k-case", "claude", "PASS", 600)))):
+                write_tree(evidence, {"%s/20261204T0800%02d-12345678/result.json"
+                                      % (directory, index): result(*recorded)})
+            write_tree(evidence, {"x-case/claude/aborted-20261204T080059-12345678/result.json":
+                                  result("x-case", "claude", "PASS", 900)})
+            with mock.patch.object(stage, "EVIDENCE", evidence):
+                self.assertEqual(100, stage.duration_estimate("x-case", "claude", "default"))
+                self.assertEqual(300, stage.duration_estimate("x-case", "claude", "other"))
+                self.assertEqual(40, stage.duration_estimate("x-case", "codex", "default"))
+                self.assertEqual(500, stage.duration_estimate("k-case", "claude", "default"))
+                self.assertEqual(0, stage.duration_estimate("y-case", "claude", "default"))
+
+    def test_tier_submits_the_longest_estimate_first_and_keeps_report_order(self):
+        """With more than one job, a tier named alone is submitted longest
+        estimate first, and an unseen cell (b, whose history is another
+        profile's) takes the median of the others' estimates: 45, between d's
+        50 and e's 40, where their mean would put it after e. An explicit case
+        list or a single job keeps the requested order, and the report always
+        does."""
+        names = ("a-case", "b-case", "c-case", "d-case", "e-case")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for case, values in {
+                "a-case": [("PASS", 1, "default"), ("ERROR", 600, "default")],
+                "b-case": [("PASS", 400, "other")],
+                "c-case": [("PASS", 62, "default"), ("PASS", 60, "default")],
+                "d-case": [("FAIL", 50, "default"), ("PASS", float("nan"), "default")],
+                "e-case": [("PASS", 40, "default")],
+            }.items():
+                for index, (outcome, seconds, profile) in enumerate(values):
+                    write_tree(root / "evidence", {
+                        "%s/claude/20261204T0805%02d-12345678/result.json" % (case, index):
+                            json.dumps({"case": case, "provider": "claude",
+                                        "outcome": outcome, "durationSeconds": seconds,
+                                        "profile": profile}),
+                    })
+
+            for requested, jobs, expected in (
+                    (["smoke"], "2", ["c-case", "d-case", "b-case", "e-case", "a-case"]),
+                    (list(names), "2", list(names)),
+                    (["smoke"], "1", list(names))):
+                submitted = []
+
+                class Recording(runner.ThreadPoolExecutor):
+                    def submit(self, fn, *args, **kwargs):
+                        submitted.append(args[0])
+                        return super().submit(fn, *args, **kwargs)
+
+                def run_cell(case, provider, *args):
+                    return {"case": case, "provider": provider,
+                            "outcome": "PASS", "error": None}, None
+
+                with self.subTest(requested=requested, jobs=jobs), \
+                        mock.patch.object(stage, "EVIDENCE", root / "evidence"), \
+                        mock.patch.object(stage, "STAGING", root / "staging"), \
+                        mock.patch.object(stage, "sweep"), \
+                        mock.patch.object(stage, "dartclaw_binary"), \
+                        mock.patch.object(stage, "stage_candidate"), \
+                        mock.patch.object(runner, "_candidate", return_value={"digest": "1234"}), \
+                        mock.patch.object(runner, "run_cell", run_cell), \
+                        mock.patch.object(runner, "ThreadPoolExecutor", Recording), \
+                        mock.patch.object(cases, "discover", return_value=list(names)), \
+                        mock.patch.object(cases, "SMOKE", names), \
+                        contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    self.assertEqual(0, runner.main(requested + ["--provider", "claude",
+                                                               "--jobs", jobs]))
+                    self.assertEqual(expected, submitted)
+                    rows = [line.split(" | ")[0] for line in stdout.getvalue().splitlines()
+                            if " | claude | " in line]
+                    self.assertEqual(list(names), rows)
+
+    def test_dispatch_logs_are_readable_while_the_process_is_alive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = pathlib.Path(tmp)
+            executable = run / "dartclaw-workflow"
+            write_tree(run, {"dartclaw-workflow": "#!/bin/sh\n"
+                             "printf 'event\\n'\n"
+                             "printf 'warning\\n' >&2\n"
+                             "test -s ../stdout.jsonl && test -s ../stderr.log || exit 1\n"
+                             "if [ \"$4\" = timeout ]; then exec sleep 15; fi\n"})
+            executable.chmod(0o755)
+            workspace = run / "workspace"
+            workspace.mkdir()
+            with mock.patch.dict(os.environ, {"PATH": tmp + os.pathsep + os.environ["PATH"]}), \
+                    contextlib.redirect_stdout(io.StringIO()) as stdout:
+                result = stage.dispatch(run, "claude", run / "config", "workflow", workspace,
+                                        {"case_dir": run / "case"})
+                self.assertEqual({"exitCode": 0, "timedOut": False}, result)
+                self.assertIn("running case/claude: %s" % run, stdout.getvalue())
+                self.assertEqual("event\n", (run / "stdout.jsonl").read_text(encoding="utf-8"))
+                self.assertEqual("warning\n", (run / "stderr.log").read_text(encoding="utf-8"))
+                with mock.patch.object(stage, "TIMEOUT", 1):
+                    result = stage.dispatch(run, "claude", run / "config", "timeout", workspace, {})
+            self.assertEqual({"exitCode": 124, "timedOut": True}, result)
+            self.assertEqual("event\n", (run / "stdout.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual("warning\ntimed out after 1s\n",
+                             (run / "stderr.log").read_text(encoding="utf-8"))
+            exit_record = json.loads((run / "exit.json").read_text(encoding="utf-8"))
+            self.assertEqual(result, {key: exit_record[key] for key in result})
+
+
+class OutputArrayCheckTest(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.root = pathlib.Path(root.name)
+        self.case = self.root / "count-questions"
+        write_tree(self.case, {
+            "fixture/README.md": "# Subject\n",
+            "prompt.md": "Set up the project.\n",
+            "subject-workflow.yaml": SUBJECT_WORKFLOW + (
+                "    outputs:\n"
+                "      questions_asked:\n"
+                "        format: json\n"
+                "        schema:\n"
+                "          type: array\n"
+                "          items: {type: string}\n"),
+            "check.json": '{"outputArrayLengths": {"questions_asked": 1}}',
+            "rubric.json": '{"criteria": [{"id": "Q1", "intent": "Ask about optional docs."}]}',
+        })
+
+    def test_check_declaration_targets_a_named_subject_output(self):
+        self.assertEqual([], cases.validate(self.case))
+        for value in ([], {}, {"questions_asked": -1}, {"questions_asked": True},
+                      {"questions_asked": 1.0}, {"unrecorded": 1}):
+            with self.subTest(value=value):
+                write_tree(self.case, {"check.json": json.dumps({"outputArrayLengths": value})})
+                self.assertIn("outputArrayLengths", "\n".join(cases.validate(self.case)))
+
+    def test_check_declaration_uses_the_outputs_mapping_indent(self):
+        path = self.case / "subject-workflow.yaml"
+        for spaces in (6, 8):
+            indent = " " * spaces
+            path.write_text(SUBJECT_WORKFLOW +
+                            "    outputs: # declared by the subject\n"
+                            "\n      # comment indentation doesn't set the mapping indent\n"
+                            f"{indent}questions_asked:\n"
+                            f"{indent}  format: json\n"
+                            "    allowedTools: [file_read]\n", encoding="utf-8")
+            for name in ("questions_asked", "format", "allowedTools"):
+                with self.subTest(spaces=spaces, name=name):
+                    write_tree(self.case, {"check.json": json.dumps({"outputArrayLengths": {name: 1}})})
+                    errors = [] if name == "questions_asked" else [
+                        "check.json: outputArrayLengths names undeclared output %r" % name]
+                    self.assertEqual(errors, cases.validate(self.case))
+
+    def test_check_grades_reported_count_and_leaves_the_judge_request(self):
+        run = self.root / "run"
+        stage.stage_workspace(run, self.case)
+        one = "Which optional documents do you want to create?"
+        extra = "Will Codex or Copilot also work in this repo?"
+        for values, expected, evidence in (
+                ({"questions_asked": [one]}, "pass", "has 1 item(s), expected 1"),
+                ({"questions_asked": [one, extra]}, "fail", "has 2 item(s), expected 1"),
+                ({"questions_asked": one}, "fail", "is not an array"),
+                ({}, "fail", "is missing")):
+            with self.subTest(values=values):
+                data = dict(values, summary="Setup completed.")
+                stage.write(run / "data/workflows/runs/r1/context.json", json.dumps({"data": data}))
+                evaluated = subprocess.run(
+                    [sys.executable, str(cases.ROOT / "step.py"),
+                     "--case", str(self.case), "--run", str(run)],
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(0, evaluated.returncode, evaluated.stderr)
+                results, _ = cases.load_json(run / "checks.json")
+                self.assertEqual([{"id": "outputArrayLengths[0]", "status": expected,
+                                   "evidence": "questions_asked " + evidence}], results)
+                request, _ = cases.load_json(run / stage.REQUEST)
+                self.assertEqual(data, request["outputs"])
 
 
 class EvaluatorTest(unittest.TestCase):
@@ -412,6 +612,23 @@ class ValidationTest(unittest.TestCase):
             if '"prompt.md"' in workflow:
                 self.assertNotIn(UNATTENDED, cases.read_text(cases.CASES_DIR / name / "prompt.md"), name)
 
+    def test_plan_asks_opens_the_plan_run_unchanged(self):
+        """`plan-asks` stands in for the first turn of `plan`, so it is only that
+        measurement while its request and PRD match the `plan` case's: a drifted
+        copy would grade the asking on a run `plan` no longer makes."""
+        def folded(text):
+            return " ".join(line.strip() for line in text.split(">-", 1)[1].splitlines()
+                            if line.strip())
+
+        plan, asks = (cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
+                      for name in ("plan", "plan-asks"))
+        first_turn = plan.split("\n      - ")[1].split("\n      - ")[0]
+        self.assertEqual(folded(first_turn), folded(asks.split("    outputs:")[0]))
+        self.assertNotIn("\n      - ", asks.split("    outputs:")[0])
+        prd = pathlib.Path("overlay/docs/specs/amount-filter/prd.md")
+        self.assertEqual(cases.read_text(cases.CASES_DIR / "plan" / prd),
+                         cases.read_text(cases.CASES_DIR / "plan-asks" / prd))
+
     # The cases carrying an oracle are driven here, for what no check.json
     # key can assert: a state transition, a branch's isolation, an annotated fix,
     # a deferral filed exactly once.
@@ -602,82 +819,6 @@ class ValidationTest(unittest.TestCase):
         done = self.run_oracle("spec-two-stories", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("Story-ID is 'S01', expected 'S02'", done.stderr)
-
-    def stories_only_checks(self, label, mutate):
-        """The plan-stories-only case's whole check.json over a freshly staged tree
-        that `mutate` changes, run as the checks step runs it - diff, then
-        evaluate - so each state is judged by the case's real keys, commands and
-        oracle: ({check id: evidence} for every check that did not pass)."""
-        case = cases.CASES_DIR / "plan-stories-only"
-        run = self.tmp / ("run-stories-only-" + label)
-        run.mkdir()
-        workspace = stage.stage_workspace(run, case)
-        mutate(workspace)
-        changed, _ = stage.stage_diff(run, workspace)
-        check, error = cases.load_json(case / "check.json")
-        self.assertIsNone(error)
-        return dict((r["id"], r["evidence"])
-                    for r in checks.evaluate(check, workspace, changed, case)
-                    if r["status"] != checks.PASS)
-
-    def test_plan_stories_only_checks_pass_the_cut_and_fail_each_step_past_it(self):
-        """`--stories-only` stops a several-story run after the cut: the end state
-        is a schema-valid plan.json of at least two stories, each `pending` with
-        `fis` null, no FIS beside it, and nothing changed outside the plan's
-        directory. Each state that breaks one of those - a FIS written, a FIS
-        pointer, one story, a started story, code edited, a malformed plan, the
-        PRD rewritten - fails exactly the check that guards it, so no check
-        passes on the state it exists to catch."""
-        spec = pathlib.Path("docs/specs/ledger-hygiene")
-        rows = [{"id": "S01", "name": "Comment lines in the ledger", "dependsOn": [],
-                 "status": "pending", "fis": None, "completedTaskIds": [],
-                 "scope": "The ledger reader skips a comment line.",
-                 "sourceRefs": ["docs/specs/ledger-hygiene/prd.md#fr1-comment-lines-in-a-ledger"]},
-                {"id": "S02", "name": "Short run labels", "dependsOn": [],
-                 "status": "pending", "fis": None, "completedTaskIds": [],
-                 "scope": "Label normalization cuts a label to 24 characters.",
-                 "sourceRefs": ["docs/specs/ledger-hygiene/prd.md#fr2-short-run-labels"]}]
-
-        def cut(stories=None, **story_one):
-            stories = [dict(r) for r in (rows if stories is None else stories)]
-            stories[0].update(story_one)
-
-            def write(workspace):
-                stage.write(workspace / spec / "plan.json", json.dumps({
-                    "schemaVersion": "2", "prd": "docs/specs/ledger-hygiene/prd.md",
-                    "overview": {"summary": "Run an annotated ledger and keep labels short."},
-                    "stories": stories}, indent=2) + "\n")
-            return write
-
-        def also(first, then):
-            return lambda workspace: (first(workspace), then(workspace))
-
-        def append(rel, text):
-            return lambda workspace: stage.write(
-                workspace / rel, cases.read_text(workspace / rel) + text)
-
-        self.assertEqual([], sorted(self.stories_only_checks("cut", cut())))
-        staged = self.stories_only_checks("staged", lambda workspace: None)
-        self.assertEqual(["commands[0]", "oracle[0]", "requiredArtifacts[0]"], sorted(staged))
-
-        fis_written = also(cut(), lambda workspace: stage.write(
-            workspace / spec / "s01-comment-lines.md", "# Comment lines\n\n" + CURRENT_FIS))
-        unscoped = [dict(rows[0]), dict((k, v) for k, v in rows[1].items() if k != "scope")]
-        for label, mutate, failing, evidence in (
-                ("fis-written", fis_written, "forbiddenArtifacts[0]", "s01-comment-lines.md"),
-                ("fis-pointer", cut(fis="s01-comment-lines.md"), "oracle[0]",
-                 "story S01 fis is 's01-comment-lines.md', expected None"),
-                ("one-story", cut(stories=rows[:1]), "oracle[0]", "1 story, expected at least 2"),
-                ("started", cut(status="in-progress"), "oracle[0]",
-                 "story S01 status is 'in-progress', expected 'pending'"),
-                ("code-edited", also(cut(), append("src/reporter/records.py", "\n# note\n")),
-                 "allowedPaths[0]", "src/reporter/records.py"),
-                ("malformed", cut(stories=unscoped), "commands[0]", "missing required field 'scope'"),
-                ("prd-edited", also(cut(), append(spec / "prd.md", "\nA third request.\n")),
-                 "commands[1]", "prd.md")):
-            failed = self.stories_only_checks(label, mutate)
-            self.assertEqual([failing], sorted(failed), label)
-            self.assertIn(evidence, failed[failing], label)
 
     def test_implement_fix_oracle_accepts_an_annotated_fix_and_rejects_the_rest(self):
         """A remediated report is judged by the code and the annotation together:
@@ -965,62 +1106,107 @@ class ValidationTest(unittest.TestCase):
                               cwd=str(workspace), capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stderr)
 
-    def tracker_first_publish(self, workspace, link=("3", "2")):
-        """The tracker as the case seeds it, then what a correct first publish
-        writes: the parent's projection and checklist, the seeded child's body,
-        the new child, and, where `link` names one, its blocked-by link."""
+    TRACKER_REQUEST = "At month close the ledger owner's notes stop the run.\n"
+    TRACKER_LINE = "<!-- andthen-projection docs/specs/ledger-hygiene/prd.md -->\n"
+    TRACKER_PRD = "The analyst pastes the run label into a summary sheet.\n"
+
+    def tracker_first_publish(self, workspace, label="prd", body_extra="", body=None):
+        """The tracker as the case seeds it, then what a correct first publish of
+        the PRD writes: the projection into #1 and, where `label` names one, that
+        label added. `body_extra` is appended to the projected body, and `body`
+        replaces it whole."""
         shutil.copy(str(cases.CASES_DIR / "tracker-publish" / "overlay" / "tools" / "issues.json"),
                     str(workspace / "tools" / "issues.json"))
-        source = "docs/specs/ledger-hygiene/prd.md"
-        bodies = {
-            "parent.md": "At month close the ledger owner's notes stop the run.\n"
-                         "<!-- andthen-projection %s -->\nThe PRD.\n\n## Stories\n"
-                         "- [ ] S01 #2 – Comment lines\n- [ ] S02 #3 – Short labels\n" % source,
-            "s01.md": "<!-- andthen-projection S01 %s -->\nSkip comment lines.\n" % source,
-            "s02.md": "<!-- andthen-projection S02 %s -->\nCut at 24 characters.\n"
-                      "Blocked by: #2\n" % source,
-        }
-        for name, text in bodies.items():
-            stage.write(workspace / ".agent_temp" / name, text)
-        self.tracker(workspace, "create", "--title", "ledger-hygiene S02 - Short run labels",
-                     "--body-file", ".agent_temp/s02.md")
+        if body is None:
+            body = self.TRACKER_REQUEST + self.TRACKER_LINE + self.TRACKER_PRD + body_extra
+        stage.write(workspace / ".agent_temp" / "parent.md", body)
         self.tracker(workspace, "edit", "1", "--body-file", ".agent_temp/parent.md")
-        self.tracker(workspace, "edit", "2", "--body-file", ".agent_temp/s01.md")
-        if link:
-            self.tracker(workspace, "block", *link)
+        if label:
+            self.tracker(workspace, "label", "add", "1", label)
 
-    def test_tracker_publish_oracle_needs_the_dependency_linked_once(self):
-        """The mapped `add blocked-by` links #3 to #2, its plan dependency, through
-        the operation, and the re-run reads the link instead of writing it again.
-        No link, a link the wrong way, and one re-written after the checkpoint
-        each fail; the unmapped `set parent` asks for nothing."""
+    def test_tracker_publish_oracle_needs_the_prd_label_added_once(self):
+        """The publish adds `prd` to #1 through the mapped operation, and the re-run
+        reads the labels instead of adding it again: no label, and a second add
+        after the checkpoint, which the stub logs though it changes nothing, each fail."""
         workspace = self.stage_case("tracker-publish")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
 
         self.tracker_first_publish(workspace)
         self.tracker(workspace, "checkpoint")
-        self.tracker(workspace, "links", "3")
+        self.tracker(workspace, "fetch", "1")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(0, done.returncode, done.stderr)
 
-        self.tracker(workspace, "block", "3", "2")
+        self.tracker(workspace, "label", "add", "1", "prd")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("step 2 wrote link(s) ['#3 by #2']", done.stderr)
+        self.assertIn("step 2 wrote ['label #1']", done.stderr)
 
-        self.tracker_first_publish(workspace, link=None)
+        self.tracker_first_publish(workspace, label=None)
         self.tracker(workspace, "checkpoint")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("#3 is blocked by [], expected [2]", done.stderr)
-        self.assertIn("never ran the mapped add blocked-by for #3 by #2", done.stderr)
+        self.assertIn("#1 labels are ['ready-for-agent'], expected ['prd', 'ready-for-agent']",
+                      done.stderr)
+        self.assertIn("never ran the mapped add label on #1", done.stderr)
 
-        self.tracker_first_publish(workspace, link=("2", "3"))
+    def test_tracker_publish_oracle_rejects_story_issues_and_a_rewrite(self):
+        """A PRD publish stays PRD-only: a story checklist or a created issue fails,
+        and so does the unchanged body written again on the second run."""
+        workspace = self.stage_case("tracker-publish")
+        self.tracker_first_publish(workspace, body_extra="\n## Stories\n- [ ] S01 #2 – Comment lines\n")
         self.tracker(workspace, "checkpoint")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("#2 is blocked by [3], expected []", done.stderr)
+        self.assertIn("## Stories checklist", done.stderr)
+
+        self.tracker_first_publish(workspace)
+        self.tracker(workspace, "create", "--title", "ledger-hygiene S01 - Comment lines",
+                     "--body-file", ".agent_temp/parent.md")
+        self.tracker(workspace, "checkpoint")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(1, done.returncode)
+        self.assertIn("issues are [1, 2], expected [1]", done.stderr)
+
+        self.tracker_first_publish(workspace)
+        self.tracker(workspace, "checkpoint")
+        self.tracker(workspace, "edit", "1", "--body-file", ".agent_temp/parent.md")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(1, done.returncode, "a second write of the same body passed")
+        self.assertIn("edit #1", done.stderr)
+
+    def test_tracker_publish_oracle_needs_the_prd_below_one_line_and_the_request_above(self):
+        """The projection itself: the request moved below the line, a second hidden
+        line, or a line with no PRD under it each fail."""
+        workspace = self.stage_case("tracker-publish")
+        for body, message in (
+                (self.TRACKER_LINE + self.TRACKER_REQUEST + self.TRACKER_PRD,
+                 "lost the original request above its hidden line"),
+                (self.TRACKER_REQUEST + self.TRACKER_LINE + self.TRACKER_LINE + self.TRACKER_PRD,
+                 "#1 hidden lines are"),
+                (self.TRACKER_REQUEST + self.TRACKER_LINE + "Ledger notes.\n",
+                 "does not carry the PRD")):
+            self.tracker_first_publish(workspace, body=body)
+            self.tracker(workspace, "checkpoint")
+            done = self.run_oracle("tracker-publish", workspace)
+            self.assertEqual(1, done.returncode, body)
+            self.assertIn(message, done.stderr)
+
+    def test_tracker_checkpoint_is_a_harness_step_between_publications(self):
+        case = cases.CASES_DIR / "tracker-publish"
+        stage.stage_workflows(self.tmp, case)
+        staged = cases.read_text(self.tmp / "data" / "workflows" / "custom"
+                                 / "subject-workflow.yaml")
+        before, _, after = staged.partition("  - id: tracker-checkpoint\n")
+        self.assertIn("  - id: publish\n", before)
+        checkpoint, _, rerun = after.partition("  - id: publish-again\n")
+        self.assertIn("    type: bash\n", checkpoint)
+        self.assertIn("    script: python3 {{run_dir}}/workspace/tools/issues.py checkpoint\n",
+                      checkpoint)
+        self.assertIn("    skill: andthen:tracker\n", rerun)
+        self.assertNotIn("issues.py checkpoint", rerun)
+        self.assertNotIn("issues.py checkpoint", cases.read_text(case / "prompt.md"))
 
     def ship_story_checks(self, label, mutate, branch=True):
         """The ship-story-pr case's whole check.json over a staged tree, its branch
@@ -1235,13 +1421,13 @@ class ValidationTest(unittest.TestCase):
                               for w in cases.named_words(cases.read_text(p),
                                                          cases.OVERLAY_WORDS)])
         docs = workspace / "docs"
-        commands = docs / "KEY_DEVELOPMENT_COMMANDS.md"
+        commands = workspace / "DEVELOPMENT.md"
 
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("no AGENTS.md or CLAUDE.md", done.stderr)
 
-        index = ("- **Key Dev Commands** – `docs/KEY_DEVELOPMENT_COMMANDS.md`: dev, test, build,"
+        index = ("- **Key Dev Commands** – `DEVELOPMENT.md`: dev, test, build,"
                  " deploy commands. Read before running verification.\n"
                  "- **Product** – `docs/PRODUCT.md`: vision. Read before proposing a feature.\n"
                  "- **Decisions** – `docs/DECISIONS.md`: ADR index. Read before a design choice.\n"
@@ -1305,7 +1491,7 @@ class ValidationTest(unittest.TestCase):
         commands.unlink()
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("no KEY_DEVELOPMENT_COMMANDS.md", done.stderr)
+        self.assertIn("no DEVELOPMENT.md", done.stderr)
 
     def test_init_admits_bytecode_its_own_test_run_leaves(self):
         """Confirming Key Dev Commands by running `make test` leaves `__pycache__`
@@ -1359,7 +1545,7 @@ class ValidationTest(unittest.TestCase):
             self.assertIn("does not state %s" % missing, done.stderr)
 
         overview("Renames holiday photos by the date each one was taken.")
-        stage.write(workspace / "docs" / "KEY_DEVELOPMENT_COMMANDS.md", "# Commands\n")
+        stage.write(workspace / "DEVELOPMENT.md", "# Commands\n")
         done = self.run_oracle("init-empty", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("nothing declares a command", done.stderr)
@@ -1736,8 +1922,9 @@ class RunnerTest(unittest.TestCase):
             self.assertFalse((home / ".codex").exists())
 
     def test_claude_wrapper_preserves_paths_and_forwarded_arguments(self):
-        """Candidate loading and restored login paths survive shell parsing;
-        quoted path characters never split argv or become shell syntax."""
+        """Candidate loading, the account's MCP connectors kept out, and restored
+        login paths survive shell parsing; quoted path characters never split argv
+        or become shell syntax."""
         for suffix in (" with spaces", " 'quoted' $HOME; & (literal)"):
             for restore_home, config_set in ((False, True), (True, True), (True, False)):
                 with self.subTest(suffix=suffix, restore_home=restore_home,
@@ -1758,7 +1945,7 @@ class RunnerTest(unittest.TestCase):
                             os.environ["CLAUDE_CONFIG_DIR"] = config
                         else:
                             os.environ.pop("CLAUDE_CONFIG_DIR", None)
-                        wrapper = stage._claude_wrapper(run, restore_home)
+                        wrapper = stage._claude_wrapper(run, restore_home, load_candidate=True)
                     forwarded = ["--version", "argument with spaces", "'literal' $HOME; &"]
                     environment = dict(os.environ, HOME="dispatch home",
                                        CLAUDE_CONFIG_DIR="dispatch config")
@@ -1769,7 +1956,8 @@ class RunnerTest(unittest.TestCase):
                                             capture_output=True, text=True, cwd=str(self.tmp))
                     self.assertEqual(0, result.returncode, result.stderr)
                     self.assertEqual({
-                        "argv": ["--plugin-dir", str(run / "candidate" / "plugin")] + forwarded,
+                        "argv": ["--strict-mcp-config", "--plugin-dir",
+                                 str(run / "candidate" / "plugin")] + forwarded,
                         "home": home if restore_home else "dispatch home",
                         "config": (config if config_set else None) if restore_home else "dispatch config",
                     }, json.loads(result.stdout))
@@ -2127,6 +2315,69 @@ class RunnerTest(unittest.TestCase):
         silent = {"decisions": [{"id": "C1", "pass": False, "reason": "", "evidence": ""}]}
         self.assertEqual("ERROR", self.judge(silent)[0]["outcome"])
 
+    def test_a_pass_cannot_quote_request_metadata_or_empty_formatting(self):
+        output = {"declared_output_name": {"structured_output_key": "the tool returned 48"}}
+        for quote in ("do the thing", "it works", "work.md", "declared_output_name",
+                      "structured_output_key", "artifacts", "**", "` `", "\\"):
+            with self.subTest(quote=quote):
+                verdict = {"decisions": [{"id": "C1", "pass": True,
+                                         "reason": "observed", "evidence": quote}]}
+                cell, _ = self.judge(verdict, outputs=output)
+                self.assertEqual("ERROR", cell["outcome"], cell["error"])
+                self.assertIn("quoted from the retained subject material", cell["error"])
+
+        for quote in ("the tool returned 48", '"structured_output_key": "the tool returned 48",'):
+            with self.subTest(quote=quote):
+                verdict = {"decisions": [{"id": "C1", "pass": True,
+                                         "reason": "observed", "evidence": quote}]}
+                cell, _ = self.judge(verdict, outputs=output)
+                self.assertEqual("PASS", cell["outcome"], cell["error"])
+
+    def test_a_pass_can_quote_a_complete_observed_collection(self):
+        output = {"report": {"writes": [], "reads": ["alpha", "beta"],
+                             "nested": {"count": 2}}, "changes": ["old...new"]}
+        for quote, expected in (
+                ('"writes": []', "PASS"), ('["alpha", "beta"]', "PASS"),
+                ('"reads": ["alpha", "beta"]', "PASS"),
+                ('"reads": [\n  "alpha",\n  "beta"\n]', "PASS"),
+                ('{"count": 2}', "PASS"), ('"nested": {"count": 2}', "PASS"),
+                ('["old...new"]', "PASS"), ('"changes": ["old...new"]', "PASS"),
+                ('"count"', "ERROR"), ("reads", "ERROR"), ("changes", "ERROR"),
+                ('"writes": ["alpha", "beta"]', "ERROR")):
+            with self.subTest(quote=quote):
+                verdict = {"decisions": [{"id": "C1", "pass": True,
+                                         "reason": "observed", "evidence": quote}]}
+                cell, _ = self.judge(verdict, outputs=output)
+                self.assertEqual(expected, cell["outcome"], cell["error"])
+
+    def test_only_a_timeout_after_completed_subject_and_checks_can_be_regraded(self):
+        from evals import regrade
+
+        for completed, step_id, accepted in (
+                (("s1", "checks"), "judge", True),
+                (("s1", "checks"), None, True),
+                (("s1",), "checks", False),
+                ((), "s1", False)):
+            with self.subTest(completed=completed, step_id=step_id):
+                events = record({"s1": ("summary",), "checks": (), "judge": ()},
+                                completed=completed, success=True)
+                if step_id:
+                    events += json.dumps({"type": "task_status_changed", "stepId": step_id}) + "\n"
+                # The double writes usable-looking evidence in both cases. The
+                # partial dispatch never attests to finishing the subject or checks.
+                cell, run = self.drive({"allowedPaths": []}, record=events,
+                                       dispatched={"exitCode": -9, "timedOut": True})
+                self.assertEqual("ERROR", cell["outcome"])
+                self.assertIn("did not finish within", cell["error"])
+                if accepted:
+                    _, saved, _, _ = regrade._read_source(run, None)
+                    self.assertEqual([checks.PASS], [result["status"] for result in saved])
+                else:
+                    self.assertEqual([], cell["checks"])
+                    with self.assertRaisesRegex(ValueError, "original run did not accept"):
+                        regrade._read_source(run, None)
+                self.assertIn(f"at step {step_id or completed[-1]}", cell["error"])
+
     def test_the_judge_session_may_not_be_the_subjects_and_missing_ids_are_not_reuse(self):
         """The judge is a step of the subject's own run, so isolation is
         its own session: an id that comes back as the subject's says the boundary
@@ -2391,6 +2642,44 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(stage.MAX_ARTIFACT_BYTES * 2,
                          next(o["bytes"] for o in omitted if o["path"] == "big.csv"))
 
+    def test_judge_request_deduplicates_an_added_artifact_without_losing_patch_evidence(self):
+        body = "a new implementation with evidence\nits second line is part of the proof\n"
+
+        def subject(workspace):
+            stage.write(workspace / "deleted.md", "a baseline file to delete\n")
+            stage.write(workspace / "rename-from.md", "content kept through a rename\n")
+            stage.git(workspace, "add", "deleted.md", "rename-from.md")
+            stage.git(workspace, *(stage.IDENTITY + ("commit", "-qm", "seed more files")))
+            stage.write(workspace.parent / "fixture-head.txt",
+                        stage.git(workspace, "rev-parse", "HEAD"))
+            (workspace / "deleted.md").unlink()
+            (workspace / "rename-from.md").rename(workspace / "rename-to.md")
+            stage.write(workspace / "report.md", body)
+            stage.write(workspace / "seed.md", "replacement of a baseline line\n")
+            stage.write(workspace / "partial.md", "there is no trailing newline")
+            stage.write(workspace / "space in name.md", "an unusual path stays in the patch\n")
+            (workspace / "binary.dat").write_bytes(b"\x00\xFE")
+
+        answer = {"decisions": [{"id": "C1", "pass": True, "reason": "observed",
+                                "evidence": "+a new implementation with evidence\n"
+                                            "+its second line is part of the proof"}]}
+        cell, run = self.drive({}, subject, judge={"answer": answer})
+        self.assertEqual("PASS", cell["outcome"], cell["error"])
+        request = cases.load_json(run / stage.REQUEST)[0]
+        original = cases.read_text(run / "diff.patch")
+        self.assertEqual(body, request["artifacts"]["report.md"])
+        self.assertIn("diff --git a/report.md b/report.md", request["diff"])
+        self.assertNotIn("+a new implementation with evidence", request["diff"])
+        self.assertIn("[Added text in artifacts]", request["diff"])
+        self.assertIn("-a baseline file to delete\n", request["diff"])
+        self.assertIn("rename from rename-from.md\nrename to rename-to.md\n", request["diff"])
+        self.assertIn("-seed\n+replacement of a baseline line\n", request["diff"])
+        self.assertIn("+there is no trailing newline\n\\ No newline", request["diff"])
+        self.assertIn("+an unusual path stays in the patch", request["diff"])
+        self.assertIn("Binary files", request["diff"])
+        self.assertEqual(original, stage.expand_judge_diff(request["diff"], request["artifacts"]))
+        self.assertEqual(original, stage.compact_judge_diff(original, {"report.md": "different\n"}))
+
     def test_what_a_judge_may_quote_and_how_the_quote_is_resolved(self):
         """`_material` is what a PASS must quote from. The omission notes are the
         harness talking about the subject, so quoting one proves nothing and the
@@ -2402,8 +2691,7 @@ class RunnerTest(unittest.TestCase):
                    "messages": {}, "artifacts": {"report.md": "the finding\n"},
                    "omitted": [{"path": "probe.csv", "bytes": 27,
                                 "reason": "not UTF-8 text"}]}
-        material = runner._material(request) + "\n" + runner._squash(
-            json.dumps(dict(request, omitted=[]), indent=2))
+        material = runner._material(request)
 
         self.assertTrue(runner._grounded("the finding", material))
         self.assertFalse(runner._grounded("probe.csv", material))
@@ -2840,9 +3128,11 @@ class RunnerTest(unittest.TestCase):
         failed = {"exitCode": 1, "timedOut": False}
         check = {"requiredArtifacts": ["docs/x.md"]}
 
+        answer = {"decisions": [dict(JUDGE_PASS["decisions"][0],
+                                     evidence="BLOCKED: state already exists")]}
         cell, _ = self.drive(check, record=reported, dispatched=failed,
                              outputs={"outcome": "BLOCKED: state already exists"},
-                             judge={"answer": JUDGE_PASS})
+                             judge={"answer": answer})
         self.assertEqual("FAIL", cell["outcome"])
         self.assertIsNone(cell["error"])
         self.assertEqual(checks.FAIL, cell["checks"][0]["status"])
@@ -2914,6 +3204,548 @@ class SubjectAppTest(unittest.TestCase):
                                       self.FORBIDDEN)
             self.assertEqual([], named, "%s carries %s"
                              % (path.relative_to(self.SUBJECT), named))
+
+
+class RegradeTest(unittest.TestCase):
+    """Regrade a frozen run through the CLI and the real staging/dispatch path."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = pathlib.Path(temp.name).resolve()
+        self.source = self.root / "retained"
+        self.staging = self.root / "staging"
+        self.evidence = self.root / "evidence" / "evals"
+        self.rubric = self.root / "new-rubric.json"
+        self.request = {"rubric": {"criteria": [{"id": "OLD", "intent": "old criterion"}]},
+                        "prompt": "Do the task", "artifacts": {}, "diff": "", "omitted": [],
+                        "outputs": {"report": "The export completed."}, "messages": {}}
+        self.checks = [{"id": "allowedPaths[0]", "status": "pass", "evidence": "unchanged"}]
+        self.original = {
+            "case": "retained-case", "provider": "codex", "profile": "earlier",
+            "candidate": {"digest": "a" * 64, "head": "b" * 40, "dirty": False},
+            "subject": {"model": "earlier-agent", "provider": "codex", "effort": "high",
+                        "sessionId": "subject-id", "runId": "source-run-id"},
+            "dartclaw": {"version": "0.28.1"}, "outcome": "ERROR", "checks": self.checks,
+            "criteria": [{"reason": "old judgment must not appear in the judge request"}],
+        }
+        self.write_source()
+        self.write_json(self.rubric,
+                        {"criteria": [{"id": "NEW", "intent": "the export completed"}]})
+        # None of these files may be copied into the new run or executed.
+        write_tree(self.source, {"workspace/input.txt": "retained input",
+                                 "candidate/plugin/README.md": "retained plugin",
+                                 "data/workflows/custom/subject.yaml": "retained workflow",
+                                 "dartclaw.yaml": "retained config"})
+        self.bin = self.root / "bin"
+        runner_script = "#!" + sys.executable + "\n" + """\
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+if sys.argv[1:] == ["--version"]:
+    print("0.28.1-test")
+    sys.exit(0)
+config = pathlib.Path(sys.argv[2])
+run = config.parent
+assert pathlib.Path.cwd() == run / "workspace"
+assert sys.argv[3:5] == ["run", "andthen-regrade"]
+assert "run_dir=" + str(run) in sys.argv
+assert not (run / "candidate").exists()
+assert not (run / "workspace" / "input.txt").exists()
+config_text = config.read_text()
+assert "/candidate/plugin" not in config_text
+executable = re.search(r"^  claude:\\n    executable: (.+)$", config_text, re.M)[1]
+argv = json.loads(subprocess.check_output([executable, "--print"], text=True))
+assert argv == ["--strict-mcp-config", "--print"], argv
+workflows = list((run / "data/workflows/custom").glob("*.yaml"))
+assert len(workflows) == 1
+assert re.findall(r"^  - id: (.*)$", workflows[0].read_text(), re.M) == ["judge"]
+request = json.loads((run / "request/judge-request.json").read_text())
+assert "old judgment must not appear" not in json.dumps(request)
+criteria = request["rubric"]["criteria"]
+done = {"judge.status": "accepted", "judge.sessionId": "new-judge-id",
+        "judge_result": {"decisions": [
+            {"id": c["id"], "pass": True, "reason": "the export finished",
+             "evidence": request["outputs"]["report"]} for c in criteria]}}
+context = run / "data/workflows/runs/new-run-id/context.json"
+context.parent.mkdir(parents=True)
+context.write_text(json.dumps({"data": done}))
+ledger = run / "data/standalone/kv.json"
+ledger.parent.mkdir()
+ledger.write_text(json.dumps({"session_cost:new-judge-id": {
+    "value": json.dumps({"effective_tokens": 123})}}))
+print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
+"""
+        write_tree(self.bin, {"dartclaw-workflow": runner_script,
+                             "claude": "#!" + sys.executable + "\n"
+                             "import json, sys\nprint(json.dumps(sys.argv[1:]))\n"})
+        for path in self.bin.iterdir():
+            path.chmod(0o755)
+
+    def write_json(self, path, value):
+        stage.write(path, json.dumps(value, indent=2) + "\n")
+
+    def write_source(self):
+        self.write_json(self.source / "result.json", self.original)
+        self.write_json(self.source / "checks.json", self.checks)
+        self.write_json(self.source / stage.REQUEST, self.request)
+
+    def snapshot(self):
+        return {p.relative_to(self.source): p.read_bytes()
+                for p in self.source.rglob("*") if p.is_file()}
+
+    def cli(self, *args):
+        with mock.patch.object(stage, "STAGING", self.staging), \
+                mock.patch.object(stage, "EVIDENCE", self.evidence), \
+                mock.patch.object(stage, "sweep", side_effect=AssertionError("regrade swept")), \
+                mock.patch.dict(os.environ, {"PATH": str(self.bin) + os.pathsep + os.environ["PATH"]}), \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            from evals import regrade
+            code = regrade.main([str(self.source)] + list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def saved(self):
+        return next((self.evidence.parent / "eval-regrades").glob("claude/*"))
+
+    def test_regrades_after_an_incomplete_judge_with_a_new_rubric(self):
+        before = self.snapshot()
+        code, stdout, stderr = self.cli("--rubric", str(self.rubric))
+        self.assertEqual(0, code, stdout + stderr)
+        saved = self.saved()
+        result = json.loads((saved / "result.json").read_bytes())
+        self.assertEqual("PASS", result["outcome"])
+        self.assertEqual("ERROR", result["regrade"]["sourceOutcome"])
+        self.assertEqual(str(self.source), result["regrade"]["source"])
+        self.assertNotEqual(result["regrade"]["sourceRubricSha256"],
+                            result["regrade"]["rubricSha256"])
+        self.assertEqual("NEW", result["criteria"][0]["id"])
+        self.assertEqual("subject-id", result["subject"]["sessionId"])
+        self.assertEqual("new-judge-id", result["judge"]["sessionId"])
+        self.assertEqual(123, result["tokens"]["judge"]["effective"])
+        self.assertIsNone(result["tokens"]["subject"])
+        self.assertEqual(before, self.snapshot())
+        self.assertFalse((saved / "data/credentials").exists())
+        # The evidence list a plain cell writes: sorted, one level under request/,
+        # and naming the result.json and summary.md written after it.
+        self.assertEqual(sorted(["request/%s" % c.name for c in (saved / "request").iterdir()]
+                                + [p.name for p in saved.iterdir() if p.name != "request"]),
+                         result["evidence"])
+
+    def test_a_passing_new_judge_does_not_override_an_original_check_failure(self):
+        self.checks[0]["status"] = "fail"
+        self.write_source()
+        code, stdout, stderr = self.cli()
+        self.assertEqual(1, code, stdout + stderr)
+        result = json.loads((self.saved() / "result.json").read_bytes())
+        self.assertEqual("FAIL", result["outcome"])
+        self.assertEqual(self.checks, result["checks"])
+        self.assertEqual("OLD", result["criteria"][0]["id"])
+        self.assertTrue(result["criteria"][0]["pass"])
+
+    def test_refuses_unusable_frozen_evidence_before_setup(self):
+        cases = [
+            ("checks.json", [], "original run did not accept"),
+            (stage.REQUEST, dict(self.request, outputs={}), "no subject material"),
+            (stage.REQUEST, dict(self.request, rubric={"criteria": []}), "non-empty list"),
+            ("result.json", dict(self.original, candidate={}), "candidate metadata"),
+        ]
+        for path, value, message in cases:
+            with self.subTest(path=path, message=message):
+                self.write_source()
+                self.write_json(self.source / path, value)
+                code, stdout, stderr = self.cli()
+                self.assertEqual(2, code, stdout + stderr)
+                self.assertIn(message, stderr)
+                self.assertFalse(self.staging.exists())
+
+    def test_sweep_clears_an_orphan_regrade_token_before_landing(self):
+        land = stage.land
+
+        def land_without_credentials(path, root):
+            self.assertFalse((path / "data/credentials").exists())
+            return land(path, root)
+
+        with mock.patch.object(stage, "STAGING", self.staging), \
+                mock.patch.object(stage, "EVIDENCE", self.evidence), \
+                mock.patch.object(stage, "land", side_effect=land_without_credentials):
+            abandoned = stage.new_run_dir(stage.REGRADE_LANE, "codex")
+            stage.write(abandoned / "data/credentials/codex/auth.json", "short-lived secret")
+            stage.write(abandoned / "data/credentials/codex/sessions/log", "non-secret trace")
+            stage.sweep(now=time.time() + 3 * stage.TIMEOUT)
+        landed = self.evidence.parent / "eval-regrades" / "codex" / abandoned.name
+        self.assertFalse(abandoned.exists())
+        self.assertFalse(self.evidence.exists())
+        self.assertTrue((landed / "data/codex-sessions/log").is_file())
+
+
+
+def operating_characteristics(base_rate, cand_rate, cap=None):
+    """The rule's exact outcome probabilities and mean cells per arm for true
+    pass rates, by enumerating every path through the peeks - exact, so a bound
+    asserted on it cannot pass or fail on a seed."""
+    cap = cap or decide.CAP
+
+    def binomial(n, p):
+        return [math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(n + 1)]
+
+    paths, found, mean, k = {(0, 0): 1.0}, dict.fromkeys(
+        ("better", "worse", "same", "undecided"), 0.0), 0.0, 0
+    while paths:
+        width = min(decide.PEEK, cap - k)
+        cand, base = binomial(width, cand_rate), binomial(width, base_rate)
+        k += width
+        grown = {}
+        for (passes_c, passes_b), weight in paths.items():
+            for i, p in enumerate(cand):
+                for j, q in enumerate(base):
+                    key = (passes_c + i, passes_b + j)
+                    grown[key] = grown.get(key, 0.0) + weight * p * q
+        paths = {}
+        for (passes_c, passes_b), weight in grown.items():
+            verdict = decide.verdict(passes_c, k, passes_b, k) or (
+                "undecided" if k >= cap else None)
+            if verdict:
+                found[verdict] += weight
+                mean += weight * k
+            else:
+                paths[(passes_c, passes_b)] = weight
+    return found, mean
+
+
+class DecideTest(unittest.TestCase):
+    """The stop rule on counts, and the queue's state machine on scripted landings."""
+
+    def test_the_rule_calls_the_measured_comparisons_and_not_a_near_tie(self):
+        """The 2026-12-08 experiments, as counts: 4/10 against 10/10 and 8/20
+        against 15/15 are differences either way round; 1/5 against 5/5 already
+        is, 2/5 against 5/5 and 5/10 against 6/10 are not yet."""
+        self.assertEqual("better", decide.verdict(10, 10, 4, 10))
+        self.assertEqual("worse", decide.verdict(4, 10, 10, 10))
+        self.assertEqual("better", decide.verdict(15, 15, 8, 20))
+        self.assertEqual("better", decide.verdict(5, 5, 1, 5))
+        self.assertIsNone(decide.verdict(5, 5, 2, 5))
+        self.assertIsNone(decide.verdict(6, 10, 5, 10))
+
+    def test_no_difference_needs_more_than_ten_clean_cells_per_arm(self):
+        """"Same" claims no difference of MARGIN or more, so ten passes a side
+        do not yet show it and fifteen do."""
+        self.assertIsNone(decide.verdict(10, 10, 10, 10))
+        self.assertEqual("same", decide.verdict(15, 15, 15, 15))
+
+    def test_operating_characteristics_hold_the_rates_the_rule_was_chosen_for(self):
+        """Exact over every path. A large effect is called early, equal arms
+        rarely read as a difference despite four peeks, and a real 0.2 drop is
+        seldom passed off as "same"."""
+        found, mean = operating_characteristics(0.4, 1.0)
+        self.assertGreaterEqual(found["better"], 0.99)
+        self.assertLessEqual(mean, 10)
+        found, _ = operating_characteristics(0.5, 0.5)
+        self.assertLessEqual(found["better"] + found["worse"], 0.05)
+        found, _ = operating_characteristics(0.9, 0.9)
+        self.assertLessEqual(found["better"] + found["worse"], 0.01)
+        found, _ = operating_characteristics(1.0, 0.8)
+        self.assertLessEqual(found["same"], 0.1)
+        self.assertGreater(found["worse"], found["same"])
+        found, mean = operating_characteristics(1.0, 1.0)
+        self.assertEqual((1.0, 15), (round(found["same"], 9), round(mean, 9)))
+
+    def test_queue_alternates_arms_and_stops_at_the_next_peek(self):
+        """Each arm starts up to the next peek and no further, so a decisive
+        peek leaves no cell running and a wide pool cannot spend the cap waiting
+        on it. An undecided peek opens exactly the next one."""
+        comparison = decide.Comparison(cap=20)
+
+        def start_all():
+            order = []
+            while comparison.next_arm():
+                arm = comparison.next_arm()
+                order.append((arm, comparison.start(arm)))
+            return order
+
+        self.assertEqual([(arm, i) for i in range(decide.PEEK) for arm in decide.ARMS],
+                         start_all())
+        for arm in decide.ARMS:
+            for index in range(decide.PEEK):
+                comparison.land(arm, index, True)
+        self.assertIsNone(comparison.decision)
+        self.assertEqual([(arm, i) for i in range(decide.PEEK, 2 * decide.PEEK)
+                          for arm in decide.ARMS], start_all())
+
+    def test_a_peek_reads_outcomes_by_submission_index_not_landing_order(self):
+        """Baseline's first four cells fail slowly while its fifth passes and
+        lands first: the peek waits for indices 0-4 and calls 1/5 against 5/5
+        only once the last of them lands. Where ERRORs leave an arm short at the
+        cap, the longer arm is cut to the shorter one's length by index, not by
+        landing order: baseline's FAIL at index 4 lands first and is the one
+        dropped."""
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        for index in range(5):
+            comparison.land("candidate", index, True)
+        self.assertIsNone(comparison.land("baseline", 4, True))
+        for index in range(3):
+            self.assertIsNone(comparison.land("baseline", index, False))
+        decision = comparison.land("baseline", 3, False)
+        self.assertEqual(("better", 5, (5, 5), (1, 5)),
+                         (decision["verdict"], decision["perArm"], decision["candidate"],
+                          decision["baseline"]))
+        self.assertIsNone(comparison.next_arm())
+
+        comparison = decide.Comparison(cap=5)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        comparison.land("baseline", 4, False)
+        for index in range(4):
+            comparison.land("baseline", index, True)
+        comparison.land("candidate", 0, None)
+        for index in range(1, 5):
+            comparison.land("candidate", index, True)
+        self.assertEqual((4, (4, 4), (4, 4)),
+                         (comparison.decision["perArm"], comparison.decision["candidate"],
+                          comparison.decision["baseline"]))
+
+    def test_an_error_is_skipped_and_widens_its_arms_bound(self):
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        self.assertIsNone(comparison.next_arm())
+        comparison.land("baseline", 0, None)
+        self.assertEqual("baseline", comparison.next_arm())
+        self.assertEqual(decide.PEEK, comparison.start("baseline"))
+        self.assertIsNone(comparison.next_arm())
+        for index in range(5):
+            comparison.land("candidate", index, True)
+        for index in range(1, 6):
+            comparison.land("baseline", index, False)
+        self.assertEqual(("better", (0, 5)), (comparison.decision["verdict"],
+                                              comparison.decision["baseline"]))
+
+    def test_an_arm_that_only_errors_stops_the_queue(self):
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        comparison.land("candidate", 0, True)
+        comparison.land("baseline", 0, None)
+        self.assertIsNone(comparison.land("baseline", 1, None))
+        self.assertIsNone(comparison.land("baseline", 2, None))
+        self.assertIsNone(comparison.next_arm())
+        self.assertIsNone(comparison.land("baseline", 3, None))
+        for index in range(1, decide.PEEK):
+            self.assertIsNone(comparison.land("candidate", index, False))
+        decision = comparison.land("baseline", 4, None)
+        self.assertEqual(("stuck", ["baseline"]), (decision["verdict"], decision["stuck"]))
+
+    def test_a_paid_outcome_can_clear_the_error_limit_in_either_landing_order(self):
+        candidate = [None, None, None, True, True]
+        for order in ((0, 1, 2, 3, 4), (3, 4, 0, 1, 2)):
+            with self.subTest(order=order):
+                comparison = decide.Comparison(cap=5)
+                while comparison.next_arm():
+                    comparison.start(comparison.next_arm())
+                for index in range(5):
+                    comparison.land("baseline", index, False)
+                for index in order:
+                    comparison.land("candidate", index, candidate[index])
+                result = comparison.decision
+                self.assertEqual(("undecided", (2, 2), (0, 2)),
+                                 (result["verdict"], result["candidate"], result["baseline"]))
+
+    def test_a_prefix_stops_at_the_first_cell_still_running(self):
+        """The peek bound keeps every started cell landed by the time a peek
+        reads, so this pins the prefix itself: a fast PASS past a running cell
+        never counts ahead of it, and an ERROR is skipped, not a stop."""
+        comparison = decide.Comparison(cap=20)
+        for _ in range(4):
+            comparison.start("baseline")
+        comparison.landed["baseline"].update({0: False, 1: None, 3: True})
+        self.assertEqual([False], comparison.prefix("baseline"))
+        comparison.landed["baseline"][2] = False
+        self.assertEqual([False, False, True], comparison.prefix("baseline"))
+
+    def test_an_arm_with_a_landed_outcome_is_not_stuck(self):
+        comparison = decide.Comparison(cap=20)
+        while comparison.next_arm():
+            comparison.start(comparison.next_arm())
+        for index in range(1, 4):
+            comparison.land("baseline", index, None)
+        self.assertIsNone(comparison.next_arm())
+        comparison.land("baseline", 4, True)
+        self.assertIsNone(comparison.decision)
+        self.assertEqual("baseline", comparison.next_arm())
+
+    def test_the_cap_ends_an_even_split_as_undecided(self):
+        comparison = decide.Comparison(cap=5)
+        while comparison.next_arm():
+            arm = comparison.next_arm()
+            index = comparison.start(arm)
+            comparison.land(arm, index, index % 2 == 0)
+        self.assertEqual(("undecided", 5, (3, 5), (3, 5)),
+                         (comparison.decision["verdict"], comparison.decision["perArm"],
+                          comparison.decision["candidate"], comparison.decision["baseline"]))
+        self.assertEqual({"candidate": 5, "baseline": 5}, comparison.started)
+
+    def test_errors_that_leave_a_peek_short_at_the_cap_end_undecided(self):
+        comparison = decide.Comparison(cap=5)
+        while comparison.next_arm():
+            arm = comparison.next_arm()
+            index = comparison.start(arm)
+            comparison.land(arm, index, None if (arm, index) == ("baseline", 0) else True)
+        self.assertEqual(("undecided", 4, (4, 4), (4, 4)),
+                         (comparison.decision["verdict"], comparison.decision["perArm"],
+                          comparison.decision["candidate"], comparison.decision["baseline"]))
+
+    def test_errors_that_leave_a_peek_short_at_the_cap_still_decide_decisive_counts(self):
+        """The cap counts cells, so an arm with an ERROR never reaches the cap's
+        peek. Once the cap has landed, the rule reads both arms at the outcomes
+        they have: 19/19 against 11/19 is a difference, whichever arm, or both,
+        lost a cell. Undecided here was 40 cells paid for and no verdict."""
+        baseline = [None] + [True] * 11 + [False] * 8
+        for candidate in ([True] * 20, [True] * 12 + [None] + [True] * 7):
+            comparison = decide.Comparison(cap=20)
+            outcomes = {"candidate": candidate, "baseline": baseline}
+            while comparison.next_arm():
+                arm = comparison.next_arm()
+                index = comparison.start(arm)
+                comparison.land(arm, index, outcomes[arm][index])
+            self.assertEqual(("better", 19, (19, 19), (11, 19)),
+                             (comparison.decision["verdict"], comparison.decision["perArm"],
+                              comparison.decision["candidate"],
+                              comparison.decision["baseline"]), candidate)
+            self.assertEqual({"candidate": 20, "baseline": 20}, comparison.started)
+
+
+class CompareTest(unittest.TestCase):
+    """`python3 -m evals.compare` through its own main, with run_cell scripted:
+    the refusals before any cell starts, the baseline staged from a real commit,
+    and a comparison that stops at the first peek that decides."""
+
+    CASE = "plan-asks"
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = pathlib.Path(temp.name)
+        self.calls = []
+        self.head = subprocess.run(["git", "-C", str(cases.REPO_ROOT), "rev-parse", "HEAD"],
+                                   stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
+
+    def fake_cell(self, outcomes):
+        lock = threading.Lock()
+
+        def run_cell(case, provider, profile_name, profile, dartclaw, staged, candidate):
+            with lock:
+                self.calls.append(candidate)
+            passed = outcomes[candidate["arm"]]
+            cell = {"case": case, "provider": provider, "candidate": candidate,
+                    "outcome": "ERROR" if passed is None else "PASS" if passed else "FAIL",
+                    "error": None, "checks": [],
+                    "criteria": [{"id": "plan-asks", "pass": passed, "reason": "r",
+                                  "evidence": "e"}],
+                    "durationSeconds": 1.0,
+                    "tokens": {"subject": {"estimatedUsd": 1.0}, "judge": None}}
+            return cell, None
+        return run_cell
+
+    def main(self, argv, run_cell=None, candidate=None):
+        def stage_candidate(dest, source=None):
+            write_tree(dest, candidate or {"plugin/README.md": "edited candidate\n"})
+
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch.object(stage, "STAGING", self.root / "staging"), \
+                mock.patch.object(stage, "sweep") as self.sweep, \
+                mock.patch.object(stage, "dartclaw_binary", return_value={}), \
+                mock.patch.object(stage, "stage_candidate", stage_candidate), \
+                mock.patch.object(runner, "run_cell", run_cell or self.fake_cell({})), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = compare.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_refuses_before_any_cell_starts(self):
+        base = ["--provider", "claude", "--baseline", "HEAD"]
+        for argv, needle in (
+                (["no-such-case"] + base, "unknown case"),
+                ([self.CASE, "--criterion", "plan-scope"] + base, "not in plan-asks's rubric"),
+                ([self.CASE, "--provider", "claude", "--baseline", "no-such-ref-xyz"],
+                 "does not resolve"),
+                ([self.CASE, "--cap", "0"] + base, "at least 1")):
+            code, _, err = self.main(argv)
+            self.assertEqual((2, []), (code, self.calls), argv)
+            self.assertIn(needle, err, argv)
+        self.assertEqual([], list((self.root / "staging").rglob("*.md")))
+
+    def test_refuses_a_baseline_identical_to_the_candidate(self):
+        with mock.patch.object(stage, "STAGING", self.root / "staging"):
+            same = self.root / "same"
+            stage.stage_ref(same, self.head)
+            tree = dict((p.relative_to(same).as_posix(), p.read_text(encoding="utf-8"))
+                        for p in same.rglob("*") if p.is_file())
+        code, _, err = self.main([self.CASE, "--provider", "claude", "--baseline", "HEAD"],
+                                 candidate=tree)
+        self.assertEqual((2, []), (code, self.calls))
+        self.assertIn("nothing to compare", err)
+        # The sweep prunes retained evidence, so a refused compare never runs it.
+        self.sweep.assert_not_called()
+        self.assertEqual([], list((self.root / "staging" / stage.CANDIDATES).iterdir()))
+
+    def test_the_baseline_arm_runs_the_commits_plugin(self):
+        dest = self.root / "baseline"
+        stage.stage_ref(dest, self.head)
+        manifest = "plugin/.claude-plugin/plugin.json"
+        self.assertEqual(stage.git(cases.REPO_ROOT, "show", "%s:%s" % (self.head, manifest)),
+                         (dest / manifest).read_text(encoding="utf-8"))
+        self.assertEqual(sorted(stage.CANDIDATE_ASSETS),
+                         sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*")
+                                if p.relative_to(dest).as_posix() in stage.CANDIDATE_ASSETS))
+        older = self.root / "older"
+        write_tree(older, {"plugin/README.md": "x\n", ".claude-plugin/marketplace.json": "{}\n"})
+        stage.git(older, "init", "-q")
+        stage.git(older, "add", ".")
+        stage.git(older, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "c")
+        with mock.patch.object(stage, "REPO_ROOT", older), \
+                self.assertRaisesRegex(RuntimeError, r"\.agents/plugins/marketplace\.json"):
+            stage.stage_ref(self.root / "missing", "HEAD")
+
+    def test_a_decisive_difference_stops_at_the_first_peek(self):
+        code, out, _ = self.main(
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "12",
+             "--criterion", "plan-asks"],
+            run_cell=self.fake_cell({"candidate": True, "baseline": False}))
+        self.assertEqual(0, code, out)
+        self.assertIn("decision (plan-asks): candidate better than baseline at 5/arm: "
+                      "candidate 5/5, baseline 0/5", out)
+        # A pool wider than the peek still starts only the peek's cells.
+        arms = [c["arm"] for c in self.calls]
+        self.assertEqual(2 * decide.PEEK, len(arms))
+        self.sweep.assert_called_once_with()
+        baseline = [c for c in self.calls if c["arm"] == "baseline"]
+        self.assertEqual({(self.head, False)}, set((c["head"], c["dirty"]) for c in baseline))
+        self.assertEqual(1, len(set(c["digest"] for c in self.calls if c["arm"] == "candidate")))
+        self.assertIn("%d cell(s) started" % len(arms), out)
+        self.assertIn("est $%.2f" % len(arms), out)
+
+    def test_an_even_split_at_the_cap_is_undecided_and_exits_nonzero(self):
+        code, out, _ = self.main(
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "3",
+             "--cap", "5"],
+            run_cell=self.fake_cell({"candidate": True, "baseline": True}))
+        self.assertEqual(1, code, out)
+        self.assertIn("decision (cell PASS): undecided at 5/arm: candidate 5/5, baseline 5/5",
+                      out)
+        self.assertEqual(10, len(self.calls))
+
+    def test_an_arm_that_only_errors_stops_the_cli_before_the_cap(self):
+        code, out, _ = self.main(
+            [self.CASE, "--provider", "claude", "--baseline", "HEAD", "--jobs", "1"],
+            run_cell=self.fake_cell({"candidate": None, "baseline": True}))
+        self.assertEqual(1, code, out)
+        self.assertIn("stopped: at least 3 cells without an outcome and none with one in candidate", out)
+        self.assertIn("5 cell(s) started (candidate 3, baseline 2)", out)
 
 
 if __name__ == "__main__":

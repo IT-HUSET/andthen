@@ -17,7 +17,7 @@ Show both in the attended question or the unattended report:
 
 - The shortlist and floor, with evidence of what each achieves and where it falls short.
   Give evidence for material exclusions and state what any conditional contender needs to meet the constraints.
-- The weighting table for the criteria that could change the choice.
+- The weighting table for the criteria that could change the choice, each weight with its reason.
 
 ## Step 2 – Design It Twice _(optional)_
 
@@ -58,8 +58,8 @@ Its prompt carries the decision, the scored comparison with the research evidenc
 Apply the returned verdicts, then recommend a shortlisted option and state what it buys over the floor.
 Name the decisive criteria and tie-breakers with their evidence, implementation path, risks and mitigations, confidence, and alternatives worth reconsidering if conditions change.
 
-Where the host can draw an interactive visual in the chat, show the weighted scores with weights the user can move, so they see whether their own weights change the winner.
-Then ask it as the decision's question: accept, **refine** (adjust criteria, weights, or options and re-run; weights the user keeps in the visual are a refine), or **deeper analysis** of one option.
+Where the host can draw an interactive visual, show the weighted scores with weights the user can move; weights they keep are a refine.
+Then ask it as the decision's question: accept, **refine** (adjust criteria, weights, or options and re-run), or **deeper analysis** of one option.
 
 ## Step 6 – Artifacts
 

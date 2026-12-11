@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 INSTRUCTION_FILES = ("AGENTS.md", "CLAUDE.md")
-COMMANDS_DOCUMENT = "KEY_DEVELOPMENT_COMMANDS.md"
+COMMANDS_DOCUMENT = "DEVELOPMENT.md"
 PRODUCT_DOCUMENT = Path("docs/PRODUCT.md")
 # init seeds Product as the bare template, so clarify, not the setup reply, writes the product.
 VISION = re.compile(r"(?ms)^##\s+Vision\s*$(.*?)(?=^##\s|\Z)")

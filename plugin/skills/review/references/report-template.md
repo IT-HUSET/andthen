@@ -88,6 +88,6 @@ Filter summary: {{N}} validated, {{N}} downgraded, {{N}} withdrawn
 
 {{Sequenced actions. Gap: the remediation plan by severity, with dependencies and acceptance criteria. Security: sequenced by exposure. Outcome: one line – the skill, the PRD path, the gaps.}}
 
-> `## Remediation Status` follows, written only by the `andthen:implement-fix` skill, one bullet per finding keyed by its number:
+> The `andthen:implement-fix` skill appends `## Remediation Status` with its `Reviewed:` line and one bullet per finding:
 >
 > `- **Finding {{N}} - {{title}}** - {{RESOLVED|PARTIALLY RESOLVED|UNRESOLVED|DEFERRED|SURFACED}} - {{evidence}}`

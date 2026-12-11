@@ -91,14 +91,23 @@ Acknowledge an observational finding, where the reviewer confirmed something pas
 
 Read [`verification-evidence.md`](../../references/verification-evidence.md) for a Fix set.
 
-**Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to a fresh subagent in this tree that applies them per steps 2 and 3 and verifies its group. It is the installed `implementer` role agent when available, else a generic inherited subagent, and never invokes this skill, which would re-dispatch and overwrite the report's `## Remediation Status`. Await it within your turn, because a progress message is not completion and a subagent's ended turn hands its run back, and take its changed paths and check evidence as the return. Where no subagent can be spawned, apply the groups yourself, step 2 included. Then run steps 1 and 3–6 yourself over the combined diff.
+**Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to a fresh subagent in this tree that applies them per steps 2 and 3 and verifies its group.
+It is the installed `implementer` role agent when available, else a generic inherited subagent, and never invokes this skill, which would re-dispatch and overwrite the report's `## Remediation Status`.
+It returns its changed paths and check evidence.
+Use the dispatch result, then a blocking wait or completion notice if needed.
+Never poll for a result.
+Take over writes only after confirming the writer stopped or never started.
+As a subagent, wait within your turn because your final reply hands back the work.
+Where no subagent can be spawned, apply the groups yourself, step 2 included.
+Then run steps 1 and 3–6 yourself over the combined diff.
 
 1. **Trace test** against the pre-mutation baseline: each remediation hunk maps to a Fix row or is a Boy Scout tidy. A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it. In an edited function, an obvious small bug fixed under a test that fails first is a tidy too. The minimum fix to an issue elsewhere that blocks a required check is also a tidy. A tidy never does a finding's work unless that finding is routed Fix this round. Edit any other hunk back before verification and surface it. Leave changes already in the baseline untouched.
 2. **Test first where a fix adds a branch**, through the `andthen:testing` skill: a failing test that proves what the finding asks for precedes the change, Prove-It for a defect. Tests alongside are for structural changes only, such as renames, reorganization, and declarations. Test-after is forbidden, because it proves what the code does, not what the finding asked for.
 3. **Verify once** over the union of the round's touched areas, per `verification-evidence.md`. Check a document or workflow-artifact fix against its source of truth and cross-references.
-4. **Review** your diff against the input yourself; for a small change that pass *is* the review. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill to review the round's diff for correctness only when a defect would not be visible in that diff. It is the installed `reviewer` role agent when available, else a generic inherited subagent; never pin model or effort in a prompt.
+4. **Review** your diff against the input.
+   Only when the diff could hide a defect, have a fresh `reviewer` subagent (else a generic inherited subagent) invoke the `andthen:review` skill for correctness on the final patch and affected callers, without pinning model or effort.
 5. **Re-check every finding** of the input against the workspace and state one of:
-   - `RESOLVED` – with evidence;
+   - `RESOLVED` – with evidence, naming any fix that predated this round;
    - `PARTIALLY RESOLVED` – what remains;
    - `UNRESOLVED` – why;
    - `DEFERRED` – the named Phase 2 blocker;
@@ -128,20 +137,24 @@ A recurring trap becomes a lint or test only when a Fix row includes that preven
 
 ## Output
 
-Commit the verified change and its Phase 5 writes inside the repository per `verification-evidence.md` § The commit rule, before the closing question, because that question ends the turn. What the question approves, a further round or a backlog write, gets its own commit. Report:
+Commit the verified change and its Phase 5 writes per `verification-evidence.md` § The commit rule, before the closing question, because that question ends the turn. What it approves gets its own commit. Report:
 
 - the commit;
 - the findings re-check table, each finding with its Phase 4 status and evidence or justification, and what stays open and why;
 - each tidy with its file;
 - verification results (tests, lints, builds). A change touching UI reports visual validation as not run, since this skill does not dispatch it, and names the `andthen:visual-validation` skill as the follow-up;
-- **`Reviewed:`**, never omitted, because without it the report reads as an unreviewed change and the caller cannot decide whether to look again. It names Phase 4's review: your own diff pass, or the reviewer subagent and what earned it;
+- **`Reviewed:`** names the reviewer or your own diff pass.
+  For a CRITICAL or HIGH fixed this round, identify the exact diff or revision independently reviewed.
+  Name the possible regressions checked in that patch and its callers under each applicable original lens, and any gaps;
 - workflow artifacts updated;
 - **Tech-debt entries written**: count, target path, per-severity breakdown (`2 new entries → docs/TECH-DEBT-BACKLOG.md (High: 1, Medium: 1, Low: 0)`; `0 entries` when nothing was written);
 - **Report annotation status**: `written`, `replaced`, or `skipped: <reason>`, naming the report path when written or replaced.
 
-Run standalone on a report, print one `Next` line for the first case that applies, because no caller routes the change on. It is printed, never invoked:
+On a report, return any follow-up review command and its focus to the caller.
+Standalone, print the first applicable `Next` line:
 
-- **This round fixed a CRITICAL or HIGH finding, or left a Fix PARTIALLY RESOLVED** – `Next (fresh session):` the `andthen:review` skill on the report's target with `--fix`, as a follow-up to `<report-path>`: this session's fixes need a reading it did not write.
+- **Any Fix PARTIALLY RESOLVED, or a CRITICAL or HIGH fixed this round whose final patch lacks that coverage** – `Next (fresh session):` the `andthen:review` skill with `--fix` on the same target and lenses, following `<report-path>`.
+  Name the partial fix or missing coverage in the command.
 - **A `plan <plan.json>` target ready under [`plan-schema.md`](../../references/plan-schema.md) § Shipping** – `Next (fresh session):` the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
 

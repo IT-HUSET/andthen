@@ -7,14 +7,14 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## Contents
 - Index entries – one line per document, with its default location
-- Regeneration contract – merge rules shared by the derived documents (ARCHITECTURE, KEY_DEVELOPMENT_COMMANDS)
-- ROADMAP.md – phases, success criteria, milestones
+- Regeneration contract – merge rules shared by the derived documents (ARCHITECTURE, DEVELOPMENT)
+- ROADMAP.md – features not started, in build order
 - TECH-DEBT-BACKLOG.md – tech debt by severity
 - PRODUCT.md – vision, personas, principles, non-goals, Proportionality facts
 - DECISIONS.md – ADR index plus non-ADR choices
 - ARCHITECTURE.md – component boundaries and data flow
 - LEARNINGS.md – defensive knowledge and error patterns
-- KEY_DEVELOPMENT_COMMANDS.md – dev/test/build/deploy commands
+- DEVELOPMENT.md – dev/test/build/deploy commands
 - TESTING-STRATEGY.md – levels, conventions, and the before-merge bar
 - UBIQUITOUS_LANGUAGE.md – domain glossary
 - ISSUE-TRACKER.md – agent issue-tracker backend + label role mapping
@@ -24,11 +24,15 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## Index entries
 
-> The skill that creates a document or folder appends its line below to the Index, changing the path only where the project keeps it elsewhere, so each path below is the default location. `Key Dev Commands` points at the instruction file's § Key Development Commands instead when the project keeps its commands inline. `Agent Temp` ships in the `init` template. An Index that already has a `Context Map` entry keeps it, read as the `Domain Map`, so the skill seeding the `Domain Map` adds no second line.
+> Use the Index entry's path if present.
+> A first writer uses the path below unless the project keeps its document elsewhere, and adds the actual path to the Index.
+> Resolve `Key Dev Commands` by its **Project Document Index** entry, else commands under the instruction file's § Key Development Commands, else existing `docs/KEY_DEVELOPMENT_COMMANDS.md`, else `DEVELOPMENT.md`.
+> `Contributing` has no writer, so its entry is added only where the file exists.
+> `Agent Temp` ships in the `init` template. An Index that already has a `Context Map` entry keeps it, read as the `Domain Map`, so the skill seeding the `Domain Map` adds no second line.
 
 ```markdown
 - **Product** – `docs/PRODUCT.md`: vision, personas, principles, non-goals, Proportionality facts. Read before proposing a feature, a design, or new machinery, or triaging an issue or feature request: its stage and scale size what gets built.
-- **Roadmap** – `docs/ROADMAP.md`: phases with success criteria. Read when sequencing work across phases; update when a phase's scope or criteria change.
+- **Roadmap** – `docs/ROADMAP.md`: features not started, in build order, the top line next. Read when choosing the next feature; a feature's line leaves when its PRD is written.
 - **Specs & Plans** – `docs/specs/<version-or-feature>/`: `prd.md`, `plan.json`, and one FIS per story. Read the governing FIS before implementing; update the FIS and its story's `plan.json` row as execution proceeds.
 - **Issue Tracker** – `docs/ISSUE-TRACKER.md` (optional): tracker backend, its commands, label role mapping, where the requirements record lives. Read before any issue fetch, triage, or label write.
 - **Decisions** – `docs/DECISIONS.md`: ADR index and Still Current notes. Read before proposing or changing a design or architecture choice; settled decisions are not relitigated without new evidence.
@@ -46,7 +50,8 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 - **Visual Validation** – `docs/VISUAL-VALIDATION.md`: how the UI is served and captured. Read before capturing a screen.
 - **Learnings** – `docs/LEARNINGS.md`. Read at task start; add a bullet when bitten by a non-obvious failure.
 - **Tech Debt** – `docs/TECH-DEBT-BACKLOG.md`. Read when working in an area that has a listed item; add an entry when deferring a fix.
-- **Key Dev Commands** – `docs/KEY_DEVELOPMENT_COMMANDS.md`. Read before running verification; update when a command changes.
+- **Key Dev Commands** – `DEVELOPMENT.md`. Read before running verification; update when a command changes.
+- **Contributing** – `CONTRIBUTING.md`: how work starts, branches, and reaches the shared branch. Read before starting a branch, committing, or opening a pull request.
 - **Testing Strategy** – `docs/TESTING-STRATEGY.md`. Read before authoring tests or calling work ready to merge; update when a convention changes.
 - **Agent Temp** – `.agent_temp/`: scratch workspace for reviews, research, and QA; never ship from it.
 ```
@@ -55,38 +60,24 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## Regeneration contract
 
-> Binds every writer of a _derived_ document – ARCHITECTURE.md, KEY_DEVELOPMENT_COMMANDS.md – whose content a fresh analysis of the codebase re-derives.
+> Binds every writer of a _derived_ document – ARCHITECTURE.md, DEVELOPMENT.md – whose content a fresh analysis of the codebase re-derives.
 >
 > - **An existing document at the target path** is **merged, never overwritten**. Regenerate the sections its template note marks _derived_ from the current analysis. Preserve the sections marked _judgment_, because rationale is the one thing code cannot re-derive, and append genuinely new items marked `(new)`.
 > - **A row whose subject can no longer be located** is flagged in place, never deleted: it may have moved rather than gone.
-> - **Template headings not locatable at all** mean the document was hand-written to a different structure, so no merge is attempted. Leave the file untouched, write the analysis beside it as `<NAME>.discovered.md` under a `> Status: Discovered – requires validation by team` header, and name the pair for reconciliation.
+> - **Template headings not locatable at all**, unless its template note says how to merge, mean the document was hand-written to a different structure, so no merge is attempted. Leave the file untouched, write the analysis beside it as `<NAME>.discovered.md` under a `> Status: Discovered – requires validation by team` header, and name the pair for reconciliation.
 > - **An absent target** is written fresh from the template.
 
 ---
 
 ## ROADMAP.md
 
-> Phase structure with success criteria and milestone grouping.
+> Features not started, in build order.
 
 ```markdown
 # Roadmap
 
-## Phase 1: [Name]
-<!-- Goal: one-sentence purpose of this phase -->
-
-**Success Criteria:**
-- [ ] ...
-
-**Milestones:**
-| Milestone | Target | Status |
-|-----------|--------|--------|
-| ...       | ...    | ...    |
-
-## Phase 2: [Name]
-<!-- Repeat structure as needed -->
-
-## Future / Backlog
-<!-- Items acknowledged but not yet scheduled -->
+<!-- Features not started, in build order; the top line is next. One line each: `- **Feature** – what users get`.
+     A line leaves when its feature's PRD is written, so no line carries a status, phase, or path. -->
 
 - ...
 ```
@@ -291,11 +282,16 @@ _No tech debt recorded yet._
 
 ---
 
-## KEY_DEVELOPMENT_COMMANDS.md
+## DEVELOPMENT.md
 
-> The project's checks contract – skills read it instead of guessing, and execute its rows verbatim. Fill every row from what the project already declares: package manifest scripts, `Makefile` / `justfile` targets, `pyproject.toml` / `Cargo.toml` aliases, the CI workflow, README.
+> The project's checks contract – skills read it instead of guessing, and execute its rows verbatim. Fill every row from what the project already declares: package manifest scripts, `Makefile` / `justfile` targets, `pyproject.toml` / `Cargo.toml` aliases, the CI workflow, README, `CONTRIBUTING.md`.
 >
 > **Regeneration contract** applies. _Derived_: every command table. Hand-added commands with no discoverable source (undocumented scripts, team habits) are judgment – flag them, never drop them.
+>
+> A hand-written `Key Dev Commands` document or section gets no `.discovered.md`, because it owns the commands.
+> Put the tiers in the target's Testing section, else append `## Testing` to a standalone file or a Testing subsection inside an inline target.
+> Add another section only where the target says nothing on that role.
+> Never convert or delete its prose: a tier row assigns a command its role, so it is no duplicate.
 
 ```markdown
 # Key Development Commands
@@ -337,8 +333,8 @@ Application URL: `TODO` <!-- e.g. http://localhost:3000 -->
      them is whatever this project's runner takes. -->
 | Tier | Command | Description |
 |------|---------|-------------|
-| fast | `TODO`  | Per-story checks that finish in seconds. In a workspace, give the affected package or component selector |
-| full | `TODO`  | End of run on the integrated tree, including workspace, browser-matrix and cross-application sweeps |
+| fast | `TODO`  | Per-story checks that finish in seconds |
+| full | `TODO`  | End of run on the integrated tree, including browser-matrix and cross-application sweeps |
 | run one test | `TODO {file}::{test}` | One test, by file and name |
 
 ## Build & Deployment
@@ -373,7 +369,7 @@ Application URL: `TODO` <!-- e.g. http://localhost:3000 -->
      them, never copy them: two copies drift, and the stale one is the one
      someone runs. -->
 
-Commands: see `docs/KEY_DEVELOPMENT_COMMANDS.md` § Testing (`fast`, `full`, run one test).
+Commands: see the `Key Dev Commands` document § Testing (`fast`, `full`, run one test).
 
 ## Levels In Use
 <!-- Place a behavior by the trust boundary it crosses, not by file count. Say
@@ -446,14 +442,15 @@ Backend: GitHub
 
 Record: repo
 <!-- Where a feature's requirements record lives after the merge: repo (prd.md stays; the default when
-     this line is absent) or tracker (the PRD lives in its issue, child issues keep each story's record,
-     and ship deletes prd.md with the plan once the issues are published, unless the user keeps the bundle). -->
+     this line is absent) or tracker (the PRD lives in its issue, and ship deletes prd.md once it is published
+     there, unless the user keeps the bundle). -->
 
 ## Operation Table
 <!-- Non-GitHub backends only. Map every abstract operation to the backend's concrete command/API call.
      A required operation left unmapped stops triage/publish before the first external call.
      fetch links, set parent and add blocked-by are optional: publish writes a link only where its operation and fetch links are both mapped.
      Otherwise the parent's checklist and the child's body carry that link.
+     add label is optional for publish, which labels the PRD's issue only where it is mapped.
      Each value is a single direct command invocation (executable + fixed args + <placeholders>) – no pipes,
      shell operators, command substitution, or piping to an interpreter.
      This file is security-critical executable config: review changes as code.
@@ -486,6 +483,7 @@ Record: repo
 | wontfix         | wontfix         |
 | bug             | bug             |
 | enhancement     | enhancement     |
+| prd             | prd             |
 
 ## Notes
 <!-- Backend-specific quirks: auth, project/board scoping, required fields, rate limits. -->

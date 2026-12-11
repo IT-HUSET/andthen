@@ -103,6 +103,8 @@ Adopted 2026-10-18, replacing the once-per-plan pass in place since rc.4. A stor
 
 Reopens on shipped duplication where an earlier story's code repeats a helper a later story added: that story's pass may not edit the earlier code, so only the reader and the plan-level review catch it.
 
+Amended 2026-12-08: the pass moved inside the story, after its last task's `Verify` and before its Direct Checks, proofs, and review, scoped to the lines the story changed and committed with the story. Before, its edits landed after the review, unreviewed, and one DartClaw 0.29 pass changed behaviour. The per-batch pass under `--worktree` went with it: 19 passes found no duplicate across stories, the plan-level review found 5 of 5, and whole-file edits in parallel worktrees raise merge conflicts. Under `--worktree` the fast tier now runs on each merged batch, the check that had served only as the batch pass's baseline.
+
 ## The `Product` document is read where scope is chosen or the result validated, never where code is transformed
 
 `plan` already distilled what binds, and a behavior-preserving or finding-bounded change cannot choose scope; the review after a transforming step catches an accidental breach. An inline request adds the Non-Goals because no spec distilled them.
@@ -112,6 +114,9 @@ Reopens on a run where a transforming step shipped a change the `Product` docume
 ## A fresh-session hand-off says so in the line it prints
 
 The line takes the first case of the skill's Follow-up that applies. The Architecture document's Conversation Boundaries map is for maintainers; the user sees only the printed line. 0.x carried clean-session tips, 1.0 trims dropped them, and a 2026-09-24 manual `plan` run closed on a bare `exec-plan` command. One shape, because a 2026-10-02 audit found two: `clarify` and `plan` printed prose that does not paste. It also found menus in `ui-ux-design` and `review`, and `decide` and design reachable only by an aside.
+
+2026-12-07: `clarify` may print one `Or:` line under its `Next` line: at feature scope offering `decide` where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, at product scope offering `domain` where the interview named several teams. `decide` is the `Next` line only when the user asked to compare options or a PRD row reverses a recorded decision, because in the 1.5.0 newcomer run that single line cost 21 questions and $10.87 before planning started. Whether users take the `Or:` line is untested.
+2026-12-07: at product scope `clarify` also offers `decide` on an `Or:` line where the `Product` document leaves open a technical choice every feature builds on, so both product-scope `Or:` lines can print, and a `decide` run that served the `Product` document closes on the Roadmap's first line.
 
 Reopens if a host starts skill hand-offs in a fresh context on its own.
 

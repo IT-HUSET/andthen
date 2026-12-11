@@ -1,0 +1,16 @@
+name: andthen-now-what-roadmap-subject
+description: Route a request that names no work on a repository whose Roadmap document lists features.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: route
+    name: Route a request that names no work
+    skill: andthen:now-what
+    prompt:
+      - >-
+        recommendation only: what should I work on next?
+    outputs:
+      route:
+        format: text

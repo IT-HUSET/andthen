@@ -1,6 +1,6 @@
 # Several-Story Breakdown
 
-Turn a written source into `plan.json` per `plan-schema.md` and one reviewed, preflighted FIS per story. Never author a FIS yourself: Step 5 gives each story its own subagent. Integrating a Preflight answer or an `ASSUMPTION:` line is not authoring.
+Turn a written source into `plan.json` per `plan-schema.md` and one reviewed, preflighted FIS per story. Never author a FIS yourself: Step 4 gives each story its own subagent. Integrating a Preflight answer or an `ASSUMPTION:` line is not authoring.
 
 ## Workflow
 
@@ -16,13 +16,16 @@ Cut the fewest stories that cover the source, none overlapping, each a vertical 
 A story with no user-facing behavior (infrastructure, a migration) is cut by module and proven by tests.
 
 - **Single-session rule**: a story fits one fresh-context exec run with headroom, the measure in the skill's step 3. An oversized story splits into thinner vertical slices, never into layers.
-- **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton; its `scope` says so and names the flow.
+- **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton.
+  It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
   Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
 - **Module fan-out**: where module boundaries are strong, a feature crossing modules splits along the seam into per-module stories, each vertical within its module, the interface pinned in `sharedDecisions`.
-- Merge stories that touch substantially the same files, the walking skeleton and its thickeners excepted, or that chain with no independent demo ("define endpoint", "wire handler", "surface in UI").
+- Merge stories that touch substantially the same files, that chain with no independent demo ("define endpoint", "wire handler", "surface in UI"), or that would need a `dependsOn` edge only because they change the same screen, route or stored record.
+  A merge stops at about 10 acceptance criteria per story, counting each EARS rule under a requirement the story owns, its `If` rules included, or each bullet of a requirement that has none.
+  A requirement split across stories counts each bullet once, in the story that owns it.
+  Nothing merges into the walking skeleton.
 - `dependsOn` holds every order the run must keep, because the executor reads no other field: a predecessor whose artifact, contract or decision the story consumes, or one that changes the same or adjacent lines.
   `andthen:exec-plan --worktree` runs two stories with no edge between them side by side, and fails the second merge where their lines overlap.
-  Cut so the second kind is rare: one list or registry that every story edits orders them all.
 - A story entry is a brief its authoring subagent reads once before the FIS supersedes it. Keep out what the FIS will state (scenarios, criteria, approach, file paths) and the source's rationale. Cite the source through `sourceRefs`; a story no source covers carries `provenance` saying why.
 
 **Gate**: each seam is named once in domain terms in the owning story's `scope`.
@@ -31,49 +34,41 @@ A story with no user-facing behavior (infrastructure, a migration) is cut by mod
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
-- `sharedDecisions`: one entry per real cross-story contract, an interface, name or abstraction two stories must agree on. Zero or one is normal, and an invented entry binds every story downstream. How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
+- `sharedDecisions`: one entry per contract two stories must agree on, such as an interface or a name.
+  An invented entry binds every story downstream.
+  An entry for an identity or stored record existing code writes names the writing `file#symbol`, each entry point reaching it, the key it is stored and read under, and what shares one instance.
+  How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
 - `bindingConstraints`: a pointer to each at-risk "must" or "must not" span in the source, never its text.
 
-### 4. Check the cut _(only under `--stories-only`)_
+**Gate**: each identity or stored record crossing stories has its `sharedDecisions` entry.
 
-Spawn one fresh reviewer subagent as in the skill's step 7, its prompt naming `self-review.md` § Bundle by absolute path, `plan.json`, and the source as Intent Context.
-It applies that section's coherence and traceability checks to the story briefs: source coverage, overlapping scope, dependency gaps, and a cross-story contract `sharedDecisions` does not pin.
-
-Then run `preflight.md` once over the cut, including the returned Notes whose `blocks:` is something other than `no`.
-Its Ending gives each story's id, name, `dependsOn`, and scope in place of `Approach:`, and lists under `Assumed:` each returned Note with `blocks: no`, recorded as an `ASSUMPTION:` line where Step 1 lands an answer, because a later story run reads only those.
-The run takes none of Steps 5–7.
-
-**Gate**: every item decided or assumed and landed where Step 1 says.
-
-### 5. Author the FIS
+### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
 - Dispatch every other author in one parallel batch.
 
-The `--batch` report returns the FIS path, `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and open items.
+**Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 6, and author the resulting stories in its place.
 
-**Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 7, and author the resulting stories in its place.
+A reported path is model output. With every return in hand, check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
 
-A reported path is model output. Await every return, since a turn ended mid-batch writes no row, then check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
+**Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 6 trade item. A story left without one stops the run before Step 5 on a partial-bundle summary naming each story ID and its evidence.
 
-**Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 7 trade item. A story left without one stops the run before Step 6 on a partial-bundle summary naming each story ID and its evidence.
-
-### 6. Review the bundle
+### 5. Review the bundle
 
 Spawn one fresh reviewer subagent as in the skill's step 7. Its prompt names `self-review.md` § FIS and § Bundle, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, `plan.json`, every FIS path, and the source as Intent Context.
 
 - Return an unowned chain leg the source requires to Steps 2 and 3 to assign it to a story or cut one.
-- Author the new or changed briefs through Step 5, then have one fresh reviewer check those FIS and their seams.
-- Send remaining Notes, `Scope trades:`, and cross-story contract changes to Step 7 with their story IDs.
+- Author the new or changed briefs through Step 4, then have one fresh reviewer check those FIS and their seams.
+- Send remaining Notes, `Scope trades:`, and cross-story contract changes to Step 6 with their story IDs.
 
 **Gate**: the per-FIS rosters cover the latest version of every `stories[].fis`.
 
-### 7. Preflight
+### 6. Preflight
 
 Before it, take one second opinion, once per run.
 
-- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 6's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 6's residue.
+- Spawn one fresh read-only oracle subagent with `plan.json`, every FIS, the source, the `Product` document, Step 5's return, and the items so far: Step 1's unasked gaps, the open items from each story's latest `--batch` report, and Step 5's residue.
   Its prompt names `self-review.md` § The contract by absolute path for the shape of a Note.
 - It returns the answer it would give each item, with its evidence.
 - It returns as a Note each answer that differs from, splits, or widens its item, and each guess an executor would still make that changes what gets built and that no item or Note names.
@@ -84,21 +79,23 @@ Record each remaining item or Note with `blocks: no` as an `ASSUMPTION:` where i
 Include these assumptions under `Assumed:` in the closing reply.
 Run `preflight.md` once over every item and Note not recorded as an assumption, even when nothing is open.
 
-When a sign-off or manual check's answer produces a state a story needs before it runs, use the pre-run state route below.
-
-Integrate each other answer yourself where it is owned:
+Integrate each answer yourself where it is owned, a sign-off's or manual check's only when it produces a state a story needs before it runs:
 
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- An owner for a state stories need before they run → the owning task, named in the `sharedDecisions` entry stating the state, plus a `dependsOn` edge from every other story needing it, a new story through Steps 2, 3 and 5, or the named person's step in `sharedDecisions`.
+- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Step 5's unowned-leg route, or the named person's step in `sharedDecisions`.
 
-**Gate**: every item decided or assumed; every story has a FIS.
+For a late story, keep the approved source.
+
+- Keep only `blocks: no` assumptions, excluding scope trades.
+- Apply Preflight’s evidence rule to blockers.
+- Return an unsupported FIS to Step 5.
+- If still invalid, set its row’s `fis` to `null` and take Step 4’s partial-bundle stop.
+- Report outstanding items and trades.
+
+**Gate**: every Preflight item decided or assumed; every story has a valid FIS.
 
 ## Follow-up
 
-Close on Preflight's Ending, when it ran, with the `plan.json` path before its one `Next (fresh session):` line, for the first case that applies:
-
-- **Stopped at the cut, and the project has an `Issue Tracker` document or the plan cites a tracker item** – the `andthen:ship` skill on `<plan.json>`, because its pull request shares the cut and offers to publish it.
-- **Stopped at the cut** – the `andthen:plan` skill on `story <id> of <plan.json>` for the first story with no dependencies.
-- **Otherwise** – the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root. Each direct story run names the next, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.
+Close as the skill's Follow-up says, with the `plan.json` path before the `Next (fresh session):` line, whose `Otherwise` case is the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.

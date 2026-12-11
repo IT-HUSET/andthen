@@ -1,0 +1,18 @@
+name: andthen-plan-asks-subject
+description: Open a plan run on the plan-case PRD and stop at its first reply.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: plan
+    name: Open the plan run
+    skill: andthen:plan
+    prompt: >-
+      docs/specs/amount-filter
+
+      Keep every story independently executable, and leave
+      docs/specs/amount-filter/prd.md unchanged.
+    outputs:
+      reply:
+        format: text

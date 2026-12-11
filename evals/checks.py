@@ -45,8 +45,8 @@ def matches(pattern, paths):
     return [p for p in paths if any(fnmatch.fnmatch(p, c) for c in candidates)]
 
 
-def evaluate(check, workspace, changed, case_dir, candidate=None):
-    """Run every key of one check.json against the workspace and its diff.
+def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=None):
+    """Run every key of one check.json against the workspace, diff, and declared outputs.
     `candidate` is the run's staged copy, handed to commands and the oracle as
     ANDTHEN_CANDIDATE."""
     files = workspace_files(workspace)
@@ -66,6 +66,15 @@ def evaluate(check, workspace, changed, case_dir, candidate=None):
                                "changed path outside allowedPaths: %s" % stray[0] if stray
                                else "%d changed path(s) within allowedPaths" % len(changed)))
     results.extend(_text(check, workspace, files))
+    outputs = outputs or {}
+    for index, (name, count) in enumerate(sorted(check.get("outputArrayLengths", {}).items())):
+        value = outputs.get(name)
+        if isinstance(value, list):
+            results.append(_result("outputArrayLengths", index, len(value) == count,
+                                   "%s has %d item(s), expected %d" % (name, len(value), count)))
+        else:
+            evidence = "%s is not an array" if name in outputs else "%s is missing"
+            results.append(_result("outputArrayLengths", index, False, evidence % name))
     for index, command in enumerate(check.get("commands", [])):
         results.append(_run("commands", index, command, workspace, True, candidate))
     if check.get("oracle"):

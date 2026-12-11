@@ -3,6 +3,15 @@
 ## Status
 Accepted. Recorded 2026-11-10.
 
+Amended 2026-12-07, on the maintainer's decision: the script no longer places the critical rules, and `--rules` is removed in 1.5.0.
+The starter is a set of defaults every adopter reads through and adapts (`docs/decisions/project-documents.md`), which makes the script's success state, a block identical to the template, the unwanted one.
+An adapted block made every later `--rules` run exit non-zero, and the only resolution the script named replaced the adaptation with the template.
+The rules reach a user through `init` alone, at project level in the committed instruction file or at user level through its personal configuration.
+- **What is historical below**: the title, and every line on rules placement in the Status paragraph, the Decision, Consequences, Alternative 13, and Project Compliance, the `--roles --rules` one-liner included. The script places role agents and Codex trust only.
+- **Alternative 3 is now adopted**, "roles only, rules from committed files or `init`". Its rejection reason is an accepted loss: an image shared across repos gets no user-level rules from the script, and copies its own adapted instruction file in its Dockerfile.
+- **The reopen condition on append-or-refuse refusals did not fire.** No unattended run recorded a refusal a merge would have served; the new evidence is the starter decision of 2026-12-06 named above. That condition is removed, and the one on broken automation now covers `--rules`.
+- **A second breaking change in 1.x**, accepted as the first was: an image build that pipes the README one-liner with `--rules` fails with exit 2 once `main` is 1.5.0, and `--ref v1.4.2` keeps the old behaviour. No forwarding shim, per Alternative 12.
+
 Supersedes in part the Still Current note that `init` wires the rules and role agents in prose, not a script, through that note's own reopen condition (`docs/decisions/project-documents.md`): unattended setup moves to a script, attended setup keeps the prose. Supersedes ADR-018's consequence "Loose-skill installs keep their shape": the loose channel loses its white-label flags and its Claude Code target. `docs/PRODUCT.md`'s Runtime fact holds, because nothing new ships in `plugin/`.
 
 ## Context
@@ -97,10 +106,9 @@ The README presents the second as the installer and names the first only for upg
 
 ## Reopens
 
-- If the append-or-refuse rules handling refuses on a recorded unattended run that a merge would have served.
 - If a host gains a supported command to trust a path or place agents, which replaces the hand-edit.
 - If `main` stops being the latest release, the one-liner's default ref moves to a release tag.
-- If automation outside the known callers breaks on the removal and a shim would have served it.
+- If automation outside the known callers breaks on a removal, `--rules` included, and a shim would have served it.
 
 ## References
 

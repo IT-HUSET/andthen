@@ -1,6 +1,6 @@
 ---
 description: Technical decisions, made and recorded – interviews the user over the choices a technical solution needs, recommends each, deepens a contested one into a weighted trade-off, writes ADRs. Trigger on 'decide', 'write an ADR', 'trade-off', 'compare options', 'which approach'. Design advice and analysis of existing structure are the andthen:architecture skill.
-argument-hint: "[--output-dir <path>] [--auto] <decision | technical area | PRD, plan, or report path>"
+argument-hint: "[--output-dir <path>] [--auto] <decision | technical area | PRD, Product document, plan, or report path>"
 ---
 
 # Decide
@@ -9,18 +9,18 @@ Interview the user over the technical decisions a solution needs until each is m
 
 ## Input
 
-`$ARGUMENTS` minus flags is `INPUT`, required: one decision, a technical area to settle, or a PRD, plan, or architecture report whose open forks need deciding.
+`$ARGUMENTS` minus flags is `INPUT`, required: one decision, a technical area to settle, or a PRD, the `Product` document, a plan, or an architecture report whose open forks need deciding.
 
 - `--output-dir` sets `OUTPUT_DIR` for trade-off artifacts. Absent, it is the **Project Document Index** `Research` location, else `docs/research/`.
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
-`Decisions`, `ADRs`, `Product`, `Learnings`, `Architecture`, and `Domain Map` are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`.
+`Decisions`, `ADRs`, `Product`, `Roadmap`, `Learnings`, `Architecture`, and `Domain Map` are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`.
 
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **Cite, then ask.** A decision the code, an `Accepted` ADR, a Still Current line, or a Preflight answer of the `andthen:plan` skill that the FIS states and `INPUT` quotes to record already settles is cited, never asked. A recommendation that reopens one names it and the new evidence. A `Proposed` ADR, a **Pending** entry, or a Still Current line of the `andthen:describe` skill's `decisions-discovered.md` is a recommendation, never a settled source: ask it.
+- **Cite, then ask.** A decision the code, an `Accepted` ADR, a Still Current line, or a Preflight answer of the `andthen:plan` skill that the FIS states and `INPUT` quotes to record already settles is cited, never asked. A recommendation that reopens one names it and the new evidence. A `Proposed` ADR, a **Pending** entry, or a `decisions-discovered.md` Still Current line is a recommendation, never a settled source: ask it.
 - **Recommend, don't decide.** One decision per question: the recommendation first with a one-line rationale, the real alternatives with their observable consequence, and room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them.
 - A suggested or preselected answer is not confirmation, and neither is detailed `INPUT`: recording assumptions because the prompt seemed complete is the *implicit confirmation from detailed input* failure mode.
 - **Fit over fashion.** Recommend from fit for this project, never popularity or novelty.
@@ -38,7 +38,7 @@ Interview the user over the technical decisions a solution needs until each is m
 Read `Decisions`, `Learnings`, `Architecture` and `Domain Map` where present, and the code `INPUT` touches. List the decision points, decomposed per `design-tree.md` where a flat list would hide the real trade-offs, and sort each:
 
 - **settled** by a source you can cite – cite it;
-- **a requirement** – user-visible behaviour, scope, or a threshold users would notice – goes to the PRD through the `andthen:clarify` skill;
+- **a requirement** – user-visible behaviour, scope, or a threshold users would notice – goes to the `andthen:clarify` skill;
 - **binds beyond one story or is costly to reverse** – decided in this run, labelled a one-way or two-way door;
 - **local to one story** – left to the `andthen:plan` skill's Preflight.
 
@@ -54,8 +54,6 @@ Ask in rounds over the frontier: every question whose prerequisites are settled 
 
 A decision is **contested** when the user asks for a comparison, evidence needed to recommend is missing, or the options on a one-way door are closely matched.
 For a contested decision, run [`trade-off.md`](references/trade-off.md) before recommending, with its gates in that decision’s interview round.
-In the weighting table, pair each suggested number with its own brief reason: `criterion | weight | project fact or consequence that warrants this weight`.
-At the attended weighting gate, end the turn by asking what the user would keep or change in the context, shortlist, criteria and weights, then wait for their answer before deep research.
 Its Findings Filter reviewer reads [`review-calibration.md`](../../references/review-calibration.md).
 A question only running code settles goes to the `andthen:spike` skill, whose Spike Verdict folds back in as evidence.
 
@@ -73,25 +71,25 @@ Shared understanding is confirmed, not inferred. Play the settled set back in a 
 
 Record each decision at its weight:
 
-- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else `docs/adrs/`, numbered after the existing ADRs or from `ADR-001`. Status is the one the user chose, `Proposed` in an unattended run. A `Proposed` ADR the user accepts here becomes `Accepted`, in its file and its row. A second-opinion objection the decision was kept over goes under *Consequences* with your reason.
+- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else the folder already holding the project's ADRs, else `docs/adrs/`, numbered after the existing ADRs in their naming scheme or from `ADR-001`. Status is the one the user chose, `Proposed` in an unattended run. A `Proposed` ADR the user accepts here becomes `Accepted`, in its file and its row. A second-opinion objection the decision was kept over goes under *Consequences* with your reason.
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for a decision parked as open, and in an unattended run for a choice with no real alternative, since nobody settled it.
 
-Register each ADR, and each in-tree ADR a `decisions-discovered.md` lists, in `Decisions` with a **Current ADRs** row – `ID` linked to the file, `Title`, `Status`, `Scope` (one phrase) – idempotent on ID, updating an existing row in place. When it supersedes a prior decision, move the prior row to **Superseded** with `Prior Decision` (linked), `Superseded By` (linked to the new ADR), and `Notes` (one-line reason).
+Register each ADR, and each one a `decisions-discovered.md` lists, in `Decisions` with a **Current ADRs** row – `ID` linked to the file, `Title`, `Status`, `Scope` (one phrase) – idempotent on ID, updating an existing row in place. When it supersedes a prior decision, move the prior row to **Superseded** with `Prior Decision` (linked), `Superseded By` (linked to the new ADR), and `Notes` (one-line reason).
 
-A PRD among the inputs: each line that parks a decision this run settled keeps its text and names the ADR or Still Current line that settles it.
-Nothing else in the PRD changes.
+A PRD or the `Product` document among the inputs: each line that parks a decision this run settled keeps its text and names the ADR or Still Current line that settles it.
+Nothing else in it changes.
 
-**Gate**: every decision written and registered, a PRD input's settled lines pointing at them, and each path printed relative to the project root.
+**Gate**: every decision written and registered, such an input's settled lines pointing at them, and each path printed relative to the project root.
 
 ## Follow-up
 
 Close on one `Next (fresh session):` line for the first case that applies, never a menu. A run another skill invoked prints none, because its caller owns the next step.
 
-- **A requirement went to the PRD** – the `andthen:clarify` skill on `<prd-dir>` with: `<the requirements>`.
+- **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **Every decision recorded is one the FIS already states** – the `andthen:exec-plan` skill on that FIS.
 - **The run served a plan or FIS** – the `andthen:plan` skill on the FIS, or on `story <id> of <plan.json>` for a story the decisions change (never the plan directory, which re-plans whole), with the recorded decisions as what changed.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.
-- **The run served a `decisions-discovered.md`** – the recorded paths, and no line, because the `requirements-discovered.md` beside it describes what the code already does.
+- **`INPUT` names the `Product` document** – the `andthen:clarify` skill in `--mode feature` on the named feature, first local `Roadmap` entry or selected issue URL, if known. For an unselected tracker item, tell the user where to pick one.
 - **Otherwise** – the recorded paths, and no line.

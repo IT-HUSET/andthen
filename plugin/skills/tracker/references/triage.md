@@ -42,7 +42,7 @@ Reach a recommendation through these checks, stopping at the first that settles 
 
    An unattended run applies only **safe transitions**: `needs-info` or `ready-for-human`, as a comment and the matching label. It never applies `wontfix`, which rejects a concept and writes the `Product` document, never promotes to `ready-for-agent`, and never auto-closes a redundancy-check duplicate. It reports all three as recommendations, a close recommendation with its pointer comment.
 7. **Apply** the ratified outcome, in order:
-   - **Labels** – `add label` for category and state per the role mapping, and `remove label` `needs-triage`. On the GitHub default backend a fresh repo lacks the custom role labels, and `add label` errors on an undefined one: on that error, create it with `gh label create <name>` and retry. Never pass `--force`, which would repaint an existing label's color and description. A mapped non-GitHub backend pre-provisions its role labels instead; surface an unmapped or missing role label at tracker resolution.
+   - **Labels** – `add label` for category and state per the role mapping, and `remove label` `needs-triage`. A mapped non-GitHub backend pre-provisions its role labels; surface an unmapped or missing role label at tracker resolution.
    - **Rationale comment** – `comment` with the rationale and any pointer, for every outcome.
    - **Agent brief** (`ready-for-agent` only) – `edit body` to append an `## Agent Brief` section authored per `agent-brief.md`. On re-triage, replace that section in place, so it stays idempotent.
 

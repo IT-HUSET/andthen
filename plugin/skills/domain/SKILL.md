@@ -30,7 +30,7 @@ Loads beyond the mode's reference:
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-- `Domain Map` (default `docs/DOMAIN-MAP.md`) and `Ubiquitous Language` (default `docs/UBIQUITOUS_LANGUAGE.md`) are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`.
+- `Domain Map` (default `docs/DOMAIN-MAP.md`), `Ubiquitous Language` (default `docs/UBIQUITOUS_LANGUAGE.md`) and `Roadmap` are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`.
 - **Gates.** At each gate the mode reference names, present the proposal back: recommendation first, a one-line rationale, the real alternatives, and room for free-form input.
   - The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
   - Never proceed on an unanswered gate. A suggested or preselected answer is not confirmation, and neither is detailed `INPUT`: recording assumptions because the prompt seemed complete is the *implicit confirmation from detailed input* failure mode.
@@ -91,7 +91,8 @@ A `contexts` or `event-storming` report is one file in `OUTPUT_DIR`, named `<sco
 
 ## Follow-up
 
-Close on one `Next (fresh session):` line for the first case that applies, never a menu.
+Close on the first case that applies, with one `Next (fresh session):` line where it gives a command.
 
+- **`contexts` first registered the Bounded Contexts, with a named feature, local `Roadmap` item or tracker Roadmap** – the `andthen:clarify` skill in `--mode feature` on the named feature, first local item or selected issue URL. For a tracker Roadmap without a selected item, say where to pick one for `clarify`.
 - **The report or record points to a mode not yet run, or another skill** – that invocation, as it prints it.
 - **A fork the analysis surfaced, to settle and record** – the `andthen:decide` skill on it.

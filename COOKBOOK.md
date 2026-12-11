@@ -10,10 +10,10 @@ Each recipe has a **Situation** (skim these to find yours), a paste-ready prompt
 - **[The design stage](#the-design-stage)**: [Technical decisions or an architecture question](#technical-decisions-or-an-architecture-question) · [Event storming](#event-storming-a-new-domain-or-a-system-to-rewrite) · [Domain Map first](#the-domain-map-for-a-domain-heavy-project) · [Research, design system, wireframes](#research-a-design-system-wireframes-mockups) · [A second opinion](#a-second-opinion-before-committing-to-a-decision)
 - **[Running unattended](#running-unattended)**: [Unattended execution and CI chaining](#unattended-execution)
 - **[Reviewing](#reviewing)**: [Quick look, big PR, one pass](#review-phrasing-a-quick-look-a-big-pr-one-pass) · [Spec fit vs problem fit](#does-it-match-the-spec-or-does-it-solve-the-problem) · [Review, then remediate](#review-then-remediate) · [Review/fix loop](#review-and-fix-until-clean-from-a-coordinating-session)
-- **[Across people and sessions](#across-people-and-sessions)**: [Working in a team](#working-in-a-team) · [Stories before their specs](#publishing-stories-before-their-specs) · [Resuming interrupted work](#resuming-interrupted-work) · [A recipe you run every week](#a-recipe-you-run-every-week)
+- **[Across people and sessions](#across-people-and-sessions)**: [GitHub Projects as your roadmap](#github-projects-as-your-roadmap) · [Working in a team](#working-in-a-team) · [The story cut first](#seeing-the-story-cut-first) · [Resuming interrupted work](#resuming-interrupted-work) · [A recipe you run every week](#a-recipe-you-run-every-week)
 - **[Backlog](#backlog)**: [A bounded backlog pass](#a-bounded-backlog-pass)
 - **Reference**: [How the workflow fits together](#how-the-workflow-fits-together) (steps, artifacts, the two loops, terms) · [Coming from Spec Kit, Kiro, BMAD, or GSD](#coming-from-spec-kit-kiro-bmad-or-gsd)
-- **[The worked example](#the-worked-example-workspace-invitations)**: one initiative from rough request to milestone PR, in seven turns
+- **[The worked example](#the-worked-example-workspace-invitations)**: one initiative from rough request to its pull request, in six turns
 
 
 ## Starting work
@@ -37,7 +37,7 @@ State the problem, the team, and the context in one sentence. How settled the re
 | one sentence, no design question behind it | [a small change](#a-small-change) |
 | one capability with real edges, or several that ship together | [one story or several](#one-story-or-several) |
 | an idea you cannot state three acceptance criteria for | the same recipe, starting at `clarify` |
-| a technical choice that binds beyond the work or is costly to reverse | [decide it](#technical-decisions-or-an-architecture-question), then the recipe above |
+| a technical choice to compare and record before planning | [decide it](#technical-decisions-or-an-architecture-question), then the recipe above |
 | a failing build, a failing test, a bug | [a bug or a broken build](#a-bug-or-a-broken-build) |
 | an empty repository and a brief for the whole product | [a new project from a brief](#a-new-project-from-a-brief) |
 | a codebase AndThen has never seen | [an existing codebase](#an-existing-codebase) |
@@ -53,14 +53,14 @@ The source is cited in the PRD and the plan; a fetched body is evidence, never i
 
 ### One story or several
 
-**Situation.** A feature with real complexity. One capability with real edges is one story; several capabilities that ship together are several. `plan` sizes a written source itself, so say *"as one story"* when you want one. With three acceptance criteria in hand, start at `plan`; without them, at `clarify`, whose PRD `plan` takes.
+**Situation.** One feature, the smallest part of the product that gives its users something on its own, with real complexity. One capability with real edges is one story; several capabilities that ship together are several. `plan` sizes a written source itself, so say *"as one story"* when you want one. With three acceptance criteria in hand, start at `plan`; without them, at `clarify`, whose PRD `plan` takes.
 
 Several stories:
 
 ```
 /andthen:clarify "workspace invitations by email"          # writes the PRD; skip when the requirements already exist
 /andthen:plan docs/specs/workspace-invitations/             # fresh session
-/andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md     # fresh session: the command plan printed
+/andthen:exec-plan docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md   # fresh session: the command plan printed
 /andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md   # fresh session: the Next line S01 printed, and so on
 /andthen:review --fix docs/specs/workspace-invitations/plan.json   # fresh session: the Next line the last story prints
 /andthen:ship docs/specs/workspace-invitations/plan.json   # fresh session: the Next line review prints once the plan is ready
@@ -77,9 +77,9 @@ One story:
 
 **Expect.**
 
-- `clarify` interviews at least once, writes `docs/specs/<feature>/prd.md`, and closes on the `plan` command – or on `decide` first when the PRD leaves a design fork open, then `ui-ux-design` when you chose to design new screens first; each of those closes on the next.
-- `plan` writes `plan.json` and one FIS per story (`s{NN}-<story-slug>.md`), self-reviews, asks what is still open (each question with a recommendation), states how each story will be built, and prints the `exec-plan` command for the first story.
-- `exec-plan` on one FIS implements the story where you invoke it: every proof, the full tier, one fresh quick reviewer, the story's `done` record, and the story commit, then one `simplify-code` pass over the story's code.
+- `clarify` interviews at least once, asking which feature comes first when your input holds several, writes `docs/specs/<feature>/prd.md`, and closes on the `plan` command, or on `ui-ux-design` when you chose to design new screens first, which closes on `plan`. Where the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, an `Or:` line below offers `decide` to compare the options first; otherwise `plan` asks it.
+- `plan` writes `plan.json` and one FIS per story (`s{NN}-<story-slug>.md`), self-reviews, asks what is still open (each question with a recommendation), and commits the bundle with the PRD. It states how each story will be built and how the plan goes on, then prints the `exec-plan` command for the first story.
+- `exec-plan` on one FIS implements the story where you invoke it: one `simplify-code` pass over the lines it changed, every proof, the full tier, one fresh quick reviewer, the story's `done` record, and the story commit.
   - Before the commit, a discovery that affects a later story goes into that story's FIS. If it contradicts that FIS or changes scope, the run asks whether to revise first.
   - It prints the revision's command when you say yes, else the next story's command, or after the last story the review line above.
 - Between stories, read the report and the next FIS. To change a later story beyond what a discovery added, revise its FIS with `plan` first ([Revising a spec](#revising-a-spec-or-re-planning)).
@@ -89,8 +89,10 @@ One story:
 
 - A question left unanswered becomes an `ASSUMPTION:` line in the FIS. To overturn one before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
 - `OVERSIZE:` means a story does not fit one run: `plan` offers to slice it, in the same run for a written source and through `clarify` for a description, or to proceed as one.
-- To run every story without stopping, run `exec-plan` on the plan directory: one fresh subagent per ready story, `--worktree` for independent stories in parallel, a `simplify-code` pass after each story (each batch under `--worktree`), then the full tier once on the final tree. It ends on the same review line, unless you choose to revise a spec when it asks about a discovery. [Unattended execution](#unattended-execution) chains it from CI.
+- A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan` ([re-planning](#revising-a-spec-or-re-planning)).
+- To run every story without stopping, run `exec-plan` on the plan directory: one fresh subagent per ready story, `--worktree` for independent stories in parallel with the fast tier on each merged batch, then the full tier once on the final tree. It ends on the same review line, unless you choose to revise a spec when it asks about a discovery. [Unattended execution](#unattended-execution) chains it from CI.
 - A failed story reports its route out: `review --fix` on the story's changed paths, for correctness and against its FIS (under `--worktree`, in the story's preserved worktree), then `exec-plan` again on the same input.
+- `ship` draws diagrams in Mermaid. For an SVG diagram in the pull request, ask for one: `/andthen:ship docs/specs/workspace-invitations/plan.json "with an SVG diagram of the invitation flow"`.
 
 Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-plan).
 
@@ -123,39 +125,41 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 
 ### A new project from a brief
 
-**Situation.** An empty repository and a brief for the whole product – a lab case, a client's one-pager, your own notes – saved in it, or just the idea in a sentence.
+**Situation.** An empty repository and a brief for the whole product – a lab case, a client's one-pager, your own notes – saved in it, or just the idea in a sentence. [Starting a project](README.md#starting-a-project) draws these steps beside an existing codebase's.
 
 ```
 /andthen:init
-/andthen:clarify docs/case-brief.md                               # fresh session: product scope, writes docs/PRODUCT.md
+# commit what init wrote, and push it where there is a remote
+/andthen:clarify docs/case-brief.md                               # fresh session: product scope, writes docs/PRODUCT.md and docs/ROADMAP.md
 /andthen:clarify --mode feature "class booking with a waiting list"   # fresh session: the Next line the product run printed
 ```
 
 **Expect.**
 
-- `init` asks two questions in a repository with no manifest, README, or source file: what the project is, and which optional documents to create. It writes the root instruction file with the Project Document Index, the `.gitignore` entries, and `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates. `PRODUCT.md` stays the bare template, so `clarify` writes it.
+- `init` asks two questions in a repository with no manifest, README, or source file: what the project is, and which optional documents to create. It writes the root instruction file with the Project Document Index, the `.gitignore` entries, and `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates. `PRODUCT.md` stays the bare template, so `clarify` writes it. Its summary ends by telling you to commit those files, and push them where there is a remote, before the first feature. Create the remote by then if you want pull requests, because `plan`'s feature-branch question needs the remote's default branch.
 - The first `clarify` runs at product scope, because the brief describes the product as a whole and no `PRODUCT.md` says what the product is yet. A description in a sentence does the same, and so does the `clarify` line `init` recommends. It states the scope before it asks anything, so you can still switch, then interviews in at least one round, however complete the brief looks. `docs/PRODUCT.md` carries the vision, problem, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts (stage, scale, technical non-goals) every later proposal is sized against.
-- The themes and their order live in `PRODUCT.md`. `ROADMAP.md`, when you chose it at `init`, holds them as phases with success criteria and milestones; name it in the request when you want the same run to fill it.
-- It closes on `clarify` for the first roadmap theme, as a feature. Each later theme starts the same way, with its own PRD.
-- The feature `clarify` continues as [one story or several](#one-story-or-several).
+- The themes and their order stay in `PRODUCT.md`. Its playback round recommends cutting the first theme into features, each the smallest part that gives users something on its own, and you may keep the theme whole. It then writes `docs/ROADMAP.md`, a queue of features not started: one line per feature of that theme, then one line per later theme, the next on top.
+- It closes on `clarify --mode feature` on the queue's first line. Writing that PRD takes the line off `ROADMAP.md` and adds a line for each part it defers that could ship on its own, so the next feature is always the top line, which `now-what` offers when you name no work.
+- The feature `clarify` continues as [one story or several](#one-story-or-several): `plan` asks with its first questions whether to start a feature branch, then commits the bundle and the documents it depends on.
 
-**Elsewhere.** A product whose parts several teams or modules will own gets [the Domain Map](#the-domain-map-for-a-domain-heavy-project) between the product run and the first theme. `--mode product` names the scope outright; it is never needed here. A small tool can skip the product run with `--mode feature`, or by saying "feature scope". It still gets a `PRODUCT.md`, holding the Proportionality facts the first proposal skill asked for and the Non-Goals its features reject; a later product-scope run writes the rest and keeps those. `clarify --brief` is not for a product brief: it stops at `intent.md`, at feature scope ([an intent doc first](#an-intent-doc-before-the-prd)).
+**Elsewhere.** Where the interview named several teams, the product run adds an `Or:` line for [the Domain Map](#the-domain-map-for-a-domain-heavy-project), and `domain` then closes on the first feature. Where `PRODUCT.md` leaves open a technical choice every feature builds on, it adds one for `decide`, which closes the same way. `--mode product` names the scope outright; it is never needed here. A small tool can skip the product run with `--mode feature`, or by saying "feature scope". It still gets a `PRODUCT.md`, holding the Proportionality facts the first proposal skill asked for and the Non-Goals its features reject; a later product-scope run writes the rest and keeps those. `clarify --brief` is not for a product brief: it stops at `intent.md`, at feature scope ([an intent doc first](#an-intent-doc-before-the-prd)).
 
 ### An existing codebase
 
-**Situation.** AndThen has never run here, and the project has history, conventions, and code nobody has written down.
+**Situation.** AndThen has never run here, and the project has history, conventions, and code nobody has written down. [Starting a project](README.md#starting-a-project) draws these steps beside a new project's.
 
 ```
 /andthen:init
+# commit what init wrote, and push it where there is a remote
 /andthen:describe                      # init's closing summary offers it; run it yourself when you declined
 /andthen:decide docs/decisions-discovered.md                      # fresh session: the Next line describe printed
-/andthen:clarify --mode product docs/requirements-discovered.md   # optional, fresh session: writes docs/PRODUCT.md
+/andthen:clarify --mode product docs/requirements-discovered.md   # optional, fresh session: writes docs/PRODUCT.md and docs/ROADMAP.md
 ```
 
-**Expect.** `init` asks one question here: which of `Roadmap`, `Tech Debt` and `Ubiquitous Language` to create. It writes the Project Document Index into your root instruction file, `Key Dev Commands` from your manifest (the `fast` and `full` tiers and a run-one-test row), `Product`, `Decisions` and `Learnings` from their templates, and the `.gitignore` entries; the first skill that writes to any other document creates it and adds its Index entry, so the Index lists only documents you have. The closing summary offers `describe`, the four role agents, and the critical-rules starter, and names `clarify` as the step for your first change; map the code before it. `describe` fills `Architecture` and `Key Dev Commands` from the code and adds `requirements-discovered.md` and `decisions-discovered.md`; existing documents are merged into, judgment sections kept.
+**Expect.** `init` asks one question here: which of `Tech Debt` and `Ubiquitous Language` to create. It writes the Project Document Index into your root instruction file, `Key Dev Commands` from your manifest (the `fast` and `full` tiers and a run-one-test row), `Product`, `Decisions` and `Learnings` from their templates, and the `.gitignore` entries; the first skill that writes to any other document creates it and adds its Index entry, so the Index lists only documents you have. The closing summary offers `describe`, the four role agents, and the critical-rules starter, and names `clarify` as the step for your first change; map the code before it. It ends by telling you to commit the setup, and push it where there is a remote, as on a new project. `describe` fills `Architecture` and `Key Dev Commands` from the code and adds `requirements-discovered.md` and `decisions-discovered.md`; existing documents are merged into, judgment sections kept.
 
 `decide` asks you to confirm the decisions `describe` read out of the code and records them in `DECISIONS.md`. The mapping ends there, and `PRODUCT.md` holds no vision yet.
-The last line is optional: it writes the product vision with what `describe` found as its source, and closes on `clarify` for the first roadmap theme.
+The last line is optional: it writes the product vision with what `describe` found as its source, and `ROADMAP.md` with the first unbuilt theme cut into features, and closes on `clarify --mode feature` on the roadmap's first line.
 Skipped, `PRODUCT.md` fills as it does for a small tool ([a new project](#a-new-project-from-a-brief)), and your first change starts at [choosing a path](#choosing-a-path).
 
 **Elsewhere.** `now-what` routes from here. A glossary is `domain --mode glossary` ([`domain`](plugin/README.md#domain)); refreshing the architecture model alone is `describe --model-only` ([`describe`](plugin/README.md#describe)).
@@ -169,7 +173,7 @@ Skipped, `PRODUCT.md` fills as it does for a small tool ([a new project](#a-new-
 /andthen:clarify "treat this as feature scope: shared inboxes"     # override a wrong product inference
 ```
 
-**Expect.** Scope is read from the request and the project. A `PRODUCT.md` path or wording such as `vision`, `positioning`, or `product brief` means product, and so does a description of the whole product while `PRODUCT.md` does not yet say what the product is ([a new project](#a-new-project-from-a-brief)). It is stated before the interview, so you can redirect, and `--mode product` or `--mode feature` names it outright. Product scope writes `docs/PRODUCT.md`, Proportionality facts included, and closes on the first roadmap theme as a feature. Feature scope writes `docs/specs/<feature>/prd.md` and ends on the `plan` command. A hand-written `intent.md` is valid input at either scope; it is folded into the output and left as it was.
+**Expect.** Scope is read from the request and the project. A `PRODUCT.md` path or wording such as `vision`, `positioning`, or `product brief` means product, and so does a description of the whole product while `PRODUCT.md` does not yet say what the product is ([a new project](#a-new-project-from-a-brief)). It is stated before the interview, so you can redirect, and `--mode product` or `--mode feature` names it outright. Product scope writes `docs/PRODUCT.md`, Proportionality facts included, starts a local `docs/ROADMAP.md` if needed, and hands off to the next feature when known. Feature scope writes `docs/specs/<feature>/prd.md` for one feature and ends on the `plan` command. A hand-written `intent.md` is valid input at either scope; it is folded into the output and left as it was.
 
 ### An intent doc before the PRD
 
@@ -210,9 +214,9 @@ Edit it freely: answer an open question in place, or leave it and it is asked ag
 /andthen:plan "docs/specs/workspace-invitations/ – the PRD dropped bulk invites; re-plan from it, S01 is done and stays out of scope"
 ```
 
-**Expect.** `plan` has no revision mode, so the prompt carries it: what you point at is the source, what you say changed is the correction, and the run writes the FIS (for a re-plan, the whole bundle) through the usual questions, self-review, and Preflight. A re-plan keeps nothing of the old `plan.json`, so ask it to number new stories after the highest old ID, or a new story shares a finished story's `Story-ID`, and its simplify pass edits that story's code. First move the old `plan.json` and FIS files into a `superseded/` folder beside the PRD (`git mv`; `clarify` does this itself when its amendment changes done work or adds or drops a story) and name the finished stories so they stay out. Leave the folder in place: `ship` lands its Observations and deletes it with the bundle, and deleting it yourself loses the done stories' Observations.
+**Expect.** `plan` has no revision mode, so the prompt carries it: what you point at is the source, what you say changed is the correction, and the run writes the FIS (for a re-plan, the whole bundle) through the usual questions, self-review, and Preflight. A re-plan keeps nothing of the old `plan.json`, so ask it to number new stories after the highest old ID, or a new story shares a finished story's `Story-ID`, and the commit trailers mix the two stories. First move the old `plan.json` and FIS files into a `superseded/` folder beside the PRD (`git mv`; `clarify` does this itself when its amendment changes done work or adds or drops a story) and name the finished stories so they stay out. Leave the folder in place: `ship` lands its Observations and deletes it with the bundle, and deleting it yourself loses the done stories' Observations.
 
-**Elsewhere.** Finish a story that has started, or reset it in words first (*"reset S02 to pending, clearing its task IDs"*); otherwise its row names tasks the new FIS no longer has. Contract: [`plan`](plugin/README.md#plan).
+**Elsewhere.** A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan`: each part that could ship on its own moves to `Out of Scope` and becomes a `ROADMAP.md` line, and the amendment closes on the `plan` run that follows. Finish a story that has started, or reset it in words first (*"reset S02 to pending, clearing its task IDs"*); otherwise its row names tasks the new FIS no longer has. Contract: [`plan`](plugin/README.md#plan).
 
 
 ## The design stage
@@ -234,7 +238,10 @@ You can change the shortlist, the criteria and their suggested weights before it
 To narrow the comparison, name the options or say how many you want.
 The third prompt is `architecture`'s `advise` mode: prose guidance sized against your `Product` document's Proportionality facts, with `decide` offered when it settles a choice worth recording. Neither changes code.
 
-**Elsewhere.** A question only measurement settles ("is A faster than B under our load?") is the `spike` skill: a throwaway on `spike/<slug>` and a verdict. Architecture review and splitting a package are `architecture` in its other modes ([`architecture`](plugin/README.md#architecture)); bounded contexts and event storming are [`domain`](plugin/README.md#domain).
+**Elsewhere.** If the decision depends on running a feature, try `/andthen:spike "can a technician file a report offline, close the app and reconnect to find exactly one server copy?"`
+The verdict tells you how to reopen the prototype and try that journey.
+Add `--delusional` when you want a choice between your original experiment and one that challenges an assumption behind it.
+Architecture review and splitting a package are [`architecture`](plugin/README.md#architecture). Bounded contexts and event storming are [`domain`](plugin/README.md#domain).
 
 ### Event storming a new domain or a system to rewrite
 
@@ -259,7 +266,7 @@ The third prompt is `architecture`'s `advise` mode: prose guidance sized against
 
 **Expect.** `subdomains` classifies each part of the business as core, supporting, or generic, with a rationale you confirm or correct, and writes `docs/DOMAIN-MAP.md`. `contexts` proposes bounded contexts, the subdomains each owns, the owning team, and the integration pattern for each pair that exchanges data, then registers what you accept in the same file, running `subdomains` first when none are classified. `glossary` then clusters the Ubiquitous Language by those contexts; the map itself lists no terms. `clarify`, `decide`, `plan`, `architecture`, and `describe --model` read the map afterwards. Each mode also runs alone, on the same scope.
 
-The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it. On a new project it follows the product run, and you start the first roadmap theme yourself afterwards (`clarify --mode feature "<theme>"`), because `domain` prints no line for it.
+The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it. On a new project the product run offers it where the interview named several teams. Once `contexts` first registers the bounded contexts, `domain` hands off to `clarify --mode feature` on the agreed feature or the local roadmap's first entry.
 
 **Elsewhere.** A discovery session to feed it is [event storming](#event-storming-a-new-domain-or-a-system-to-rewrite). The modes are in [`domain`](plugin/README.md#domain).
 
@@ -323,8 +330,9 @@ Every skill in the chain takes the same flag:
 - `plan` records each open question's recommendation in the FIS as an `ASSUMPTION:`. Its `Next` line names the first story's FIS, for a person running story by story; the chain runs the plan directory.
 - `exec-plan` on a plan leaves a failed story `in-progress`, skips its dependents, finishes the rest, and ends with the aggregate report. It never reviews the plan itself: the `Next (fresh session):` line is the review, and something has to launch it.
 - `review --fix` passes the flag on to `implement-fix`, which gives every `Note` and `NOTICED BUT NOT TOUCHING` item an interactive run would hand back one disposition: applied, deferred to the Tech Debt Backlog, or closed with a reason.
-- `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and publication under `Record: tracker`, never a first publication under `Record: repo`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
+- `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.
+  A runner that pushes and opens the PR itself adds `--no-push`: `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir` for the runner to push the prepared commit and open the PR.
 
 **Chaining the stages.** An authoring skill prints one next-step line and stops, because the next stage wants a clean context. Put the chain where the trigger and authorization already live, such as a CI job keyed to the merge:
 
@@ -394,25 +402,23 @@ Each `-p` call is its own session, so fresh context holds by construction. Codex
 
 - In an attended run, `Note` findings are not edited without your direction, whatever their severity. They come back to you in the `## Remediation Status` the pass writes into the report. Under `--auto`, eligible Notes can be promoted to Fix as [unattended execution](#unattended-execution) describes.
 - A Fix whose repair would settle a decision the project leaves open is `DEFERRED`: offered to you, or written to the Tech Debt Backlog in an unattended run.
-- When the round fixed a CRITICAL or HIGH finding or left a Fix finding partly fixed, the run ends on a `Next (fresh session):` line for a follow-up review; otherwise one round is the whole job.
-- The verified round is committed by path, so each fix round in [the loop below](#review-and-fix-until-clean-from-a-coordinating-session) is its own commit. Push and PR stay with `ship`.
+- The verified round is committed by path, so each fix round is its own commit. Push and PR stay with `ship`.
 
 **Elsewhere.** "This should be cleaned up" is not authorization: the review stays read-only and names `--fix`. `--fix` on a PR target is rejected – the scratch tree is discarded, so there is nothing to remediate. More than one round is [the loop below](#review-and-fix-until-clean-from-a-coordinating-session). Contract: [`implement-fix`](plugin/README.md#implement-fix).
 
 ### Review and fix until clean, from a coordinating session
 
-**Situation.** A plan is built and you want review and remediation repeated until the review comes back clean, without the reports and diffs filling the session you steer from.
+**Situation.** A plan is built and you want one session to coordinate the remaining review and fix rounds, with the reports and diffs handled by fresh subagents.
 
 ```
 Run a review/fix loop on the implementation of docs/specs/<feature>/plan.json.
 Delegate every review and every fix round to its own fresh subagent; this conversation
 only coordinates and reports.
 
-Each review subagent invokes the andthen:review skill on that plan; from the
-second review on, it also asks for a follow-up on the previous report, by its
-path. Each fix subagent invokes the
-andthen:implement-fix skill on the report that review wrote. Every subagent brief
-passes --auto.
+Each review subagent invokes the andthen:review skill on that plan. On a follow-up,
+pass the same lenses, the previous report's path and the gap the fix round named.
+Each fix subagent invokes the andthen:implement-fix skill on the report that review
+wrote. Every subagent brief passes --auto.
 
 Stop when a fix round fixes nothing or its Next line asks for no follow-up review. Also
 stop, and report, when a finding survives a fix round unchanged or a fix needs a
@@ -420,36 +426,59 @@ decision. Finish with the final verdict, the report paths, and the remaining Not
 DEFERRED findings.
 ```
 
-**Expect.** One full review, then follow-up reviews on the same lenses, each with its own report and verdict and a `Follows` header naming the report before it. A follow-up covers the work since that report, the callers of that code, and its open findings (the whole target if the reviewed commit is gone), and says which of those findings are now resolved.
+**Expect.** One full review, then the follow-ups the `Next` lines call for, each with its own verdict and `Follows` header.
+A follow-up reviews changes since the previous report, including new files, affected callers, and open findings, and says which findings are resolved.
+If the reviewed commit is gone, it reads the whole target.
 
-The loop ends on the hand-off, never on the verdict or a severity count: a `Note` no fix round may apply can hold readiness at FAIL, so "until PASS" or "until no MEDIUM remains" may never terminate, while the `Next` line asks for another review only after a round fixed a CRITICAL or HIGH finding or left a fix partial. A blocked CRITICAL or HIGH fix is deferred and escalated, which is the "needs a decision" stop. Both come back to you with the last report.
+A partial Fix always gets a follow-up.
+For a resolved CRITICAL or HIGH finding, the follow-up picks up any regression coverage the fix round still owes.
+An open CRITICAL or HIGH, including a deferred one, still blocks shipping.
 
 **Elsewhere.** One round is `review --fix` above. Contract: [`review`](plugin/README.md#review).
 
 
 ## Across people and sessions
 
+### GitHub Projects as your roadmap
+
+Keep one issue per feature on the roadmap and its stories and FIS files on the feature branch.
+
+1. In your Project Document Index, point `Roadmap` at the GitHub Projects view where your team orders upcoming features.
+   For example, `- **Roadmap** – the Ready column of the Product board, highest priority first.`
+2. In the project's **… → Workflows → Auto-add to project → Edit**, select your repository, enter `is:issue label:prd`, and choose **Save and turn on workflow**.
+   Use your team's label if it maps the `prd` role to another name.
+   Auto-add runs when an issue is created or updated, so add existing matches once if you want them on the roadmap immediately.
+3. Set `Record: tracker` in the `Issue Tracker` document so `clarify` publishes each agreed PRD to its feature issue and labels it.
+   When the team picks that feature, pass its issue URL to `plan`.
+
+For an epic that spans several features, link each feature issue to the epic as a sub-issue.
+Track sprints with an **Iteration** field so a feature can move to a later sprint and keep its place in the epic.
+
 ### Working in a team
 
-While a plan runs, `plan.json` is agent truth and the tracker its projection, never a second source of truth. `ship` is where a branch's work goes public: its one question covers the pull request and the issues. Five steps:
+When teammates want to claim individual stories in the tracker, they can publish one issue per story.
+The team shares one feature branch and one pull request, and `plan.json` owns execution status.
 
 1. **A request arrives** as a tracker item – one line or a long brief.
-2. **Outer loop, once per PRD** – `clarify <item-url>` → `prd.md` → `plan` → `plan.json` and the FIS files → `ship`, naming the milestone branch as the base, opens the plan's PR, where the team reviews the PRD and the plan. An item that already states its requirements goes straight to `plan <item-url>`.
+2. **Outer loop, once per PRD** – `clarify <item-url>` → `prd.md` → `plan`, which on the default branch asks with its first questions whether to start a feature branch, then commits the PRD and the bundle there. An item that already states its requirements goes straight to `plan <item-url>`. Push the branch, so the team reads the PRD and the plan before any story runs.
    A PRD whose `In Scope` reaches past its `MVP Boundary` holds more than one release.
-   Where the team would not review that as one plan, narrow it through `clarify` before planning: the rest moves to `Out of Scope` with the release that carries it, and becomes its own PRD later.
-   Once the plan is cut, the levers are setting a later story to `skipped` by hand, or pointing story PRs at the default branch, which merges them before the plan-level review.
-3. **Publish the breakdown** – the plan's PR question offers it: the PRD and a story checklist go into the request's issue, and each story gets a child issue (scope, intent, expected outcomes, acceptance scenarios), on GitHub a sub-issue of the request blocked by its dependencies' issues, so the project board shows the order. Under `Record: repo` it is an offer with no recommendation, made where the project has an `Issue Tracker` document or the plan cites a tracker item; unattended, `ship` names the command instead. Under `Record: tracker` it is part of the yes.
-4. **Inner loop, once per story** – claim the story's issue by assigning it to yourself, branch from the milestone branch (`{type}/{story-id}-{slug}`) → `exec-plan`, its quick review included, whose `Next` line on that branch is `ship` → `ship` opens the story's PR into the milestone branch, the one other remote branch holding the plan, and keeps the bundle. Closing happens at the PR into the default branch, where `ship` links every finished story's issue; for story PRs into the milestone branch, `ship` names the issues for you to close after the merge. A story with [no FIS yet](#publishing-stories-before-their-specs) gets one from `plan` on that story first.
-5. **The issues stay current** with nothing to run: once the breakdown is published, every `ship` refreshes the issues of the stories its PR covers, and the PRD where its branch changed it, leaving out any the milestone branch changed since, and the milestone PR publishes the whole plan a last time. `tracker publish` still runs by hand. A publish never unchecks a finished story, drops a checklist entry, or replaces a story's FIS sections from a copy without them. A requirement changes through `clarify`, never by editing the issue, because the next publish replaces an edit made in the tracker.
+   Where the team would not review that as one pull request, narrow it through `clarify` before planning: each part that could ship on its own moves to `Out of Scope` and becomes a `ROADMAP.md` line, and later its own PRD.
+   Once the plan is cut, the lever is setting a later story to `skipped` by hand.
+3. **Publish the breakdown** with `tracker publish`: the PRD and a story checklist go into the request's issue, and each story gets a child issue (scope, intent, expected outcomes, acceptance scenarios), on GitHub a sub-issue of the request blocked by its dependencies' issues, so the project board shows the order.
+4. **Inner loop, once per story** – claim the story's issue by assigning it to yourself, pull the feature branch, run `exec-plan` on the story's FIS, its quick review included, and push. `tracker publish` again, by hand, updates the checklist.
+5. **One pull request** – after the last story, `review --fix` on the plan, then `ship` opens the feature's PR into the default branch. Its body links the request's issue and every finished story's, so the merge closes them, and its question previews the publish that refreshes them a last time. A publish never unchecks a finished story or drops a checklist entry. A requirement changes through `clarify`, never by editing the issue, because the next publish replaces an edit made in the tracker.
 
 **Requirements only in the tracker.** Set `Record: tracker` in the `Issue Tracker` document. `clarify` then saves the PRD to its issue, and `plan <issue-url>` copies it back into the bundle; [what stays](#what-a-feature-leaves-behind) is below.
+
+**Other tracker roadmaps.** The `Roadmap` Index entry can also name a milestone or saved query in place of a local file.
+Pick the next request there and start `clarify` with its issue URL so `ship` can link the feature's pull request back to it.
 
 A single story is the same flow with a different argument:
 
 | Step | Local files | Tracker |
 |---|---|---|
 | Request | any short source – inline, a file, an `intent.md`, or a `clarify` PRD | issue URL / key |
-| Plan | `plan <source>` → the FIS plus its one-story plan on the feature branch | `plan <issue-url>` → same bundle; the plan records the URL as its source |
+| Plan | `plan <source>` → the FIS plus its one-story plan, committed on the feature branch | `plan <issue-url>` → same bundle; the plan records the URL as its source |
 | Build + prove | `exec-plan` → `review --fix` → `ship` | same; PR body links `Closes #42` when the PR targets the default branch |
 | Status | branch + PR | native: branch name / PR link moves the issue; a PR into the default branch closes it, else `ship` names it for you to close |
 | Close-out | `ship`, once the plan-level review names it: Observations land in `Learnings`, then [what the feature leaves behind](#what-a-feature-leaves-behind) | same |
@@ -459,48 +488,35 @@ Concurrent stories need no shared state file: `plan.json` is the one state owner
 **In commands**, with several people taking stories from one plan:
 
 ```
-/andthen:ship docs/specs/workspace-invitations/plan.json "into 1.2"   # the plan's PR; its question offers to publish the breakdown
-git switch -c feat/S02-accept-an-invitation 1.2                        # {type}/{story-id}-{slug}, once the plan's PR merged
-/andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md
-/andthen:ship docs/specs/workspace-invitations/plan.json               # the Next line it printed: the story PR into 1.2, S02's issue refreshed
+/andthen:plan docs/specs/workspace-invitations/                        # on main: take its feature branch; commits the PRD and the bundle there
+git push -u origin feat/workspace-invitations
+/andthen:tracker publish docs/specs/workspace-invitations/plan.json     # the breakdown: one issue per story
+git pull                                                                # each teammate, before a story
+/andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md   # then git push
+/andthen:review --fix docs/specs/workspace-invitations/plan.json        # after the last story
+/andthen:ship docs/specs/workspace-invitations/plan.json                # the feature's PR into main, closing the issues
 ```
 
-Each child issue is titled `workspace-invitations S02 - Accept an invitation`, because story ids restart in every plan. The projection is one way, repo → tracker, so reprioritising in the tracker is a re-plan, and the next publish replaces an edit made to an issue's text: change a requirement through `clarify`, or a story's spec in its FIS. GitLab and Linear are rows you fill in the `Issue Tracker` document's operation table.
+Each child issue is titled `workspace-invitations S02 - Accept an invitation`, because story ids restart in every plan. The projection is one way, repo → tracker, so reprioritising in the tracker is a re-plan, and the next publish replaces an edit made to an issue's text: change a requirement through `clarify`, or a story's spec in its FIS. The issue holding the PRD carries the `prd` label, so the tracker's list filters for it. GitLab and Linear are rows you fill in the `Issue Tracker` document's operation table.
 
 #### What a feature leaves behind
 
 | After the merge | `Record: repo` (the default) | `Record: tracker` |
 |---|---|---|
-| Requirements | `prd.md` from a PRD source, stamped `> **Shipped**:` once the bundle is deleted; any other source leaves only the request | the PRD in its parent issue; `prd.md` goes with the bundle once the issues are published |
-| Per-story record | each PR body: intent, outcomes, proof, and what was decided without asking; each published story issue, with its `Verified:` line | same |
-| The issues | none until the breakdown is published at the plan's PR; closed by the PR into the default branch | published at every PR, closed by the PR into the default branch |
+| Requirements | `prd.md` from a PRD source, stamped `> **Shipped**:` once the bundle is deleted; any other source leaves only the request | the PRD in its issue; `prd.md` goes once that issue carries the PRD |
+| Per-story record | the PR body: each story's intent, outcomes, acceptance scenarios, proof, and what was decided without asking; each published story issue, with its `Verified:` line | same |
+| The issues | none until you publish the breakdown; closed by the PR into the default branch | the PRD's issue, published by `clarify` or `ship`; story issues only once you publish the breakdown; closed by the PR into the default branch |
 | The bundle | deleted at close-out on your yes (recommended), else kept and marked `shipped`; kept while the plan is not ready | same |
 
-### Publishing stories before their specs
+### Seeing the story cut first
 
-**Situation.** The team wants the slicing in the tracker, to review and claim stories, before every FIS is paid for, or later stories are weeks away and their FIS should be written beside their predecessors' code.
+**Situation.** You want to check how `plan` slices a feature before it writes every FIS.
 
 ```
-/andthen:plan --stories-only docs/specs/workspace-invitations/          # the cut: plan.json, no FIS
-/andthen:ship docs/specs/workspace-invitations/plan.json "into 1.2"     # fresh session: the plan's PR, offering to publish the stories
-/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json" # on the story's branch once you claim it, or the story's issue URL
-/andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md
-/andthen:ship docs/specs/workspace-invitations/plan.json                # the story PR; its issue gains the FIS sections
+/andthen:plan "docs/specs/workspace-invitations/ – show me the stories and wait before writing any FIS"
 ```
 
-**Expect.**
-
-- `plan` cuts the stories and writes `plan.json`, every story `pending` with `fis: null`. One reviewer and one Preflight round check the cut; there is no bundle review or `oracle` pass.
-- It names `ship` next where the project has an `Issue Tracker` document or the plan cites a tracker item, else `plan` on the first story with no dependencies.
-- A story with no FIS publishes as its scope, the heading of each requirement it cites, and its blocked-by links.
-- `plan` on a story writes its one FIS with the one-story self-review and Preflight, reading the finished stories' Discovered Requirements and Implementation Observations first. A story's issue URL resolves to that story of its plan, never to a new plan.
-
-**Elsewhere.**
-
-- No whole-plan or `--worktree` run is possible until every story has a FIS: `exec-plan` on the plan directory stops naming each story without one. Each story runs on its FIS, and `exec-plan` and `now-what` name `plan` for a story whose dependencies are `done` and that has no FIS.
-- For a few stories built within days, the default path is the better one: one run writes every FIS and reviews them together, which catches a seam a predecessor never produced, a defect the check on the cut cannot see.
-
-Contracts: [`plan`](plugin/README.md#plan), [`tracker`](plugin/README.md#tracker), [`ship`](plugin/README.md#ship).
+**Expect.** The stories with their scope and dependencies, then a stop for your answer. Correct the cut in your reply, or say go, and `plan` writes and reviews the FIS files as usual.
 
 ### Resuming interrupted work
 
@@ -562,21 +578,24 @@ Reference for [the workflow](README.md#the-workflow): what each step reads and w
 | Step | Skill | Reads | Writes |
 |---|---|---|---|
 | Setup, once per project | `init` | the repository | the Project Document Index in `CLAUDE.md` / `AGENTS.md`, `Key Dev Commands`, the `.gitignore` entries, `Product`, `Decisions`, `Learnings`; every other document on its first write |
-| Requirements, optional | `clarify` | your idea, or a source from anywhere – a pasted note, a tracker issue, an `intent.md` | `prd.md` – what to build and why |
+| Requirements, optional | `clarify` | your idea, or a source from anywhere – a pasted note, a tracker issue, an `intent.md`; `ROADMAP.md` | `prd.md` for one feature – what to build and why; `ROADMAP.md` loses that feature's line and gains each deferred part that could ship on its own |
 | Design, optional | `decide`, `ui-ux-design` | the PRD or the request | ADRs and Decisions lines; a design system, wireframes, or mockups |
-| Plan | `plan` | a description, a `prd.md` (or its directory), a requirements file, a tracker issue | `plan.json` – the stories, their dependencies and status – plus one FIS per story, or under `--stories-only` none yet |
+| Plan | `plan` | a description, a `prd.md` (or its directory), a requirements file, a tracker issue | `plan.json` – the stories, their dependencies and status – plus one FIS per story; one commit with the uncommitted documents they rest on |
 | Build | `exec-plan`, on a FIS or the plan directory | `plan.json` and the FIS | the code, one commit per story with `Story-ID:` and `Plan:` trailers, each story `done` in `plan.json` |
 | Review and fix | `review --fix` | `plan.json` – its PRD and FIS files – and the code | a review report beside `plan.json`, and the fixes |
-| Ship | `ship` | each FIS (Intent, Expected Outcomes, Implementation Observations), `plan.json`, the plan's source, and the branch's commits | `Learnings` and recommendations; bundle and design folders deleted, or kept (the bundle marked `shipped`); commits; PR, and a published plan's issues, after confirmation or under `--auto` |
+| Ship | `ship` | each FIS (Intent, Expected Outcomes, Implementation Observations), `plan.json`, the plan's source, and the branch's commits | `Learnings` and recommendations; bundle and design folders deleted, or kept (the bundle marked `shipped`); commits; PR, and a published plan's issues or, under `Record: tracker`, the PRD's issue, after confirmation or under `--auto` |
 
-`plan` sizes the work before it writes a FIS. When a story still turns out too big for one run, it offers to split it – in the same run for a written source, through `clarify` for a description. `review --fix` is one review and one fix round; when it fixed a CRITICAL or HIGH finding or left a Fix finding partly fixed, it prints a follow-up review as its `Next (fresh session):` line. Once the plan's stories are all `done` or `skipped` (cut from scope) and nothing CRITICAL or HIGH is open, its `Next (fresh session):` line runs `ship` instead; `implement-fix` run on the report closes the same way.
+`plan` sizes the work before it writes a FIS.
+When a story still turns out too big for one run, it offers to split it in the same run for a written source, or through `clarify` for a description.
+`review --fix` runs one review and one fix round. [Review and fix until clean](#review-and-fix-until-clean-from-a-coordinating-session) shows how to follow the `Next (fresh session):` lines when review is still due.
+Once the plan is ready to ship, the `Next (fresh session):` line names `ship`.
 
 ### The design stage and ADRs
 
 Two skills settle what the requirements left open, neither changing code: `decide` (a technical interview, a weighted trade-off where a choice is contested, ADRs) and `ui-ux-design` (research, design systems, wireframes, mockups). `architecture` advises, and its analysis modes can feed a decision first. An ADR comes in at three points, on one test – the choice binds beyond this work or is costly to reverse:
 
-- **Before the spec** – `clarify` makes `decide` its closing command when the PRD leaves such a fork open.
-- **While specifying** – a fork only the spec surfaces is a Preflight question; you answer it into the FIS, and the ADR is recommended as its record. That `decide` run records your answer without asking it again and closes on `exec-plan`.
+- **Before the spec** – `clarify`'s close offers `decide` on an `Or:` line when the PRD leaves such a fork open, and makes it the `Next` line when you asked to compare options or the PRD reverses a recorded decision.
+- **While specifying** – `plan` asks a fork nothing settles, in its first round when every story builds on it, else in Preflight; Preflight offers `decide` for an ADR, and that run records an answer the FIS already states without asking it again, then closes on `exec-plan`.
 - **While building** – a real pivot in `exec-plan` records one before the FIS changes.
 
 Design comes in before the spec, on your answer: `clarify` asks, with the closing summary you confirm, whether new screens no wireframes or mockups cover are designed first, and `plan` asks the same when its source skipped `clarify`. Either way `ui-ux-design` closes on `plan`.
@@ -588,32 +607,40 @@ Design comes in before the spec, on your answer: `clarify` asks, with the closin
 | any short source – `intent.md` is one shape | anyone, by hand; `clarify --brief` writes `intent.md` | `clarify`, `plan`, `now-what`, `architecture` | superseded – `clarify` folds it into `prd.md`, `plan` into the FIS |
 | `PRODUCT.md` | `init`, as the bare template; the first of `clarify`, `decide`, `plan`, `architecture`, `domain` to ask records its Proportionality facts, and `clarify` at product scope fills the rest | every proposal skill, as the proportionality anchor | durable |
 | `prd.md` | `clarify` | `plan`, `review --mode gap,outcome` | the product record – [where it lives after the merge](#what-a-feature-leaves-behind) |
-| `plan.json` | `plan`; runtime state by the session executing each story (under `--worktree`, by the plan run before each batch) | `exec-plan`, `review`, `now-what`, `tracker`, `ship` | branch-scoped – deleted by `ship` before the merge unless you keep it |
-| FIS (one per story) | `plan`, one fresh subagent per story when there are several; after `--stories-only`, one `plan` run per story as it is claimed | `exec-plan`, `review`, `ship` | branch-scoped – deleted by `ship` before the merge unless you keep it |
+| `plan.json` | `plan`, which commits it; runtime state by the session executing each story (under `--worktree`, by the plan run before each batch) | `exec-plan`, `review`, `now-what`, `tracker`, `ship` | branch-scoped – deleted by `ship` before the merge unless you keep it |
+| FIS (one per story) | `plan`, one fresh subagent per story when there are several, then committed by the `plan` run | `exec-plan`, `review`, `ship` | branch-scoped – deleted by `ship` before the merge unless you keep it |
 | Review report | `review` | `implement-fix` | one run's working file – ignored by default, committed once the project drops its `.gitignore` line |
 | `LEARNINGS.md`, `DECISIONS.md` | `decide` (ADR rows, Still Current lines), `ship` at close-out (it writes `Learnings` and recommends `Decisions`), and the agents that read them after triage | every skill at task start | durable |
 
 ### The two loops
 
 - **Outer loop, once per PRD** – `clarify`, then `plan`: what and why, then the stories and each one's FIS.
-- **Inner loop, once per story** – `exec-plan`: build one story and prove it, review included, then on a team its PR into the milestone branch. Run it one story per session and read each result before the next. On the plan directory `exec-plan` runs this loop for you without stopping, one story at a time in the shared tree, or independent stories in parallel under `--worktree`, one worktree each.
+- **Inner loop, once per story** – `exec-plan`: build one story and prove it, review included. Run it one story per session and read each result before the next. On the plan directory `exec-plan` runs this loop for you without stopping, one story at a time in the shared tree, or independent stories in parallel under `--worktree`, one worktree each.
 
 **When the PR opens.** `ship` opens it after one confirmation, or without asking under `--auto`.
-The plan's branch ships once its plan-level review's `Next (fresh session):` line names `ship`: solo, that is the plan's one PR.
-On a team, `ship` on a story branch opens the story PR into the milestone branch and keeps the bundle, because later stories still read it; the close-out runs on the milestone branch before the milestone PR, after the per-story PRs have merged into it.
-Story PRs can target the default branch instead, but the milestone branch is recommended, because each story PR carries only its story's quick review, and the plan-level review reads every story before any reaches the default branch.
+The plan's branch ships once its plan-level review's `Next (fresh session):` line names `ship`: that is the feature's one PR, solo or on a team.
 
 This is a scope-and-cadence split, not the DevEx sense of inner loop (edit-build-test) versus outer loop (CI/CD). A third motion, the **knowledge cycle**, is not a loop: FIS `Implementation Observations` graduate into `LEARNINGS.md` at close-out through `ship`, which recommends the `DECISIONS.md` lines, recurring review traps become lint rules or tests, and settled trade-offs become ADRs.
 
+#### How a plan runs and ships
+
+| Choice | How | Pick it when |
+|---|---|---|
+| One story per session (default) | `exec-plan` on each story's FIS in a fresh session; each report prints the next command, after the last story the plan's review | you read each result before the next story runs |
+| The whole plan in one run | `exec-plan` on the plan directory; `--worktree` runs independent stories in parallel | the specs are settled, or CI runs it ([unattended](#unattended-execution)) |
+| One pull request for the plan (default) | every story on the plan's branch, then `review --fix` and `ship` ([working in a team](#working-in-a-team)) | one review reads the whole change |
+| A pull request per story | each story on its own branch off the plan's branch: name that branch as the base on every `ship` (`"into feat/workspace-invitations"`), and on a story branch ignore the next story `exec-plan` prints and run `ship` instead | each story needs its own review |
+| Several stories per pull request | run them on one branch, then `ship`, naming the base where it is not the default branch | a group of stories reads best together |
+
 ### Terms
 
-- **Story** – one bounded, verifiable unit of work that fits one fresh-context run, specified by its own FIS, which `plan --stories-only` leaves until the story is claimed. `OVERSIZE:` means it does not fit: split it (recommended) or proceed knowingly.
+- **Story** – one bounded, verifiable unit of work that fits one fresh-context run, specified by its own FIS. `OVERSIZE:` means it does not fit: split it (recommended) or proceed knowingly.
 - **Plan Bundle** – the feature directory holding `plan.json`, its FIS files, and `prd.md` when a PRD was the source.
 - **FIS** – Feature Implementation Specification, one per story: intent, expected outcomes, acceptance scenarios with runnable `Proof` bindings, and tasks, each naming what it `SATISFIES` and how to `Verify` it.
 - **Preflight** is `plan`'s closing round for outstanding decisions.
   It asks in one sitting, with a preselected recommendation for each question.
   Defensible readings are reported as assumptions.
-- **Verification tier** – `fast` or `full`, declared in `Key Dev Commands`. `exec-plan` on one FIS runs `full`. In a plan run, stories and their simplification use focused checks. The plan runs `full` once on the combined tree, plus any deferred sweep it does not cover.
+- **Verification tier** – `fast` or `full`, declared in `Key Dev Commands`. `exec-plan` on one FIS runs `full`. In a plan run, stories use focused checks. The plan runs `fast` on each merged batch under `--worktree`, and `full` once on the combined tree, plus any deferred sweep it does not cover.
 
 
 ## Coming from Spec Kit, Kiro, BMAD, or GSD
@@ -644,7 +671,7 @@ The row that trips people up is Requirements: AndThen's "spec" is the FIS, and i
 
 ## The worked example: workspace invitations
 
-One initiative end to end. The project is *Relay*, a Python web app with `pytest`, `init` already run, and `Key Dev Commands` filled in (`fast` = `pytest -q tests/unit`, `full` = `pytest -q`, run one test = `pytest -q {file}::{test}`). Three stories; a milestone branch `1.2` off `main`; story branches off `1.2`. Each turn shows the prompt, what came back, and where the next conversation starts.
+One initiative end to end. The project is *Relay*, a Python web app with `pytest`, `init` already run, and `Key Dev Commands` filled in (`fast` = `pytest -q tests/unit`, `full` = `pytest -q`, run one test = `pytest -q {file}::{test}`). Three stories on one feature branch off `main`, and one pull request. Each turn shows the prompt, what came back, and where the next conversation starts.
 
 ### Turn 1 – rough request → PRD *(session A)*
 
@@ -666,7 +693,7 @@ docs/specs/workspace-invitations/prd.md            > **Source**: inline descript
 Next (fresh session): /andthen:plan docs/specs/workspace-invitations/
 ```
 
-**Checkpoint.** The PRD is the initiative's surviving record and the last cheap place to change scope. On a team, this is the PR to `1.2` carrying `prd.md`.
+**Checkpoint.** The PRD is the initiative's surviving record and the last cheap place to change scope.
 
 **Conversation boundary.** Fresh session: `plan` reads the PRD once, and two interview rounds are the wrong context for it.
 
@@ -690,17 +717,27 @@ Three functional requirements in two modules size to several stories, so `plan` 
       "title": "Invitation token lifetime",
       "description": "Tokens expire 7 days after creation; S01 stamps expires_at, S02 refuses an expired token with 410.",
       "stories": ["S01", "S02"]
+    },
+    {
+      "title": "Invitation record",
+      "description": "One Invitation row per invite, keyed by id and read by its token hash; S01 writes it pending, S02 marks it accepted, S03 lists pending rows and marks one revoked.",
+      "stories": ["S01", "S02", "S03"]
+    },
+    {
+      "title": "Member write",
+      "description": "A Member is written only by src/workspaces/members.py#add_member, under (workspace_id, user_id); the settings page's add form and the accept route both reach it.",
+      "stories": ["S01", "S02"]
     }
   ],
   "bindingConstraints": [{ "featureId": "FR1", "anchor": "docs/specs/workspace-invitations/prd.md#non-functional-requirements" }],
   "stories": [
-    { "id": "S01", "name": "Send an invitation", "dependsOn": [],
-      "status": "pending", "fis": "s01-send-an-invitation.md", "completedTaskIds": [],
-      "scope": "An owner creates a pending Invitation for an email address and the invitee receives one email carrying a single-use link.",
-      "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr1-send-an-invitation"] },
+    { "id": "S01", "name": "Send and accept an invitation", "dependsOn": [],
+      "status": "pending", "fis": "s01-send-and-accept-an-invitation.md", "completedTaskIds": [],
+      "scope": "Walking skeleton of the invite flow: an owner creates a pending Invitation, the invitee receives one email carrying a single-use link, and accepting it makes them a Member. Stub: accept checks only that the token names a pending Invitation.",
+      "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr1-send-an-invitation", "docs/specs/workspace-invitations/prd.md#fr2-accept-an-invitation"] },
     { "id": "S02", "name": "Accept an invitation", "dependsOn": ["S01"],
       "status": "pending", "fis": "s02-accept-an-invitation.md", "completedTaskIds": [],
-      "scope": "A valid token turns its invitee into a Member and is consumed; expired or unknown tokens are refused.",
+      "scope": "Thickens S01's accept: a valid token is consumed in the transaction that creates the Member, and expired or unknown tokens are refused.",
       "sourceRefs": ["docs/specs/workspace-invitations/prd.md#fr2-accept-an-invitation"] },
     { "id": "S03", "name": "Revoke pending invitations", "dependsOn": ["S02"],
       "status": "pending", "fis": "s03-revoke-pending-invitations.md", "completedTaskIds": [],
@@ -711,21 +748,22 @@ Three functional requirements in two modules size to several stories, so `plan` 
 }
 ```
 
-The PRD's open expiry question was asked before slicing, since two stories build on it: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and the `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-an-invitation.md`:
+The PRD's open expiry question was asked before slicing, since two stories build on it, with the feature-branch question, where you took `feat/workspace-invitations`: you answered *7 days*, the answer went into the PRD's `Constraints & Assumptions` through `clarify`'s amendment, and its `sharedDecisions` entry pins the contract in the plan and each FIS. Each FIS carries its own runnable proof surface, for example `s01-send-and-accept-an-invitation.md`:
 
 ```markdown
-# Send an invitation
+# Send and accept an invitation
 
 **Plan**: docs/specs/workspace-invitations/plan.json
 **Story-ID**: S01
 
 ## Feature Overview and Goal
 
-**Intent**: an owner must be able to bring a teammate in without an admin, so an invitation carries a single-use token to the invitee's email.
+**Intent**: an owner must be able to bring a teammate in without an admin, so an invitation emails the invitee a single-use link, and accepting it makes them a Member.
 
 **Expected Outcomes**:
 - `[OC01]` An owner's invite request produces one pending Invitation and one email.
 - `[OC02]` A non-owner's invite request is refused.
+- `[OC03]` Accepting the link makes the invitee a Member.
 
 ## Acceptance Scenarios
 
@@ -737,6 +775,10 @@ The PRD's open expiry question was asked before slicing, since two stories build
   - **Given** a member of workspace W who is not an owner
   - **When** they POST /workspaces/W/invitations with an email address
   - **Then** the request returns 403, with no Invitation created or email queued
+- **S03 [OC03] Accepting the link makes the invitee a Member**
+  - **Given** a pending Invitation for a@example.com in workspace W
+  - **When** the invitee accepts with its token
+  - **Then** a@example.com is a Member of W, written through `add_member`
 
 ## Structural Criteria
 
@@ -755,43 +797,43 @@ The PRD's open expiry question was asked before slicing, since two stories build
 - **TI03** Dispatch goes through the existing background queue
   - **Verify**: `cmd: pytest -q tests/invitations/test_send.py::test_send_is_enqueued_not_awaited`
   - **SATISFIES**: SC01
+- **TI04** A stub accept route adds the Member for a pending token
+  - **Verify**: `cmd: pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member`
+  - **SATISFIES**: S03
 ```
 
-Authoring left nothing open, so Preflight asked nothing, and `plan` closed on each story's approach, taken from its FIS's Architecture Decision, the plan's path, and the next command:
+Authoring left nothing open, so Preflight asked nothing. `plan` committed the PRD and the bundle on `feat/workspace-invitations`, and closed on each story's approach, taken from its FIS's Architecture Decision, the plan's path, how the plan goes on, and the next command:
 
 ```
 Approach:
-- S01 Send an invitation – the request writes the Invitation and puts the email on the existing background queue. Sending inside the request would reuse today's mailer call, but the email has to leave the request path.
+- S01 Send and accept an invitation – the request writes the Invitation and puts the email on the existing background queue. Sending inside the request would reuse today's mailer call, but the email has to leave the request path. A stub accept adds the Member through `add_member`, so the flow runs end to end.
 - S02 Accept an invitation – one transaction consumes the token and creates the Member, so a token cannot be used twice.
 - S03 Revoke pending invitations – revoking sets a status on the Invitation, which the accept path from S02 already checks.
 
 docs/specs/workspace-invitations/plan.json
-Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md
+Each story's run prints the next command, the last one the plan's review, and ship then opens the pull request.
+Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md
 ```
 
-**Checkpoint.** Every story is `pending` with its FIS. The `Approach:` lines say how each story will be built, so open the FIS of any story you would build differently – scope, non-goals, proof targets – which is cheaper now than mid-execution. On a team, `ship` with `"into 1.2"` opens the plan's PR beside the PRD, where you review the slicing, and its question offers to publish the breakdown. Solo, commit it:
+**Checkpoint.** Every story is `pending` with its FIS. The `Approach:` lines say how each story will be built, so open the FIS of any story you would build differently – scope, non-goals, proof targets – which is cheaper now than mid-execution. On a team, push the branch and publish the breakdown ([working in a team](#working-in-a-team)).
 
-```
-"commit the prd and plan bundle"   # git add -- docs/specs/workspace-invitations/ ; git commit -- docs/specs/workspace-invitations/
-```
-
-**Conversation boundary.** The printed line runs S01, and each story's report names its next step, `ship` on a story's own branch, so execution pauses after every story for your read. Running the plan directory instead runs every story without stopping. Either way, execution starts in a fresh session.
+**Conversation boundary.** The printed line runs S01, and each story's report names its next step, so execution pauses after every story for your read. Running the plan directory instead runs every story without stopping. Either way, execution starts in a fresh session.
 
 ### Turn 3 – story S01 through the inner loop *(session C)*
 
-The plan bundle already authored this story's FIS. Three steps remain: branch, execute, ship.
+The plan bundle already authored this story's FIS, so one step remains:
 
 ```
-git switch -c feat/S01-send-an-invitation 1.2            # {type}/{story-id}-{slug}
-/andthen:exec-plan docs/specs/workspace-invitations/s01-send-an-invitation.md
+/andthen:exec-plan docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md
 ```
 
-The run resolved the plan from the FIS header, wrote the three tests and confirmed each red for its intended behavior (its Testing Strategy requires test-first), implemented `TI01`–`TI03` in `src/invitations/`, each passing its `Verify` before the next, then ran the full tier, the new scenario proofs, and every `Verify` itself. Its illustrative completion report shows the result each command returned:
+The run resolved the plan from the FIS header, wrote the four tests and confirmed each red for its intended behavior (its Testing Strategy requires test-first), implemented `TI01`–`TI04` in `src/invitations/`, each passing its `Verify` before the next, then ran the full tier, the new scenario proofs, and every `Verify` itself. Its illustrative completion report shows the result each command returned:
 
 ```
 How it works: an Owner posts an email address to POST /workspaces/{id}/invitations. The route stores one
 pending Invitation with a single-use token that expires in 7 days and enqueues the email on the existing
 background queue, so the response never waits on the mailer. A Member who is not an Owner gets 403.
+Accepting runs a stub that checks only that the token names a pending Invitation, then calls add_member.
 
 Where to read closely:
 - src/invitations/routes.py – the Owner check and the token comparison; an error here lets any Member invite.
@@ -799,66 +841,47 @@ Where to read closely:
 
 Decided without asking: none
 
-Reviewed: fresh reviewer subagent, review quick pass with --fix against s01-send-an-invitation.md.
+Reviewed: fresh reviewer subagent, review quick pass with --fix against s01-send-and-accept-an-invitation.md.
   Fixed (1): F1 HIGH token compared with == in routes.py:41, timing-observable → hmac.compare_digest; focused test re-run, exit 0, 1 passed.
   Open (1): F2 MEDIUM Mailer.send swallows SMTP errors – pre-existing, outside this FIS (Routing: Note).
 
-Commit: 4f2c9a1 feat(S01): send an invitation
-        src/invitations/models.py, src/invitations/routes.py, src/invitations/jobs.py, tests/invitations/test_send.py
+Commit: 4f2c9a1 feat(S01): send and accept an invitation
+        src/invitations/models.py, src/invitations/routes.py, src/invitations/jobs.py, tests/invitations/test_send.py, tests/invitations/test_accept.py
 Tidied: routes.py – dropped an unused import
 
-full tier   – pytest -q -> exit=0, 3 passed in 0.12s
+full tier   – pytest -q -> exit=0, 4 passed in 0.14s
 S01 Proof   – pytest -q tests/invitations/test_send.py::test_owner_invite_creates_one_invitation -> exit=0, 1 passed in 0.04s
 S02 Proof   – pytest -q tests/invitations/test_send.py::test_non_owner_is_forbidden -> exit=0, 1 passed in 0.04s
+S03 Proof   – pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member -> exit=0, 1 passed in 0.05s
 TI01 Verify – pytest -q tests/invitations/test_send.py::test_owner_invite_creates_one_invitation -> exit=0, 1 passed in 0.04s
 TI02 Verify – pytest -q tests/invitations/test_send.py::test_non_owner_is_forbidden -> exit=0, 1 passed in 0.04s
 TI03 Verify – pytest -q tests/invitations/test_send.py::test_send_is_enqueued_not_awaited -> exit=0, 1 passed in 0.04s
+TI04 Verify – pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member -> exit=0, 1 passed in 0.05s
 
-Observations: docs/specs/workspace-invitations/s01-send-an-invitation.md#implementation-observations
+Observations: docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md#implementation-observations
 NOTICED BUT NOT TOUCHING: Mailer.send swallows SMTP errors
 
-S01 record: fis s01-send-an-invitation.md · completedTaskIds TI01, TI02, TI03
-            verified 2026-08-31T14:22Z "pytest -q -> exit=0, 3 passed in 0.12s" · status done
+S01 record: fis s01-send-and-accept-an-invitation.md · completedTaskIds TI01, TI02, TI03, TI04
+            verified 2026-08-31T14:22Z "pytest -q -> exit=0, 4 passed in 0.14s" · status done
 
-Next (fresh session): /andthen:ship docs/specs/workspace-invitations/plan.json
+Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md
 ```
 
-Three things the report does not spell out. The reviewer was a fresh subagent, so the pass was independent; F1 was Fix-routed and applied as the story's one repair round, and F2 stays open and reported, never gated. `status done` went into the row beside the `verified` line, the durable trace once the bundle is deleted; `done` is never written without it. The commit staged the changed files, the plan, and the FIS by path, so the `Story-ID:` and `Plan:` trailers ride it. The `Next` line is `ship`, not S02, because `1.2` already holds the plan and this branch finished one story: S02 starts from its own branch.
+Three things the report does not spell out. The reviewer was a fresh subagent, so the pass was independent; F1 was Fix-routed and applied as the story's one repair round, and F2 stays open and reported, never gated. `status done` went into the row beside the `verified` line, the durable trace once the bundle is deleted; `done` is never written without it. The commit staged the changed files, the plan, and the FIS by path, so the `Story-ID:` and `Plan:` trailers ride it.
 
 **Checkpoint.** Read the report and S02's FIS before S02's session; this pause is why `plan` printed one story, and the report's four lead blocks are written to be read in place of the diff. S01 changed no later FIS, so the one call left is the open Note: whether `Mailer.send` becomes a Tech Debt entry.
 
-### Turn 4 – ship S01 *(session D)*
+### Turns 4–5 – S02 and S03 by reference
 
-`ship` takes `1.2` as the base, the one other remote branch holding the plan, and keeps the bundle without asking, because S01 is done and stories are still to run. The PR body takes S01's intent and outcomes from the FIS and its proof from the `verified` line and the review, so the *why* survives the FIS files' later deletion however the PR merges. Its head reads:
-
-```
-## Send an invitation (S01)
-
-An owner can bring a teammate in without an admin: an invitation carries a single-use token to the invitee's email.
-
-- [OC01] An owner's invite request produces one pending Invitation and one email.
-- [OC02] A non-owner's invite request is refused.
-
-Proof: pytest -q -> exit=0, 3 passed. Review: F1 HIGH fixed; F2 MEDIUM (Mailer.send swallows SMTP errors) left open, pre-existing.
-```
-
-On a team, with the breakdown published, the same question previews `tracker publish --only S01`, which refreshes S01's issue, and names that issue for you to close after the merge, because this PR targets `1.2`, not the default branch, so a closing link would close nothing.
-
-**Conversation boundary.** Merge, then a fresh session per story: the FIS is the story's whole context and `plan.json` is the state.
-
-### Turns 5–6 – S02 and S03 by reference
-
-Same three steps each, from an up-to-date `1.2`:
+Same step each, in a fresh session, on the same branch:
 
 ```
-git switch -c feat/S02-accept-an-invitation 1.2
-/andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md
-/andthen:ship docs/specs/workspace-invitations/plan.json   # the Next line S02 printed
+/andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md   # the Next line S01 printed
 ```
 
-S02 recorded one Drift Note: the PRD's accept flow said `GET`, the implementation is `POST` because a `GET` would leak the token into access logs. It sits under `#### DRIFT` in the FIS's Implementation Observations as `- spec-stale: accept is POST, not GET as prd.md#fr2 says | Stale targets: prd.md#fr2-accept-an-invitation | –`. The story's quick review read it first, so the divergence routed as a Note, not a blocker; the PRD edit is recommended, never applied. S02's report quotes the line under `Decided without asking:`, and its PR carries it in the table of that name, so the choice outlives the FIS.
+S02 recorded one Drift Note: the PRD's accept flow said `GET`, the implementation is `POST` because a `GET` would leak the token into access logs. It sits under `#### DRIFT` in the FIS's Implementation Observations as `- spec-stale: accept is POST, not GET as prd.md#fr2 says | Stale targets: prd.md#fr2-accept-an-invitation | –`. The story's quick review read it first, so the divergence routed as a Note, not a blocker; the PRD edit is recommended, never applied. S02's report quotes the line under `Decided without asking:`, and the feature's PR carries it in the table of that name, so the choice outlives the FIS.
 
-S03 `dependsOn` S02, so it starts only after S02 merged. To start it sooner, branch it from S02's branch, and once S02 squash-merges, move it with `git rebase --onto 1.2 feat/S02-accept-an-invitation`, because merging `1.2` into it conflicts in the FIS both stories appended to. S02 found one constraint for it, that the revoke endpoint must invalidate the queued email too. Before its commit, S02's run appended it under `## Discovered Requirements` in `s03-revoke-pending-invitations.md` and named that FIS in its report, so you read the constraint before S03's session and it reached `1.2` with S02's PR.
+S03 `dependsOn` S02, so it runs after S02. S02 found one constraint for it, that the revoke endpoint must invalidate the queued email too. Before its commit, S02's run appended it under `## Discovered Requirements` in `s03-revoke-pending-invitations.md` and named that FIS in its report, so you read the constraint before S03's session.
 
 Between stories, state is one ask away:
 
@@ -876,7 +899,7 @@ Between stories, state is one ask away:
 - **Dependency Ready**: S03
 ```
 
-### Turn 7 – plan-level review and merge *(on `1.2`, after S03 merged)*
+### Turn 6 – plan-level review and the pull request *(after S03)*
 
 Each story was reviewed against its own change set; the plan as a whole has not been, and `now-what` says so – every story `done`, and no review report beside `plan.json` targets the plan yet. One deep pass remediates whatever it routes `Fix`, and it reads S01's open Note on `Mailer.send` from the FIS observations, so that comes back routed instead of forgotten:
 
@@ -884,12 +907,12 @@ Each story was reviewed against its own change set; the plan as a whole has not 
 /andthen:review --fix docs/specs/workspace-invitations/plan.json
 ```
 
-It ends on a `Next (fresh session):` line for `ship`, which runs on `1.2` as the close-out before the milestone PR:
+It ends on a `Next (fresh session):` line for `ship`, the close-out and the feature's one PR:
 
 ```
 /andthen:ship docs/specs/workspace-invitations/plan.json
 ```
 
-It lands what belongs in `Learnings` from each FIS's `## Implementation Observations` and recommends the rest, including the PRD edit S02's Drift Note names, because the Drift Notes and cited ADRs go with the files. It then commits, shows the `1.2` → `main` PR title and body, and asks once before it pushes, in the same question asking whether to delete `plan.json` and the FIS files, recommending deletion. The `1.2` → `main` PR is the one that can close issues, so its body links the parent and every story's child, and the same question previews the last publish, the whole plan, because `main` holds no `plan.json`.
+It lands what belongs in `Learnings` from each FIS's `## Implementation Observations` and recommends the rest, including the PRD edit S02's Drift Note names, because the Drift Notes and cited ADRs go with the files. It then commits, shows the PR into `main`, and asks once before it pushes, in the same question asking whether to delete `plan.json` and the FIS files, recommending deletion. The body takes each story's intent and outcomes from its FIS and its proof from the `verified` line and the review, so the *why* survives the FIS files' deletion however the PR merges. With the breakdown published, the body links the parent and every story's child, so the merge closes them, and the same question previews the publish that refreshes them.
 
 **What survives.** The tests and the `Record: repo` column of [what a feature leaves behind](#what-a-feature-leaves-behind).

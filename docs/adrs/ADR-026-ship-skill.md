@@ -50,6 +50,29 @@ No Ship summary heading, label, table header, or token changed, and `pr-descript
 *Amended 2026-11-20: § The commit rule commits a run's own hunks of a file that also holds another session's edits, through `git apply --cached`, reversing the 2026-11-10 amendment's "leaving a file that holds another session's edit uncommitted", because a path commit takes the file whole and the critical-rules starter already commits by hunk.
 A file whose hunks cannot be separated still stays uncommitted and goes in the report.*
 
+*Amended 2026-12-07, at the maintainer's word: the commit rule now covers `plan`, the first skill in the spec-driven path that commits. It commits the plan's directory and each uncommitted document the plan depends on, because the runs that wrote them commit nothing, and asks its feature-branch question with its first questions rather than before its first edit. `plan` prints no push command, so publication stays with `ship`, and `now-what` no longer starts a branch itself. In a newcomer run of 1.4.2, five skills left 24 planning files untracked on `main`, and no skill mentioned a branch or a commit before `exec-plan`.*
+
+*Amended 2026-12-07, at the maintainer's word: the 2026-11-23 route for one pull request per story is cut back to what it cannot do without. `ship` no longer takes the one other remote branch holding the plan as the base, so on a story branch the user names it, and `exec-plan` no longer prints `ship` on a story's own branch. Kept: a pull request into a branch holding `plan.json` covers only the stories its branch's commits changed (2026-11-11), and the per-story open-work rule, without which every story pull request asks "ship anyway?" and `ship --auto` ends on `BLOCKED:`. Both cut gaps were read from the skill text with no run behind them; the Cookbook's team flow is now one pull request per feature. The same day, `ship` draws an SVG only when the request asks for one, so the 2026-11-18 amendment's SVGs are those; Mermaid or a text block stays the default.*
+
+*Amended 2026-12-08: the 2026-11-10 amendment's accepted gap is moot. A story simplifies its own hunks before its proofs and review, inside its one commit, so no later simplify pass exists to miss the paths `review --fix` commits.*
+
+*Amended 2026-12-09, at the maintainer's word: the feature-branch question and `--auto`'s branch start fire on a shared branch, the remote's default or one the project's written convention says pull requests merge into, because a project integrating into `develop` committed there unasked. The base gains the branch that convention names, between the open pull request's base and the default branch. Closing links still need a pull request into the default branch, a platform fact.*
+
+*Amended 2026-12-10: `ship --no-push`, with or without `--auto`, leaves the push and the pull request to the caller and does everything else.
+A workflow host that runs `ship --auto` and then pushes and opens the pull request itself, under its own approval of the reviewed commit, got a pull request it did not open, and its own publish failed.
+The same day's first contract, `--no-publish`, published nothing and was replaced before release, because a host-delivered pull request then had no screenshots or recordings, and a published plan whose bundle the run deleted got no issue refresh.
+The tracker writes need issue rights, not push rights, so they run under the flag with the same consent, before the deletion, and the captures are of the handed-off commit.
+That closes `--no-publish`'s accepted gap of stale issues, and a failed `publish <plan.json>`, under any flags, now keeps the bundle, so its command can still run.
+The run writes `pull-request.json` (base, head, headSha, title, body, attachments) and the attachment files into `--output-dir`, a host contract fixed in `ship`'s `references/pull-request-handoff.md`, because a pull request's images upload only once it exists. Version 2 binds delivery to the prepared commit so a later branch update cannot inherit its captures or approval.
+The deletion, the `> **Shipped**:` stamp, and the `shipped` marker go ahead as if the push does, because the caller pushes those commits, and a kept bundle's `pr` stays null for the caller to set.
+This brings back the original decision's local-only `--auto` for the push and the pull request as an opt-in, and leaves the 2026-11-15 amendment standing for runners that automate through the open pull request.
+The flag removes a publication, not a question, so "only `--auto` reduces a run's asks" holds: attended, the one question covers the tracker preview, the bundle and design folders, and the capture offer.
+A failed tracker write never ends the run on `BLOCKED:`, because the caller still owns the delivery.
+Accepted: re-shipping after a caller that never pushed starts by reverting the deletion commit.
+Rejected: `--no-publish`'s nothing-published contract, which the requesting host had asked for, because its pull requests lacked the captures and the issue refresh an attended run gives; and keeping it as an alias, because 1.5.0 had not shipped it.*
+
+*Amended 2026-12-10 after branch review: `plan` selects individual output and dependency files for its commit. A directory pathspec can include another session's changes, including when the PRD is at the repository root. `ship` keeps the bundle after a failed parent lookup so it can resolve the tracker route and retry with the same files.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

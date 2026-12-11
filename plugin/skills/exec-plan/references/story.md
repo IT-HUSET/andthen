@@ -26,27 +26,33 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
     A scenario's bound `Proof` runs whole.
   - A scenario or criterion left with no local proof gets a focused one.
   - Record each deferred check under `## Implementation Observations` with its source item, exact command, and assertion, marked deferred to plan-final verification.
-    Only what ran here counts toward completion.
 - **Tests go through the `andthen:testing` skill** for every unbound scenario, each written before the code it proves wherever the `Testing Strategy` document or the request requires test-first. A task that fixes a defect, and any defect surfaced mid-run, takes a failing test that proves the defect: it precedes the fix and stays as the regression guard.
 - **UI work with no design contract in the FIS** writes one to `.agent_temp/ui-spec-<feature>.md` before the first screen is built, sourced from the design system, then the UX guidelines, then defaults.
 - **The FIS changes only as `fis-mutability.md` allows.** A pivot records its ADR with the `andthen:decide` skill before the amendment.
+- **Simplify once the last task's `Verify` passes**, before the Direct Checks, which must see what it deletes.
+  A fresh implementer subagent invokes the `andthen:simplify-code` skill with `--auto`:
+  - on only this story's hunks, which you name, since whole-file edits conflict at merge;
+  - naming `<absolute FIS_FILE_PATH>`, with the story's checks and their green results as its baseline;
+  - leaving its edits uncommitted.
+
+  Where no subagent can be spawned, run it yourself.
 - **Direct Checks before Step 3**: the substance and wiring scans of `verification-evidence.md`, and test integrity. **Falsifiability** – removing the protected behavior makes its owning test fail. A suppression this diff adds needs a recorded reason. A deleted test whose behavior still ships is a red objective gate.
 
 Close with the **Chain Attestation**: one sentence per Expected Outcome over its `[OC<NN>]`-tagged scenarios and the tasks whose `SATISFIES` name them, and one per Discovered Requirement it did not append itself, over its proof. A link missing from the change is unfinished work, not a caveat.
 
 ## Step 3: Verify and review
 
-1. **Run the proofs yourself**: the full tier once, or the fast tier under `--no-full-tier`, then every `Proof` and `Verify` target per `fis-contract.md` § Runnable Proof Forms, and every Final Validation Checklist item, scoped as Step 2 says on dispatch. A result counts only while it covers the finished change. Keep one line per proof id and checklist item – what ran, its exit code, and the runner's own result line, or what it saw – plus the tier result, and list deferred commands apart. Those lines are the story's evidence; recalling what a task did is not.
-2. **One fresh reviewer, always.** You wrote this code, so the independent pass is not yours to give. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill with `--quick --fix`, plus `--auto` in an unattended run, over the story's changed paths against its FIS, `<absolute FIS_FILE_PATH>`, carrying the Chain Attestation as the claims to falsify, the story's checks for rechecking repairs, one line per tidy as intended scope, and that it leaves its fixes uncommitted for Step 4. It applies the Fix-routed findings and returns every finding. Where no subagent can be spawned, your own diff pass against the FIS is the review, you apply its fixes, and the `Reviewed:` line says so.
+1. **Run the proofs yourself**: the full tier once, or the fast tier under `--no-full-tier`, then every `Proof` and `Verify` target per `fis-contract.md` § Runnable Proof Forms, and every Final Validation Checklist item, scoped as Step 2 says on dispatch. Keep one line per proof id and checklist item – what ran, its exit code, and the runner's own result line, or what it saw – plus the tier result. Those lines are the story's evidence; recalling what a task did is not.
+2. **One fresh reviewer, always.** You wrote this code, so the independent pass is not yours to give. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill with `--quick --fix`, plus `--auto` in an unattended run, over the story's changed paths against its FIS, `<absolute FIS_FILE_PATH>`, carrying the Chain Attestation as the claims to falsify, one line per tidy and simplification as intended scope, and that it leaves its fixes uncommitted. It applies the Fix-routed findings and returns every finding. Where no subagent can be spawned, your own diff pass against the FIS is the review, you apply its fixes, and the `Reviewed:` line says so.
 3. **UI work** spawns a fresh reviewer subagent that invokes the `andthen:visual-validation` skill with the screens and states this story touched, the project's `Visual Validation` document, and the design contract.
    It captures for itself because your measurements, summaries, and earlier verdicts frame it toward a pass.
    Scope re-validation to the affected views and add only the finding or coverage gap to that handoff.
-4. **Route what came back.** Objective failures converge and subjective findings thrash, so the two route differently:
+4. **Route what came back:**
    - An objective failure is Step 2 work until green.
-   - For UI work, every required view needs a passing visual verdict before Step 4, from a recapture or still-valid earlier evidence:
-     - fix each P1 Critical and P2 Major finding and re-validate the views it affected, keeping both verdicts;
-     - recover required evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
-   - The fixes the review applied are the story's one repair round: re-run what they invalidated. A further review is a separate request.
+   - For UI work, every required view needs a passing visual verdict before Step 4:
+     - fix each P1 Critical and P2 Major finding and re-validate;
+     - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
+   - The fixes the review applied are the story's one repair round, because subjective findings thrash: re-run what they invalidated. A further review is a separate request.
    - Record everything else under `## Implementation Observations`, its location and `Routing:` kept, and report it without gating on it.
    - Append the labeled line `Reviewed:` there too: what reviewed the change and what it found, which findings the repair round fixed, and what stays open. The `andthen:ship` skill quotes it in the pull request, because the review's return ends with this session.
 
@@ -64,15 +70,14 @@ Close with the **Chain Attestation**: one sentence per Expected Outcome over its
    Plan: {PLAN_FILE_PATH}
    ```
 
-5. **Simplify**, in a direct story run, per `between-stories.md` § Simplify.
-6. **Report**, leading with what lets the person answer for the story without reading its diff:
+5. **Report**, leading with what lets the person answer for the story without reading its diff:
    - **How it works**: what can now be done, through which entry point, and which parts carry it, in the domain's terms.
    - **Where to read closely**: the files where an error does the most harm, each choice no check can judge that `Decided without asking:` does not list, and each check or surface that was skipped or unavailable.
    - Then the labeled list `Decided without asking:`, never omitted, because a missing list reads as nothing decided.
      It quotes, one per line, each `ASSUMPTION:` line, and each Drift Note or Discovered Requirement Interpretation whose reading a run chose, recorded by this run or a subagent it dispatched.
      With none, it says `none`.
    - Then Step 3's `Reviewed:` line, never omitted.
-   - Below them, as reference: each commit, each tidy with its file, Step 3's proof lines with the tier result, the visual results where they apply, and a pointer to `## Implementation Observations`.
+   - Below them, as reference: each commit, each tidy and simplification with its file, Step 3's proof lines with the tier result, the visual results where they apply, and a pointer to `## Implementation Observations`.
    - A dispatched story run names each discovery that affects an unstarted story, and that story, for its plan run to triage.
    - End on the `Next (fresh session):` line of Follow-up.
 

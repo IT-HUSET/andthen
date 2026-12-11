@@ -8,7 +8,8 @@
 
 Build one target map: review target, implementation scope, requirements baseline, and user intent; the resolved lens set and why; the Intent Context source or `none discoverable`; and any recorded Drift Notes from the governing FIS's `## Implementation Observations`.
 
-**Earlier reports and recorded observations are input.** Read the latest earlier report on this target at the Output destination, `## Remediation Status` included, and each governing FIS's open `## Implementation Observations` items, its open quick-review findings and `NOTICED BUT NOT TOUCHING` among them.
+Read the latest earlier report on this target, including `## Remediation Status`, beside the named follow-up report or otherwise at the Output destination.
+Read each governing FIS's open `## Implementation Observations`, including quick-review findings and `NOTICED BUT NOT TOUCHING`.
 
 Narrow the scope only when all three hold, and otherwise name the failed one on the scope line:
 - that report carries `**Remediated**:`;
@@ -62,6 +63,9 @@ For each surface, capture:
 **Test-contract falsification.** When any proof-bearing artifact above changed, ask for each important assertion: “What bad state would still pass?” A missing probe is a finding when it threatens the story intent.
 
 Group falsifiers by threatened invariant and cover relevant equivalence classes together; a later manifestation amends that finding family. Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression. Otherwise give it one bounded inspection, then route it `Note`.
+
+On a narrowed follow-up, credit independent checks documented in remediation evidence where their lens, proof and falsifier still cover the current patch and callers.
+Attack the gaps, later changes, open findings and outstanding failures.
 
 Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out trigger fires, because each partition costs about one full review:
 
@@ -129,7 +133,7 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 **On completion**, print the report path relative to the project root, absolute in an unattended run. Then close on one `Next` line for the first case that applies, never a menu: a command prints as `Next (fresh session):`. It is printed, never invoked: the next run is the orchestrator's to spend. A run another skill invoked prints none, because its caller owns the next step.
 
-- **`--fix` fixed a CRITICAL or HIGH finding, or left a Fix finding PARTIALLY RESOLVED** – this skill again on the same target with `--fix`, as a follow-up to `<report-path>`: that one round re-checked each finding, not what its fixes broke, and this session applied them, so the follow-up must not be its own reading.
+- **Remediation returned a follow-up** – print its `andthen:review` command with the partial fix or missing coverage it named.
 - **A PRD-side outcome finding, unless a `plan.json` target is ready under `plan-schema.md` § Shipping** – the `andthen:clarify` skill on the PRD with: `<the listed gaps>`.
 - **A reconciliation finding for the `andthen:decide` skill** – that skill on `<report-path>`.
 - **Fix-routed findings, without `--fix`** – the `andthen:implement-fix` skill on `<report-path>`.

@@ -12,7 +12,32 @@ Reopens on a document-growth failure the read-whole convention did not prevent, 
 
 ## The Index entry catalog carries no Product Backlog or Changelog entry
 
-No skill reads a backlog: a deferral stays in its PRD's `Scope > Out of Scope`, a put-off fix in Tech Debt. A changelog would need a completion clause in `exec-plan` and `implement-fix`, not an Index entry.
+No skill reads a backlog: a deferral stays in its PRD's `Scope > Out of Scope`, a put-off fix in Tech Debt, and a deferred part that could ship on its own also becomes a `Roadmap` line. A changelog would need a completion clause in `exec-plan` and `implement-fix`, not an Index entry.
+
+## The `Roadmap` document is a flat queue of features not started, and `clarify` keeps it
+
+Decided 2026-12-07 at the maintainer's word. Students on a course got stuck getting from `PRODUCT.md` to a first feature and keeping it small. A newcomer run of 1.4.2 confirmed it: "a booking app for a small yoga studio with a waiting list" became three roadmap themes, the first theme one PRD with 8 FRs and then 9 stories, and nothing offered a cut or said what came next.
+
+The measure is the smallest part of the product that gives its users something on its own, wherever a feature is cut. "One pull request" sizes the delivery, not the feature, and "what must ship together to solve one problem" would not have cut the yoga case, whose PRD called everything the MVP. The phase template (success criteria, a milestone table, status) went, because a line that leaves when its PRD is written needs no status kept, and `init` stopped offering the document, because the product run creates it.
+
+The queue may live in the tracker, decided the same day after a second opinion. The signal is the `Roadmap` Index entry itself, because it already declares where the document lives and can name the board, milestone or query in the project's words. Rejected: an `Issue Tracker` line (a second statement of the same fact; the existing `Backend:` line cannot carry it, because every GitHub project defaults to `gh`); a local `ROADMAP.md` draft filed to the tracker (it forces that line, an emptied file with no good state, and a second list after a declined filing); `now-what` reading the tracker for order (a new listing operation per backend). The user picks the item and starts `clarify` from its URL, not `plan`, because a roadmap item is a line, not settled requirements, and only from the URL does the PRD carry the issue that `ship` closes. Filing deferred parts as issues (a `tracker` verb `file`) waits for a team that asks: until then they stay in `Out of Scope`.
+
+The maintainer cut the rest the same day for leanness, judging it special handling that current models do not need: a tracker `Roadmap` entry only means `clarify` writes no `Roadmap` document. The product run keeps its cut question and no longer closes on the first unbuilt theme, the feature run's close names no deferred parts, and `now-what` asks for no tracker item. The feature run's roadmap rule is one sentence (remove the line the PRD starts, add one per part deferred as a feature of its own), with no rule on where a line goes, its shape, or a PRD that starts no line, and the product run keeps an existing `Roadmap` document rather than reconciling it.
+
+Reopens on a run where a feature cut by the measure still yields a plan too big to review as one, where the queue disagrees with what was built, where a prose `Roadmap` entry is not read as the tracker, or on a team that asks for the filing.
+
+## Project conventions live in the community files that already hold them
+
+Decided 2026-12-09 at the maintainer's word, after an `oracle` second opinion. The skills cited "the project's written convention for starting work" and a PR process with no home, and assumed work merges into the remote's default branch, which this repo breaks: it integrates into `develop` while GitHub's default is `main`, so on `develop` the feature-branch question never fired and `ship` without a named base targeted `main`. No run is cited; the need rests on what the text directed.
+
+GitHub code search counts at a repository root (approximate, 2026-12-09): `CHANGELOG.md` 1.25M, `CONTRIBUTING.md` 694k, `ARCHITECTURE.md` 161k, `DEVELOPMENT.md` 32k, `RELEASING.md` 20k, `BRANCHING.md` 0.5k. GitHub treats `CONTRIBUTING.md` as a community health file at the root, in `.github/` or in `docs/`.
+
+- **Key Dev Commands defaults to `DEVELOPMENT.md`**, because one file per role beats an AndThen-named file beside a project's own; a hand-written one gets the tier table merged in, never a `.discovered.md`. `Architecture` keeps the `.discovered.md` rule, because appending would put two system descriptions in one file. A `CONTRIBUTING.md` holding commands is a discovery source, not the entry's target, because a prose section without tiers would have every run report them missing.
+- **A shared branch is the default or one the written convention names**, defined once in `verification-evidence.md` § The commit rule. Rejected: replacing "default branch" with one "integration branch", which stops the question firing on `main` where a patch may still land, and breaks the platform fact that closing links work only into the default branch.
+- **Rejected**: a `### Git Workflow` section in the instruction file (an agent-only copy of what contributors need), a `BRANCHING.md` or `WORKFLOW.md` (no convention), indexing `RELEASING.md`, `CODEOWNERS` or `SECURITY.md` (no skill acts on them), and an `init` offer to draft branch rules in `CONTRIBUTING.md` from branch names (a minority path, and attended `ship` already shows the base before its yes).
+- **ADRs kept elsewhere are found by content**, never folder name, because this repo's `docs/decisions/` holds Decisions shards.
+
+Reopens on a run where a shared branch is missed or wrongly asked about, or where a project's conventions live somewhere neither file nor instruction file reaches.
 
 ## No `Stack` document
 
@@ -50,11 +75,22 @@ No run has measured the starter's rule against the one line it replaced ("Commen
 
 Reopens on a run where the lens deletes a comment that carried a reason, or on a rule-ablation run showing the starter's rule changes nothing a model writes.
 
-## `init` wires the rules and role agents in prose; unattended setup places them by script
+## The critical-rules starter holds defaults for most projects, and every adopter adapts it
 
-`wire.py` re-derived what the agent already has in context. Its reopen condition, an unattended `init` needing a machine-checkable wiring result, was met on 2026-11-10 for unattended environments: ADR-030 gives the setup script user-level placement, limited to what needs no merge, with the install's exit code as the result. Attended setup keeps the prose.
+Decided 2026-12-06 at the maintainer's word, with the preference rules kept on that bar.
+The 1.5.0 removals rest on reasoning, not on headless runs as the date and dash rules did:
 
-Reopens if unattended placement needs a merge the setup script refuses (ADR-030 § Reopens).
+- **"`AGENTS.md` and `CLAUDE.md` are auto-loaded, so never write instructions to read them"** is cut with no keeper. The failure it prevents is one wasted file read, neither destructive nor silent.
+- **"Remove a temporary worktree and its branch when the work lands"** is cut. Each skill that creates a worktree tears it down at that step once the work lands: `exec-plan` (`story-worktrees.md`), which keeps a failed story's worktree on purpose, `review` (`pr-target.md`), and `spike`, which keeps its branch against the rule. A worktree an agent or host creates outside a skill has no keeper.
+- **"When the task replaces an internal API, migrate its callers…"** moved into the ownership rule as its first nested bullet, without a bold lead of its own. It now fires on any change, a tidy included, and covers a name or file. "Internal" stays, because deleting public surface is a public API change the starter forbids unasked. "What a symbol search misses" stays, as the one silent failure in the rule.
+
+The setup script placed the template verbatim and failed on an adapted block, so `--rules` was removed on 2026-12-07 (ADR-030, amended).
+
+Reopens on a run where another agent resolves a path into a worktree left behind outside a skill, or where an agent's read-the-instruction-file lines cost more than a read.
+
+## `init` wires the rules and role agents in prose; the setup script places role agents only
+
+`wire.py` re-derived what the agent already has in context. Its reopen condition, an unattended `init` needing a machine-checkable wiring result, was met on 2026-11-10 for unattended environments: ADR-030 gives the setup script user-level placement of role files, each written whole, with the install's exit code as the result. Attended setup keeps the prose, and the rules have no unattended placement since 1.5.0.
 
 ## The architecture-model schema is for code-structure graphs only
 

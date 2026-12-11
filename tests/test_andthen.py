@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for scripts/andthen.py: the plugin install, role-agent and rules
-placement, Codex trust, the download bootstrap, and the exit code that proves a run.
+"""Tests for scripts/andthen.py: the plugin install, role-agent placement, Codex
+trust, the download bootstrap, and the exit code that proves a run.
 
 The host CLIs are stubbed at the one seam the script has (`_run`, `_which`), so
 no test touches a real install: every home (`HOME`, `CLAUDE_CONFIG_DIR`,
@@ -36,11 +36,8 @@ import andthen  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "andthen.py"
 TEMPLATES = ROOT / "plugin" / "skills" / "init" / "templates"
-RULES = (TEMPLATES / "guidelines" / "CRITICAL-RULES-AND-GUARDRAILS.md").read_text(encoding="utf-8")
 MARKETPLACE = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
 VERSION = MARKETPLACE["plugins"][0]["version"]
-HEADING = "# Critical Rules and Guardrails"
-INSTRUCTION_FILE = {"claude": "CLAUDE.md", "codex": "AGENTS.md", "copilot": "copilot-instructions.md"}
 ROLE_DIR = {"claude": "claude", "codex": "codex", "copilot": "copilot"}
 
 
@@ -120,9 +117,6 @@ class AndthenCase(unittest.TestCase):
             except SystemExit as exit_:
                 code = exit_.code
         return code, out.getvalue(), err.getvalue()
-
-    def instruction_file(self, host: str) -> Path:
-        return self.home[host] / INSTRUCTION_FILE[host]
 
     def host_commands(self, cli: str) -> list:
         return [c for c in self.commands if c[0] == cli]
@@ -237,7 +231,7 @@ class PluginChannelTest(AndthenCase):
         self.assertEqual(4, len(self.host_commands("claude")))
 
     def test_dry_run_runs_nothing(self) -> None:
-        code, out, _ = self.run_install("--dry-run", "--roles", "--rules")
+        code, out, _ = self.run_install("--dry-run", "--roles")
 
         self.assertEqual(0, code, out)
         self.assertEqual([], self.commands)
@@ -292,7 +286,7 @@ class RolePlacementTest(AndthenCase):
     def test_a_line_ending_or_trailing_whitespace_difference_is_not_a_difference(self) -> None:
         self.run_install("--roles")
         target = self.home["claude"] / "agents" / "oracle.md"
-        crlf = target.read_bytes().replace(b"\n", b"  \r\n")
+        crlf = target.read_bytes().replace(b"\n", b"  \r\n") + b"\r\n"  # and one more blank line at the end
         target.write_bytes(crlf)
 
         code, out, _ = self.run_install("--roles")
@@ -369,132 +363,6 @@ class RolePlacementTest(AndthenCase):
         self.assertEqual(["worker.md"], sorted(p.name for p in agents.iterdir()))  # the new ones removed
 
 
-class RulesPlacementTest(AndthenCase):
-    def test_a_missing_instruction_file_is_written_as_the_block(self) -> None:
-        code, out, _ = self.run_install("--rules")
-
-        self.assertEqual(0, code, out)
-        for host in ("claude", "codex", "copilot"):
-            self.assertEqual(RULES, self.instruction_file(host).read_text(encoding="utf-8"))
-
-    def test_a_file_without_the_block_gets_it_appended_after_one_blank_line(self) -> None:
-        mine = "# My notes\n\nKeep me exactly.\n"
-        self.instruction_file("codex").parent.mkdir(parents=True)
-        self.instruction_file("codex").write_text(mine, encoding="utf-8")
-
-        code, out, _ = self.run_install("--rules")
-
-        self.assertEqual(0, code, out)
-        self.assertEqual(mine + "\n" + RULES, self.instruction_file("codex").read_text(encoding="utf-8"))
-
-    def test_an_identical_block_among_the_users_own_content_is_accepted_untouched(self) -> None:
-        mine = "# My notes\n\nabove\n\n" + RULES + "\n# Elsewhere\n\nbelow\n"
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_text(mine, encoding="utf-8")
-
-        code, out, _ = self.run_install("--claude-only", "--rules")
-
-        self.assertEqual(0, code, out)
-        self.assertEqual(mine, self.instruction_file("claude").read_text(encoding="utf-8"))
-
-    def test_the_block_ends_at_the_next_heading_that_is_not_the_guidelines_own(self) -> None:
-        # A foreign `##` heading right after the block is the user's, so it must
-        # not count against the block; one of the guideline's own must.
-        mine = RULES + "\n## My addendum\n\nlocal rule\n"
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_text(mine, encoding="utf-8")
-
-        code, out, _ = self.run_install("--claude-only", "--rules")
-
-        self.assertEqual(0, code, out)
-
-    def test_a_different_block_is_refused_and_never_overwritten(self) -> None:
-        mine = "# Mine\n\n" + RULES.replace("Respect Chesterton's Fence", "Ignore Chesterton's Fence") + "\nafter\n"
-        self.instruction_file("copilot").parent.mkdir(parents=True)
-        self.instruction_file("copilot").write_text(mine, encoding="utf-8")
-
-        code, out, _ = self.run_install("--rules")
-
-        self.assertEqual(1, code)
-        self.assertEqual(mine, self.instruction_file("copilot").read_text(encoding="utf-8"))
-        self.assertIn(f"x {self.instruction_file('copilot')}", out)
-        self.assertIn("andthen:init", out)
-        # The other hosts are independent: their files were still placed.
-        self.assertEqual(RULES, self.instruction_file("claude").read_text(encoding="utf-8"))
-
-    def test_a_byte_order_mark_before_the_heading_does_not_hide_the_block(self) -> None:
-        bom_block = b"\xef\xbb\xbf" + RULES.encode("utf-8")
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_bytes(bom_block)
-
-        code, out, _ = self.run_install("--claude-only", "--rules")
-
-        self.assertEqual(0, code, out)
-        self.assertEqual(bom_block, self.instruction_file("claude").read_bytes())
-
-    def test_appending_to_a_file_with_a_byte_order_mark_keeps_it(self) -> None:
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_bytes(b"\xef\xbb\xbf# Mine\n")
-
-        code, out, _ = self.run_install("--claude-only", "--rules")
-
-        self.assertEqual(0, code, out)
-        placed = self.instruction_file("claude").read_bytes()
-        self.assertTrue(placed.startswith(b"\xef\xbb\xbf# Mine\n\n"))
-        self.assertEqual(1, placed.count(HEADING.encode("utf-8") + b"\n"))
-
-    def test_the_heading_text_at_another_level_is_refused_not_duplicated(self) -> None:
-        for level in ("##", "###"):
-            with self.subTest(level=level):
-                mine = f"# Mine\n\n{level} Critical Rules and Guardrails\n\nmy own take\n"
-                self.instruction_file("claude").parent.mkdir(parents=True, exist_ok=True)
-                self.instruction_file("claude").write_text(mine, encoding="utf-8")
-
-                code, out, _ = self.run_install("--claude-only", "--rules")
-
-                self.assertEqual(1, code)
-                self.assertEqual(mine, self.instruction_file("claude").read_text(encoding="utf-8"))
-                self.assertIn(f"x {self.instruction_file('claude')}", out)
-                self.assertIn("andthen:init", out)
-
-    def test_a_rules_write_that_does_not_read_back_is_undone(self) -> None:
-        mine = b"# Mine\n\nkeep\n"
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_bytes(mine)
-
-        with mock.patch.object(andthen, "_write", garbage_write):
-            code, out, _ = self.run_install("--claude-only", "--rules")
-            self.assertEqual(1, code)
-            self.assertIn("differs from its template after the write", out)
-            self.assertEqual(mine, self.instruction_file("claude").read_bytes())
-
-            self.instruction_file("claude").unlink()
-            code, _, _ = self.run_install("--claude-only", "--rules")
-            self.assertEqual(1, code)
-            self.assertFalse(self.instruction_file("claude").exists())  # a new file is removed again
-
-    def test_a_crlf_only_difference_is_accepted_untouched(self) -> None:
-        crlf = RULES.replace("\n", "\r\n").encode("utf-8")
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_bytes(crlf)
-
-        code, out, _ = self.run_install("--claude-only", "--rules")
-
-        self.assertEqual(0, code, out)
-        self.assertEqual(crlf, self.instruction_file("claude").read_bytes())
-
-    def test_appending_to_a_crlf_file_keeps_its_line_endings(self) -> None:
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        self.instruction_file("claude").write_bytes(b"# Mine\r\n\r\nkeep\r\n")
-
-        code, out, _ = self.run_install("--claude-only", "--rules")
-
-        self.assertEqual(0, code, out)
-        text = self.instruction_file("claude").read_bytes()
-        self.assertTrue(text.startswith(b"# Mine\r\n\r\nkeep\r\n\r\n"))
-        self.assertNotIn(b"\n", text.replace(b"\r\n", b""))
-
-
 class PlacementGuardTest(AndthenCase):
     def test_a_write_that_does_not_read_back_as_the_template_fails_the_run(self) -> None:
         def corrupt(path, data):
@@ -502,23 +370,24 @@ class PlacementGuardTest(AndthenCase):
             Path(path).write_bytes(data + b"junk\n")
 
         with mock.patch.object(andthen, "_write", corrupt):
-            code, out, _ = self.run_install("--claude-only", "--roles", "--rules")
+            code, out, _ = self.run_install("--claude-only", "--roles")
 
         self.assertEqual(1, code)
         self.assertIn("differs from its template after the write", out)
 
     def test_dry_run_reports_a_refusal_and_writes_nothing(self) -> None:
-        self.instruction_file("claude").parent.mkdir(parents=True)
-        mine = "# Critical Rules and Guardrails\n\nmine\n"
-        self.instruction_file("claude").write_text(mine, encoding="utf-8")
+        agents = self.home["claude"] / "agents"
+        agents.mkdir(parents=True)
+        mine = "# my own worker\n"
+        (agents / "worker.md").write_text(mine, encoding="utf-8")
 
-        code, out, _ = self.run_install("--dry-run", "--roles", "--rules")
+        code, out, _ = self.run_install("--dry-run", "--roles")
 
         self.assertEqual(1, code)
         self.assertIn("would write", out)
-        self.assertEqual(mine, self.instruction_file("claude").read_text(encoding="utf-8"))
-        self.assertFalse((self.home["claude"] / "agents").exists())
-        self.assertFalse(self.instruction_file("codex").exists())
+        self.assertEqual(mine, (agents / "worker.md").read_text(encoding="utf-8"))
+        self.assertEqual(["worker.md"], sorted(p.name for p in agents.iterdir()))
+        self.assertFalse((self.home["codex"] / "agents").exists())
 
 
 class TrustCase(AndthenCase):
@@ -553,6 +422,16 @@ class TrustEdgeTest(TrustCase):
         self.assertEqual(0, code, out)
         self.assertEqual(f'model = "x"\r\n{self.header}\r\ntrust_level = "trusted"\r\n'.encode("utf-8"),
                          self.config.read_bytes())
+
+    def test_a_crlf_file_without_the_table_or_a_final_newline_gets_it_after_one_blank_line_in_crlf(self) -> None:
+        self.home["codex"].mkdir(parents=True)
+        self.config.write_bytes(b'approval = "never"\r\nmodel = "x"')
+
+        code, out, _ = self.run_install("--codex-only", "--trust", str(self.project))
+
+        self.assertEqual(0, code, out)
+        self.assertEqual(f'approval = "never"\r\nmodel = "x"\r\n\r\n{self.header}\r\ntrust_level = "trusted"\r\n'
+                         .encode("utf-8"), self.config.read_bytes())
 
     def test_a_write_that_does_not_read_back_as_trusted_is_undone(self) -> None:
         self.home["codex"].mkdir(parents=True)
@@ -743,10 +622,11 @@ class LooseDuplicateTest(AndthenCase):
         destination = self.root / "skills"
 
         code, out, err = self.run_install("--loose", "--skills-dir", str(destination),
-                                          "--skills", "tracker", "--claude-only", "--rules")
+                                          "--skills", "tracker", "--claude-only", "--roles")
 
         self.assertEqual(0, code, out + err)
-        self.assertEqual(RULES, self.instruction_file("claude").read_text(encoding="utf-8"))
+        placed = {p.name: p.read_bytes() for p in (self.home["claude"] / "agents").iterdir()}
+        self.assertEqual(role_templates("claude"), placed)
         self.assertEqual([], self.commands)
 
 
@@ -764,6 +644,15 @@ class OptionCheckTest(AndthenCase):
         self.assertFalse((self.root / "home").exists())
         self.assertEqual([], self.commands)
 
+    def test_the_removed_rules_flag_is_rejected_and_nothing_runs(self) -> None:
+        # 1.5.0 took --rules out: the starter is adopted and adapted through the init skill.
+        code, _, err = self.run_install("--roles", "--rules")
+
+        self.assertEqual(2, code)
+        self.assertIn("--rules", err)
+        self.assertFalse((self.root / "home").exists())
+        self.assertEqual([], self.commands)
+
     def test_a_host_flag_with_loose_and_nothing_that_uses_hosts_is_rejected(self) -> None:
         for flag in ("--claude-only", "--codex-only", "--copilot-only"):
             with self.subTest(flag):
@@ -775,7 +664,7 @@ class OptionCheckTest(AndthenCase):
         self.assertFalse((self.root / "skills").exists())
 
     def test_a_host_flag_with_loose_is_accepted_when_placement_uses_it(self) -> None:
-        for extra in ("--roles", "--rules", "--replace-roles"):
+        for extra in ("--roles", "--replace-roles"):
             with self.subTest(extra):
                 code, out, err = self.run_install("--loose", "--claude-only", "--skills-dir",
                                                   str(self.root / "skills"), "--skills", "tracker", extra)
@@ -838,6 +727,7 @@ class BootstrapTest(unittest.TestCase):
     def test_it_runs_the_downloaded_trees_own_script_without_ref_and_with_the_other_args(self) -> None:
         for ref_args, top in ((["--ref", "v1.0.1"], "andthen-1.0.1"), (["--ref=v1.0.1"], "andthen-1.0.1")):
             with self.subTest(ref_args=ref_args):
+                # --rules is a flag this copy's parser rejects: an older tree that has it must still get it.
                 code, out = self.bootstrap(["install", *ref_args, "--roles", "--rules"],
                                            self.tarball(top, self.tree_files()))
 
@@ -969,9 +859,9 @@ class CommandLineTest(unittest.TestCase):
                                 text=True, capture_output=True, check=False)
 
         self.assertEqual(0, result.returncode)
-        for flag in ("--loose", "--roles", "--rules", "--replace-roles", "--trust", "--ref", "--skills-dir"):
+        for flag in ("--loose", "--roles", "--replace-roles", "--trust", "--ref", "--skills-dir"):
             self.assertIn(flag, result.stdout)
-        for gone in ("--display-brand", "--prefix", "--claude-user", "--claude-skills-dir", "stable"):
+        for gone in ("--display-brand", "--prefix", "--claude-user", "--claude-skills-dir", "--rules", "stable"):
             self.assertNotIn(gone, result.stdout)
         self.assertIn("usage: andthen.py install", result.stdout)
 
@@ -1008,7 +898,7 @@ class CommandLineTest(unittest.TestCase):
             work = Path(tmp) / "work"
             work.mkdir()
 
-            result = self.run_piped(tmp, work, "install", "--roles", "--rules")
+            result = self.run_piped(tmp, work, "install", "--roles")
 
             self.assertEqual(1, result.returncode, result.stdout + result.stderr)
             self.assertIn("Cannot download https://codeload.github.com/IT-HUSET/andthen/tar.gz/main", result.stdout)

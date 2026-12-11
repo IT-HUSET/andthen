@@ -15,9 +15,9 @@ re-point the marketplace, install again. The version is read back from the
 installed copy, not trusted from a success message. Copilot loads a local
 marketplace live from the tree, which is why a download is kept.
 
-Opt-in extras at user level (`install --help` lists them): --roles and --rules
-place the role agents and the critical-rules block, --trust marks a project
-trusted in Codex, --loose copies skills instead of installing the plugin.
+Opt-in extras at user level (`install --help` lists them): --roles places the
+role agents, --trust marks a project trusted in Codex, --loose copies skills
+instead of installing the plugin.
 Every write is read back and compared. Exit 0 only when every host installed and
 verified and every requested item was written or accepted.
 
@@ -271,19 +271,14 @@ def install_plugin(host: Host, mf: dict, dry: bool, report: Report) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Placement: role agents, rules, and Codex trust, at user level. These write files
+# Placement: role agents and Codex trust, at user level. These write files
 # the user owns, so comparisons ignore line-ending and trailing-whitespace
 # differences (a Windows checkout arrives CRLF), a differing file is refused
 # rather than merged, and every write is read back.
 # ---------------------------------------------------------------------------
 
 TEMPLATES = "plugin/skills/init/templates"
-RULES_HEADING = "# Critical Rules and Guardrails"
-RULES_FILE = {"claude": "CLAUDE.md", "codex": "AGENTS.md", "copilot": "copilot-instructions.md"}
 ROLE_SUFFIX = {"claude": ".md", "codex": ".toml", "copilot": ".agent.md"}
-MARKDOWN_HEADING = re.compile(r"^#{1,6}\s")
-RULES_HEADING_ANY_LEVEL = re.compile(r"^#{1,6}\s+Critical Rules and Guardrails\s*$")
-BOM = "\ufeff"
 LINE_BREAK = re.compile(r"\r\n|\r|\n")
 
 
@@ -366,64 +361,6 @@ def place_roles(host: Host, replace: bool, dry: bool, report: Report) -> None:
             report.bad(f"{target}: differs from its template after the write ({failed})")
         else:
             report.ok(f"{target} {verb}")
-
-
-def rules_block(text: str, own_headings: set[str]) -> str | None:
-    """The bounded block (`offers.md`, Adopt): from the rules heading to the next
-    heading of any level that is not one of the guideline's own, so the user's
-    other content, before or after it, is no part of the comparison."""
-    # A byte order mark (an editor's UTF-8 signature) is not part of the first line.
-    lines = LINE_BREAK.split(text.removeprefix(BOM))
-    start = next((i for i, line in enumerate(lines) if line.rstrip() == RULES_HEADING), None)
-    if start is None:
-        return None
-    end = next((i for i in range(start + 1, len(lines))
-                if MARKDOWN_HEADING.match(lines[i]) and lines[i].rstrip() not in own_headings), len(lines))
-    return "\n".join(lines[start:end])
-
-
-def place_rules(host: Host, dry: bool, report: Report) -> None:
-    template = _text((REPO_ROOT / TEMPLATES / "guidelines" / "CRITICAL-RULES-AND-GUARDRAILS.md").read_bytes())
-    if not template.startswith(RULES_HEADING):
-        report.bad(f"the rules template does not start with `{RULES_HEADING}`")
-        return
-    own = {line.rstrip() for line in LINE_BREAK.split(template) if MARKDOWN_HEADING.match(line)}
-    wanted = normalized(template)
-    target = host.home() / RULES_FILE[host.key]
-
-    existing = target.read_bytes() if target.is_file() else None
-    current = rules_block(_text(existing), own) if existing is not None else None
-    if current is not None:
-        if normalized(current) == wanted:
-            report.ok(f"{target} accepted (its rules block matches)")
-        else:
-            report.bad(f"{target}: its `{RULES_HEADING}` block differs from the template, not replaced",
-                       ["The file is yours, so the script never overwrites it."
-                        " Resolve it with the andthen:init skill's rules offer."])
-        return
-    if existing is not None and any(RULES_HEADING_ANY_LEVEL.match(line) for line in
-                                    LINE_BREAK.split(_text(existing).removeprefix(BOM))):
-        # Same words at another heading level: the user's own take on the block, which a
-        # second copy appended below would contradict.
-        report.bad(f"{target}: it has the `{RULES_HEADING}` text at another heading level, not changed",
-                   ["The file is yours, so the script never edits around it."
-                    " Resolve it with the andthen:init skill's rules offer."])
-        return
-    if dry:
-        print(f"  would write the rules block into {target}")
-        return
-
-    def reads_back() -> bool:
-        placed = rules_block(_text(target.read_bytes()), own)
-        return placed is not None and normalized(placed) == wanted
-
-    block = wanted + "\n"
-    failed = _write_verified(target, append_block(existing, block) if existing else _bytes(block),
-                             existing, reads_back)
-    if failed:
-        report.bad(f"{target}: the rules block differs from its template after the write ({failed})")
-    else:
-        report.ok(f"{target} {'appended' if existing else 'written'}")
 
 
 def toml_escape(value: str) -> str:
@@ -543,9 +480,6 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                      help="place the role agents in each host's agents/ directory; a differing file is refused")
     ins.add_argument("--replace-roles", action="store_true",
                      help="with --roles, overwrite a differing role file (implies --roles)")
-    ins.add_argument("--rules", action="store_true",
-                     help="place the critical-rules block in each host's user instruction file;"
-                          " a differing block is refused, never overwritten")
     ins.add_argument("--trust", metavar="PATH", help="mark PATH trusted in Codex's config.toml (never a default)")
     ins.add_argument("--claude-only", action="store_true")
     ins.add_argument("--codex-only", action="store_true")
@@ -558,10 +492,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     if (args.skills is not None or args.skills_dir is not None) and not args.loose:
         ap.error("--skills and --skills-dir need --loose")
     args.roles = args.roles or args.replace_roles
-    if args.loose and not (args.roles or args.rules or args.trust) and \
+    if args.loose and not (args.roles or args.trust) and \
             (args.claude_only or args.codex_only or args.copilot_only):
         ap.error("--claude-only, --codex-only and --copilot-only select hosts, which --loose uses only"
-                 " with --roles, --rules or --trust")
+                 " with --roles or --trust")
     return args
 
 
@@ -603,8 +537,8 @@ def bootstrap(args: list[str], *, home: Path | None = None,
               fetch: Callable[[str], bytes] = lambda url: urllib.request.urlopen(url, timeout=60).read()) -> int:
     """Download a ref's tree to <data home>/andthen/<version> and run that tree's
     own script on the other args, as a child process: os.execv loses the exit code
-    on Windows. Dropping `--ref` is the loop guard, and lets the child place roles
-    and rules, being inside a tree."""
+    on Windows. Dropping `--ref` is the loop guard, and lets the child place roles,
+    being inside a tree."""
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--ref", default="main")
     ns, rest = parser.parse_known_args(args)
@@ -663,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         install_loose(args, report)
 
-    if mf or args.roles or args.rules or args.trust:
+    if mf or args.roles or args.trust:
         hosts = selected_hosts(args, report)
         for host in hosts:
             print(f"{host.name}:")
@@ -671,8 +605,6 @@ def main(argv: list[str] | None = None) -> int:
                 install_plugin(host, mf, args.dry_run, report)
             if args.roles:
                 place_roles(host, args.replace_roles, args.dry_run, report)
-            if args.rules:
-                place_rules(host, args.dry_run, report)
             if args.trust and host.key == "codex":
                 place_trust(Path(args.trust).resolve(), args.dry_run, report)
         if args.trust and "codex" not in {h.key for h in hosts}:

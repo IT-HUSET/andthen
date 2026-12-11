@@ -14,9 +14,16 @@
 - **Read a spawned role's tier back before claiming it** – `agentType` in `~/.claude/projects/<project>/<session>/subagents/*.meta.json` and the transcript's per-turn `effort`; an `Effort:` line in the prompt does nothing.
 - **A Skill call runs the installed plugin, never the working tree** – to try edited skill text outside the eval harness, copy `plugin/` to scratch and give a subagent the skill by absolute path, in a detached throwaway worktree of the target.
 - **A `plan.json` on disk does not mean a plan run** – every FIS has one, one-story specs included; branch on what the argument names or on the plan's story count.
+- **Claude Code's connector notice suppresses `plan`'s requirement round** – when a claude.ai connector awaited sign-in, `plan`'s then-`plan-asks` criterion measured 8/20 asking without the Rules line and 15/15 with it (`fc2dd5d0`).
+  The eval wrapper's `--strict-mcp-config` hides the notice from today's standalone `plan-asks` case, so re-measure without the flag before cutting the line.
+- **Reviewers re-raise cuts without the keeper ledger** – two later reviews flagged cuts the `5e71d014` sweep's ledger accounted for.
+  Keep the ledger in `.agent_temp/` until the branch merges and hand it to every reviewer of that branch.
 
 ## Eval harness (DartClaw)
 
+- **A subject that says it "can't take answers" read it from the host, not the skill** – grep the subject transcript under `~/.claude/projects/*<cell-stamp>-workspace/` for host-injected text before rewording a skill.
+  An MCP auth notice ("This session is non-interactive") failed the then-`plan-asks` criterion in the `plan` case 6/10 before the wrapper got `--strict-mcp-config` (`22719fa5`).
+  Retained cell dirs keep three runs per case, so count outcomes over the transcripts.
 - **A `format: path` output resolves from uncommitted worktree changes** – an executor commits its story before returning, so the resolver finds nothing left; execution workflows return completion as `format: text`.
 - **The structured-output extraction turn allows two turns and no tools** – a schema field the model must compute (git tree hashes, changed paths) fails the step; ask only for what the run already said.
 - **An earlier pass is a baseline only for a criterion it graded** – `exec-plan-worktree`'s `WORKTREE_VERIFICATION_SCOPE` was blamed on fc89f022 against Nov 2026 passes that predate the criterion; it had failed every run since 1.4.0 added it. Check the case's history (`git log -- evals/cases/<case>`) before attributing, and A/B the suspect from a detached worktree with its `plugin/` change reverted.

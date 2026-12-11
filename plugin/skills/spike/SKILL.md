@@ -1,6 +1,6 @@
 ---
-description: Answer one named design question by building a throwaway runnable spike, then report a verdict – evidence, not product. Not for shippable code (the andthen:implement-fix skill or the spec-driven path) nor screen/flow mockups (the andthen:ui-ux-design skill). Trigger on 'spike', 'prototype this', 'which approach is feasible'.
-argument-hint: "[the one design question | approach A vs approach B]"
+description: Answer a design question or prototype a feature end to end with throwaway runnable code. With --delusional, offer a bolder experiment that challenges a premise of the request. Trigger on 'spike', 'prototype this feature', 'which approach is feasible'. Screen mockups belong to the andthen:ui-ux-design skill and shippable code to the andthen:implement-fix skill or the spec-driven path.
+argument-hint: "[--delusional] <design question | feature or user journey to try>"
 ---
 
 # Spike
@@ -9,7 +9,7 @@ A **spike** answers exactly one design question with throwaway runnable code.
 
 ## Input
 
-`$ARGUMENTS` is the single design question to settle by building.
+`$ARGUMENTS` names a design question, a feature, or a user journey to try.
 
 ## Rules
 
@@ -23,15 +23,20 @@ A **spike** answers exactly one design question with throwaway runnable code.
 
 ### 1. Scope the question
 
-An input that names no question building can answer is not a spike:
+For a feature or journey, propose one question that trying it would answer and the observation that would settle it.
+For a named question, state the deciding observation.
+
+Route requests that building cannot settle by what the caller needs:
 
 - an under-specified or open-ended requirements question – the `andthen:clarify` skill;
-- a choice between architectural options – the `andthen:decide` skill;
-- a screen, flow, or interaction-design question – the `andthen:ui-ux-design` skill.
+- an architectural choice that analysis can settle – the `andthen:decide` skill;
+- a mockup to judge screen or interaction design – the `andthen:ui-ux-design` skill.
 
-Restate the one design question and the outcome that would answer it: a number, a working or not-working result, the failure mode. When a human invoked you, confirm it is the one to answer before building; a question an orchestrating skill passed pre-named needs no confirmation.
+With `--delusional`, name a premise the original question takes for granted and offer one bolder question that challenges it while preserving the caller's goal and constraints.
+Say what becomes possible and what observation would rule the alternative out.
 
-**Gate**: exactly one question, with a stated deciding outcome.
+**Gate**: the caller has confirmed one question and its deciding outcome, choosing between the original and the alternative under `--delusional`.
+An orchestrating skill's pre-named question needs no confirmation without `--delusional`.
 
 ### 2. Open the spike worktree
 
@@ -43,12 +48,14 @@ Restate the one design question and the outcome that would answer it: a number, 
 
 ### 3. Build and run
 
-Write the smallest spike that produces the deciding observation, run it, and capture the evidence: numbers, output, the error it hit.
+Build and run the smallest experiment that produces the deciding observation, including the whole feature journey when the answer depends on how its parts work together.
+Capture the result or the failure you observed.
 
 Commit the files the spike owns by path, bypassing repo hooks, since throwaway code must not fight them.
 Run `git add <spike paths>`, then, as its own command, `git commit --no-verify -m "spike: <question>" -- <spike paths>`, so an approval prompt shows one action.
 
-**Gate**: the question is answered by something that actually ran, and any spike code is committed on `spike/<slug>`.
+**Gate**: the experiment ran and any spike code is committed on `spike/<slug>`.
+Report the deciding observation, leaving any judgment that requires the caller to try the prototype to them.
 
 ### 4. Return and report
 
@@ -62,10 +69,13 @@ Remove the worktree and keep the branch: `git worktree remove <spike root>`, wit
 ## Spike Verdict
 
 **Question**: <the one question>
-**Answer**: <direct answer + the deciding observation (numbers / working / the wall it hit)>
+**Answer**: <what running it established and any judgment left to the caller>
 **Evidence**: `spike/<slug>` – run with `<exact command>`
 **Caveats**: <what the spike did not cover; what would differ in real implementation>
 ```
+
+For an interactive prototype, give paste-ready commands under **Evidence** to reopen the retained branch in a separate worktree, enter it and launch with sample data, then describe how to try the agreed journey.
+If cleanup failed, use the surviving worktree in those commands.
 
 ## Follow-up
 
