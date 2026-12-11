@@ -38,7 +38,7 @@ Interview the user over the technical decisions a solution needs until each is m
 Read `Decisions`, `Learnings`, `Architecture` and `Domain Map` where present, and the code `INPUT` touches. List the decision points, decomposed per `design-tree.md` where a flat list would hide the real trade-offs, and sort each:
 
 - **settled** by a source you can cite – cite it;
-- **a requirement** – user-visible behaviour, scope, or a threshold users would notice – goes to the PRD through the `andthen:clarify` skill;
+- **a requirement** – user-visible behaviour, scope, or a threshold users would notice – goes to the `andthen:clarify` skill;
 - **binds beyond one story or is costly to reverse** – decided in this run, labelled a one-way or two-way door;
 - **local to one story** – left to the `andthen:plan` skill's Preflight.
 
@@ -86,10 +86,10 @@ Nothing else in it changes.
 
 Close on one `Next (fresh session):` line for the first case that applies, never a menu. A run another skill invoked prints none, because its caller owns the next step.
 
-- **A requirement went to the PRD** – the `andthen:clarify` skill on `<prd-dir>` with: `<the requirements>`.
+- **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **Every decision recorded is one the FIS already states** – the `andthen:exec-plan` skill on that FIS.
 - **The run served a plan or FIS** – the `andthen:plan` skill on the FIS, or on `story <id> of <plan.json>` for a story the decisions change (never the plan directory, which re-plans whole), with the recorded decisions as what changed.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.
-- **`INPUT` names the `Product` document, and the `Roadmap` document holds a line** – the `andthen:clarify` skill in `--mode feature` on its first line.
+- **`INPUT` names the `Product` document** – the `andthen:clarify` skill in `--mode feature` on the named feature, first local `Roadmap` entry or selected issue URL, if known. For an unselected tracker item, tell the user where to pick one.
 - **Otherwise** – the recorded paths, and no line.

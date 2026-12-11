@@ -94,8 +94,10 @@ Read [`verification-evidence.md`](../../references/verification-evidence.md) for
 **Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to a fresh subagent in this tree that applies them per steps 2 and 3 and verifies its group.
 It is the installed `implementer` role agent when available, else a generic inherited subagent, and never invokes this skill, which would re-dispatch and overwrite the report's `## Remediation Status`.
 It returns its changed paths and check evidence.
-Take a required subagent result from the dispatch's own return, else the host's blocking wait call, else the subagent's completion notice, else do the work yourself, never by polling a file, a process, or the clock.
-As a subagent yourself, never end your turn to await a notice, because your ended turn hands back your run.
+Use the dispatch result, then a blocking wait or completion notice if needed.
+Never poll for a result.
+Take over writes only after confirming the writer stopped or never started.
+As a subagent, wait within your turn because your final reply hands back the work.
 Where no subagent can be spawned, apply the groups yourself, step 2 included.
 Then run steps 1 and 3–6 yourself over the combined diff.
 

@@ -30,6 +30,11 @@ Lookup, preview and publication failures keep the bundle for retry.
 A required preview or publication failure stops ordinary remote shipping before push.
 Handoff still proceeds with closing directives withheld for the affected issues, because closing a stale record defeats retry.*
 
+*Amended 2026-12-11: a restored PRD keeps the verified parent marker's source in its local header, tied to the full issue URL, so restoring at another path leaves the parent and child identities intact.
+The tracker verifies the binding again at publication and omits the header from the projection.
+The sender compares current projected changes with the preview before any writes and retains the freshly read text above the marker.
+This catches changes visible on the final read with the existing tracker operations, which provide no atomic read-and-edit.*
+
 ## Context
 
 **Some teams want no requirements documents in the repo.** Their PRDs and stories live in GitHub issues, and the issues plus the PR are the lasting record. AndThen supports half of that today. `plan <issue-url>` reads an issue as its requirements, the gap lens reads that URL as its baseline, and `ship` writes the PR body and deletes `plan.json` and the FIS files before the merge (ADR-026). Three gaps remain:

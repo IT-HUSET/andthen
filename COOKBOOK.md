@@ -173,7 +173,7 @@ Skipped, `PRODUCT.md` fills as it does for a small tool ([a new project](#a-new-
 /andthen:clarify "treat this as feature scope: shared inboxes"     # override a wrong product inference
 ```
 
-**Expect.** Scope is read from the request and the project. A `PRODUCT.md` path or wording such as `vision`, `positioning`, or `product brief` means product, and so does a description of the whole product while `PRODUCT.md` does not yet say what the product is ([a new project](#a-new-project-from-a-brief)). It is stated before the interview, so you can redirect, and `--mode product` or `--mode feature` names it outright. Product scope writes `docs/PRODUCT.md`, Proportionality facts included, and `docs/ROADMAP.md`, and closes on the roadmap's first line as a feature. Feature scope writes `docs/specs/<feature>/prd.md` for one feature and ends on the `plan` command. A hand-written `intent.md` is valid input at either scope; it is folded into the output and left as it was.
+**Expect.** Scope is read from the request and the project. A `PRODUCT.md` path or wording such as `vision`, `positioning`, or `product brief` means product, and so does a description of the whole product while `PRODUCT.md` does not yet say what the product is ([a new project](#a-new-project-from-a-brief)). It is stated before the interview, so you can redirect, and `--mode product` or `--mode feature` names it outright. Product scope writes `docs/PRODUCT.md`, Proportionality facts included, starts a local `docs/ROADMAP.md` if needed, and hands off to the next feature when known. Feature scope writes `docs/specs/<feature>/prd.md` for one feature and ends on the `plan` command. A hand-written `intent.md` is valid input at either scope; it is folded into the output and left as it was.
 
 ### An intent doc before the PRD
 
@@ -266,7 +266,7 @@ Architecture review and splitting a package are [`architecture`](plugin/README.m
 
 **Expect.** `subdomains` classifies each part of the business as core, supporting, or generic, with a rationale you confirm or correct, and writes `docs/DOMAIN-MAP.md`. `contexts` proposes bounded contexts, the subdomains each owns, the owning team, and the integration pattern for each pair that exchanges data, then registers what you accept in the same file, running `subdomains` first when none are classified. `glossary` then clusters the Ubiquitous Language by those contexts; the map itself lists no terms. `clarify`, `decide`, `plan`, `architecture`, and `describe --model` read the map afterwards. Each mode also runs alone, on the same scope.
 
-The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it. On a new project the product run offers it where the interview named several teams, and once `contexts` first registers the bounded contexts, `domain` closes on `clarify --mode feature` on the roadmap's first line.
+The map is recommended first for a project with real domain depth, and never required: a library or a CRUD tool skips it. On a new project the product run offers it where the interview named several teams. Once `contexts` first registers the bounded contexts, `domain` hands off to `clarify --mode feature` on the agreed feature or the local roadmap's first entry.
 
 **Elsewhere.** A discovery session to feed it is [event storming](#event-storming-a-new-domain-or-a-system-to-rewrite). The modes are in [`domain`](plugin/README.md#domain).
 
@@ -332,7 +332,7 @@ Every skill in the chain takes the same flag:
 - `review --fix` passes the flag on to `implement-fix`, which gives every `Note` and `NOTICED BUT NOT TOUCHING` item an interactive run would hand back one disposition: applied, deferred to the Tech Debt Backlog, or closed with a reason.
 - `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.
-  A runner that pushes and opens the PR itself adds `--no-push`: `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir` for the runner to open the PR from.
+  A runner that pushes and opens the PR itself adds `--no-push`: `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir` for the runner to push the prepared commit and open the PR.
 
 **Chaining the stages.** An authoring skill prints one next-step line and stops, because the next stage wants a clean context. Put the chain where the trigger and authorization already live, such as a CI job keyed to the merge:
 

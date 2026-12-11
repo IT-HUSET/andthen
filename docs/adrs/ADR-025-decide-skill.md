@@ -11,7 +11,7 @@ Amends [ADR-020](ADR-020-one-authoring-and-one-execution-skill.md) and [ADR-021]
 
 *Amended 2026-12-07: `clarify` closes on `plan` when its PRD leaves open a choice the routing test sends here, and prints one `Or:` line offering `decide` for it; `decide` is its `Next` line only when the user asked to compare options or a PRD row reverses a recorded decision. `plan` asks a needed decision nothing settles in its requirement round where every story builds on it, else in Preflight, which still offers `decide` for the record, and `now-what` routes a PRD the same way. In the 1.5.0 newcomer run the `decide` close cost 21 questions, 19 minutes and $10.87 before planning, and no run stood behind it. Given up: the ADR before planning by default, now the user's choice, and the `oracle` read on an uncontested one-way door in a one-story plan. Whether users take the `Or:` line is untested.*
 
-*Amended 2026-12-07: at product scope `clarify` prints an `Or:` line offering `decide` on the `Product` document where it leaves open a technical choice every feature builds on. `decide` then points that document's settled lines at their records, as on a PRD, and closes on `clarify --mode feature` on the Roadmap's first line.*
+*Amended 2026-12-07: at product scope `clarify` prints an `Or:` line offering `decide` on the `Product` document where it leaves open a technical choice every feature builds on. `decide` points that document's settled lines at their records, as on a PRD, and closes on `clarify --mode feature` on the next feature when known. A user-visible requirement travels with that handoff if it affects a feature without a PRD (2026-12-11).*
 
 ## Context
 

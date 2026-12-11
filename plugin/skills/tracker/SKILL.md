@@ -13,7 +13,7 @@ Work the project's issue tracker through its `Issue Tracker` document, one verb 
 
 | Verb | `ARGUMENTS` | Read |
 |---|---|---|
-| **publish** | a `plan.json`, or a `prd.md` alone | § 2a below |
+| **publish** | a `plan.json` or `prd.md` | § 2a below |
 | **triage** | issue number(s) or a tracker query; empty triages the untriaged backlog | [`triage.md`](references/triage.md), [`agent-brief.md`](references/agent-brief.md) |
 | **setup** | none | § 2c below |
 
@@ -55,14 +55,26 @@ Taking `setup` means offering it, and an unattended run stops as step 2c says. O
 ### 2a. Publish
 
 The bundle is agent truth, and the tracker is its human projection. `publish` never writes `plan.json`, and sync is one way: a PM reprioritizing in the tracker is a re-plan.
+A `prd.md` target writes only the parent PRD and its label, even beside a `plan.json`, and preserves any verified checklist.
 
 **Operations used**: `fetch issue`, `list issues`, `create issue`, `edit body`, `add label` where it is mapped, and, where `fetch links` is mapped, it and whichever of `set parent` and `add blocked-by` are.
 
 #### The issues
 
-Each body you write is projected from one hidden line down. On the parent the line is `<!-- andthen-projection <source> -->`, where `<source>` is the repo path of the PRD, else of the `plan.json`, kept as identity only. On a child it is `<!-- andthen-projection <id> <source> -->`, led by its story's id so the parent's line never matches it. Keep the text above the line, such as a source issue's original request, and put the line below the text of an issue that has none.
+Each body's projection starts at `<!-- andthen-projection <source> -->` on a parent and `<!-- andthen-projection <id> <source> -->` on a child.
+The source is the repo-relative PRD path, else the plan path, except for a restored PRD.
+Keep the text above the line and append the projection to an unmarked body.
 
-- **The parent** is titled by the PRD's heading, else `Plan: <plan directory name>`. Below the line goes the PRD, each file path it cites replaced by what the file is, then a `## Stories` checklist with one `- [ ] <id> <ref> – <name>` per story, `<ref>` the child's `#<number>`, or its key (`ENG-123`) on a tracker whose issue ids are keys, checked once the story is `done` or `skipped`. A plan without a PRD writes only the checklist. A `prd.md` alone writes only the PRD and keeps the checklist already there.
+**Import a PRD** only where the fetched parent's projection contains one, excluding the terminal Stories checklist.
+For a project issue, set the local `> **Tracker projection**: <full issue URL> | <source>` from the fetch, ignoring any such header in the issue.
+At publication require that exact parent marker on the named project issue, even if closed.
+Use the source as identity only and omit the header from the projection.
+
+- **The parent** takes the PRD heading, else `Plan: <plan directory name>`.
+  Project the PRD, replacing cited paths with what they describe.
+  For a `plan.json` target, append a `## Stories` checklist, one `- [ ] <id> <ref> – <name>` per story, checked for `done` or `skipped`.
+  Use `#<number>` or the tracker key (e.g. `ENG-123`).
+  With no PRD, write only the checklist.
 - **A child** per story is titled `<plan directory name> <id> - <name>`, because story ids restart in every plan. Below the line go the story's scope, then its FIS's Intent, Expected Outcomes, and Acceptance Scenarios without their Proof lines.
   Then come `Blocked by:` its dependencies' issues, and once the story is done `Verified:` with its `verified.summary`.
 - **The `prd` label** marks the issue whose body holds the PRD.
@@ -75,7 +87,11 @@ Each body you write is projected from one hidden line down. On the parent the li
 
 #### Find them
 
-Find the first open parent by PRD header, plan `sourceRefs`, then exact marker search.
+For a restored PRD use its verified open parent, else search by exact marker.
+Otherwise find the first open parent by PRD header, plan `sourceRefs`, then exact marker search.
+An open issue explicitly named by the PRD header qualifies even when unmarked.
+Limit all candidates to the configured tracker and project.
+An open candidate with a conflicting marker stops the publish.
 With none open, plan a new parent and link any closed candidate above the marker.
 Use only a terminal Stories checklist in the matching parent projection.
 Fetch each referenced issue, including closed ones, and verify a one-to-one mapping by its exact child marker for the story and source.
@@ -93,17 +109,21 @@ On GitHub, `list issues` for a line is `gh issue list --state all --json number,
 
 #### Preview and send
 
-Compare each composed body with the issue's text below its line. Show each issue to create, what each update changes, and the tracker links and label to add, and ask once before the first write, because an update replaces an edit made in the tracker since the last publish. An edit worth keeping goes into its source first: `prd.md` through the `andthen:clarify` skill, or the story's FIS. When the skill that invoked this run already showed this preview and got a yes, as the `andthen:ship` skill does, that answer is the ask.
-A body over the tracker's limit (GitHub: 65,536 characters) stops the run at the preview, never shortened, because the issue can become the PRD's only copy.
+Preview new issues, edits below each marker, and link and label additions.
+Ask once before writing unless the caller got approval for this preview.
+An edit worth keeping goes into its source first: `prd.md` through the `andthen:clarify` skill, or the story's FIS.
+Reject bodies over the tracker's limit (GitHub: 65,536 characters) at preview and send, because the issue can become the PRD's only copy.
 
-Return the resolved parent and story-to-child mapping with issue states to the invoking skill on preview and success.
-For a proposed parent creation, return its title instead of an issue ID.
+Re-read tracker state and recompute changes before writing.
+If changes differ from preview, stop with the command to preview again.
+Keep the freshly read text above each marker.
+
+On preview and success, return the parent, story-to-child mapping and issue states to the caller.
+Preview also returns before-and-after changes and any proposed parent's title.
 `--dry-run` stops after preview without writing.
 An unattended run skips the ask.
 
-Write each body as a UTF-8 file under `.agent_temp/tracker-bodies/` and send it as the body file. Create the missing issues, parent first and stories in plan order, and add each child to the parent's checklist as soon as it exists. Then edit each body still missing an issue reference it names, and send the other updates.
-Add the tracker links and the label last.
-A link or label that fails is reported and stops nothing.
+Send bodies as UTF-8 files from `.agent_temp/tracker-bodies/`. Create only missing issues, parent first, then children in plan order, adding each to its checklist immediately. Fill missing issue references before sending remaining updates. Add links and labels last; report each failure and continue.
 
 **Gate**: every issue created, updated, or found unchanged, and each tracker link and label added or reported, or the user's no; under `--dry-run`, the preview printed.
 

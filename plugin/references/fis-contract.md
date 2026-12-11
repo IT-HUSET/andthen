@@ -20,7 +20,7 @@ Three surfaces carry acceptance, each in its own role:
 
 The **project root** is the nearest directory above the plan bundle whose instruction file holds the Project Document Index, else the git root.
 A FIS's paths start there, and a reader resolves a `Required Context` path against the project root, then the FIS directory.
-Where a reference cannot be found or disambiguated, or conflicts with FIS Intent or Expected Outcomes, the FIS governs and the reader records the reference as `spec-stale`.
+An Accepted ADR recording an attested design change governs the FIS clause it revises. Otherwise an unresolved reference, or one conflicting with Intent or Expected Outcomes, is `spec-stale`; the FIS governs.
 
 ## Acceptance Scenario Shape
 

@@ -84,9 +84,17 @@ Integrate each answer yourself where it is owned, a sign-off's or manual check's
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Step 5's unowned-leg route, its review's Notes recorded as assumptions, or the named person's step in `sharedDecisions`.
+- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Step 5's unowned-leg route, or the named person's step in `sharedDecisions`.
 
-**Gate**: every item decided or assumed; every story has a FIS.
+For a late story, keep the approved source.
+
+- Keep only `blocks: no` assumptions, excluding scope trades.
+- Apply Preflight’s evidence rule to blockers.
+- Return an unsupported FIS to Step 5.
+- If still invalid, set its row’s `fis` to `null` and take Step 4’s partial-bundle stop.
+- Report outstanding items and trades.
+
+**Gate**: every Preflight item decided or assumed; every story has a valid FIS.
 
 ## Follow-up
 

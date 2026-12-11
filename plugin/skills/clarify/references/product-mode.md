@@ -18,6 +18,7 @@ Then write the `Roadmap` document, unless one exists: one line per feature of th
 
 **Step 7 does not run** – the tracker holds a feature's PRD, and the `Product` document stays in the repo.
 
-**Follow-up** – the `Next (fresh session):` line is the `andthen:clarify` skill in `--mode feature` on the `Roadmap` document's first feature.
-Where the interview named several teams, add below it one `Or, to map who owns which part first:` line with the `andthen:domain` command in `--mode subdomains,contexts`.
+**Follow-up** – when the next feature is known, close on the `andthen:clarify` skill in `--mode feature` on the first local `Roadmap` entry, else the first feature confirmed in playback. For a tracker Roadmap, use the selected issue URL or tell the user to pick an issue there and pass its URL to `clarify`.
+After the handoff or tracker pick instruction, add one `Or, to map who owns which part first:` line with the `andthen:domain` command in `--mode subdomains,contexts` where the interview named several teams.
 Where the `Product` document leaves open a technical choice every feature builds on, also add the body's `Or:` line, with the `andthen:decide` command on the `Product` document naming the choice.
+For a feature outside the local queue, add its description or selected URL to either command as context for the next interview.

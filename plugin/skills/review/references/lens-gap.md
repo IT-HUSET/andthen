@@ -37,16 +37,10 @@ Record gaps by failure mode:
 - **Integration/wiring** – component exists but is not connected end-to-end, or data contracts disagree.
 - **Requirement mismatch** – implementation, test, or docs prove a different behavior than Intent, Expected Outcomes, or acceptance text, a bound Proof whose assertions the change moved off its scenario's text included (`fis-mutability.md` § Proof assertions).
 - **Spec/design drift** – coherent, tested code contradicts the FIS Intent, Expected Outcomes, or a baseline decision.
-  Class it by the side that governs:
-  - A FIS line that names the baseline decision it departs from governs that decision, as does an ADR or Drift Note that records a departure from the FIS.
-    A `Proof` test's assertions moved toward the code are judged by the reading the note cites, never by the note itself (`fis-mutability.md` § Proof assertions).
-  - Otherwise the FIS Intent and Expected Outcomes govern a baseline decision, and a baseline decision governs any other FIS line.
-  - Code that contradicts the governing side is `code-defect`.
-  - Code that follows the governing side against the other side is `spec-stale` or `design-changed`.
-  - Without a baseline decision, the FIS or PRD line the code contradicts makes it `code-defect`.
-  - A point no baseline decision settles and the FIS or PRD leaves open makes it `ambiguous-intent`, your reading stated as your own.
-
-  A `design-changed` finding, or one whose governing side departs from a baseline decision, gets a companion reconciliation finding for the `andthen:decide` skill when no ADR records the departure.
+  - A FIS line explicitly departing from a binding decision governs that departure. Honor a FIS pivot only under `fis-mutability.md` § Design-change amendment. Judge a Drift Note and changed `Proof` assertions by their cited authority.
+  - Otherwise FIS Intent and Expected Outcomes govern binding decisions, which govern other FIS lines. With a PRD alone, judge behavior by the PRD and design by the decisions; surface any conflict for the requirements owner.
+  - Code violating the governing requirement or decision is `code-defect`. If it follows that side against the other, classify the stale baseline as `spec-stale` or `design-changed`. If both leave the point open, use `ambiguous-intent` and state your reading.
+  - For `design-changed` or departure from a binding decision without a recording ADR, add a reconciliation finding for the `andthen:decide` skill.
 - **Consistency/domain language** – changed artifacts drift from project patterns, architecture, terminology, locale pairs, or user-facing copy requirements.
 - **Verification depth** – tests/checks pass but do not fail for the bad state the requirement exists to prevent.
 

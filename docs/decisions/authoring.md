@@ -18,7 +18,7 @@ The requirement round still runs before authoring, and a recommendation the user
 2026-12-01: The one-story self-review records its `blocks: no` Notes as `ASSUMPTION:` lines too, without the oracle check, because a lab run made seven of them FIS constraints, which neither `Assumed:` nor `ship`'s `Decided without asking` table gathers.
 2026-12-07: `clarify` marks each `blocks: no` Note it writes under the PRD's `Assumptions` `(from review)`, and the Note stands unless the user strikes it.
 2026-12-08: A story a Preflight answer adds is cut, authored and reviewed with its seams as breakdown Step 5 handles an unowned leg, because it is authoring, not integration: 0.30's S15 was authored after the bundle's only review.
-Its review's Notes are recorded as assumptions rather than asked, because the `plan` eval's `plan-handoff` criterion fails a new question and 0.30 stalled 15 h on a late one.
+2026-12-11: The late story retains the approved source. Only nonblocking items other than scope trades remain assumptions. The close names proposed trades and unresolved items, without another question: the `plan` eval's `plan-handoff` criterion fails a new question and 0.30 stalled 15 h on a late one. Use the existing partial-bundle stop if no valid FIS can be written.
 Re-reviewing integrated answers was rejected: in 0.30's S04, 31 % of whose words postdate the review, the F9 and F4 statements were already in the author's pre-review write.
 
 Reopens on a run where an executed assumption shipped behaviour the plan-level review did not catch, the requirement round silently settled a contradiction, or a plan-level finding traced to a sentence first written while integrating a Preflight answer.
@@ -31,7 +31,7 @@ The feature-scope `clarify` run asks which part comes first when the input holds
 
 On 2026-09-24 three rounds of per-case asking rules moved the `plan` eval to 1 of 5. A fixture with one fork that has no defensible default passed on the first two runs with no skill change, and the third failed only on a rubric that contradicted the skill. The asking-eval rubric rule comes from that third run.
 
-2026-12-08: A FIS that would let a user do less than a PRD clause is asked by rule, as a scope trade is: the FIS is written to the clause and only the owner narrows it, unattended runs assuming the clause. In 1.3.0–1.4 a narrowing settled in the FIS caused 8 plan-level escapes, 5 of them MEDIUM (0.29 F24, F25, F28; 0.30 F11–F13; gift card F16), and the one the bundle self-review raised (0.29 F25) still shipped settled.
+2026-12-08: A FIS is written to the PRD clause and only the owner narrows it. Preflight asks about the narrower reading by rule, as for a scope trade, and unattended runs keep the clause. In 1.3.0–1.4 a narrowing settled in the FIS caused 8 plan-level escapes, 5 of them MEDIUM (0.29 F24, F25, F28; 0.30 F11–F13; gift card F16), and the one the bundle self-review raised (0.29 F25) still shipped settled.
 
 Reopens on a run where a fork with no defensible default shipped as an assumption, or a bench where narrowing questions crowd out requirement questions.
 

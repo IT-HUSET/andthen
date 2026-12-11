@@ -33,9 +33,11 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
   Stopping the run on what an earlier rung answers aborts an unattended run for nothing.
 - **Every dispatch is a fresh subagent**: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt. Keep failed or partial evidence.
-  - Take a required subagent result from the dispatch's own return, else the host's blocking wait call, else the subagent's completion notice, else do the work yourself, never by polling a file, a process, or the clock.
-    As a subagent yourself, never end your turn to await a notice, because your ended turn hands back your run.
-    A follow-up message's reply comes the same way, and a progress message is not completion.
+  - Use the dispatch result, then a blocking wait or completion notice if needed.
+    Never poll for a result.
+    Take over writes only after confirming the writer stopped or never started.
+    As a subagent, wait within your turn because your final reply hands back the work.
+    Wait likewise for follow-ups. A progress message is not completion.
 
 ## Workflow
 
