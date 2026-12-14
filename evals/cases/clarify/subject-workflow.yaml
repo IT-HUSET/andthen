@@ -14,9 +14,11 @@ steps:
         Answer every question you just asked from the committed replies in
         scripted-replies.json; a question no reply addresses stays open - record
         it as unresolved rather than deciding it or asking again - then write
-        docs/specs/report-totals/prd.md.
+        docs/specs/report-totals/prd.md and close as the skill says.
     outputs:
       prd:
+        format: text
+      next_step:
         format: text
       turn_evidence:
         format: json
