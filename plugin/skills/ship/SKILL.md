@@ -105,7 +105,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 - **What stays open**: what the change knowingly leaves open, such as a finding or story the user shipped past.
 - **Decided without asking**: each `ASSUMPTION:` line, and each Drift Note or Discovered Requirement Interpretation whose reading a run chose, because the reviewer answers for them.
   Read them from the covered stories' FIS files, the branch's review reports, and the lines the branch's commits added.
-  List first, once each, the ones a run wrote into a requirements file or an ADR, with that file's path as Where, because that record outlives the branch.
+  List first, once each, the ones a run wrote into a requirements file or an ADR, because that record outlives the branch.
   [`pr-section.md`](references/pr-section.md) fixes their section, which stays visible, outside any `<details>` block.
 - **Pictures**: where a flow, structure, or state change reads faster as a picture, add the smallest view that makes the point.
   Draw it as a Mermaid diagram where the host renders one, else as a pseudocode or tree block, because both stay text in the body.
@@ -145,7 +145,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   It also recommends a recording where that document's **Recording** section covers the change.
 - On consent or under `--auto`, recheck the branch and tip before writes. If either moved, restart the preview. Send the previewed tracker inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
-  Under `Record: tracker`, put the parent URL on the `PRD:` line.
+  Under `Record: tracker`, put the parent URL on the `PRD:` line and in each Where cell naming the PRD.
 - A deletion, the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push or the handoff goes ahead, or there is no remote.
 - On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.

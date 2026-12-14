@@ -10,7 +10,7 @@
 
 | Choice | Where | Would change it |
 |---|---|---|
-| {{the choice as recorded, in one sentence}} | {{the story ID of the FIS that records it, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
+| {{the choice as recorded, in one sentence}} | {{the story ID of the FIS that records it, else the `PRD:` value for the PRD, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
 
 > The section is its heading and, directly under it, the table with one row per choice.
 > With none, the line `None recorded.` replaces the table.

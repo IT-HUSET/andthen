@@ -53,6 +53,7 @@ Sign-in issues session cookies without the flags a browser needs to keep them ou
 **Acceptance Criteria**:
 - [ ] When a sign-in attempt completes, the auth service shall write one audit row naming the user, the outcome, and the timestamp before the response is written.
 - [ ] If the audit store is unavailable, then the auth service shall buffer the row in a bounded queue and complete the sign-in.
+  ASSUMPTION: the audit queue holds 1,000 rows – a PRD latency or memory budget that sizes the queue.
 
 **Inputs / Outputs**:
 - **Inputs**: the attempt's user, outcome, and time
