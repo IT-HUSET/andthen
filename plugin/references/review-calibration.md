@@ -51,7 +51,7 @@ Findings that survive the Findings Filter (below) additionally carry:
   - `code-defect`: the artifact is wrong relative to Intent/requirements and the correction is clear.
   - `spec-stale`: requirements trail the implementation or decision now in force.
   - `design-changed`: a coherent design pivot that needs explicit reconciliation.
-  - `ambiguous-intent`: a missing decision prevents knowing whether code or spec is wrong. Reserve it: an unattended executor stops on this class, so it must mark a decision the artifact genuinely lacks, not one the Intent or Expected Outcomes resolve.
+  - `ambiguous-intent`: a missing decision prevents knowing whether code or spec is wrong. Reserve it: an unattended fix round may settle it on its own recommendation, so it must mark a decision the artifact genuinely lacks, not one the Intent or Expected Outcomes resolve.
 - `Routing:` – `Fix` or `Note`, with a one-line rationale. `Fix` only when every condition of the **Fix bar** holds:
   - confidence ≥75;
   - scope relation is `primary`;

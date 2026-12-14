@@ -135,7 +135,7 @@ Attended, ask the returned questions after `Next` unless the handoff covers them
 
 **A recurring trap** – the same mistake made at two or more sites, in one finding or several – is appended to the `Learnings` document (**Project Document Index**) under the fitting topic, admitted against its header note, each site counting as one time it was made.
 
-**On completion**, print the report path relative to the project root, absolute when unattended.
+**On completion**, print the report path relative to the project root, absolute when unattended, and after a `--fix` the returned `Decided without asking:` lines.
 For a PR target, stop at the report because its detached checkout is disposable.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.

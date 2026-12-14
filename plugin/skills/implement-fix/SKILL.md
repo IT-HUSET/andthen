@@ -63,13 +63,13 @@ Unattended, use the current evidence and authorized scope to repair valid findin
 
 - **Fix** – the finding holds against Intent, is within the reviewed surface (the changed files for an inline request), and has one determined remedy this round can prove once any open choice below is settled.
 - **Defer** – against a blocker below, with the recommended remedy.
-- **`SURFACED`** – closed with the reason when you recommend against it.
+- **`SURFACED`** – closed with the reason when you recommend against it, or left open for the user with the recommended amendment when the PRD decision stays the user's.
   A CRITICAL or HIGH finding stays open while it still holds against current Intent.
 
 **Open choices.** Attended, ask once, recommendation first, about a choice no cited artifact line holds open; one a cited line holds open is the `decision needed` blocker.
 Unattended, settle in-scope choices before planning the repair:
 
-- **A PRD requirement needs a decision** – invoke the `andthen:clarify` skill with `--auto`, the existing PRD, finding and report if present.
+- **A PRD-side finding (`spec-stale` or `ambiguous-intent`)** – for a CRITICAL or HIGH finding, invoke the `andthen:clarify` skill with `--auto`, the existing PRD, finding and report if present; below that, mark it `SURFACED` with the amendment you recommend, because below HIGH it does not count toward the review's readiness and stays the user's PRD decision.
 - **A design reconciliation or cross-story technical choice** – invoke the `andthen:decide` skill with `--auto`, the choice and its governing evidence.
 - **A local choice** – use the smallest remedy supported by Intent and evidence. Run a deciding check when the choice turns on an unknown you can measure.
 
@@ -132,7 +132,7 @@ Then run steps 1 and 3–6 yourself over the combined diff.
    - `PARTIALLY RESOLVED` – what remains of the attempted Fix;
    - `UNRESOLVED` – why;
    - `DEFERRED` – the named Phase 2 blocker;
-   - `SURFACED` – the upstream `Routing:` tag, the Phase 2 Intent anchor or reading, or the unattended recommendation against it. State whether it is still open and what would close it.
+   - `SURFACED` – the upstream `Routing:` tag, the Phase 2 Intent anchor or reading, the unattended recommendation against it, or the recommended PRD amendment. State whether it is still open and what would close it.
 6. **Escalate** once, with evidence, in the output: every blocked CRITICAL or HIGH finding, and each finding the re-check leaves open, such as one outside the git root, in a recommend-only document, or whose fix the verification rejected. There is no re-review round here: the next review is a user request.
 
 **Gate**: every Fix is RESOLVED under green verification or escalated with evidence, and every Note, `SURFACED`, and `DEFERRED` finding carries its justification.
@@ -169,9 +169,10 @@ Commit the verified change and its Phase 5 writes per `verification-evidence.md`
   Name the possible regressions checked in that patch and its callers under each applicable original lens, and any gaps;
 - workflow artifacts updated;
 - **Tech-debt entries written**: count, target path, per-severity breakdown (`2 new entries → docs/TECH-DEBT-BACKLOG.md (High: 1, Medium: 1, Low: 0)`; `0 entries` when nothing was written);
-- **Report annotation status**: `written`, `replaced`, or `skipped: <reason>`, naming the report path when written or replaced.
+- **Report annotation status**: `written`, `replaced`, or `skipped: <reason>`, naming the report path when written or replaced;
+- **`Decided without asking:`** each `ASSUMPTION:` line this run or a skill it invoked recorded, with the file holding it, or `none`.
 
-On a report, return any required plan handoff and any pending follow-up review command to the caller.
+On a report, return any required plan handoff, any pending follow-up review command, and the `Decided without asking:` lines to the caller.
 Standalone, print the first applicable `Next` line:
 
 - **Unattended work needs a plan handoff** – the planned repair above, with the original report for later review.

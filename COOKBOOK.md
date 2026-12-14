@@ -330,7 +330,7 @@ An unusable call ends on `BLOCKED: <what is needed>`.
 - `clarify --auto` settles named gaps in an existing PRD. A pipeline starting from an existing requirements file or issue can begin at `plan`.
 - `plan` records each open question's recommendation in the FIS as an `ASSUMPTION:`. Its `Next` line names the first story's FIS, for a person running story by story; the chain runs the plan directory.
 - `exec-plan` on a plan leaves a failed story `in-progress`, skips its dependents, finishes the rest, and ends with the aggregate report. It never reviews the plan itself: the `Next (fresh session):` line is the review, and something has to launch it.
-- `review --fix` passes the flag to `implement-fix`, which settles and records in-scope choices before fixing findings. It uses `decide --auto` for binding technical decisions and `clarify --auto` for named gaps in an existing PRD.
+- `review --fix` passes the flag to `implement-fix`, which settles and records in-scope choices before fixing findings. It uses `decide --auto` for binding technical decisions and `clarify --auto` for a CRITICAL or HIGH gap in an existing PRD, recording an `ASSUMPTION:` line there that `ship` lists first in the pull request.
   Local repair, planning, and independent review handoffs keep `--auto`. Follow those handoffs until the review is clear or an attempted repair fails for a technical reason.
 - `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.

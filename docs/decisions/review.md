@@ -8,6 +8,8 @@ The `outcome` lens runs in `mixed` and the plan-level chain. Every mechanism it 
 
 PRD-side findings are `spec-stale` and `ambiguous-intent`. `clarify` and `plan`'s Preflight settle PRD decisions before execution, so a PRD-side finding below HIGH is a PRD decision for the user that no fix round makes, and counting it held issue #3's loop at Needs Fixes (2026-10-15). A one-story `plan` amends the PRD with its requirement-level answers too, so the lens does not raise them again.
 
+*Amended 2026-12-14: an unattended fix round settles a CRITICAL or HIGH PRD-side finding through `clarify --auto`; below HIGH it stays a PRD decision for the user, surfaced with the recommended amendment.*
+
 Reopens if post-release measurement becomes an AndThen concern.
 
 ## A PR is reviewed as a local tree, not through the API
@@ -27,7 +29,7 @@ An earlier patch, the fixer’s own pass, green checks, or an original-symptom r
 The follow-up retains the same target and lenses, with new changes and open findings in scope.
 In DartClaw, fixing one HIGH left four HIGH Notes awaiting decisions, and the next line sent the same work to another review.
 The next step now clears an open CRITICAL or HIGH blocker before repeating review, while remediation evidence carries any review still due across rounds.
-Unattended fix rounds settle and record binding decisions through `decide --auto` or an existing PRD amendment through `clarify --auto`. They carry `--auto` into local repairs and follow-up review.
+Unattended fix rounds settle and record binding decisions through `decide --auto` or, for a CRITICAL or HIGH finding, an existing PRD amendment through `clarify --auto`. They carry `--auto` into local repairs and follow-up review.
 The caller supplies publication consent to `ship` separately.
 A `plan.json` remedy is a Note because a fix round cannot write the file.
 Issue #3's fourth round was held open by surfaced and deferred MEDIUM and LOW findings returning as findings (2026-10-15).

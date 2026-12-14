@@ -44,4 +44,4 @@ Drift Notes record deliberate code↔FIS divergence. A run that pivots, or that 
 
 Review reads the section before flagging, so recorded drift routes to Note instead of being re-found as a fresh blocker every pass. Only `code-defect` still feeds a verdict.
 
-Drift Notes cover the code↔FIS boundary only. FIS↔PRD and above stay human-owned, so a Drift Note recommends the upstream edit and never applies it.
+Drift Notes cover the code↔FIS boundary only. The PRD and above change only through the skill that owns them, so a Drift Note recommends the upstream edit and never applies it.

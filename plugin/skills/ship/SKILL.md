@@ -105,6 +105,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 - **What stays open**: what the change knowingly leaves open, such as a finding or story the user shipped past.
 - **Decided without asking**: each `ASSUMPTION:` line, and each Drift Note or Discovered Requirement Interpretation whose reading a run chose, because the reviewer answers for them.
   Read them from the covered stories' FIS files, the branch's review reports, and the lines the branch's commits added.
+  List first, once each, the ones a run wrote into a requirements file or an ADR, with that file's path as Where, because that record outlives the branch.
   [`pr-section.md`](references/pr-section.md) fixes their section, which stays visible, outside any `<details>` block.
 - **Pictures**: where a flow, structure, or state change reads faster as a picture, add the smallest view that makes the point.
   Draw it as a Mermaid diagram where the host renders one, else as a pseudocode or tree block, because both stay text in the body.
