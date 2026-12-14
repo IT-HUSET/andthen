@@ -172,8 +172,8 @@ Commit the verified change and its Phase 5 writes per `verification-evidence.md`
 - **Report annotation status**: `written`, `replaced`, or `skipped: <reason>`, naming the report path when written or replaced;
 - **`Decided without asking:`** each `ASSUMPTION:` line this run or a skill it invoked recorded, with the file holding it, or `none`.
 
-On a report, return any required plan handoff, any pending follow-up review command, and the `Decided without asking:` lines to the caller.
-Standalone, print the first applicable `Next` line:
+Take the first route below that applies.
+Invoked by another skill, return it to the caller with the `Decided without asking:` lines; standalone, print it as the `Next` line:
 
 - **Unattended work needs a plan handoff** – the planned repair above, with the original report for later review.
 - **Attended, a CRITICAL or HIGH finding is still open as a Note, `DEFERRED` or `UNRESOLVED`** – `Next: blocked –` with each needed decision or change.

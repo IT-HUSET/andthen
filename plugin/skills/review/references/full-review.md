@@ -140,14 +140,13 @@ For a PR target, stop at the report because its detached checkout is disposable.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.
 
-- **Unattended remediation returned a plan handoff** – use it with `<report-path>` and the original review target and lenses for the follow-up after implementation.
+- **Unattended remediation returned a plan handoff** – relay it with `<report-path>` and the original review target and lenses.
 - **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
 - **An open CRITICAL or HIGH finding matches a finding route below** – take that route using the current disposition.
 - **Attended, any other open CRITICAL or HIGH Note, `DEFERRED` or `UNRESOLVED` finding** – `Next: blocked –` with what clears it. Ask any outstanding decision, recommendation first.
 - **A load-bearing check still fails** – the `andthen:triage` skill with the failure and report path.
   Supply the same review command for triage to print after a verified repair.
-- **Unattended remediation could not clear a CRITICAL or HIGH finding** – report the technical failure and what was attempted. Keep any review debt in the report.
-- **Remediation returned a follow-up** – print its `andthen:review` command with the partial fix or missing coverage it named.
+- **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.
 - **Another open finding matches a finding route below** – take that route.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
