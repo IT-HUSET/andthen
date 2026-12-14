@@ -7,7 +7,7 @@ Return `BLOCKED:` for discovery, `--brief`, a target without an existing PRD or 
 
 **Rules** – the body's interview rule does not apply.
 
-**Step 1** – the target is a named `prd.md`, its directory, or a tracker item URL, in place of the body's amendment routes.
+**Step 1** – the target is a named `prd.md`, its directory, or a tracker item URL, in place of the body's amendment routes. Scope is feature; the body's mode resolution does not run.
 For a review-backed amendment, take the original report path and finding IDs with the gaps.
 Once `OUTPUT_DIR` resolves, cite what the baseline, code, and standing decisions already settle.
 For each remaining gap, take the supported recommendation within the existing feature's outcome and constraints.

@@ -200,7 +200,7 @@ Edit it freely: answer an open question in place, or leave it and it is asked ag
 /andthen:clarify "https://github.com/org/repo/issues/42 – the reporter answered in the issue comments"
 ```
 
-**Expect.** One numbered list, each question with a recommended answer and each follow-up naming the earlier answer it assumes, and the turn ends there. Ask for another language in the same line, and post the list yourself. You get the same list, grouped by who answers each question, without asking, once you have answered what you can and an answer someone else holds changes what gets built; at feature scope the run offers to save it as an intent doc instead. The second run reads the answers, re-asks what an answer changed, and plays the settled picture back for you to confirm before it writes the PRD.
+**Expect.** One numbered list, each question with a recommended answer and each follow-up naming the earlier answer it assumes, and the turn ends there. Ask for another language in the same line, and post the list yourself. Without asking, a run that writes its document anyway lists the questions it records for someone else the same way, grouped by who answers each, and closes on `clarify` to run with their answers. The second run reads the answers, re-asks what an answer changed, and plays the settled picture back for you to confirm before it writes the PRD.
 
 **Elsewhere.** To share your framing as a document they answer inside, use [an intent doc](#an-intent-doc-before-the-prd) instead. `decide` takes the same request for technical choices.
 

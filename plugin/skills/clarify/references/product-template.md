@@ -48,7 +48,7 @@ The `andthen:clarify` skill's product-scope **output** contract. Every section h
 - **[Theme]** – [what it unlocks, when it matters]
 
 ## Open Questions
-- [Strategic question precise enough to be closed as written]
+- [Strategic question precise enough to be closed as written] For: [who answers, where someone else does]
 - Area to revisit: [area not yet stateable as a question] – [what would sharpen it]
 
 ## Decisions Log

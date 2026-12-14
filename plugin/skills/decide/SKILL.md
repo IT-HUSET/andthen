@@ -88,7 +88,6 @@ Nothing else in it changes.
 Close on one `Next (fresh session):` line for the first case that applies.
 When invoked by another skill, return each settled decision's binding artifact and rationale, or the unresolved prerequisite with evidence, and the next action to that caller.
 
-- **The document served holds an `(interview paused)` Open Question** – the `andthen:clarify` skill on that document with the recorded decisions, to resume its interview.
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.
 - **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **An accepted review decision leaves a re-check or a repair within `implement-fix` scope** – the `andthen:implement-fix` skill on the report with the finding and decision.
