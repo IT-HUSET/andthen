@@ -185,7 +185,7 @@ Skipped, `PRODUCT.md` fills as it does for a small tool ([a new project](#a-new-
 /andthen:clarify --brief "should we move the team to trunk-based development"   # not a feature: same rounds, same document
 ```
 
-**Expect.** Questions in rounds (everything answerable now, each with a recommended answer), stopped where you say the picture is clear enough to share. Then `docs/specs/<subject>/intent.md`: problem, proposed outcome, affected systems, constraints, open questions (each with a recommended answer and alternatives), and a decisions log.
+**Expect.** Questions in rounds (everything answerable now, each with a recommended answer), stopped where you say the picture is clear enough to share or the remaining answers sit with someone else. Then `docs/specs/<subject>/intent.md`: problem, proposed outcome, affected systems, constraints, open questions (each with a recommended answer, alternatives, and who answers it where you named someone), and a decisions log.
 
 Edit it freely: answer an open question in place, or leave it and it is asked again. The second run takes the file as baseline, folds every section into the PRD, and asks only what the edits opened or left open. A second `--brief` run amends the intent doc instead. A subject that is not this product's feature is not anchored to `PRODUCT.md` or the architecture.
 
@@ -200,7 +200,7 @@ Edit it freely: answer an open question in place, or leave it and it is asked ag
 /andthen:clarify "https://github.com/org/repo/issues/42 – the reporter answered in the issue comments"
 ```
 
-**Expect.** One numbered list, each question with a recommended answer and each follow-up naming the earlier answer it assumes, and the turn ends there. Ask for another language in the same line, and post the list yourself. The second run reads the answers, re-asks what an answer changed, and plays the settled picture back for you to confirm before it writes the PRD.
+**Expect.** One numbered list, each question with a recommended answer and each follow-up naming the earlier answer it assumes, and the turn ends there. Ask for another language in the same line, and post the list yourself. You get the same list, grouped by who answers each question, without asking, once you have answered what you can and an answer someone else holds changes what gets built; at feature scope the run offers to save it as an intent doc instead. The second run reads the answers, re-asks what an answer changed, and plays the settled picture back for you to confirm before it writes the PRD.
 
 **Elsewhere.** To share your framing as a document they answer inside, use [an intent doc](#an-intent-doc-before-the-prd) instead. `decide` takes the same request for technical choices.
 
