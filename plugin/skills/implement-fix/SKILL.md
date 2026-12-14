@@ -33,7 +33,7 @@ For a report, read [`review-calibration.md`](../../references/review-calibration
 From the report, take its `Intent Context:` line, the targets it names, and each finding with the fields of `review-calibration.md` § Structured Finding Contract.
 
 **Scope guard.** A request describing a plan, a PRD, a FIS, or anything plainly beyond a small change stops here. Route it to the `andthen:plan` skill then the `andthen:exec-plan` skill, with the `andthen:clarify` skill first when its requirements are still open.
-Unattended, carry `--auto`. Start at the `andthen:plan` skill if there is no existing PRD to amend.
+Unattended, start at the `andthen:plan` skill if there is no existing PRD to amend.
 
 **Intent anchor.** The anchor is what a report's `Intent Context:` line names, else the governing FIS or PRD discoverable for the targets. An inline request's anchor adds the `Product` document's Non-Goals. Read its Expected Outcomes, Non-Goals or Out-of-Scope lines, and deferrals. With none discoverable, record `no-intent-anchor` on each finding.
 
@@ -57,14 +57,17 @@ An upstream `Routing: Fix` can demote here. Intent withholding a decision takes 
 Apply the Fix bar in `review-calibration.md` § Structured Finding Contract to untagged findings and mark them `SURFACED` when evidence the bar requires is missing.
 Severity sets priority and escalation.
 
-**Decide each Note and `NOTICED BUT NOT TOUCHING:` item's disposition.** Attended, ask about any Note still needing authorization. Unattended, use the current evidence and authorized scope to repair valid findings, including Notes.
+**Decide each Note and `NOTICED BUT NOT TOUCHING:` item's disposition.**
+Attended, a Note that no user direction or changed Intent routes Fix waits for Output's closing question.
+Unattended, use the current evidence and authorized scope to repair valid findings, including Notes.
 
-- **Fix** – the finding holds against Intent, is within the reviewed surface (the changed files for an inline request), and has an authorized remedy this round can prove.
+- **Fix** – the finding holds against Intent, is within the reviewed surface (the changed files for an inline request), and has one determined remedy this round can prove once any open choice below is settled.
 - **Defer** – against a blocker below, with the recommended remedy.
 - **`SURFACED`** – closed with the reason when you recommend against it.
   A CRITICAL or HIGH finding stays open while it still holds against current Intent.
 
-**Open choices.** Attended, ask once, recommendation first. Unattended, settle in-scope choices before planning the repair:
+**Open choices.** Attended, ask once, recommendation first, about a choice no cited artifact line holds open; one a cited line holds open is the `decision needed` blocker.
+Unattended, settle in-scope choices before planning the repair:
 
 - **A PRD requirement needs a decision** – invoke the `andthen:clarify` skill with `--auto`, the existing PRD, finding and report if present.
 - **A design reconciliation or cross-story technical choice** – invoke the `andthen:decide` skill with `--auto`, the choice and its governing evidence.
@@ -73,7 +76,8 @@ Severity sets priority and escalation.
 Revalidate against the binding decision and apply the repair or close the finding with evidence. Record the choice, rationale, what would change it, and the decision's artifact in the finding's evidence using `ASSUMPTION:`. Reuse an existing recorded decision unless new evidence reopens it. A Proposed or Pending decision still needs evidence or a binding remedy.
 Carry forward any needed plan handoff returned by the decision owner.
 
-**Defer** only against a named blocker. Unattended, a choice is work to settle. If the repair needs a wider change within the authorized scope, return an `andthen:plan` handoff with `--auto`, the finding, its decision, and the affected stories or repair scope.
+**Defer** only against a named blocker.
+Unattended, a choice is work to settle, and a blocker below that the authorized scope covers returns an `andthen:plan` handoff with `--auto`, the finding, its decision, and the affected stories or repair scope; any other blocker defers.
 
 - `out-of-scope file` – the file is not named in the report's findings. Any file the reviewer cited is in scope.
 - `decision needed` – attended only, citing the artifact line holding the decision open.
@@ -107,14 +111,18 @@ Read [`verification-evidence.md`](../../references/verification-evidence.md) for
 **Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to a fresh subagent in this tree that applies them per steps 2 and 3 and verifies its group.
 It is the installed `implementer` role agent when available, else a generic inherited subagent, and never invokes this skill, which would re-dispatch and overwrite the report's `## Remediation Status`.
 It returns its changed paths and check evidence.
-Use the dispatch result, then a blocking wait or completion notice if needed.
-Never poll for a result.
-Take over writes only after confirming the writer stopped or never started.
-As a subagent, wait within your turn because your final reply hands back the work.
+
+Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
+
+- never poll for it, because each polling turn re-reads your whole context;
+- a progress message is not completion;
+- take over its writes only after confirming it stopped or never started;
+- as a subagent yourself, wait within your turn, because your final reply hands back the work.
+
 Where no subagent can be spawned, apply the groups yourself, step 2 included.
 Then run steps 1 and 3–6 yourself over the combined diff.
 
-1. **Trace test** against the pre-mutation baseline: each remediation hunk maps to a Fix row, records a finding's decision, or is a Boy Scout tidy. Keep existing changes from the baseline. A Boy Scout tidy is behavior-preserving in edited code and docs, or minor elsewhere when mechanical, docs-only, or test-covered. A small bug in an edited function fixed under a failing test or the minimum fix to a required check's blocker also qualifies. A tidy only does a finding's work if that finding is routed Fix this round. Edit any other hunk back and surface it before verification.
+1. **Trace test** against the pre-mutation baseline: each remediation hunk maps to a Fix row, records a finding's decision, or is a Boy Scout tidy. Keep existing changes from the baseline. A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it. In an edited function, an obvious small bug fixed under a test that fails first is a tidy too. The minimum fix to an issue elsewhere that blocks a required check is also a tidy. A tidy only does a finding's work if that finding is routed Fix this round. Edit any other hunk back and surface it before verification.
 2. **Test first where a fix adds a branch**, through the `andthen:testing` skill: a failing test that proves what the finding asks for precedes the change, Prove-It for a defect. Tests alongside are for structural changes only, such as renames, reorganization, and declarations. Test-after is forbidden, because it proves what the code does, not what the finding asked for.
 3. **Verify once** over the union of the round's touched areas, per `verification-evidence.md`. Check a document or workflow-artifact fix against its source of truth and cross-references.
 4. **Review** your diff against the input.
@@ -164,7 +172,6 @@ Commit the verified change and its Phase 5 writes per `verification-evidence.md`
 - **Report annotation status**: `written`, `replaced`, or `skipped: <reason>`, naming the report path when written or replaced.
 
 On a report, return any required plan handoff and any pending follow-up review command to the caller.
-Keep `--auto` on the follow-up review when unattended.
 Standalone, print the first applicable `Next` line:
 
 - **Unattended work needs a plan handoff** – the planned repair above, with the original report for later review.

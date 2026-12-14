@@ -130,7 +130,6 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 **`--fix`** invokes the `andthen:implement-fix` skill on `<report-path>`, with `--auto` when unattended.
 Skip and say why if there are no findings or, attended, only Notes.
-Unattended remediation settles decisions with the owning skills, records them in the report, and repairs or hands off the remaining work.
 Commit verified changes per `verification-evidence.md` § The commit rule.
 Attended, ask the returned questions after `Next` unless the handoff covers them.
 
@@ -140,9 +139,6 @@ Attended, ask the returned questions after `Next` unless the handoff covers them
 For a PR target, stop at the report because its detached checkout is disposable.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.
-Under `--auto`, keep `--auto` on remediation, triage, planning, and review handoffs.
-A read-only review hands off repairs to a separate invocation.
-Publication consent belongs to the `ship` invocation.
 
 - **Unattended remediation returned a plan handoff** – use it with `<report-path>` and the original review target and lenses for the follow-up after implementation.
 - **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.

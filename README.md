@@ -103,12 +103,7 @@ Steps in brackets are optional. Five terms you will see throughout:
 - **Plan** (`plan.json`) – the list of stories, their order, and each one's status, kept beside the FIS files.
 - **Fresh session** – a new conversation (`/clear` in Claude Code). Each step reads the files the previous step wrote, so it starts on a clean context.
 
-**How we recommend organizing work.** Give each feature one roadmap item.
-In an issue tracker, the feature issue can hold its PRD.
-Use an epic as the parent issue when several features contribute to a goal you want to track together.
-Keep each story's FIS on the feature branch by default.
-Adapt this to your team, including publishing story issues when people want to claim them individually.
-See the [GitHub Projects roadmap recipe](COOKBOOK.md#github-projects-as-your-roadmap).
+How we recommend organizing features, issues, and epics is a [Cookbook recipe](COOKBOOK.md#github-projects-as-your-roadmap).
 
 What each step does:
 
@@ -117,11 +112,11 @@ What each step does:
 3. **`plan`** writes the specs and commits them. It decides whether the work is one story or several.
    It writes the walking skeleton's spec first when there is one, then writes the remaining specs in parallel.
 4. **`exec-plan`** builds the stories, one per fresh session. For each one it writes the code and tests, simplifies it, proves the changed behavior, has a fresh subagent review it, and commits. A plan run checks the broad suites once on the combined tree. What a story learns goes into the stories still to run.
-5. **`review --fix`** reviews the finished work as a whole and applies the findings it marks `Fix`. In an attended run, Notes that need decisions come to you. With `--auto`, the workflow settles and records decisions within scope and continues with repairs. The review picks the lenses that apply: `code`, `gap` (does it match its source and specs), `security` when the change calls for it, and `outcome` (does the feature solve the problem the PRD describes) when there is a PRD. A clean review ends on a `Next (fresh session):` line for `ship`.
+5. **`review --fix`** reviews the finished work as a whole and applies the findings it marks `Fix`; a Note that needs a decision comes to you, or with `--auto` is settled and recorded within scope. It picks the lenses that apply: `code`, `gap` (does it match its source and specs), `security` when the change calls for it, and `outcome` (does the feature solve the PRD's problem) when there is a PRD. A clean review ends on a `Next (fresh session):` line for `ship`.
 6. **`ship`** lands what each story's `Implementation Observations` hold worth keeping, commits, and shows the PR title and body (a merge request on GitLab).
-   It pushes and opens it after your one yes, and that question also asks whether to delete `plan.json` and the FIS files; `ship --auto` publishes without asking.
-   The PR body states the change's intent, outcomes, and proof, so with `prd.md` the stories' intent outlives the deleted FIS files.
-   On a team, the feature is still one branch and one PR, and `ship` refreshes a published plan's issues with the pull request: [Working in a team](COOKBOOK.md#working-in-a-team).
+   It pushes and opens it after your one yes, which also settles whether to delete `plan.json` and the FIS files; `ship --auto` publishes without asking.
+   The PR body states the intent, outcomes, and proof, so with `prd.md` the stories' intent outlives the FIS files.
+   On a team, the feature is still one branch and one PR: [Working in a team](COOKBOOK.md#working-in-a-team).
 
 The [quick start](#quick-start) is this path for a request typed inline, which `plan` treats as one story.
 
@@ -214,10 +209,6 @@ To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/
   <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/start-a-project.svg"><img src="assets/start-a-project.svg" width="780" alt="Starting a project – two paths. A new project: init (commit and push its setup), clarify writes PRODUCT.md and ROADMAP.md, optional domain, clarify --mode feature on the roadmap's first line writes the PRD, then plan asks for a feature branch and commits. An existing codebase: init, describe, decide, optional clarify --mode product writing PRODUCT.md and ROADMAP.md, then your first change. now-what routes you at any point."></a>
 </p>
 
-After `init`, commit its setup, and push it where there is a remote, before the first feature: story worktrees and `plan`'s feature-branch question need it.
-`clarify` at product scope also writes `ROADMAP.md` for features not started, unless your `Roadmap` index entry points to the tracker.
-Start `clarify --mode feature` from the file's top line or from the issue your team picks.
-`plan`, the first skill that commits, asks on the default branch whether to start a feature branch.
 Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)), and how a plan runs and ships is [one table](COOKBOOK.md#how-a-plan-runs-and-ships).
 
 ### What describes your project
@@ -257,40 +248,18 @@ To follow only versions promoted to `main`, remove the marketplace and add it ag
 
 ### From a checkout, or in a container
 
-`scripts/andthen.py install` installs the plugin on every host whose CLI is on `PATH`, from the tree it sits in, reads the installed version back, and exits non-zero on any mismatch. It removes an `andthen` marketplace added from GitHub and adds the local tree in its place, so host upgrades stop following GitHub until you add `IT-HUSET/andthen` again as in the [quick start](#quick-start). `--dry-run` prints the plan and writes nothing.
-
-```bash
-# the plugin, from this checkout
-python3 scripts/andthen.py install
-
-# plus user-level role agents
-python3 scripts/andthen.py install --roles
-
-# With no checkout, such as an image build, it downloads the latest release first
-curl -fsSL https://raw.githubusercontent.com/IT-HUSET/andthen/main/scripts/andthen.py \
-  | python3 - install --roles
-```
-
-`--ref v<version>` pins a release, a checkout included. The download lands in `${XDG_DATA_HOME:-~/.local/share}/andthen/<version>` and stays, because Copilot loads it live. A role file that differs from AndThen's is refused unless `--replace-roles` overwrites it, and `--trust <path>` marks a project trusted in Codex. The critical rules come from `init`, so an image shared across repos that wants them at user level copies its own adapted instruction file in its Dockerfile: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`.
-
-In a container, install when the image is built, not on every start, and pass `--trust` with the project's path so Codex applies its config. A volume mounted over the home folder (`~/.claude`, `~/.codex`, `~/.copilot`, `~/.local/share`) hides what the build placed there; then run the install at start instead, where a second run changes nothing. Placement does not prove the sandbox's plan offers the models the role agents pin, so run one short prompt per host.
+`python3 scripts/andthen.py install` installs the plugin from the tree it sits in on every host whose CLI is on `PATH`, and `--roles` adds user-level role agents. It replaces an `andthen` marketplace added from GitHub with the local tree, so host upgrades stop following GitHub until you add `IT-HUSET/andthen` again as in the [quick start](#quick-start). Installing with no checkout, in a container or an image build, is a [Cookbook recipe](COOKBOOK.md#andthen-in-a-container-or-an-image-build).
 
 ### Other agents (Cursor, Gemini CLI, opencode, Amp)
 
 `--loose` copies the skills into your agent's skills directory under `andthen-` names, each bundle self-contained. Invoke them with `$andthen-<skill>` in Codex and other agents that read `~/.agents/skills`.
 
 ```bash
-# all skills into ~/.agents/skills
+# all skills into ~/.agents/skills; --dry-run previews it
 python3 scripts/andthen.py install --loose
 
-# preview what it will do
-python3 scripts/andthen.py install --loose --dry-run
-
-# a subset
-python3 scripts/andthen.py install --loose --skills clarify,plan,review
-
-# custom skills directory
-python3 scripts/andthen.py install --loose --skills-dir <path>
+# a subset, into another skills directory
+python3 scripts/andthen.py install --loose --skills clarify,plan,review --skills-dir <path>
 ```
 
 Without `--skills-dir` it refuses while the AndThen Codex plugin is installed, because Codex reads `~/.agents/skills` too. A reinstall replaces the skills it installed before but leaves retired ones in place.
@@ -316,20 +285,14 @@ copilot plugin update andthen@andthen
 A marketplace added with a tag, such as `IT-HUSET/andthen@v0.40.4`, stays on that tag: remove it and add it again as in the [quick start](#quick-start). Hosts upgrade with their own commands, and `scripts/andthen.py` is for a [checkout or a container](#from-a-checkout-or-in-a-container); it re-registers the `andthen` marketplace from a local tree, so afterwards these commands no longer follow GitHub.
 
 Then rerun `/andthen:init` in each project.
-It adds what the release introduced: Index entries for documents it now recognises, missing documents and sections, and the current Index preamble.
-It never moves a file or rewrites an existing Index line, so a project set up earlier keeps its paths.
-Its closing summary offers the role agents again, and it names each installed one that differs from the current template before replacing it.
-An installed critical-rules block stays until you ask `init` to update it, which shows the diff first.
+It adds the Index entries, documents, and sections the release introduced, never moving a file or rewriting an existing Index line, and offers the role agents again, naming each installed one that changed.
+Your critical-rules block changes only when you ask.
 
 From 0.x, 1.0 ships from the same marketplace, so the same commands apply. Updating replaces the skills, not your 0.x specs, which need rewriting before they run: [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md) covers that and the retired skill names.
 
 ### Staying on 0.x
 
-0.40.4 is the last 0.x release, tagged `v0.40.4`. It gets no further changes, and its own [README](https://github.com/IT-HUSET/andthen/blob/v0.40.4/README.md) documents it. To install it, or to go back to it from 1.0, remove the marketplace and add it again with the tag pinned:
-
-- **Claude Code and Codex:** `IT-HUSET/andthen@v0.40.4` in place of `IT-HUSET/andthen`.
-- **Copilot:** `https://github.com/IT-HUSET/andthen.git#v0.40.4` in place of `IT-HUSET/andthen`.
-- **Loose skills:** check out the tag (`git checkout v0.40.4`) and run the installer that tag's own README names.
+0.40.4 is the last 0.x release and gets no further changes; its own [README](https://github.com/IT-HUSET/andthen/blob/v0.40.4/README.md) documents it. To install it, or to go back to it from 1.0, remove the marketplace and add it again pinned to `v0.40.4` as in [Installation](#installation). For loose skills, check out the tag and run the installer its README names.
 
 
 ## More

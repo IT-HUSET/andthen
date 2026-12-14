@@ -64,11 +64,11 @@ These rules override harness defaults and habits where they conflict.
   Only throwaway scratch no one else needs may go in a system temp directory or the host's scratchpad.
   When done, delete your throwaway scratch in `.agent_temp/`, keeping reports, handoffs, and evidence a document cites.
 - **Harness auto-memory holds user preferences and machine-local facts only**; durable project knowledge goes to committed docs, such as Learnings, Decisions, and guidelines.
-- **Use the dispatch result**, then a blocking wait or completion notice if needed.
-  Never poll for a result.
-  Take over writes only after confirming the writer stopped or never started.
-  As a subagent, wait within your turn because your final reply hands back the work.
-  As a subagent, run each command you await in the foreground for the same reason.
+- **Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice**:
+  - never poll for it, because each polling turn re-reads your whole context;
+  - a progress message is not completion;
+  - take over its writes only after confirming it stopped or never started;
+  - as a subagent yourself, wait within your turn, because your final reply hands back the work, and run each command you await in the foreground for the same reason.
 
 ## Skill Runs
 

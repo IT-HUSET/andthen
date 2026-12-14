@@ -246,5 +246,29 @@ class AssumptionGateTest(unittest.TestCase):
                       PREFLIGHT.read_text(encoding="utf-8"))
 
 
+SUBAGENT_WAIT = """\
+Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
+
+- never poll for it, because each polling turn re-reads your whole context;
+- a progress message is not completion;
+- take over its writes only after confirming it stopped or never started;
+- as a subagent yourself, wait within your turn, because your final reply hands back the work.
+"""
+SUBAGENT_WAIT_SKILLS = ("exec-plan", "implement-fix", "plan", "review")
+
+
+class SubagentWaitTest(unittest.TestCase):
+    def test_every_dispatching_skill_carries_the_one_wait_block(self):
+        """The rule had drifted into five paraphrases: `plan`'s lacked the
+        progress-message and own-turn clauses, `exec-plan`'s carried an extra one.
+        It is one block, identical in each skill, so a rewording edits
+        SUBAGENT_WAIT and every copy in the same change. The critical-rules
+        template carries the same bullets under a bold lead and stays out of
+        this check."""
+        skills = shipped_skills()
+        missing = [name for name in SUBAGENT_WAIT_SKILLS if SUBAGENT_WAIT not in skills[name]["SKILL.md"]]
+        self.assertEqual(missing, [], "each of these paraphrases the subagent-wait block: restore it verbatim")
+
+
 if __name__ == "__main__":
     unittest.main()

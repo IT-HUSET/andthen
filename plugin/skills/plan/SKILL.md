@@ -27,9 +27,13 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 - After any requirement round and branch decision, save an imported PRD at `OUTPUT_DIR/prd.md` before amending it or writing either bundle.
   Keep the same issue's working copy and skip the import under `--batch`.
 - Every dispatch is a fresh subagent: the installed role agent it names (`oracle`, `implementer`, `reviewer`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
-  - Use the dispatch result, then a blocking wait or completion notice if needed.
-    Never poll for a result.
-    Take over writes only after confirming the writer stopped or never started.
+
+Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
+
+- never poll for it, because each polling turn re-reads your whole context;
+- a progress message is not completion;
+- take over its writes only after confirming it stopped or never started;
+- as a subagent yourself, wait within your turn, because your final reply hands back the work.
 
 ## Workflow
 
@@ -128,7 +132,7 @@ Each `--batch` open item carries a `blocks: requirements | architecture | empiri
 
 ## Follow-up
 
-Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies, never a menu: the FIS is the whole hand-off. An unattended run prints it too.
+Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies, never a menu: the FIS is the whole hand-off. An unattended run prints it too, with `--auto` only on the repair case, because the flag covered the authoring, not the execution.
 
 - **The run stopped for another skill** – that skill on the source.
 - **An unattended review repair is planned** – the `andthen:exec-plan` skill with `--auto` on the repair FIS or plan directory, carrying the original review target, report and lenses.

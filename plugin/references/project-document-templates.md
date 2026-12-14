@@ -76,8 +76,8 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 ```markdown
 # Roadmap
 
-<!-- Features not started, in build order; the top line is next. One line each: `- **Feature** – what users get`.
-     A line leaves when its feature's PRD is written, so no line carries a status, phase, or path. -->
+<!-- Features not started, in build order (the top line is next), then one line per later theme not yet cut into features. One line per feature: `- **Feature** – what users get`.
+     A line leaves when its feature's PRD is written, a theme line when it is cut into feature lines, so no line carries a status, phase, or path. -->
 
 - ...
 ```

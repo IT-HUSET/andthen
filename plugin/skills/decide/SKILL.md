@@ -22,7 +22,7 @@ Interview the user over the technical decisions a solution needs until each is m
 
 - **Cite settled decisions.** Use the code, an `Accepted` ADR, a Still Current line, or a Preflight answer from the `andthen:plan` skill quoted from the FIS. Reopening one needs new evidence. A `Proposed` ADR, a **Pending** entry, and a `decisions-discovered.md` Still Current line still need a decision.
 - **Attended, recommend and ask.** Give one decision per question, the recommendation and rationale first, consequential alternatives, and room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. A suggested or preselected answer or detailed `INPUT` is not confirmation.
-- **Unattended, settle the choices in scope.** Take the recommendation that best fits the evidence and record its rationale and `ASSUMPTION:` where the choice binds.
+- **Unattended, settle the choices in scope.**
 - **Fit over fashion.** Recommend from fit for this project, never popularity or novelty.
   Use the floor option in [`design-tree.md`](../../references/design-tree.md) as the baseline for every comparison.
 - **Anchor on the `Product` document's Proportionality facts.** Drop or flag an option they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
@@ -64,7 +64,7 @@ Before recording, take one second opinion on the one-way doors the run decided, 
 - It returns each objection with its evidence, or what it checked before agreeing.
 - An objection you accept reopens the frontier with that evidence.
 
-Attended, play back the decisions, rationale, costs, and any remaining open points in the user's words. Ask whether that is it and offer `Accepted` or `Proposed` ADRs, recommending `Accepted`. A correction reopens the frontier. Unattended, record the same rationale and any retained objections for later review.
+Attended, play back each decision with its rationale and cost, any objection it was kept over and why, and what stays open, in the user's words. Ask whether that is it and offer `Accepted` or `Proposed` ADRs, recommending `Accepted`. A correction reopens the frontier. Unattended, record the same rationale and any retained objections for later review.
 
 **Gate**: each choice has an answer or a named missing prerequisite, and the one-way-door second opinion has returned when applicable. Attended, confirm the settled set and ADR status.
 
@@ -87,7 +87,6 @@ Nothing else in it changes.
 
 Close on one `Next (fresh session):` line for the first case that applies.
 When invoked by another skill, return each settled decision's binding artifact and rationale, or the unresolved prerequisite with evidence, and the next action to that caller.
-Keep `--auto` on unattended handoffs that accept it.
 
 - **The document served holds an `(interview paused)` Open Question** – the `andthen:clarify` skill on that document with the recorded decisions, to resume its interview.
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.

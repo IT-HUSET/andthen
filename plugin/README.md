@@ -388,8 +388,8 @@ Closes out the current branch and opens its pull request (a merge request on Git
     - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue. Only a whole-plan refresh can supply story closing links.
       Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
-  - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. It is named and asked about once, recommending finishing first, in a question that also offers deleting the bundle, recommending keeping it; unattended, the run ends on `BLOCKED:` before any push. So a story's PR and the plan's PR ask nothing here, and a plan that is not ready keeps its bundle.
-  - The plan's PR, every covered story `pending`, commits the bundle and the PRD it names; where git ignores them, there is nothing to open a PR from, and it says so.
+  - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. It is named and asked about once, recommending finishing first, in a question that also offers deleting the bundle, recommending keeping it; unattended, the run ends on `BLOCKED:` before any push. So a pull request with no open work asks nothing here, and a plan that is not ready keeps its bundle.
+  - A pull request whose covered stories are all `pending` commits the bundle and the PRD it names; where git ignores them, there is nothing to open a PR from, and it says so.
   - A bundle file git does not track is left in place, because it has no copy in history. A committed link into a deleted file is repointed at the PRD or an ADR, never at a branch commit, which a squash merge leaves out of the base branch.
 
 ```bash

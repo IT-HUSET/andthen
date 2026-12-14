@@ -8,7 +8,7 @@ Each recipe has a **Situation** (skim these to find yours), a paste-ready prompt
 
 - **[Starting work](#starting-work)**: [Choosing a path](#choosing-a-path) · [One story or several](#one-story-or-several) · [A small change](#a-small-change) · [A bug or a broken build](#a-bug-or-a-broken-build) · [A new project from a brief](#a-new-project-from-a-brief) · [An existing codebase](#an-existing-codebase) · [Product vision vs feature](#product-vision-vs-feature-clarify) · [An intent doc first](#an-intent-doc-before-the-prd) · [Questions for someone else](#questions-for-someone-else-to-answer) · [Revising a spec](#revising-a-spec-or-re-planning)
 - **[The design stage](#the-design-stage)**: [Technical decisions or an architecture question](#technical-decisions-or-an-architecture-question) · [Event storming](#event-storming-a-new-domain-or-a-system-to-rewrite) · [Domain Map first](#the-domain-map-for-a-domain-heavy-project) · [Research, design system, wireframes](#research-a-design-system-wireframes-mockups) · [A second opinion](#a-second-opinion-before-committing-to-a-decision)
-- **[Running unattended](#running-unattended)**: [Unattended execution and CI chaining](#unattended-execution)
+- **[Running unattended](#running-unattended)**: [Unattended execution and CI chaining](#unattended-execution) · [In a container or an image build](#andthen-in-a-container-or-an-image-build)
 - **[Reviewing](#reviewing)**: [Quick look, big PR, one pass](#review-phrasing-a-quick-look-a-big-pr-one-pass) · [Spec fit vs problem fit](#does-it-match-the-spec-or-does-it-solve-the-problem) · [Review, then remediate](#review-then-remediate) · [Review/fix loop](#review-and-fix-until-clean-from-a-coordinating-session)
 - **[Across people and sessions](#across-people-and-sessions)**: [GitHub Projects as your roadmap](#github-projects-as-your-roadmap) · [Working in a team](#working-in-a-team) · [The story cut first](#seeing-the-story-cut-first) · [Resuming interrupted work](#resuming-interrupted-work) · [A recipe you run every week](#a-recipe-you-run-every-week)
 - **[Backlog](#backlog)**: [A bounded backlog pass](#a-bounded-backlog-pass)
@@ -350,6 +350,27 @@ Each `-p` call is its own session, so fresh context holds by construction. Codex
 
 **Elsewhere.** Read the `ASSUMPTION:` lines the unattended `plan` wrote before trusting the bundle; overturn one with `plan` on that story's FIS and your answer. Contract: [Unattended runs](plugin/README.md#workflows).
 
+### AndThen in a container or an image build
+
+**Situation.** Agents run in a container or VM, such as a CI image or the credential-free sandbox a run with permissions bypassed needs, and AndThen must be installed there.
+
+```bash
+# from a checkout: the plugin, user-level role agents, and Codex trust for the project
+python3 scripts/andthen.py install --roles --trust <project-path>
+
+# with no checkout, such as an image build, it downloads the latest release first
+curl -fsSL https://raw.githubusercontent.com/IT-HUSET/andthen/main/scripts/andthen.py \
+  | python3 - install --roles --trust <project-path>
+```
+
+**Expect.** The install covers every host whose CLI is on `PATH`, reads the installed version back, and exits non-zero on any mismatch; `--dry-run` prints the plan and writes nothing. `--ref v<version>` pins a release, a checkout included. The download lands in `${XDG_DATA_HOME:-~/.local/share}/andthen/<version>` and stays, because Copilot loads it live. A role file that differs from AndThen's is refused unless `--replace-roles` overwrites it.
+
+- Install when the image is built, not on every start. A volume mounted over the home folder (`~/.claude`, `~/.codex`, `~/.copilot`, `~/.local/share`) hides what the build placed there; then run the install at start instead, where a second run changes nothing.
+- The critical rules come from `init`, so an image shared across repos that wants them at user level copies its own adapted instruction file in its Dockerfile: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`.
+- Placement does not prove the sandbox's plan offers the models the role agents pin, so run one short prompt per host.
+
+**Elsewhere.** The [permission and sandbox examples](README.md#permissions-sandboxing-and-hooks) limit what the agent's commands reach; [unattended execution](#unattended-execution) drives the skills once they are installed.
+
 
 ## Reviewing
 
@@ -443,7 +464,9 @@ After that, a partial Fix or a CRITICAL or HIGH repair with missing independent 
 
 ### GitHub Projects as your roadmap
 
-Keep one issue per feature on the roadmap and its stories and FIS files on the feature branch.
+**How we recommend organizing work.** Give each feature one roadmap item, whose issue holds its PRD, with an epic as the parent issue where several features serve one goal you track together.
+Keep each story's FIS on the feature branch, and publish story issues only when teammates want to claim stories individually ([working in a team](#working-in-a-team)).
+Adapt this to your team. On GitHub Projects:
 
 1. In your Project Document Index, point `Roadmap` at the GitHub Projects view where your team orders upcoming features.
    For example, `- **Roadmap** – the Ready column of the Product board, highest priority first.`
@@ -462,7 +485,7 @@ When teammates want to claim individual stories in the tracker, they can publish
 The team shares one feature branch and one pull request, and `plan.json` owns execution status.
 
 1. **A request arrives** as a tracker item – one line or a long brief.
-2. **Outer loop, once per PRD** – `clarify <item-url>` → `prd.md` → `plan`, which on the default branch asks with its first questions whether to start a feature branch, then commits the PRD and the bundle there. An item that already states its requirements goes straight to `plan <item-url>`. Push the branch, so the team reads the PRD and the plan before any story runs.
+2. **Outer loop, once per PRD** – `clarify <item-url>` → `prd.md` → `plan`, which on a shared branch (the default, or one your `CONTRIBUTING.md` or instruction file says pull requests merge into) asks with its first questions whether to start a feature branch, then commits the PRD and the bundle there. An item that already states its requirements goes straight to `plan <item-url>`. Push the branch, so the team reads the PRD and the plan before any story runs.
    A PRD whose `In Scope` reaches past its `MVP Boundary` holds more than one release.
    Where the team would not review that as one pull request, narrow it through `clarify` before planning: each part that could ship on its own moves to `Out of Scope` and becomes a `ROADMAP.md` line, and later its own PRD.
    Once the plan is cut, the lever is setting a later story to `skipped` by hand.

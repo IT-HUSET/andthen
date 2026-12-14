@@ -33,11 +33,13 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
   Stopping the run on what an earlier rung answers aborts an unattended run for nothing.
 - **Every dispatch is a fresh subagent**: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt. Keep failed or partial evidence.
-  - Use the dispatch result, then a blocking wait or completion notice if needed.
-    Never poll for a result.
-    Take over writes only after confirming the writer stopped or never started.
-    As a subagent, wait within your turn because your final reply hands back the work.
-    Wait likewise for follow-ups. A progress message is not completion.
+
+Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
+
+- never poll for it, because each polling turn re-reads your whole context;
+- a progress message is not completion;
+- take over its writes only after confirming it stopped or never started;
+- as a subagent yourself, wait within your turn, because your final reply hands back the work.
 
 ## Workflow
 
@@ -75,5 +77,4 @@ Close on one `Next (fresh session):` line, never a menu or a question of your ow
 - **Otherwise** – this skill on the plan directory.
 
 The plan-level review is the `andthen:review` skill with `--fix {plan.json}`.
-Keep `--auto` on unattended handoffs.
 After an unattended review repair, follow the original report on its target and lenses. If a replacement plan superseded that target, review the replacement and carry forward the original review's implemented surfaces and uncovered callers.

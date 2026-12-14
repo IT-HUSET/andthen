@@ -44,7 +44,7 @@ The pull request's **base** is the first of:
 - the branch the project's written convention says pull requests merge into;
 - the remote's default branch.
 
-The **covered** stories are this `plan.json`'s stories whose rows the branch's own commits changed, and every story when the base has no `plan.json`, because each story the base holds had its own pull request.
+The **covered** stories are this `plan.json`'s stories whose rows the branch's own commits changed, and every story when the base has no `plan.json`, because the whole plan then lives on this branch.
 
 Open work is:
 
@@ -79,7 +79,7 @@ On failure, skip tracker writes.
 Write for the merge decision using the project's PR template or process.
 The body preserves intent and proof after bundle deletion.
 Put what the reviewer needs first.
-Collapse per-story detail, including Acceptance Scenarios without Proof lines, where the host renders `<details>`.
+Collapse per-story detail, including Acceptance Scenarios without Proof lines, where the host renders `<details>`, with a blank line after `</summary>` so the markdown inside renders.
 - **Intent and outcomes.**
   Use each FIS's Intent and Expected Outcomes.
   For the plan's source use its `prd` file, else what its stories' `sourceRefs` cite.
@@ -127,7 +127,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 
 ### 5. Publish
 
-- Preview tracker publish with `--dry-run`, supplying the plan context and resolved parent or proposed creation:
+- Preview through the `andthen:tracker` skill, invoked in this session with `--dry-run` on the target below, supplying the plan context and resolved parent or proposed creation:
   - `publish <plan.json>` for a published plan;
   - `publish <prd.md>` for a confirmed unpublished plan under `Record: tracker` when the PRD exists.
 - A failed lookup, preview or publish keeps the bundle despite earlier delete consent and withholds affected closing links.
