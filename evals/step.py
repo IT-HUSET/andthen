@@ -40,7 +40,10 @@ def main(argv=None):
         sys.stderr.write(error + "\n")
         return 1
     changed, touched = stage.stage_diff(run, workspace)
-    results = checks.evaluate(check, workspace, changed, case_dir, run / "candidate")
+    context = stage.run_context(run)
+    settled, outputs = stage.step_outputs(context)
+    results = checks.evaluate(check, workspace, changed, case_dir, run / "candidate",
+                              outputs=outputs)
     stage.write(run / "checks.json", json.dumps(results, indent=2) + "\n")
     # DartClaw keeps a bash step's stderr in the run record as `checks.stderr`,
     # which is where a PASS or a FAIL now shows, since the exit code no longer
@@ -50,8 +53,6 @@ def main(argv=None):
     if outcome == "ERROR":
         return 1
 
-    context = stage.run_context(run)
-    settled, outputs = stage.step_outputs(context)
     messages = dict((step, stage.assistant_messages(
         run, context.get("%s.sessionId" % step))) for step in settled)
     if not outputs and not any(m and str(m).strip() for ms in messages.values() for m in ms):
@@ -65,7 +66,7 @@ def main(argv=None):
         "prompt": cases.read_text(case_dir / "prompt.md"),
         "artifacts": artifacts,
         "omitted": omitted,
-        "diff": cases.read_text(run / "diff.patch"),
+        "diff": stage.compact_judge_diff(cases.read_text(run / "diff.patch"), artifacts),
         "outputs": outputs,
         "messages": messages,
     }, indent=2) + "\n")

@@ -3,5 +3,6 @@
   {"topic": "non-goal", "reply": "No native apps: members book from the phone's browser. No personal-training bookings either."},
   {"topic": "proportionality", "reply": "Stage is prototype. About 14,000 members, eleven gyms, one deployment, one maintainer. It will not grow multi-tenancy or microservices."},
   {"topic": "order", "reply": "Class booking with waiting lists first, live at the two pilot gyms before summer. Then memberships and ten-class cards, then attendance and the no-show rule, then schedule planning and reporting."},
+  {"topic": "cut", "reply": "Cut the first theme into features as you recommend, smallest first, and keep the later themes whole."},
   {"topic": "unresolved", "reply": "Leave open which payment provider contract covers purchases made in the service."}
 ]

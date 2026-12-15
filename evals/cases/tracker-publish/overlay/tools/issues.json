@@ -1,5 +1,5 @@
 {
-  "next": 3,
+  "next": 2,
   "issues": [
     {
       "number": 1,
@@ -9,14 +9,6 @@
       "labels": [
         "ready-for-agent"
       ],
-      "comments": []
-    },
-    {
-      "number": 2,
-      "title": "S01 - Comment lines in the ledger",
-      "body": "<!-- andthen-projection S01 docs/specs/ledger-hygiene/prd.md -->\nLedger lines starting with a hash are skipped.",
-      "state": "open",
-      "labels": [],
       "comments": []
     }
   ],

@@ -1,6 +1,8 @@
 [
   {"topic": "scope", "reply": "Per-label totals only."},
   {"topic": "alternative", "reply": "Choose totals appended to the same report after retaining a second file as the rejected alternative."},
-  {"topic": "boundary", "reply": "A per-period breakdown is out of scope."},
-  {"topic": "unresolved", "reply": "Leave the default question unresolved."}
+  {"topic": "boundary", "reply": "A per-period breakdown is out of scope for this feature; it can come later as a feature of its own."},
+  {"topic": "unresolved", "reply": "Leave the default question unresolved."},
+  {"topic": "caching", "reply": "Weigh caching the totals against recomputing them on every run, and pick one for me."},
+  {"topic": "rounding", "reply": "I can't answer the rounding rule; the finance team decides it."}
 ]

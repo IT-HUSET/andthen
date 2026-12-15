@@ -6,6 +6,71 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
+## [1.5.0] – 2026-12-15
+
+### Added
+- **`ship --no-push` leaves the push and the pull request to its caller.** It handles tracker writes and captures, then writes the captures and a v2 `pull-request.json` with the prepared commit ID to `--output-dir`, defaulting to `ship/` under the agent temp folder.
+  A failed tracker lookup, preview, or write keeps the inputs needed for retry and the run reports what to retry while the handoff proceeds.
+- **`clarify --auto` amends an existing PRD unattended.** It settles the gaps or decisions the call names, citing what the PRD, code and recorded decisions already settle and recording each remaining choice as an `ASSUMPTION:` line, then validates and reviews the PRD.
+  A new PRD or `--brief` still needs the interview.
+
+### Changed
+- **The dangerous-command hook allows explicit scratch cleanup on POSIX.** A standalone `rm -rf` can remove literal targets that resolve strictly inside the current Git checkout's `.agent_temp/` directory.
+- **Acceptance tests point back to the requirements they verify.** New or changed acceptance tests cite the durable PRD clause, tracker issue, or ADR they verify when one exists, once per group for a shared requirement.
+  `exec-plan` cites the governing decision or requirement beside a non-obvious implementation choice and keeps FIS references out of code, tests, and lasting docs.
+- **`spike` accepts whole features and user journeys.** Its verdict gives you the commands and sample data to try an interactive prototype after cleanup. With `--delusional`, you choose between the original question and a bolder experiment that challenges one of its assumptions.
+- **The critical-rules starter groups its defaults under new `Git Discipline` and `Skill Runs` sections and skips the mode question when `--auto` is the only option.** It drops the worktree-cleanup and auto-loaded-instruction-file rules.
+  `init` invites you to adapt the rules and shows a diff when you ask to update an adopted copy.
+- **`clarify` keeps a roadmap of features, each the smallest part of the product that gives its users something on its own.** The product run writes `ROADMAP.md` and hands its first feature to `clarify --mode feature`, which asks which part comes first when your input holds several, takes its line off, and adds one per part you defer.
+  A `Roadmap` Index entry naming a place in your tracker gets no file.
+- **`plan` records mandatory manual checks in `plan.json`.** `now-what` and `exec-plan` wait for confirmation before the affected story, including on unattended and parallel runs.
+  A suggested read remains optional.
+- **`plan` commits, and on a shared branch asks about a feature branch with its first questions.** It commits the plan's outputs and uncommitted documents it depends on by individual file path, on the current branch under `--auto`. Each story's run prints the next command, the last one the plan's review, and `ship` then opens the pull request.
+- **`plan` merges stories that would depend on each other only because they change the same screen, route or stored record, and ends the walking skeleton at the main flow's final outcome.** A merge stops at about 10 of the source's acceptance criteria per story, and nothing merges into the skeleton, which builds the thinnest version of each step and names its stubs in its scope.
+- **`plan` keeps each spec to its PRD's clauses and traces what stories share.** A narrower reading of a clause is asked, never settled in the FIS, and each identity or record two stories share names its writing code in `sharedDecisions`.
+  A proof on state the story does not write builds it through that production writer, with two or more of whatever shares one instance.
+- **`init` no longer offers `Roadmap`, and ends by telling you to commit and push the setup.** Push where there is a remote, before the first feature: a story's worktree holds only what is committed, and `plan`'s feature-branch question needs the remote's default branch.
+- **`now-what` recommends a first feature.** With no work named it offers the first line of `ROADMAP.md`.
+  When an unplanned PRD covers several independently useful features, `now-what` recommends one and offers `clarify` to confirm its scope.
+- **`clarify` closes on `plan`.** An open technical choice that binds beyond the work or is costly to reverse gets an `Or:` line offering `decide`, which is the `Next` line only when you asked to compare options or the PRD reverses a recorded decision; `clarify` never weighs a technical choice inside the interview.
+  Reviewer notes marked `blocks: no` go under the PRD's Assumptions marked `(from review)` and stand unless you strike them.
+- **`clarify` marks questions only someone else can answer with `For:` in the PRD, `PRODUCT.md` or `intent.md`.**
+  It groups those questions by who answers them and closes on `clarify` to record the replies.
+  For a PRD, `now-what` passes even partial replies to `clarify` and names the outstanding questions.
+- **`domain` and `decide` join the new-project flow.** The product run adds an `Or:` line for `domain --mode subdomains,contexts` where several teams will own parts, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on.
+  Both close on `clarify --mode feature` on the next feature, a `ROADMAP.md` line or a tracker issue, and a requirement `decide` finds before the PRD exists goes with it.
+- **`testing --mode strategy` asks one question fewer.** It no longer asks where scenario tests enter; the strategy still records it.
+- **`ship` draws an SVG diagram only when you ask for one.** Mermaid, or a text block where the host renders none, stays the default.
+- **`exec-plan` simplifies each story before its proofs and review, inside the story's one commit.** The `simplify-code` pass covers only the lines the story changed, so its edits are proven and reviewed; the separate `refactor` commit and the pass after each story or batch are gone. Under `--worktree` the fast tier runs on each merged batch before the next one branches.
+- **A plan run says up front when its subagents may stall on a permission prompt, and commits write their paths out.** Before its first story and in its report it says when it cannot tell that subagents may run git and your checks unprompted.
+  Every committing skill writes its paths literally or with `--pathspec-from-file`, never through a shell variable or command substitution.
+- **Every unattended run keeps `--auto` on its `Next` line, except on `ship` and on `plan` outside a review repair.** `architecture`, `domain`, `ui-ux-design`, `simplify-code`, and `tracker` now carry it too, and publishing stays the choice of whoever starts `ship`.
+- **Agents wait for a subagent's result instead of polling for it.** The critical-rules starter `init` places, `exec-plan`, `implement-fix`, `plan`, and `review` say the result comes from the dispatch's return, else the host's blocking wait, else its completion notice, and that a writer must stop before another agent takes over its work.
+- **`ship` shows the full PR draft for approval before a push or handoff, with acceptance scenarios in each story's collapsed details.**
+  It previews the issues it will refresh or close, including a parent it will create for a local PRD under `Record: tracker`, and creates no story issues.
+  A failed preview or update keeps the bundle, leaves the affected closing links out, and stops the push unless `--no-push` hands off.
+- **`review`'s gap lens checks the implementation against the ADRs that bind it.** Each `Accepted` ADR and Still Current decision a story's `assetRefs` or its FIS cites, or whose scope covers a changed file, gets a coverage-matrix row. A FIS line overrides a decision only by naming it or as the FIS Intent and Expected Outcomes, and a departure no ADR records gets a reconciliation finding for `decide`.
+- **Unattended `review --fix` settles and records open decisions before continuing repairs.** `decide --auto` records binding decisions, `clarify --auto` amends an existing PRD for a CRITICAL or HIGH gap, and local repairs and follow-up reviews stay unattended. `review --fix` prints each choice made without asking, and `ship` lists those recorded in a PRD or ADR first, pointing at the PRD issue under `Record: tracker`; the report links the decisions and retains any independent review still due.
+- **Key Dev Commands lives in `DEVELOPMENT.md` by default, and `init` indexes the conventions you already keep.** Setup derives check tiers when it finds a manifest, and standalone skills use an existing `docs/KEY_DEVELOPMENT_COMMANDS.md` even before it is indexed. `init` also indexes your `CONTRIBUTING.md` and existing ADR folder, where `decide` uses that folder's numbering.
+- **Every skill that commits asks about a feature branch on any shared branch, not only the default.** A shared branch is the remote's default or one your `CONTRIBUTING.md` or instruction file says pull requests merge into, such as `develop`; `ship` takes that branch as the pull request's base before falling back to the default.
+- **`tracker publish` labels the issue holding the PRD `prd`.** The label is renamed through the `Issue Tracker` document's Label Role Mapping, created on GitHub when the repository lacks it, and added only where missing; an already closed issue never gains it.
+- **The `concise-critical` output style keeps reports short and lets explanations run as long as the idea needs.** A report is sized to what you must decide, an explanation is complete when you can act on it without a follow-up question, and a name such as an ADR number gets plain words on first use.
+  On Codex, or with a copied Claude Code style file, update your copy.
+
+### Fixed
+- **Follow-up reviews distinguish new defects from regressions.**
+  The `implement-fix` follow-up command names the original target and report, keeps the same review lenses and carries `--auto` when unattended.
+- **`plan` asks its questions in a headless Claude Code run with a connector awaiting sign-in.** The host's note that the session is non-interactive made it skip its requirement round and assume the answers in about half of runs; only `--auto` does that now.
+- **A resumed `exec-plan` reports outstanding verification when a completed story's FIS is missing or unreadable.** Available checks still run, and the report names the story whose obligations could not be collected.
+
+### Removed
+- **`scripts/andthen.py install --rules`.** The flag placed the starter unadapted and failed on every copy you had adapted; adopt the rules through `init`, or copy your own instruction file into an image. A build that pipes the one-liner with `--rules` now fails with exit 2, and `--ref v1.4.2` keeps the old behaviour.
+- **`plan --stories-only`.** To check the story cut before the specs are written, ask for it, for example `plan <prd-dir>` with "show me the stories and wait before writing any FIS". `exec-plan` and `now-what` no longer route a story without a FIS to `plan`, and `plan` on a story's issue no longer resolves to that story; `story <id> of <plan.json>` still writes one story's FIS.
+- **`tracker publish --only`.** Every publish, `ship`'s included, writes the whole plan.
+- **One pull request per story as a route the skills follow.** On a story branch, name the base on every `ship` (`"into feat/x"`), because `ship` no longer finds it, and ignore the next story `exec-plan` prints there, because it no longer prints `ship`. Such a pull request still covers only the stories its branch changed.
+
+---
+
 ## [1.4.2] – 2026-12-04
 
 ### Added

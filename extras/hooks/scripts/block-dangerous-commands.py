@@ -9,6 +9,7 @@ rules and OS sandbox on, and add project-specific patterns to blocked-commands.j
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +18,8 @@ RM_RECURSIVE_FORCE = (
     r"\brm(?=(?:(?!\$\(|`)[^|])*\s(?:-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\b)"
     r"(?=(?:(?!\$\(|`)[^|])*\s(?:-[a-zA-Z]*f[a-zA-Z]*|--force)\b)"
 )
+SCRATCH_DELETE = re.compile(r"[ \t]*rm[ \t]+(?:-[rR]f|-f[rR])(?:[ \t]+--)?"
+                            r"((?:[ \t]+[A-Za-z0-9_./-]+)+)[ \t]*")
 WRAPPER_OPTIONS = {
     "sudo": {"-u", "-g", "-h", "-p", "-C", "-T", "-r", "-t", "-D", "-R",
              "--user", "--group", "--host", "--prompt", "--close-from", "--command-timeout",
@@ -252,8 +255,41 @@ def without_heredoc_bodies(command):
     return "\n".join(kept)
 
 
-def check_command(command, patterns, readings=(POSIX,)):
+def deletes_only_scratch(command, cwd):
+    """Recognize a standalone rm with literal targets inside this checkout's scratch directory."""
+    match = SCRATCH_DELETE.fullmatch(command)
+    if not match or not isinstance(cwd, str):
+        return False
+    try:
+        directory = Path(cwd)
+        if not directory.is_absolute() or not directory.is_dir():
+            return False
+        directory = directory.resolve()
+        result = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"], cwd=directory, check=True,
+            capture_output=True, text=True, timeout=2,
+            env={key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+        )
+        root = Path(result.stdout.rstrip("\n")).resolve(strict=True)
+        if root != directory and root not in directory.parents:
+            return False
+        scratch = root / ".agent_temp"
+        if scratch.is_symlink() or not scratch.is_dir():
+            return False
+        for operand in match.group(1).split():
+            target = directory / operand
+            if (operand.startswith("-") or ".." in target.parts or scratch not in target.parents
+                    or scratch not in target.resolve().parents):
+                return False
+        return True
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+def check_command(command, patterns, readings=(POSIX,), *, cwd=None):
     """Check a command against all blocked patterns. Returns (blocked, message) or (False, None)."""
+    # Check the whole raw command before normalization, which loses shell syntax and cwd changes.
+    scratch_delete = readings == (POSIX,) and deletes_only_scratch(command, cwd)
     for quoted, flags, continuation in readings:
         # PowerShell has no heredocs; its here-strings are quoted text the patterns skip.
         text = without_heredoc_bodies(command) if continuation is POSIX[2] else command
@@ -264,7 +300,7 @@ def check_command(command, patterns, readings=(POSIX,)):
 
             for regex, message in patterns:
                 try:
-                    if re.search(regex, segment, flags):
+                    if re.search(regex, segment, flags) and not (scratch_delete and regex == RM_RECURSIVE_FORCE):
                         return True, message
                 except re.error:
                     continue
@@ -276,7 +312,9 @@ def main():
     # Read JSON from stdin
     try:
         data = json.load(sys.stdin)
-        command = data.get("tool_input", {}).get("command", "")
+        tool_input = data.get("tool_input", {})
+        command = tool_input.get("command", "")
+        cwd = tool_input.get("workdir", data.get("cwd"))
         readings = shells(data.get("tool_name"))
     except (json.JSONDecodeError, AttributeError, TypeError):
         # Malformed input - fail closed
@@ -286,7 +324,7 @@ def main():
     if not command:
         sys.exit(0)
 
-    blocked, message = check_command(command, load_config(), readings)
+    blocked, message = check_command(command, load_config(), readings, cwd=cwd)
 
     if blocked:
         print(f"BLOCKED: {message}", file=sys.stderr)

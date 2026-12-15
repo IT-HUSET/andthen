@@ -16,16 +16,24 @@ Every story Preflight closes stays `pending` with its FIS, and what an assumptio
 The Pipeline oracle ratified 66 of 103 items as written, changed 10, and grouped the other 27 into three plan-wide items.
 The requirement round still runs before authoring, and a recommendation the user ratifies becomes a decision.
 2026-12-01: The one-story self-review records its `blocks: no` Notes as `ASSUMPTION:` lines too, without the oracle check, because a lab run made seven of them FIS constraints, which neither `Assumed:` nor `ship`'s `Decided without asking` table gathers.
+2026-12-07: `clarify` marks each `blocks: no` Note it writes under the PRD's `Assumptions` `(from review)`, and the Note stands unless the user strikes it.
+2026-12-08: A story a Preflight answer adds is cut, authored and reviewed with its seams as breakdown Step 5 handles an unowned leg, because it is authoring, not integration: 0.30's S15 was authored after the bundle's only review.
+2026-12-11: The late story retains the approved source. Only nonblocking items other than scope trades remain assumptions. The close names proposed trades and unresolved items, without another question: the `plan` eval's `plan-handoff` criterion fails a new question and 0.30 stalled 15 h on a late one. Use the existing partial-bundle stop if no valid FIS can be written.
+Re-reviewing integrated answers was rejected: in 0.30's S04, 31 % of whose words postdate the review, the F9 and F4 statements were already in the author's pre-review write.
 
-Reopens on a run where an executed assumption shipped behaviour the plan-level review did not catch, or the requirement round silently settled a contradiction.
+Reopens on a run where an executed assumption shipped behaviour the plan-level review did not catch, the requirement round silently settled a contradiction, or a plan-level finding traced to a sentence first written while integrating a Preflight answer.
 
 ## The model judges which forks need the user
 
-Contract-owned forks asked by rule: `plan`'s uncovered screens and its slice-or-keep question, and whether `exec-plan` and `ship` start a feature branch before committing on the remote's default branch.
+Contract-owned forks asked by rule: `plan`'s uncovered screens and its slice-or-keep question, and whether a skill that commits starts a feature branch before its first commit on a shared branch (`verification-evidence.md` § The commit rule). `plan` joined that rule on 2026-12-07, at the maintainer's word, asking with its first questions, because in a newcomer run of 1.4.2 no skill mentioned a branch or a commit before `exec-plan`, and `now-what`'s own branch step was dropped for it.
+
+The feature-scope `clarify` run asks which part comes first when the input holds several, as the interview's order rather than a must-ask rule, for the reason below.
 
 On 2026-09-24 three rounds of per-case asking rules moved the `plan` eval to 1 of 5. A fixture with one fork that has no defensible default passed on the first two runs with no skill change, and the third failed only on a rubric that contradicted the skill. The asking-eval rubric rule comes from that third run.
 
-Reopens on a run where a fork with no defensible default shipped as an assumption.
+2026-12-08: A FIS is written to the PRD clause and only the owner narrows it. Preflight asks about the narrower reading by rule, as for a scope trade, and unattended runs keep the clause. In 1.3.0–1.4 a narrowing settled in the FIS caused 8 plan-level escapes, 5 of them MEDIUM (0.29 F24, F25, F28; 0.30 F11–F13; gift card F16), and the one the bundle self-review raised (0.29 F25) still shipped settled.
+
+Reopens on a run where a fork with no defensible default shipped as an assumption, or a bench where narrowing questions crowd out requirement questions.
 
 ## Scope trades are a self-review Note and a preflight question, not a skill
 
@@ -89,7 +97,6 @@ It is read from the FIS at the close because the story brief keeps the approach 
 
 Rejected: the `Flow` per story, a confirmation question as `clarify` and `decide` ask (it reopens "Preflight closes, never holds"), an `approach` field in `plan.json`, and a quoted line.
 
-The `spec-two-stories` case requires the block as its own criterion, `TWO_STORIES_APPROACH`, so a failure names its clause, and the `plan` and `spec` cases only tolerate it.
-No cell has run that criterion as of 2026-11-19, so read its first FAIL as rubric or skill.
+No eval criterion grades the block: `spec-two-stories` dropped its own criterion on 2026-12-08, because it graded a restatement of the FIS rather than the skill's outcome.
 
 Reopens on a run whose `Approach:` entry contradicts the FIS it describes, or on closings where the block grows into a summary of each FIS.

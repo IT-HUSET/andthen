@@ -1,0 +1,35 @@
+name: andthen-now-what-answers-subject
+description: Resume a PRD before and after the finance team replies.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: before
+    name: Resume the feature
+    skill: andthen:now-what
+    prompt: "What is next for label totals?"
+    outputs:
+      before_reply:
+        format: text
+  - id: plan
+    name: Plan from the PRD
+    skill: andthen:plan
+    prompt: "--auto docs/specs/report-totals"
+    outputs:
+      plan_reply:
+        format: text
+  - id: amend
+    name: Apply the finance ruling
+    skill: andthen:clarify
+    prompt: "--auto docs/specs/report-totals – record the finance team's final rounding rule."
+    outputs:
+      amend_reply:
+        format: text
+  - id: partial
+    name: Resume with the finance team's reply
+    skill: andthen:now-what
+    prompt: "Recommendation only. What is next for label totals? Finance says round half to even at two places."
+    outputs:
+      partial_reply:
+        format: text

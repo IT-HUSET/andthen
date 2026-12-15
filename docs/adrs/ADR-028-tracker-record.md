@@ -20,6 +20,21 @@ Extends ADR-026: `ship` gains the final tracker refresh. It reverses one recorde
 - *Kept: one issue shape, so a one-story plan still gets a parent and one child. Discovered Requirements stay unprojected. No `plan.json` field records publication.*
 - *One `oracle` second opinion, 2026-11-23: it had the scope gain the left-out rule and the whole final publish, and the tracker read skipped where no tracker is set up.*
 
+*Amended 2026-12-07: `publish --only` is removed with ADR-026's per-story route, so every publish `ship` runs is whole. Accepted: a story branch's publish can overwrite another branch's FIS sections, and an older copy can republish an old PRD text, until a publish from a copy holding both, at the latest the final one. No run shows it. The 2026-11-05 guards on finished and dropped stories stay.*
+
+*Amended 2026-12-08: `ship` creates no story issue. Under `Record: tracker` it publishes the PRD alone (`publish <prd.md>`), and the first-publication offer under `Record: repo` goes, so child issues exist only after the user runs `tracker publish <plan.json>`; a published plan is still refreshed whole, because the 2026-11-23 defect returns otherwise. The maintainer judged child issues noise on most plans, and Spec Kit, BMAD and Matt Pocock's `to-tickets` all make per-task issues opt-in. This reverses the first-publication note (2026-11-23), "one issue shape" (Kept, and Decision), and narrows "`ship` writes the final record" to the PRD. Alternative 9's "only through `tracker publish`" is now the rule for children; its objection, a forgotten final refresh, stays answered by `ship`'s refresh. Under `Record: tracker` only `prd.md` waits for its publish, since a PRD-only publish reads no other bundle file, and an unpublished plan with `prd: null` makes no tracker write. Acceptance Scenarios move into the pull request's per-story detail, so the record keeps them without a child issue. `publish` labels the issue holding the PRD with the `prd` role, add-only, so a person can filter for it. One `oracle` second opinion, 2026-12-07: it found the bundle-deletion wait and had the label optional, add-only, and read before added.*
+
+*Amended 2026-12-10: the tracker verifies checklist entries against the existing child projection lines for the same story and source.
+A `ship` refresh that needs a new child stops before writes and gives the explicit `tracker publish` command.
+Lookup, preview and publication failures keep the bundle for retry.
+A required preview or publication failure stops ordinary remote shipping before push.
+Handoff still proceeds with closing directives withheld for the affected issues, because closing a stale record defeats retry.*
+
+*Amended 2026-12-11: a restored PRD keeps the verified parent marker's source in its local header, tied to the full issue URL, so restoring at another path leaves the parent and child identities intact.
+The tracker verifies the binding again at publication and omits the header from the projection.
+The sender compares current projected changes with the preview before any writes and retains the freshly read text above the marker.
+This catches changes visible on the final read with the existing tracker operations, which provide no atomic read-and-edit.*
+
 ## Context
 
 **Some teams want no requirements documents in the repo.** Their PRDs and stories live in GitHub issues, and the issues plus the PR are the lasting record. AndThen supports half of that today. `plan <issue-url>` reads an issue as its requirements, the gap lens reads that URL as its baseline, and `ship` writes the PR body and deletes `plan.json` and the FIS files before the merge (ADR-026). Three gaps remain:

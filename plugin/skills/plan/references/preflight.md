@@ -6,8 +6,9 @@ The calling skill names where each answer lands.
 **Items** come from the caller, including unresolved self-review `Notes:` and `Scope trades:`.
 
 - Do no detection pass of your own.
-- A sign-off or manual check the source gives a person is an item too: ask where the run stops for their look, and never swap it for an agent gate, which drops the requirement where nobody sees it go.
-  Its answer goes in the closing reply, never in a FIS, because no FIS task or scenario waits on a person.
+- For a required manual check, ask when to stop if the source leaves it open.
+  An agent cannot sign off for a person.
+  Report the stop and record it per `plan-schema.md` § Story prerequisites, outside the FIS.
 - A mechanical defect, such as a broken anchor or a form-less proof, is fixed, never asked.
 
 **Cite, then ask** – a fork closes on evidence only where you cite, per item, the line in the code, the source or the `Decisions` document that settles it, a `blocks: empirical` item only on a test, a run or a code line on the path the claim describes, and a scope trade only on a line that weighed its floor and rejected it.
@@ -17,10 +18,10 @@ A reading you drew is your recommendation, never the source's: ask it, or state 
 
 - A ratified recommendation ("take your recommendations") is an answer too.
 - Use an `ASSUMPTION: <what was assumed> – <what would change it>` line for a recommendation left unanswered after the run stopped to ask – one it continued past was not asked, however the question was sent.
-- An item never put to the user has no assumption without `--auto` or the caller's `blocks: no` route.
-- Scope trades are never assumed.
+- An item never put to the user has no assumption without `--auto` or a route the caller names.
+- Scope trades are never assumed, and a narrower reading is assumed at the source's.
 
-**Ending** – the closing reply gives these blocks, then exactly one next command:
+**Ending** – the closing reply gives these blocks, then the skill's Follow-up:
 
 - `Approach:` – the ID and name of each story Preflight closes, then what its FIS's `**Approach**:` line and any `**Why this over the floor**:` line say.
   Read both from the FIS as it now stands, and word them for a person deciding whether to open it.
@@ -29,4 +30,3 @@ A reading you drew is your recommendation, never the source's: ask it, or state 
 Before asking, clear any `ASSUMPTION:` lines for the items you ask.
 The reply that asks ends on its last question and answers none of it, because a question behind its own recorded answer reads as settled.
 No verdict line and no status of Preflight's own: every story it closes stays `pending` with its FIS.
-`OVERSIZE:` is advice the caller asks about, never a decision.

@@ -38,7 +38,7 @@ Each proposal gives:
 - name;
 - what it checks;
 - threshold;
-- implementation approach, in the stack's tooling (`review-output.md` § Language Tooling); where the stack has no architecture-test library, compose the check from its dependency-graph tool, its analyzer, and a script walking the import graph;
+- implementation approach, in the stack's tooling (`review-output.md` § Language Tooling); without an architecture-test library, compose it from the stack's graph and analyzer tools;
 - which ADR it enforces;
 - severity if violated;
 - the failure message, which says what to do instead.

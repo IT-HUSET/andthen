@@ -106,6 +106,59 @@ WRAPPER_PREFIXES = (
 )
 
 
+@unittest.skipIf(os.name == "nt" or sys.platform in ("cygwin", "msys"), "scratch exception is POSIX-only")
+class ScratchDeleteTest(unittest.TestCase):
+    def setUp(self):
+        project = tempfile.TemporaryDirectory()
+        self.addCleanup(project.cleanup)
+        self.root = pathlib.Path(project.name).resolve()
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        self.scratch = self.root / ".agent_temp"
+        self.scratch.mkdir()
+
+    def check(self, command, status, *, workdir=None, fallback=False, tool="Bash"):
+        payload = {"tool_name": tool, "cwd": str(self.root), "tool_input": {"command": command}}
+        if workdir is not None:
+            payload["tool_input"]["workdir"] = str(workdir)
+        proc = run_hook(json.dumps(payload), fallback)
+        self.assertEqual(proc.returncode, status, f"{command}: {proc.stderr}")
+
+    def test_allows_literal_scratch_children_in_normal_and_fallback_configuration(self):
+        for fallback in (False, True):
+            with self.subTest(fallback=fallback):
+                self.check("rm -rf -- .agent_temp/fixture .agent_temp/log", 0, fallback=fallback)
+                self.check(f"rm -fr {self.scratch / 'fixture'}", 0, fallback=fallback)
+        self.check("rm -rf fixture", 0, workdir=self.scratch)
+
+    def test_refuses_scratch_root_escapes_mixed_targets_and_shell_syntax(self):
+        (self.scratch / "outside").symlink_to(self.root, target_is_directory=True)
+        for command in (
+            "rm -rf .agent_temp", "rm -rf .agent_temp/.", "rm -rf .agent_temp/../source",
+            "rm -rf .agent_temp/fixture source", "rm -rf .agent_temp-other/fixture",
+            "rm -rf .agent_temp/outside/source", "rm -rf .agent_temp/*",
+            "rm -rf .agent_temp/${NAME}", "rm -rf .agent_temp/fixture > source",
+            "cd / && rm -rf .agent_temp/fixture",
+        ):
+            with self.subTest(command=command):
+                self.check(command, 2)
+        self.check("rm -rf fixture", 2, workdir=self.root)
+        self.check("rm -rf .agent_temp/fixture", 2, tool="PowerShell")
+        self.check("rm -rf .agent_temp/fixture", 2, workdir=self.root / "missing")
+
+    def test_refuses_a_symlinked_scratch_root(self):
+        self.scratch.rmdir()
+        (self.root / "source").mkdir()
+        self.scratch.symlink_to(self.root / "source", target_is_directory=True)
+        self.check("rm -rf .agent_temp/fixture", 2)
+
+    def test_refuses_scratch_without_a_git_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            standalone = pathlib.Path(directory)
+            (standalone / ".git").mkdir()
+            (standalone / ".agent_temp").mkdir()
+            self.check("rm -rf .agent_temp/fixture", 2, workdir=standalone)
+
+
 class BlocksTest(unittest.TestCase):
     def assertBlocked(self, command, fallback=False):
         proc = verdict(command, fallback)

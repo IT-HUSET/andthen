@@ -35,4 +35,6 @@ Where no reviewer subagent can be spawned, `exec-spec`'s own diff pass against t
 ## Evidence
 
 - Implementation: `9a6d76e` (exec-spec implements the FIS itself, verifier retired, one quick reviewer always); `8eb5d60` (one fresh exec-spec subagent per story, repair round through triage); `fc5c039` retires the story gate from `ops`.
+- Value, measured 2026-12-10 from the transcripts of 113 per-story reviews in seven code projects on Claude Code and Codex: 81% applied a fix and 16% caught a HIGH defect, several of them security or data loss, at a median of about 4 minutes and, where measured, 8% of the story's tokens.
+  The plan-level review still found new HIGH defects in story code a quick review had passed, so neither review covers the other, and the claim that one final check suffices (Anthropic, "Unhobbling Agent Harnesses", 2026-12-08) does not hold here.
 - Current contract: [`plugin/skills/exec-plan/SKILL.md`](../../plugin/skills/exec-plan/SKILL.md), [`references/story.md`](../../plugin/skills/exec-plan/references/story.md), [`references/plan-run.md`](../../plugin/skills/exec-plan/references/plan-run.md).

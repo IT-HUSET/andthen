@@ -41,7 +41,7 @@ When exactly one mode's triggers match `ARGUMENTS`, in any language, proceed in 
 
 - A request for screens, or a requirements source alone, naming no level runs mockups while a design system is present, else wireframes.
 - Mockups asked for with no design system run wireframes, and the mode line says mockups need the design-system mode first.
-- A "prototype" that may mean technical feasibility is asked about, because that prototype is the `andthen:spike` skill's.
+- A "prototype" that may mean working code, not screens, is asked about, because that prototype is the `andthen:spike` skill's.
 
 Otherwise, ask only when no mode matches, when two or more match with no dominant intent, or when the detected mode's required input is missing.
 A missing input scopes the ask to that input, not the full menu.

@@ -50,13 +50,13 @@ _canonical_assets="design-tree.md fis-contract.md fis-mutability.md intent-and-r
 # assets that skill consumes. Only skills that reference ../../references/<asset>
 # are listed, and the declaration must equal what the skill's own files reference
 # - _check_skill_asset_closure proves both directions before any copy.
-_skill_assets_plan="fis-contract.md plan-schema.md plan.schema.json self-review.md unattended-runs.md"
+_skill_assets_plan="fis-contract.md plan-schema.md plan.schema.json self-review.md unattended-runs.md verification-evidence.md"
 _skill_assets_exec_plan="fis-contract.md fis-mutability.md plan-schema.md unattended-runs.md verification-evidence.md"
 _skill_assets_review="fis-contract.md fis-mutability.md intent-and-rules-context.md lens-adversarial.md plan-schema.md review-calibration.md unattended-runs.md verification-evidence.md"
 _skill_assets_architecture="review-calibration.md unattended-runs.md"
 _skill_assets_domain="review-calibration.md unattended-runs.md"
-_skill_assets_decide="design-tree.md review-calibration.md unattended-runs.md"
-_skill_assets_clarify="design-tree.md self-review.md"
+_skill_assets_decide="design-tree.md plan-schema.md review-calibration.md unattended-runs.md"
+_skill_assets_clarify="design-tree.md plan-schema.md self-review.md unattended-runs.md"
 _skill_assets_testing="unattended-runs.md verification-evidence.md"
 _skill_assets_triage="unattended-runs.md verification-evidence.md"
 _skill_assets_init="project-document-templates.md"
@@ -68,6 +68,7 @@ _skill_assets_now_what="plan-schema.md"
 _skill_assets_ui_ux_design="unattended-runs.md"
 _skill_assets_simplify_code="unattended-runs.md verification-evidence.md"
 _skill_assets_tracker="unattended-runs.md"
+_skill_assets_visual_validation="verification-evidence.md"
 
 CANONICAL_ASSETS = _canonical_assets.split()
 

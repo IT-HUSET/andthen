@@ -53,7 +53,17 @@ Under `--quick`, one pass runs the resolved lens's rubric and its Critic sub-len
 
 Outside a chain, a pass runs in this session only when this context did not write or reason about the target. Otherwise, or when unsure, spawn a fresh reviewer carrying the read-set, because the author cannot be the review's only reader.
 
-Invoking this skill authorizes the review subagents the lens pass and a full review's find-passes dispatch. Each is the installed `reviewer` role agent when available, else a generic inherited subagent. Never pin model or effort in a prompt. Await each to completion, because a progress message is not completion. The invoking session owns scope, collection, filtering, and reporting either way.
+Invoking this skill authorizes the review subagents the lens pass and a full review's find-passes dispatch.
+Each is the installed `reviewer` role agent when available, else a generic inherited subagent.
+Never pin model or effort in a prompt.
+The invoking session owns scope, collection, filtering, and reporting either way.
+
+Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
+
+- never poll for it, because each polling turn re-reads your whole context;
+- a progress message is not completion;
+- take over its writes only after confirming it stopped or never started;
+- as a subagent yourself, wait within your turn, because your final reply hands back the work.
 
 A spawned pass's prompt carries:
 

@@ -10,7 +10,7 @@
 
 | Choice | Where | Would change it |
 |---|---|---|
-| {{the choice as recorded, in one sentence}} | {{the story ID of the FIS that records it, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
+| {{the choice as recorded, in one sentence}} | {{the story ID of the FIS that records it, else the `PRD:` value for the PRD, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
 
 > The section is its heading and, directly under it, the table with one row per choice.
 > With none, the line `None recorded.` replaces the table.
@@ -47,7 +47,6 @@ PRD: {{the requirements file's path at the pull request's head, its tracker issu
 
 > All four rows, in this order. Each takes the latest review report that ran the lens: the PASS or FAIL its verdict gives the lens, and its `**Revision**` verbatim, a `-dirty` suffix kept.
 > Remediated is `yes` on every row a report carrying a `**Remediated**:` line supplies, a mixed report's included, because its verdict predates the fixes and no review has re-run the lens since.
-> A report written before verdicts were PASS or FAIL maps `Ready` to `PASS`, and `Needs Fixes` and `Blocked` to `FAIL`.
 > A lens no report gave a verdict is `not reviewed` with commit and Remediated `-`, and gets an `unchecked` row below. A story's `Reviewed:` line is a quick pass and gives no lens a verdict.
 
 | Read closely | Files | Note |

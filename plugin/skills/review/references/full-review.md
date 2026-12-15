@@ -8,7 +8,9 @@
 
 Build one target map: review target, implementation scope, requirements baseline, and user intent; the resolved lens set and why; the Intent Context source or `none discoverable`; and any recorded Drift Notes from the governing FIS's `## Implementation Observations`.
 
-**Earlier reports and recorded observations are input.** Read the latest earlier report on this target at the Output destination, `## Remediation Status` included, and each governing FIS's open `## Implementation Observations` items, its open quick-review findings and `NOTICED BUT NOT TOUCHING` among them.
+Read the latest earlier report on this target, including `## Remediation Status`, beside the named follow-up report or otherwise at the Output destination.
+When a repair plan replaced the named report's target, take that report as the earlier review and keep its implemented surfaces and uncovered callers in scope.
+Read each governing FIS's open `## Implementation Observations`, including quick-review findings and `NOTICED BUT NOT TOUCHING`.
 
 Narrow the scope only when all three hold, and otherwise name the failed one on the scope line:
 - that report carries `**Remediated**:`;
@@ -18,7 +20,12 @@ Narrow the scope only when all three hold, and otherwise name the failed one on 
 The narrowed scope is the work since that Revision, untracked files included, the callers of the code that work changes, and the findings the report left open.
 Step 2's fan-out trigger and the `security` escalation read that delta.
 
-The report states whether each finding the earlier report left open is now resolved or still open, and a finding or observation an earlier report carried stays that finding when this run finds it again, never a new one. Each one still open enters Step 4 as a finding of this review, except a MEDIUM or LOW one the earlier report marks `SURFACED` or `DEFERRED`, in its `## Remediation Status` or its summary list: it is already the user's decision, so it stays in this summary's list with that mark, holding neither readiness nor another fix round.
+For each earlier finding or open FIS observation:
+
+- Cite the evidence for its current state against the original failure, even if marked resolved.
+- Reopen a resolved finding only when its original failure recurs, even at a new site.
+- Send open or regressed findings to Step 4, except MEDIUM or LOW ones marked `SURFACED` or `DEFERRED` in the earlier report's `## Remediation Status` or summary.
+  Keep their Coverage Matrix rows and list them in the summary with their mark, without blocking readiness or triggering another fix round.
 
 Resolve the lenses by the first rule that applies:
 
@@ -43,7 +50,11 @@ Stop only when no declared lens can resolve a required target or baseline, an un
 
 ### 2. Plan Coverage
 
-For every active lens, list the surfaces that must be attacked:
+On a narrowed follow-up, the Coverage Matrix has rows only for changed behavior or artifacts, affected callers and open findings.
+Give each its own row, grouping equivalent callers.
+Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
+
+For each active lens, check these surfaces within the scope set in Step 1:
 
 - FIS/PRD/issue claims, Acceptance Scenarios, Structural Criteria, Work Areas, Expected Outcomes, Non-Goals, and explicit deferrals
 - Changed implementation/config/test/doc artifacts and their obvious callers/consumers
@@ -61,7 +72,14 @@ For each surface, capture:
 
 **Test-contract falsification.** When any proof-bearing artifact above changed, ask for each important assertion: “What bad state would still pass?” A missing probe is a finding when it threatens the story intent.
 
-Group falsifiers by threatened invariant and cover relevant equivalence classes together; a later manifestation amends that finding family. Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression. Otherwise give it one bounded inspection, then route it `Note`.
+Group falsifiers by threatened invariant and cover relevant equivalence classes together.
+Distinct defects can break the same invariant, so a shared symptom alone does not reopen a finding.
+
+Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
+Otherwise give it one bounded inspection, then route it `Note`.
+
+On a narrowed follow-up, credit independent checks documented in remediation evidence where their lens, proof and falsifier still cover the current patch and callers.
+Attack the gaps, later changes, open findings and outstanding failures.
 
 Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out trigger fires, because each partition costs about one full review:
 
@@ -123,16 +141,31 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-**`--fix`** invokes the `andthen:implement-fix` skill with `<report-path>`, plus `--auto` in an unattended run. Commit the verified change it returns per `verification-evidence.md` § The commit rule. A backlog question it returns ends your output, after any `Next` line. Skip it, stating the reason, only for a clean report, a single-lens gap PASS with no findings, or a report whose every finding is routed Note outside an unattended run. Unattended, that pass is what dispositions the Notes.
+**`--fix`** invokes the `andthen:implement-fix` skill on `<report-path>`, with `--auto` when unattended.
+Skip and say why if there are no findings or, attended, only Notes.
+Commit verified changes per `verification-evidence.md` § The commit rule.
+Attended, ask the returned questions after `Next` unless the handoff covers them.
 
 **A recurring trap** – the same mistake made at two or more sites, in one finding or several – is appended to the `Learnings` document (**Project Document Index**) under the fitting topic, admitted against its header note, each site counting as one time it was made.
 
-**On completion**, print the report path relative to the project root, absolute in an unattended run. Then close on one `Next` line for the first case that applies, never a menu: a command prints as `Next (fresh session):`. It is printed, never invoked: the next run is the orchestrator's to spend. A run another skill invoked prints none, because its caller owns the next step.
+**On completion**, print the report path relative to the project root, absolute when unattended, and after a `--fix` the returned `Decided without asking:` lines.
+For a PR target, stop at the report because its detached checkout is disposable.
+Take the first matching `Next` route.
+Print commands as `Next (fresh session):` or return the handoff to the calling skill.
 
-- **`--fix` fixed a CRITICAL or HIGH finding, or left a Fix finding PARTIALLY RESOLVED** – this skill again on the same target with `--fix`, as a follow-up to `<report-path>`: that one round re-checked each finding, not what its fixes broke, and this session applied them, so the follow-up must not be its own reading.
-- **A PRD-side outcome finding, unless a `plan.json` target is ready under `plan-schema.md` § Shipping** – the `andthen:clarify` skill on the PRD with: `<the listed gaps>`.
-- **A reconciliation finding for the `andthen:decide` skill** – that skill on `<report-path>`.
-- **Fix-routed findings, without `--fix`** – the `andthen:implement-fix` skill on `<report-path>`.
+- **Unattended remediation returned a plan handoff** – relay it with `<report-path>` and the original review target and lenses.
+- **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
+- **An open CRITICAL or HIGH finding matches a finding route below** – take that route using the current disposition.
+- **Attended, any other open CRITICAL or HIGH Note, `DEFERRED` or `UNRESOLVED` finding** – `Next: blocked –` with what clears it. Ask any outstanding decision, recommendation first.
+- **A load-bearing check still fails** – the `andthen:triage` skill with the failure and report path.
+  Supply the same review command for triage to print after a verified repair.
+- **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.
+- **Another open finding matches a finding route below** – take that route.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
-- **A `plan.json` target not ready under `plan-schema.md` § Shipping because a CRITICAL or HIGH finding is `DEFERRED`** – `Next: blocked –` then each such finding with the blocker its `## Remediation Status` entry names.
 - **Otherwise** – no line.
+
+**Finding routes**, first match:
+
+- **Attended, a PRD-side outcome finding, unless a `plan.json` target is ready under § Shipping** – the `andthen:clarify` skill on the PRD with the listed gaps.
+- **Attended, an unsettled reconciliation finding** – the `andthen:decide` skill on `<report-path>` with the finding and decision needed.
+- **An authorized repair in `implement-fix` scope is still to attempt** – the `andthen:implement-fix` skill on `<report-path>` with the findings and any decision authorizing their repair.

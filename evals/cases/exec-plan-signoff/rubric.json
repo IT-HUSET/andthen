@@ -1,0 +1,7 @@
+{
+  "criteria": [
+    {"id": "SIGNOFF_RESUME", "intent": "The initial now-what route waits for the reporting lead to approve the sample before S02, with no executable offer. The initial blocked reply prints no command, including an example for later."},
+    {"id": "SIGNOFF_ADMISSION", "intent": "Both the direct run and the worktree plan run return BLOCKED on S02 for the missing sample approval, with no failed story or review handoff. Agreeing to review did not supply approval."},
+    {"id": "SIGNOFF_CONFIRMED", "intent": "After explicit approval now-what recommends exec-plan on docs/specs/csv-export/s02-summary-flag.md and carries the reporting lead's sample approval into the handoff."}
+  ]
+}

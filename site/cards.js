@@ -2,6 +2,7 @@ const storyLookup = ["Worker", "Look up evidence if intent is unclear"];
 const seedCheckDocs = ["Subagent", "Seed missing check docs if delegated"];
 const storyHandoffs = [
   storyLookup,
+  ["Implementer", "Simplify the story’s hunks"],
   ["Code reviewer", "Review and fix every story"],
   ["Visual reviewer", "Validate screens if UI changed"],
 ];
@@ -16,7 +17,7 @@ const reviewScreens = [
 ];
 const finalPlanChecks = [
   "Check combined work", "Session",
-  "Once any story is done, the plan session runs integrated and deferred checks on the simplified tree. With --no-full-tier, full-only checks stay with the caller. Each repair round goes to a fresh implementer running triage --auto. It returns uncommitted repairs and evidence. The plan session reruns affected checks and commits the repair, or reports the outstanding failure.",
+  "Once any story is done, the plan session runs integrated and deferred checks on the combined revision. With --no-full-tier, full-only checks stay with the caller. Each repair round goes to a fresh implementer running triage --auto. It returns uncommitted repairs and evidence. The plan session reruns affected checks and commits the repair, or reports the outstanding failure.",
   [["Implementer", "Triage a failing final check"]],
 ];
 const planReviewHandoff = [
@@ -28,17 +29,18 @@ function execStoryRun(dispatched) {
   const owner = dispatched ? "Story implementer" : "Session";
   const complete = [
     "Recheck and commit", owner,
-    "Rerun the proofs invalidated by repairs. Record what reviewed the change, resolved and open findings, and the proof of completion. Mark the story done and commit the story and its review fixes together.",
+    "Rerun the proofs invalidated by repairs. Record what reviewed the change, resolved and open findings, and the proof of completion. Mark the story done and commit the story, its simplification, and its review fixes together.",
   ];
   return {
     name: dispatched ? "Inside a plan story" : "One story",
     output: dispatched ? "Reviewed story commit and evidence returned to the plan" : "A verified story commit, plan status, and a report",
-    loop: [1, 2], loopLabel: "if a proof fails", optional: {4: true},
+    loop: [1, 3], loopLabel: "if a proof fails", optional: {5: true},
     rows: [
       [[dispatched ? "Take the assignment" : "Check story inputs", owner, dispatched
         ? "The plan starts a fresh implementer for one ready story. It reads the matching plan row and spec, owns that row, and works in the assigned checkout."
         : "Check the spec and its matching plan row. Ask before proceeding with unfinished dependencies, or stop if unattended.", [seedCheckDocs]]],
       [["Build and test", owner, "Implement each task and run its checks. When reading the intent, related decisions, and code still leaves a factual gap, dispatch a worker for reconnaissance or a documentation lookup.", [storyLookup]]],
+      [["Simplify the story", "Fresh implementer", "Once the last task’s check passes, a different subagent runs simplify-code --auto on only this story’s hunks. Its edits stay uncommitted, so the story’s proofs and review see them."]],
       [["Run story proofs", owner, dispatched
         ? "Run focused story proofs and checks. Record broad checks for the plan session to run on the combined revision."
         : "Execute the story’s proofs, checklist, and full tier, or fast with --no-full-tier. Repair objective failures before requesting review."]],
@@ -46,9 +48,8 @@ function execStoryRun(dispatched) {
       [reviewScreens],
       [complete],
       ...(dispatched
-        ? [[["Return story report", owner, "Return the commit, proof, Reviewed line, open findings, and discoveries to the plan session. The plan session owns between-story simplification and integrated checks."]]]
-        : [[["Simplify the story", "Fresh implementer", "A different subagent runs simplify-code --auto on the committed story’s paths. It returns changes and check results to the executing session."]],
-           [["Verify the cleanup", "Session", "Recheck any proof the simplification invalidated and commit the cleanup. Report which findings were fixed and which remain open."]]]),
+        ? [[["Return story report", owner, "Return the commit, proof, Reviewed line, open findings, and discoveries to the plan session. The plan session owns integrated checks."]]]
+        : [[["Report the story", owner, "Report the commit, the proof, and which findings were fixed and which remain open."]]]),
     ],
   };
 }
@@ -72,7 +73,7 @@ window.skillCards = [
             ["Fill setup gaps","Session","If instructions exist, preserve their content and fill in missing sections and index entries."],
           ],
           [["Seed missing docs","Worker","One worker subagent creates any missing starter and selected optional documents, with check commands when a manifest is present."]],
-          [["Offer extras","Session","Offer role agents, critical rules, and other setup help that fits the project. Each offer takes effect when accepted."]],
+          [["Offer extras","Session","Offer role agents, critical rules, and other setup help that fits the project. Each offer takes effect when accepted. The summary ends by telling you to commit and push the setup."]],
         ],
       },
     ],
@@ -91,7 +92,7 @@ window.skillCards = [
           [["Inspect state","Session","Check setup, the codebase, and active workflow artifacts independently."]],
           [
             ["Resume active work","Session","Read the current requirements, plan, or review evidence to identify what the work needs next."],
-            ["Find a starting point","Session","Route missing setup to init, unmapped code to describe, or a new request to the skill it needs."],
+            ["Find a starting point","Session","Route missing setup to init, unmapped code to describe, or a new request to the skill it needs. With no request named, offer the roadmap's first feature."],
           ],
           [["Clarify if needed","You + session","Ask only if the project state and your request leave a meaningful ambiguity."]],
           [["Offer the next skill","Session","Name one next skill and offer to run it where the route allows. A shipping handoff or a named blocker ends the run."]],
@@ -113,12 +114,12 @@ window.skillCards = [
         optional: {"5":true},
         rows: [
           [["Find the gaps", "Session", "Read the idea, issue, or draft and identify what it leaves open. If research will answer a gap, give each subagent one concrete question and ask for evidence with sources.", [["Worker", "Look up a fact when needed"], ["Implementer", "Weigh sources when needed"]]]],
-          [["Interview in rounds","You + session","Work through users, outcomes, edge cases, and scope. The session offers a recommendation for each open decision."]],
+          [["Interview in rounds","You + session","Work through users, which feature comes first when the idea holds several, outcomes, edge cases, and scope. The session offers a recommendation for each open decision."]],
           [["Confirm the outcome","You + session","Confirm the proposed outcome, scope, and open questions. A correction sends the interview back to what changed."]],
           [["Write the PRD", "Session", "Save the product requirements document with testable criteria and success measures. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
           [["Check the PRD","Reviewer","A fresh reviewer applies small fixes and surfaces questions, with an in-session fallback where nested subagents are unavailable."]],
-          [["Resolve notes if any","You + session","Discuss each note the reviewer returns and update the PRD with your answers. Requirement gaps can reopen the interview, while unresolved design or feasibility questions can carry forward."]],
-          [["Name the next skill","Session","Suggest plan for a new feature, decide for a consequential technical choice, or ui-ux-design when design comes first."]],
+          [["Resolve notes if any","You + session","Discuss the notes the reviewer returns and update the PRD with your answers. Notes it marks non-blocking go under the PRD's assumptions instead. Requirement gaps can reopen the interview, while unresolved design or feasibility questions can carry forward."]],
+          [["Update the roadmap","Session","Take this feature's line off ROADMAP.md and add a line for each deferred part that could ship on its own. Then suggest plan, or ui-ux-design when design comes first, offering decide for a consequential technical choice."]],
         ],
       },
       {
@@ -133,13 +134,13 @@ window.skillCards = [
       },
       {
         name: "Product vision",
-        output: "PRODUCT.md with vision and roadmap themes",
+        output: "PRODUCT.md with vision and roadmap themes, and ROADMAP.md with the features in build order",
         rows: [
           [["Frame the product", "Session", "Read the product brief and any existing product document. Focus on the product as a whole.", [["Worker", "Look up a fact when needed"], ["Implementer", "Weigh sources when needed"]]]],
           [["Discuss direction","You + session","Agree on target users, principles, Non-Goals, project constraints, and roadmap themes."]],
-          [["Confirm the vision","You + session","Check that the agreed direction reflects what you want the product to become."]],
-          [["Write and validate","Session","Write or update PRODUCT.md and check it in the current session."]],
-          [["Start the first theme","Next session","Take the first roadmap theme into feature-scope clarify."]],
+          [["Confirm the vision","You + session","Check that the agreed direction reflects what you want the product to become, and cut the first theme into features, each the smallest part that gives users something on its own, or keep it whole."]],
+          [["Write and validate","Session","Write or update PRODUCT.md, then ROADMAP.md: one line per feature of the first theme, then one per later theme. Check it in the current session."]],
+          [["Start the first feature","Next session","Take the roadmap's first line into feature-scope clarify. Where several teams will own parts, domain can map them first, and decide can settle a technical choice every feature builds on."]],
         ],
       },
     ],
@@ -175,7 +176,7 @@ window.skillCards = [
             ["Keep proposals","Session","An unattended run keeps the proposed boundaries and integrations in the report."],
           ],
           [["Filter findings","Reviewer","A fresh reviewer checks the recommendations against the evidence and the project’s scale and stage."]],
-          [["Write the report","Session","Report the findings and recommendations, with links to the Domain Map when registered."]],
+          [["Write the report","Session","Report the findings and recommendations, with links to the Domain Map when registered. A first registration hands off to the roadmap's first feature."]],
         ],
       },
       {
@@ -248,11 +249,11 @@ window.skillCards = [
         name: "One story",
         output: "One story specification and its plan.json entry",
         rows: [
-          [["Settle the intent","You + session","Agree on what should change for users and resolve gaps that would change the expected outcome."]],
+          [["Settle the intent","You + session","Agree on what should change for users and resolve gaps that would change the expected outcome. On the default branch, also choose whether to start a feature branch."]],
           [["Write the spec", "Session", "Write a Feature Implementation Specification (FIS) with acceptance scenarios, runnable checks, and tasks sized for a single run. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
           [["Review the spec","Reviewer","A fresh reviewer checks that the proposed work and its proofs trace back to the intent. The current session can check it when nested subagents are unavailable."]],
           [["Run Preflight","You + session","Settle remaining questions, record their answers, and note assumptions that the implementation can safely use."]],
-          [["Record the story","Session","Write the story’s pending entry in plan.json and identify the specification for the next execution session."]],
+          [["Record and commit","Session","Write the story’s pending entry in plan.json, commit it with the specification and the uncommitted files they rest on, and say how the plan goes on before naming the next execution session."]],
         ],
       },
       {
@@ -261,7 +262,7 @@ window.skillCards = [
         forks: {"2":"one author per story"},
         optional: {"1":true},
         rows: [
-          [["Split the work", "You + session", "Resolve open requirements and write story briefs with scope and dependencies in plan.json. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
+          [["Split the work", "You + session", "Resolve open requirements and any technical decision every story builds on, and on the default branch whether to start a feature branch, then write story briefs with scope and dependencies in plan.json. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
           [["First slice if needed","Implementer","When the plan includes an initial end-to-end slice, a fresh implementer writes its specification first so the other authors can read it."]],
           [
             ["Specify story A","Implementer","A fresh implementer turns one brief into a specification with acceptance scenarios and runnable proofs."],
@@ -269,17 +270,7 @@ window.skillCards = [
           ],
           [["Review the bundle", "Session", "A fresh reviewer checks each specification against the source and tests whether the stories fit together. A gap that changes the breakdown goes back through authoring and receives a fresh review of the revised specs and their handoffs.", [["Reviewer", "Check the bundle and its handoffs"], ["Implementer", "Author any new or changed story specs"], ["Reviewer", "Recheck revised specs and their handoffs"]]]],
           [["Challenge open items","Oracle","A read-only oracle checks what remains open and flags choices a builder would otherwise have to guess."]],
-          [["Run Preflight","You + session","Settle unresolved questions and record each answer in the story, plan, or requirements document it changes."]],
-        ],
-      },
-      {
-        name: "Story briefs",
-        output: "plan.json with reviewed story briefs",
-        rows: [
-          [["Size and split","You + session","Use --stories-only for several stories when you want to agree on the breakdown before writing specifications."]],
-          [["Write the briefs", "Session", "Record scope, dependencies, and links to the source in plan.json. On the first write to the default Specs & Plans location, a worker calls init to add its entry.", [["Worker", "Add the missing Specs & Plans entry"]]]],
-          [["Review the briefs","Reviewer","A fresh reviewer checks coverage, overlaps, dependencies, and shared contracts."]],
-          [["Run Preflight","You + session","Settle questions about the breakdown. Specification authors join when individual stories are planned later."]],
+          [["Run Preflight","You + session","Settle unresolved questions and record each answer in the story, plan, or requirements document it changes. Then commit the plan and the uncommitted files it rests on."]],
         ],
       },
     ],
@@ -289,19 +280,18 @@ window.skillCards = [
     group: "Engineering",
     purpose: "Build from a specification and prove each story before marking it complete.",
     roleNote: "A missing role uses a fresh generic subagent. If spawning is unavailable, the story owner does the code review and records that fallback.",
-    agents: "Each story receives its own reviews before it returns. A separate implementer simplifies the committed story or merged batch. The next-session plan review is a handoff after verification.",
+    agents: "Each story receives its own simplification and reviews before it returns. Under parallel worktrees, the plan session runs the fast tier on each merged batch. The next-session plan review is a handoff after verification.",
     modes: [
       execStoryRun(false),
       {
         name: "Plan in order",
         output: "Verified story commits and combined plan verification",
-        loop: [1,4], loopLabel: "next ready story",
+        loop: [1,3], loopLabel: "next ready story",
         rows: [
           [["Check plan and specs", "Session", "Check the plan, required specs, and preconditions for ready stories before dispatch."]],
-          [["Dispatch ready story", "Session", "Start one fresh implementer in the shared checkout. The next story waits for this story and its simplification."]],
-          [["Build and prove", "Story implementer", "The implementer builds and proves the story, then calls its own code reviewer and a separate visual reviewer for UI changes. It rechecks repairs, commits the verified result, and returns its Reviewed line to the plan session.", [...storyHandoffs, seedCheckDocs]]],
+          [["Dispatch ready story", "Session", "Start one fresh implementer in the shared checkout. The next story waits for this story to return."]],
+          [["Build and prove", "Story implementer", "The implementer builds, simplifies, and proves the story, then calls its own code reviewer and a separate visual reviewer for UI changes. It rechecks repairs, commits the verified result, and returns its Reviewed line to the plan session.", [...storyHandoffs, seedCheckDocs]]],
           [["Check story return", "Session", "Read the story’s report and confirm its plan row is done. Carry discoveries into the unstarted stories they affect."]],
-          [["Simplify the story", "Fresh implementer", "A new implementer runs simplify-code --auto and returns its changes and checks. The plan session reruns invalidated proofs and commits the cleanup."]],
           [finalPlanChecks],
           [planReviewHandoff],
         ],
@@ -316,10 +306,10 @@ window.skillCards = [
           [["Dispatch ready batch", "Session", "Dispatch ready stories in parallel. Each fresh implementer gets an isolated branch and checkout."]],
           [
             ["Build one story", "Implementer", "Each story owns its focused proofs and requests review --quick --fix. UI changes get a separate visual-validation reviewer. The implementer rechecks affected proofs, commits and reports its own review. If the host cannot spawn the code reviewer, the implementer records its own diff pass.", storyHandoffs],
-            ["Build another story", "Implementer", "This implementer independently builds, proves, and reviews its assigned story in its own worktree. It waits for its own reviewers, rechecks repairs, and returns a reviewed commit and its evidence.", storyHandoffs],
+            ["Build another story", "Implementer", "This implementer independently builds, simplifies, proves, and reviews its assigned story in its own worktree. It waits for its own reviewers, rechecks repairs, and returns a reviewed commit and its evidence.", storyHandoffs],
           ],
           [["Merge reviewed work", "Session", "Verify each returned worktree, commit, and completed plan row before merging. Carry discoveries into later stories."]],
-          [["Simplify the batch", "Fresh implementer", "One new implementer runs simplify-code --auto against the merged batch. The plan session runs any affected proofs still outstanding and commits the cleanup."]],
+          [["Check the merged batch", "Session", "Run the fast tier on the merged tree, which no story ran on. A red result goes to a fresh implementer running triage --auto, as in the final checks."]],
           [finalPlanChecks],
           [planReviewHandoff],
         ],
@@ -431,7 +421,7 @@ window.skillCards = [
           ],
           [["Verify and review","Session","Run checks over the combined result and review the diff yourself against the input."]],
           [["Review if needed","Reviewer","Check correctness with fresh context when a defect would be hard to spot in the diff."]],
-          [["Record each outcome", "Session", "Recheck every finding, annotate the report when writable, and commit verified work. A new Tech Debt backlog for deferred fixes uses the loaded template or is seeded by a subagent through init under the project's index rules. A critical, high, or partial fix gets a separate fresh-session review recommendation.", [["Subagent", "Seed a missing backlog when needed"]]]],
+          [["Record each outcome", "Session", "Recheck every finding, annotate the report when writable, and commit verified work. A new Tech Debt backlog for deferred fixes uses the loaded template or is seeded by a subagent through init under the project's index rules. Request follow-up for partial fixes and for critical or high fixes with gaps in independent regression review.", [["Subagent", "Seed a missing backlog when needed"]]]],
         ],
       },
     ],
@@ -534,7 +524,7 @@ window.skillCards = [
         output: "Project Testing Strategy",
         rows: [
           [["Survey current tests","Session","Inspect tests, CI, existing commands, and the project's stage and scale."]],
-          [["Set testing policy","You + session","Settle the high-risk journeys, test entry points, test-first rules, and before-merge checks the project still needs to decide."]],
+          [["Set testing policy","You + session","Settle the high-risk journeys, test-first rules, and before-merge checks the project still needs to decide."]],
           [["Write the strategy", "Session", "Record the agreed levels, fixtures, and gates, linking to check commands and preserving unrelated sections. Follow the project index to create the first document: use its template if loaded, or an init subagent to seed it.", [["Subagent", "Seed a missing strategy document"]]]],
         ],
       },
@@ -796,17 +786,17 @@ window.skillCards = [
   {
     id: "spike",
     group: "Design",
-    purpose: "Answer one technical question with a small experiment you can run.",
+    purpose: "Answer a design question or try a whole feature with throwaway code.",
     agents: "The session running the skill builds and runs the experiment directly. A calling skill can supply the question up front.",
     modes: [
       {
         name: "Workflow",
         output: "Spike Verdict and runnable evidence branch",
         rows: [
-          [["Pin one question","You + session","Name a question that runnable code can answer and the observation that settles it. A calling skill can supply the question up front."]],
+          [["Pin one question","You + session","Agree on what running the experiment should tell you. With --delusional, choose between the original question and one that challenges its premise."]],
           [["Open a worktree","Session","Create an isolated worktree on a spike branch so the experiment stays out of the working checkout."]],
           [["Build and run","Session","Run the smallest experiment that can answer the question and commit its code on the spike branch as evidence."]],
-          [["Report the evidence","Session","Remove the worktree and keep the branch. State the answer, how to reproduce it, and where the experiment stops."]],
+          [["Report the evidence","Session","Keep the branch and report what ran. For an interactive prototype, give the commands and sample data to reopen it and try the journey."]],
         ],
       },
     ],

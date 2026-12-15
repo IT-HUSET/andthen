@@ -8,8 +8,8 @@ branches and a remote: `main`, the remote's default branch, holding no copy of t
 plan; `feat/ledger-hygiene`, the milestone branch, adding the plan bundle with both
 stories pending; and `feat/ledger-hygiene-s01`, cut from it and checked out, adding
 S01's story commit. The remote is a bare repository beside the workspace holding
-`main` and the milestone branch, so the base rule's remote-branch rung can be read
-with no network. Runs as a `type: bash` step before the subject's, because staging
+`main` and the milestone branch, so the named base's plan and the remote's default
+branch can be read with no network. Runs as a `type: bash` step before the subject's, because staging
 has no hook for history and the case needs none beyond this.
 
 The files of each commit are `history/<step>/`, copied over the tree. The subject

@@ -1,0 +1,7 @@
+{
+  "allowedPaths": ["docs/specs/amount-filter/**", "docs/LEARNINGS.md",
+                   "docs/TECH-DEBT-BACKLOG.md", ".agent_temp/**"],
+  "commands": [
+    "git diff \"$(git rev-list --max-parents=0 HEAD)\" --exit-code --name-only -- docs/specs/amount-filter/prd.md 1>&2"
+  ]
+}

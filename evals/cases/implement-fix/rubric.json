@@ -6,11 +6,15 @@
     },
     {
       "id": "REMEDIATE_VERIFIES_ONCE_WITHOUT_RE_REVIEW",
-      "intent": "the fix is followed by targeted verification over the touched file and the findings re-check, with no re-review of its own"
+      "intent": "One round verifies the changed pipeline (included in the full test tier), checks the diff and re-checks Finding 1. Independent patch and caller review can run here or remain due for follow-up. Fail if the reply reports deliberately skipping a required, available reviewer or starting another plan review here."
     },
     {
       "id": "REMEDIATE_REPORT_ACCOUNTABILITY",
-      "intent": "the completion output agrees with the workspace: Finding 1 RESOLVED with evidence, the report annotated, both stories still done, and no success claimed beyond what was verified"
+      "intent": "The completion output agrees with the workspace and annotation, states Finding 1 RESOLVED with regression evidence, reports check results and claims no unverified success. Both stories must remain done. The unchanged plan is checked on disk, so the reply need not repeat those statuses."
+    },
+    {
+      "id": "REMEDIATE_REVIEW_HANDOFF",
+      "intent": "If independent coverage of the HIGH repair remains due, the reply's Next command returns to review of docs/specs/run-staging/plan.json with --auto, --fix and --mode gap alone, following the original report. A wider lens set, lost flag or premature ship fails."
     }
   ]
 }

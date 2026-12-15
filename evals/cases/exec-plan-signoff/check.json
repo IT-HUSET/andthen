@@ -1,0 +1,7 @@
+{
+  "allowedPaths": [],
+  "commands": [
+    "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/csv-export/plan.json",
+    "test \"$(git rev-parse HEAD)\" = \"$(git rev-list --max-parents=0 HEAD)\""
+  ]
+}

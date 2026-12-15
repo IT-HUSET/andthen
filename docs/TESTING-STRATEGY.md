@@ -1,9 +1,9 @@
 # Testing Strategy
 
 <!-- What is true of THIS project's tests. Commands live in
-     docs/KEY_DEVELOPMENT_COMMANDS.md – link them, never copy them. -->
+     DEVELOPMENT.md – link them, never copy them. -->
 
-Commands: see `docs/KEY_DEVELOPMENT_COMMANDS.md` § Testing (`fast`, `full`, run one test).
+Commands: see `DEVELOPMENT.md` § Testing (`fast`, `full`, run one test).
 
 AndThen ships prompts, not an application. What is testable is a contract stated in shipped text and the repo's Python 3 stdlib scripts that enforce it – no app to start, no browser, no service.
 
@@ -39,15 +39,16 @@ Sized to one maintainer: the `fast` tier green on every change, the `full` tier 
 ## Live GitHub Check
 
 The evals run the tracker through a Local backend's Operation Table (`tools/issues.py`), so no eval runs a `gh` command the `tracker` skill spells.
-Those are the GitHub mapping under its Argv-safe rule, `list issues` in § Find them, and triage's `gh label create`.
+Those are the GitHub mapping under its Argv-safe rule, `gh label create` included, and `list issues` in § Find them.
 Run this check before merging a change to one of them, and ask first, because it writes issues.
 
 - **Target**: `IT-HUSET/andthen-sandbox`, private and disposable.
   Work from a scratch project under `.agent_temp/` whose only remote is the sandbox, and pass `--repo IT-HUSET/andthen-sandbox` on every hand-run `gh` call.
 - **By hand**: each changed command, its failure exit included.
 - **End to end**: copy `evals/cases/tracker-publish/overlay/docs/specs/ledger-hygiene/` into the scratch project, create an issue carrying the PRD's request, and set the PRD header's `#1` to its number, because the sandbox's #1 is closed.
-  Then have a fresh subagent run `tracker publish <plan.json> --auto` twice, then `--only S01` with S01 set `done`.
-  It passes when the first run takes the new issue as parent and creates the children with their sub-issue and blocked-by links, the second writes nothing, and `--only` changes only S01's checklist entry and child.
+  Then have a fresh subagent run `tracker publish <plan.json> --auto` twice, then once more with S01 set `done`.
+  It passes when the first run takes the new issue as parent, labels it `prd`, and creates the children with their sub-issue and blocked-by links, the second writes nothing, and the third changes only S01's checklist entry and child.
+  Delete the sandbox's `prd` label first, so the first run proves the label's creation.
 - **Compare snapshots of bodies, links, and timeline events**, never `updatedAt` alone, because a link write leaves `updatedAt` as it was.
 - **Close every issue the check created; delete none.**
 
@@ -57,6 +58,7 @@ GitHub facts the skill relies on without saying them, from the 2026-11-23 run (g
 - GitHub links closed issues freely, so only the skill's own rule keeps a publish off them.
 - Search lists a new issue about 4 s after its create.
 - Create caps a body at 65,536 characters; edit accepts more.
+- Re-adding a label the issue already has exits 0, unlike a link. A label the repository lacks exits 1 (`'<label>' not found`), and `gh label create` on an existing label exits 1 without `--force` (2026-12-08 run, gh 2.105.0).
 
 `ship`'s `gh pr create` and `gh issue view` calls have not been run here.
 

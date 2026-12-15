@@ -43,6 +43,7 @@ A scripted attended run, such as `claude -p "/andthen:review src/"`, now stops o
 The first starter trigger, an input with no default, fired only where the skill asked anyway, because `review`, `testing`, `describe`, and `simplify-code` default their mode or input; it gave way on 2026-11-25, because the user wants a skill to ask rather than take a default.
 The second, a run without arguments, gave way on 2026-11-26, because a path counts as an argument, so `exec-plan <plan.json>` never offered `--worktree` (oracle, 2026-11-26).
 Only a mode or flag that applies to the input is offered, so a single FIS is not offered `--worktree`, a plan-run flag, and a skill with nothing to choose, such as `handoff`, runs without a question.
+When `--auto` is the only applicable option, `implement-fix` and other skills skip the mode question and ask only for any missing required input.
 Each default is recommended, so it stays one choice away, and an input with a default is not asked for.
 In a session that already did other work, the fresh-session offer below comes before this question, so a restarted run asks it once, in the new session.
 A skill with its own opening question, as `init`, `now-what`, `architecture`, `domain`, and `ui-ux-design` have, keeps it, so the run asks once (oracle, 2026-11-25).
@@ -69,7 +70,7 @@ Reopens if an orchestrator needs a stop reason beyond `BLOCKED:` versus failure.
 
 ## `exec-plan` never stops on FIS detail
 
-The FIS is the executable brief, and authoring polices its detail. The orchestration stops that remain are unresolvable provenance, unfinished dependencies, and an unsafe action. For a foreign change overlapping the story's hunks, only the commit has to stay separate, never the work.
+The FIS is the executable brief, and authoring polices its detail. The orchestration stops that remain are unresolvable provenance, unfinished dependencies, missing required input and an unsafe action. For a foreign change overlapping the story's hunks, only the commit has to stay separate, never the work.
 
 ## No edge-case knobs, no strictness blocks, one verification run
 
@@ -103,6 +104,8 @@ Adopted 2026-10-18, replacing the once-per-plan pass in place since rc.4. A stor
 
 Reopens on shipped duplication where an earlier story's code repeats a helper a later story added: that story's pass may not edit the earlier code, so only the reader and the plan-level review catch it.
 
+Amended 2026-12-08: the pass moved inside the story, after its last task's `Verify` and before its Direct Checks, proofs, and review, scoped to the lines the story changed and committed with the story. Before, its edits landed after the review, unreviewed, and one DartClaw 0.29 pass changed behaviour. The per-batch pass under `--worktree` went with it: 19 passes found no duplicate across stories, the plan-level review found 5 of 5, and whole-file edits in parallel worktrees raise merge conflicts. Under `--worktree` the fast tier now runs on each merged batch, the check that had served only as the batch pass's baseline.
+
 ## The `Product` document is read where scope is chosen or the result validated, never where code is transformed
 
 `plan` already distilled what binds, and a behavior-preserving or finding-bounded change cannot choose scope; the review after a transforming step catches an accidental breach. An inline request adds the Non-Goals because no spec distilled them.
@@ -112,6 +115,10 @@ Reopens on a run where a transforming step shipped a change the `Product` docume
 ## A fresh-session hand-off says so in the line it prints
 
 The line takes the first case of the skill's Follow-up that applies. The Architecture document's Conversation Boundaries map is for maintainers; the user sees only the printed line. 0.x carried clean-session tips, 1.0 trims dropped them, and a 2026-09-24 manual `plan` run closed on a bare `exec-plan` command. One shape, because a 2026-10-02 audit found two: `clarify` and `plan` printed prose that does not paste. It also found menus in `ui-ux-design` and `review`, and `decide` and design reachable only by an aside.
+
+2026-12-07: `clarify` may print one `Or:` line under its `Next` line: at feature scope offering `decide` where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, at product scope offering `domain` where the interview named several teams. `decide` is the `Next` line only when the user asked to compare options or a PRD row reverses a recorded decision, because in the 1.5.0 newcomer run that single line cost 21 questions and $10.87 before planning started. Whether users take the `Or:` line is untested.
+2026-12-07: at product scope `clarify` also offers `decide` on an `Or:` line where the `Product` document leaves open a technical choice every feature builds on, so both product-scope `Or:` lines can print, and a `decide` run that served the `Product` document closes on the Roadmap's first line.
+2026-12-14: `clarify` never weighs a technical choice inside the interview: it stays an Open Question on the `Or:` route above, because technical decisions follow the requirements, and in an observed run a subagent scored such a choice inline with criteria weights the user never set. A question only someone else can answer stays an Open Question marked `For:` with who answers it, and the run closes on `clarify` to run with their answers, as an ordinary amendment. A 2026-12-11 mid-interview pause that handed a technical choice to `decide` and back was withdrawn before release, with the pause marker it needed.
 
 Reopens if a host starts skill hand-offs in a fresh context on its own.
 
@@ -144,9 +151,11 @@ The lines that stay: a re-run's own edits are not foreign; a failed worktree sto
 
 Reopens on a recorded re-run that loses or duplicates work.
 
-## Unattended remediation dispositions Notes on its own recommendation; attended remediation asks before any Tech Debt write
+## Unattended remediation settles decisions and repairs findings within the authorized scope
 
 The reviewer's `Fix` bar is unchanged, but an unattended run has nobody to answer the list an interactive `implement-fix` returns, and 1.0 runs left `Note` and `NOTICED BUT NOT TOUCHING` items piling up unread. An attended run lists every `DEFERRED` finding with its blocker and remedy, because the backlog should not grow without a human choosing it (2026-09-29).
+
+In 1.5.0, pausing for an owner decision left unattended remediation unable to finish. The mode now delegates in-scope choices, records each choice as an `ASSUMPTION:` with its rationale, and uses the owning skill when the requirement or decision record needs to change. Scope and verification still govern which work can land.
 
 Reopens if an eval shows it applying marginal observations.
 

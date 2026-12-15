@@ -29,6 +29,8 @@ Adopt into the project instruction file by default, so the policy travels with t
 
 Never replace an existing style choice or rewrite an unparseable configuration. Tell the user configuration changes take effect next session.
 
+After placing a rules block, tell the user its rules are defaults to read through and change or delete, and for the project file name those least likely to fit what Step 1 found.
+
 **Gate**: Project policy adopted, preserved, or explicitly declined; only requested personal configuration changed.
 
 ## Sub-project instruction files

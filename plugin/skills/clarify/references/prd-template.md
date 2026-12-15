@@ -157,7 +157,7 @@ Cases no single feature owns; a feature's own unwanted conditions are its `If` r
 
 ## Open Questions
 
-- [Question precise enough to be closed as written by a later amendment, the spec, or a decision]
+- [Question precise enough to be closed as written by a later amendment, the spec, or a decision] For: [who answers, where someone else does]
 - Area to revisit: [area not yet stateable as a question] – [what would sharpen it]
 
 

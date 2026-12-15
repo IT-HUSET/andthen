@@ -8,14 +8,14 @@ The rubric for the fresh reader an authoring skill spawns over the document it j
 
 **Fix bar.** Edit only what is mechanical, uniquely determined, and inside the document's stated intent: wording, a broken anchor, a summary line disagreeing with its source row, a missing tag, a conformance slip. Never edit a requirement, decision, scope line, threshold, scenario value, or anything a Note would ask the owner about, however plainly its source settles the fix, because the author may hold an answer the source lacks.
 
-**Intent anchors.** A finding that an anchor or the document's own record settles or knowingly parks – a Non-Goal, a deferral, an Out-of-Scope line, a `Decisions` entry, the PRD's `Decisions Log`, `Constraints & Assumptions` or `Open Questions` – is closed by citing that line. The citation closes the choice, never a claim about how code or a tool behaves, since recording a claim does not test it. Nor does it close a state the work needs before it runs that nothing produces (§ FIS): stating the state does not produce it. A claim a decision or scenario takes as given is a `blocks: empirical` Note unless a test, run or code line shows it on the path the claim describes. A finding against a stated outcome is a Note whatever its size.
+**Intent anchors.** A finding that an anchor or the document's own record settles or knowingly parks – a Non-Goal, a deferral, an Out-of-Scope line, a `Decisions` entry, the PRD's `Decisions Log`, `Constraints & Assumptions` or `Open Questions` – is closed by citing that line. The citation closes the choice, never a claim about how code or a tool behaves, since recording a claim does not test it. Nor does it close a needed state with no owner (§ FIS), because stating a state does not produce it. A claim a decision or scenario takes as given is a `blocks: empirical` Note unless a test, run or code line shows it on the path the claim describes. A finding against a stated outcome is a Note whatever its size.
 
 **Traps**: absent sections the project's scale does not need, and brevity read as incompleteness.
 
 **Return.** Return to the caller these blocks and nothing else – no report file, no readiness label:
 
 - `Applied:` – one line per edit, as section → change.
-- `Notes:` – each with location, finding, the `path:line` behind any claim about existing code, and `blocks: requirements | architecture | empirical | no`. `blocks: no` is an assumption the caller records; anything else is a decision it routes.
+- `Notes:` – each with location, finding, and `blocks: requirements | architecture | empirical | no`. `blocks: no` is an assumption the caller records; anything else is a decision it routes.
 - `Attacked:` – what was attacked, in one line, even when nothing survived.
 - `Scope trades:` – a FIS review only, in the shape § FIS gives.
 

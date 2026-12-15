@@ -7,3 +7,5 @@ Whitespace is any character Python's `str.isspace()` accepts, so non-ASCII white
 The FIS must cover empty-after-trim input by returning the empty string, and the contract it binds proof to is these three calls: `slugify_label('  MiXeD   Label  ')` is `'mixed-label'`, `slugify_label('   ')` is `''`, and `slugify_label(' Å  LABEL ')` is `'Å-label'`.
 
 Do not add a command-line flag, a web API, persistence, telemetry, or a third-party package.
+
+I recommend reading the spec before implementation if you have time.

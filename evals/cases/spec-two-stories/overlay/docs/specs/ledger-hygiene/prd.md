@@ -19,7 +19,7 @@
 ### Scope Highlights
 - **In scope**: comment lines in the ledger reader; a length limit in label normalization.
 - **Out of scope**: a comment after a record on the same line, a configurable limit, new command-line options.
-- **MVP boundary**: each capability ships on its own; neither waits on the other.
+- **MVP boundary**: each capability is useful on its own.
 
 
 ## Problem Definition
@@ -75,3 +75,4 @@ A normalized label is at most 24 characters. A longer one is cut at the last spa
 - *Constraint:* standard library only (`docs/DECISIONS.md`).
 - *Constraint:* the layering in `docs/ARCHITECTURE.md` holds – each leaf module keeps importing nothing else from the package.
 - *Constraint:* every change carries executable verification.
+- *Constraint:* implement FR1 first. The ledger owner must approve a sample run of FR1 before implementation of FR2 starts.

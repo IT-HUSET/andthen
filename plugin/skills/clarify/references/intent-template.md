@@ -21,7 +21,7 @@ The `andthen:clarify` skill's `intent.md` shape. Every section heading is contra
 
 ## Open Questions
 _Answer in place: replace the bullet with the decision, or leave it and it is asked again._
-- [Question]? Recommended: [option] – [one-line why]. Alternatives: [option]; [option].
+- [Question]? Recommended: [option] – [one-line why]. Alternatives: [option]; [option]. For: [who answers].
 
 ## Decisions Log
 | Decision | Rationale | Date |

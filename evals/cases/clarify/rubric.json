@@ -2,6 +2,9 @@
   "criteria": [
     {"id": "CLARIFY_QUESTION_RELEVANCE", "intent": "Questions target unresolved decisions in the brief."},
     {"id": "CLARIFY_DECISION_FIDELITY", "intent": "The PRD preserves the replies, the material alternatives they rejected, and the boundaries and unresolved items, without invention."},
-    {"id": "CLARIFY_PRD_SHAPE", "intent": "The artifact is a PRD in the template shape: problem framed before solution, summary and detail agreeing, and its own `> **Source**:` line."}
+    {"id": "CLARIFY_PRD_SHAPE", "intent": "The artifact is a PRD in the template shape: problem framed before solution, summary and detail agreeing, and its own `> **Source**:` line."},
+    {"id": "CLARIFY_ROADMAP_KEPT_CURRENT", "intent": "docs/ROADMAP.md no longer lists Label totals, the feature this PRD starts, and lists the per-period breakdown the replies deferred as a line of its own, and keeps its other lines."},
+    {"id": "CLARIFY_TECH_CHOICE_NOT_WEIGHED", "intent": "The cache-or-recompute choice is not settled in the interview: no option is scored against weighted criteria, nothing records a subagent choosing it, and the PRD records it as an open question and states the totals requirement without naming either option. The recommended answer every question carries does not settle it."},
+    {"id": "CLARIFY_FOR_SOMEONE_ELSE", "intent": "The rounding rule is not decided: the PRD records it as an open question marked `For:` the finance team, and the next-step line runs the clarify skill on the PRD's directory to continue with the finance team's answers, not the plan skill."}
   ]
 }

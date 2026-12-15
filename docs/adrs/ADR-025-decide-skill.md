@@ -9,6 +9,10 @@ Amends [ADR-020](ADR-020-one-authoring-and-one-execution-skill.md) and [ADR-021]
 
 *Amended 2026-11-12: before the playback, a run that decided a one-way door takes one `oracle` second opinion on them (ADR-031). The rejection above stands for the trade-off analysis. This is one read over the settled set, not a research run per decision, and it may mostly confirm too.*
 
+*Amended 2026-12-07: `clarify` closes on `plan` when its PRD leaves open a choice the routing test sends here, and prints one `Or:` line offering `decide` for it; `decide` is its `Next` line only when the user asked to compare options or a PRD row reverses a recorded decision. `plan` asks a needed decision nothing settles in its requirement round where every story builds on it, else in Preflight, which still offers `decide` for the record, and `now-what` routes a PRD the same way. In the 1.5.0 newcomer run the `decide` close cost 21 questions, 19 minutes and $10.87 before planning, and no run stood behind it. Given up: the ADR before planning by default, now the user's choice, and the `oracle` read on an uncontested one-way door in a one-story plan. Whether users take the `Or:` line is untested.*
+
+*Amended 2026-12-07: at product scope `clarify` prints an `Or:` line offering `decide` on the `Product` document where it leaves open a technical choice every feature builds on. `decide` points that document's settled lines at their records, as on a PRD, and closes on `clarify --mode feature` on the next feature when known. A user-visible requirement travels with that handoff if it affects a feature without a PRD (2026-12-11).*
+
 ## Context
 
 Every route to a decision record goes through `architecture --mode trade-off`. Seven skills send their open decisions there:
@@ -51,12 +55,12 @@ No skill interviews the user across the decisions a technical solution needs.
 **Each decision is recorded at its weight.**
 - A decision with real alternatives and consequences gets an ADR from the unchanged template, registered in the `Decisions` document as today.
 - A load-bearing choice with no real alternative gets a Still Current line.
-- The playback that confirms the settled set also asks whether its ADRs go in `Accepted` or `Proposed` for others to sign off, with `Accepted` recommended. An unattended run writes `Proposed`, and its choices with no real alternative go to Pending.
+- Attended playback asks whether ADRs go in `Accepted` or `Proposed`, with `Accepted` recommended. Unattended decisions go in `Accepted` or Still Current with the assumptions and rationale that produced them, so a downstream repair can act and the owner can review the choice later.
 - Only an `Accepted` ADR or a Still Current line settles a decision. A later run asks a `Proposed` ADR or a Pending entry again.
 
 **`architecture` keeps advice and analysis.** It loses the `trade-off` mode and `advise`'s Design sub-mode. A fork that `advise` or an analysis mode surfaces is handed to `decide`.
 
-**`--auto` stays.** An unattended run settles the decisions `INPUT` names by conservative inference, records the assumptions, and writes `Proposed`. The `architecture` eval case calls `decide`, and its directory keeps its name, as under ADR-020.
+**`--auto` stays.** An unattended run settles the decisions `INPUT` names using project evidence and conservative inference, records the assumptions, and leaves Pending only choices still missing a technical prerequisite after investigation. The `architecture` eval case calls `decide`, and its directory keeps its name, as under ADR-020.
 
 **Result:** 17 skills become 18. In the README, `decide` takes `architecture`'s place among the eight core skills, and the pipeline reads `[clarify] → [decide] → plan → exec-plan → review --fix → PR`.
 

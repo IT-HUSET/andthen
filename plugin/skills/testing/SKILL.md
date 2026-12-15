@@ -46,10 +46,10 @@ Read and follow:
 
 1. **Read the `Testing Strategy` document and the `Key Dev Commands` rows**, per `verification-evidence.md`. Gate: each level, convention, and command the work binds to is stated there or named missing.
 
-2. **Choose the entry, then the level.** A test enters where its caller acts – for an Acceptance Scenario, where its When is performed: the route, command, public function, or UI component the user acts on – and runs the real wiring from there.
+2. **Choose the entry, then the level.** A test enters where its caller acts, for an Acceptance Scenario where its When is performed, and runs the real wiring from there.
    A narrower entry is the exception, and the test's name or a one-line comment gives its reason: rules too dense to enumerate from the outer entry (pricing, parsing, date arithmetic), a branch the outer entry cannot reach cheaply (a partial failure, a race), or a defect reproduced where it lives.
 
-   Level follows trust boundaries, not entry or file count. A **trust boundary** is a line you do not own the other side of at runtime – filesystem, DB engine, third-party API, browser event loop, OS. Crossing none is a unit test, so an in-process test entering at a route with fakes at its trust boundaries is one; one at a time is integration, many (usually with a browser or the full stack) is E2E. Of the levels the `Testing Strategy` document allows, pick the one crossing only the boundaries the behavior lives at: a UI scenario enters at its component in-process and adds a browser only for behavior that lives in the browser.
+   Level follows trust boundaries, not entry or file count. A **trust boundary** is a line you do not own the other side of at runtime – filesystem, DB engine, third-party API, browser event loop, OS. Crossing none is a unit test, one at a time is integration, many (usually with a browser or the full stack) is E2E. Of the levels the `Testing Strategy` document allows, pick the one crossing only the boundaries the behavior lives at: a UI scenario enters at its component in-process and adds a browser only for behavior that lives in the browser.
 
    The default is the sociable test: real collaborators, doubles only at trust boundaries. Behavior that lives at a boundary (a query, a file format) is proved against the real dependency, and an HTTP API through a contract test, since a fake of it proves the fake. E2E is reserved for journeys the business cannot ship without, because they cost minutes and rot fastest.
 
@@ -60,6 +60,9 @@ Read and follow:
    Rank what to cover by the blast radius of a silent failure and by change frequency. A global coverage percentage as a target is a vanity metric; uncovered changed lines are a real signal. Gate: each planned test names its entry and level, each narrower entry its reason, and no label disagrees with its boundaries.
 
 3. **Author**, following the mode's reference where it has one. Every mode follows the design below. Canon, assumed known: GOOS (Freeman & Pryce), Dodds' Testing Trophy, Farley's diagnosability and friction-as-feedback, Beck's Test Desiderata.
+
+   When adding or changing an acceptance test, cite the source of the behavior it asserts if that source survives merge: the PRD path and requirement anchor, the tracker issue and relevant clause, or the governing ADR.
+   Cite once at group level when the source applies to every test in the group.
 
    **Structure-insensitive: test behavior, not implementation.** A test drives the public interface and asserts what a caller observes, so only a behavior change turns it red; a structure-sensitive one looks identical while green. Any one of these signals means a rewrite:
    - reaching past the public interface – private members, internal state, collaborators the caller never sees;
@@ -77,7 +80,8 @@ Read and follow:
 
    **FIS scenario → test mapping:**
    - Reuse a bound `**Proof**:` only when its target resolves and runs; its annotated state then overrides the mode's initial state. Its name stays, because its selector is the binding.
-   - Name a test written for a scenario for its behavior, in the scenario's words, never its `S<NN>` id alone: the FIS bundle may be deleted at ship, and the test is the record of intent that stays.
+   - Name a new scenario test for the behavior in the scenario's words.
+     Keep FIS paths and local IDs out of the test because the bundle is normally deleted at ship.
    - A report, screenshot, or other documented artifact may support an unbound scenario, but is never a Proof binding.
    - Where nothing executable can observe the outcome, the FIS declares that with an `inspect: path:LINE` Proof rather than dressing an artifact as a test.
    - A purely visual case names that supporting artifact and routes to the `andthen:visual-validation` skill.

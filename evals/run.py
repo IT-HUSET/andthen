@@ -25,6 +25,7 @@ import json
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import time
@@ -66,9 +67,14 @@ def main(argv=None):
             for name in (cases.tier(wanted, provider) if wanted in cases.TIERS else [wanted]):
                 if (name, provider) not in selected:
                     selected.append((name, provider))
-    # Independent: one cell's ERROR must not cost the others their results, and
-    # the pool never reorders the report, so a row is found where it was asked for.
     started = time.time()
+    queue = selected
+    if args.jobs > 1 and all(wanted in cases.TIERS for wanted in args.case):
+        estimates = {cell: stage.duration_estimate(*cell, args.profile) for cell in selected}
+        observed = [seconds for seconds in estimates.values() if seconds]
+        if observed:
+            typical = statistics.median(observed)
+            queue = sorted(selected, key=lambda cell: estimates[cell] or typical, reverse=True)
     stage.sweep()
     dartclaw = stage.dartclaw_binary()
     # Staged once, before the pool: every cell runs these bytes, and plugin/ is
@@ -80,8 +86,12 @@ def main(argv=None):
         print("candidate staged: %s; plugin/ is editable now" % candidate["digest"][:12],
               flush=True)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            rows = list(pool.map(lambda cell: run_cell(cell[0], cell[1], args.profile, profile,
-                                                       dartclaw, staged, candidate), selected))
+            submitted = {
+                cell: pool.submit(run_cell, *cell, args.profile, profile,
+                                  dartclaw, staged, candidate)
+                for cell in queue
+            }
+            rows = [submitted[cell].result() for cell in selected]
     finally:
         shutil.rmtree(str(staged), ignore_errors=True)
     return _report(rows, time.time() - started)
@@ -171,7 +181,7 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     dispatched = stage.dispatch(
         run, provider, config, cases.workflow_name(case_dir / "subject-workflow.yaml"),
         workspace, {"repo_root": cases.REPO_ROOT, "case_dir": case_dir, "run_dir": run})
-    run_id, steps, seen = stage.run_record(run / "stdout.jsonl")
+    run_id, steps, seen, completed = stage.run_record(run / "stdout.jsonl")
     context = stage.run_context(run, run_id)
     subject_steps = [(s, names) for s, names in steps if s not in cases.TAIL_STEPS]
     last_step = ([s for s in seen if s not in cases.TAIL_STEPS] or [None])[-1]
@@ -184,8 +194,14 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     # or left the last one's declared outputs unwritten, is a harness ERROR.
     missing = [name for step, names in subject_steps if step == last_step
                for name in names if context.get(name) is None]
-    if dispatched["timedOut"] or last_step is None or missing:
-        cell["error"] = _dispatch_error(dispatched, last_step, executable, missing)
+    # A timeout can leave checks.json behind before the checks step finishes
+    # writing the judge request. Keep it for regrade only after both steps ended.
+    timed_out = dispatched["timedOut"]
+    ready_for_judge = last_step in completed and completed.get("checks") is True
+    last_observed_step = seen[-1] if seen else None
+    if last_step is None or missing or (timed_out and not ready_for_judge):
+        step = last_observed_step if timed_out else last_step
+        cell["error"] = _dispatch_error(dispatched, step, executable, missing)
         return
 
     worktrees = workspace / ".dartclaw" / "worktrees"
@@ -216,6 +232,9 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     if cell["outcome"] == "ERROR":
         # A check that could not run leaves a workspace nothing can be concluded
         # about; a check that failed leaves one the judge still has to weigh.
+        return
+    if timed_out:
+        cell["error"] = _dispatch_error(dispatched, last_observed_step, executable)
         return
     _decide(cell, run, context, dispatched)
 
@@ -250,13 +269,7 @@ def _decide(cell, run, context, dispatched):
     stage.write(run / "judge-result.json",
                 json.dumps(context.get("judge_result"), indent=2, default=str) + "\n")
     identifiers = [c["id"] for c in request["rubric"]["criteria"]]
-    # Raw text and the JSON-escaped form the judge actually read: a quote of a
-    # line holding quotes or backslashes comes back in either shape. `omitted` is
-    # cut from both - a note the harness wrote about a file it left out is not
-    # the subject's work, and a PASS grounded in it would prove nothing.
-    material = _material(request) + "\n" + _squash(
-        json.dumps(dict(request, omitted=[]), indent=2))
-    decisions = _decisions(context.get("judge_result"), identifiers, material)
+    decisions = _decisions(context.get("judge_result"), identifiers, _material(request))
     if decisions is None:
         cell["outcome"], cell["error"] = "ERROR", (
             "the judge returned an output that is unparseable, does not name each of %s "
@@ -307,28 +320,75 @@ def _grounded(evidence, material):
     so the same text can sit in the material at any escaping depth while the
     judge always quotes it unescaped - comparing with backslashes removed
     makes the match independent of how deep the escaping went."""
-    material = material.replace("\\", "")
-    fragments = [f for f in re.split(r"\.{3}|\u2026", evidence) if f.strip()]
-    return bool(fragments) and all(_squash(f).replace("\\", "") in material for f in fragments)
+    sources, observations = material
+    if _squash(evidence).removesuffix(",") in observations:
+        return True
+    fragments = [_squash(f) for f in re.split(r"\.{3}|\u2026", evidence) if f.strip()]
+    return bool(fragments) and all(
+        fragment and (fragment.removesuffix(",") in observations
+                      or any(fragment in source for source in sources))
+        for fragment in fragments
+    )
 
 
 def _squash(text):
     r"""Whitespace folded and markdown emphasis dropped on both sides: a judge
     quoting `**Final snapshot:** \`HEAD 7035bdf\`` writes it plain, and the
     quote still proves it read the line."""
-    return " ".join(str(text).replace("*", "").replace("`", "").split())
+    return " ".join(text.replace("*", "").replace("`", "").replace("\\", "").split())
 
 
 def _material(request):
-    """Everything the judge was handed as quoted data, whitespace-folded so a
-    quote that wraps differently from the artifact still resolves. Step outputs
-    go in raw as well as serialised: a report holding a dash or a quote reads
-    `\u2014` and `\"` in the JSON, and the judge quotes the text it saw."""
-    parts = [request["prompt"], request["diff"], json.dumps(request["outputs"])]
-    parts += [v for v in request["outputs"].values() if isinstance(v, str)]
-    parts += list(request["artifacts"].values())
+    """Keep the observed text only. Request keys, prompts, rubric and Git diff
+    headers describe the evidence and cannot themselves ground a PASS."""
+    parts = list(request["artifacts"].values())
     parts += [m for msgs in request["messages"].values() for m in msgs if isinstance(m, str)]
-    return _squash("\n".join(p for p in parts if p))
+    parts.extend(_diff_hunks(stage.expand_judge_diff(request["diff"], request["artifacts"])))
+    observations = set()
+    for name, output in request["outputs"].items():
+        for key, value in _output_values(output, name):
+            compound = isinstance(value, (dict, list))
+            if not compound:
+                parts.append(value if isinstance(value, str) else json.dumps(value))
+            # A schema key alone proves nothing. Match complete compounds and
+            # fields, in their compact or recorded JSON form.
+            for ascii_only in (True, False):
+                for indent in ((None, 2) if compound else (None,)):
+                    if compound:
+                        observations.add(_squash(json.dumps(value, ensure_ascii=ascii_only,
+                                                            indent=indent)))
+                    if key is not None:
+                        field = json.dumps({key: value}, ensure_ascii=ascii_only, indent=indent)
+                        observations.add(_squash(field[1:-1]))
+    # Match the raw text and the escaped form the judge sees when reading JSON,
+    # one source at a time so a quote cannot straddle unrelated fields.
+    sources = [_squash(form) for part in parts if part
+               for form in (part, json.dumps(part)[1:-1])]
+    return sources, observations
+
+
+def _output_values(value, key=None):
+    if value is not None:
+        yield key, value
+    if isinstance(value, dict):
+        for name, item in value.items():
+            yield from _output_values(item, name)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _output_values(item)
+
+
+def _diff_hunks(diff):
+    lines = None
+    for line in diff.splitlines():
+        if line.startswith(("diff --git ", "@@ ")):
+            if lines:
+                yield "\n".join(lines)
+            lines = [] if line.startswith("@@ ") else None
+        elif lines is not None and line.startswith((" ", "+", "-")):
+            lines.append(line)
+    if lines:
+        yield "\n".join(lines)
 
 
 def _session(context, steps):

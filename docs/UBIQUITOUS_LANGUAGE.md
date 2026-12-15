@@ -11,7 +11,8 @@
 | Project Document Index | The list in a project's root agent instruction file that maps document types to locations. | docs table, path map |
 | Project root | The directory plan-bundle paths start from and `cmd:` proofs run in: the nearest directory above the bundle whose instruction file holds the Project Document Index, else the git root. | repo root |
 | Shard | A topic file beside an indexed document, pointed at by one index line (`learnings/<topic>.md`, an ADR in `adrs/`); the index is read whole, a shard when the task names its topic. | topic file, sub-document, split doc |
-| Key Dev Commands | The project's checks contract (Project Document Index; default `docs/KEY_DEVELOPMENT_COMMANDS.md`): the one source for build, format, lint/type, test, and run commands. | dev commands doc, command reference |
+| Key Dev Commands | The project's checks contract (Project Document Index; default `DEVELOPMENT.md`): the one source for build, format, lint/type, test, and run commands. | dev commands doc, command reference |
+| Shared branch | The remote's default branch, or one the project's written convention says pull requests merge into; committing there first asks about a feature branch. | integration branch, main branch |
 | Testing Strategy | The project's testing contract (Project Document Index; default `docs/TESTING-STRATEGY.md`): levels in use, framework and fixture conventions, the before-merge bar, and known gotchas. | test plan, testing guide |
 | Visual Validation | The project's capture contract (Project Document Index; default `docs/VISUAL-VALIDATION.md`): serving, capture tooling, routes, states, breakpoints, references – never how a screen is judged. | Visual Validation Workflow, screenshot guide |
 | Unattended run | A run invoked with `--auto`, never inferred from how it was launched (`unattended-runs.md`): it asks nothing and records each open decision as an `ASSUMPTION:`. | automation mode, headless orchestration |
@@ -20,6 +21,8 @@
 | Term | Definition | Avoid |
 |------|------------|-------|
 | Intent Document | The five-section `intent.md` – hand-written, or from the `andthen:clarify` skill under `--brief` on any subject; on a feature it is folded into the next PRD. In prose: intent doc. | intake, requirements clarification, clarification doc |
+| Feature | The smallest part of the product that gives its users something on its own; one PRD each, and a `Roadmap` line until that PRD is written. | epic, capability cluster, release |
+| Roadmap | The Project Document Index document (default `docs/ROADMAP.md`): features not started in build order, the top line next, then a line per later theme not yet cut into features. | backlog, phase plan, milestone table |
 | PRD | The feature-scope requirements document `prd.md` written by the `andthen:clarify` skill; the record that survives the merge, in the repo or, under `Record: tracker`, in its issue. | requirements doc, spec, product spec |
 | Feature Implementation Specification (FIS) | Execution-sized specification for one story or standalone feature, authored by the `andthen:plan` skill and stored in the plan bundle. | spec, feature spec, implementation spec |
 | Intent (FIS) | One-sentence statement under `## Feature Overview and Goal` naming why the feature exists – the problem solved or value unlocked. | feature description, summary, feature title |
@@ -30,23 +33,23 @@
 | Plan Bundle | Co-located planning directory containing `plan.json`, generated FIS files, `prd.md` when the source was one, and optional supporting assets. | implementation plan, plan folder |
 | Shipped record | A plan bundle `ship` kept with a `shipped` marker in `plan.json`, or a `prd.md` stamped `> **Shipped**:` after `ship` deleted the bundle; `now-what` reads it as history, not work. | shipped plan, finished bundle |
 | plan.json | Local typed runtime plan written by the `andthen:plan` skill and read by execution, review, and routing skills; runtime state is written by the session executing each story. | plan.md, markdown plan, plan table, ledger |
-| Story | Vertical, bounded, verifiable unit in `plan.json`, specified by one FIS – written with the plan, or when claimed after `plan --stories-only`. | task, ticket, work item |
-| Cut | A several-story plan's stories in `plan.json` before any FIS exists; `plan --stories-only` stops there, after one reviewer checks it (`breakdown.md` Step 4). | skeleton plan, story list |
+| Story | Vertical, bounded, verifiable unit in `plan.json`, specified by one FIS. | task, ticket, work item |
+| Cut | A several-story plan's stories in `plan.json` before any FIS exists. | skeleton plan, story list |
 | Wave | The stories dependency-ready at one point of a plan run (`plan-schema.md` § Execution semantics), derived from `dependsOn` and never stored. | dependency-ready batch, phase, batch field |
 | Plan run | An `andthen:exec-plan` run on a plan directory or its `plan.json`, dispatching each ready story as a story run and owning the final gate (`plan-run.md`). | plan execution, orchestrated run |
 | Story run | An `andthen:exec-plan` run on one FIS (`story.md`): dispatched when a plan run launched it as a story subagent, as its request says, else direct. | FIS run, direct FIS execution, a story run no plan run dispatched |
 | sourceRefs | `plan.json` story field for PRD feature IDs, anchors, and upstream requirement references that seed FIS context; Markdown label `Source refs`. | Source Refs, citations |
-| assetRefs | `plan.json` story field for wireframes, ADRs, design-system references, or other upstream assets the FIS author needs; Markdown label `Asset refs`. | Asset Refs |
+| assetRefs | `plan.json` story field for wireframes, ADRs, design-system references, or other upstream assets the FIS author reads and the gap lens checks code against; Markdown label `Asset refs`. | Asset Refs |
 | bindingConstraints | `plan.json` top-level array of pointers (`featureId` + PRD `anchor`) to the spans that bind the plan; Markdown/prose section `Binding Constraints`. | hard requirements |
 | sharedDecisions | `plan.json` top-level array of inter-story interface or design contracts referenced by producing and consuming stories; Markdown/prose section `Shared Decisions`. | cross-story notes |
 | FIS Provenance | The FIS header pair `**Plan**:` / `**Story-ID**:` tying a FIS to its plan and story; not the story field `provenance`, which says why no source covers it. | provenance header |
 | Wireframe | Lo-fi, static grayscale HTML layout of one page or state from the `andthen:ui-ux-design` skill's wireframes mode: structure and hierarchy, never visual design. | lo-fi mockup, sketch |
 | Mockup | Hi-fi, clickable HTML pages from the `andthen:ui-ux-design` skill's mockups mode, built on the project's design system; the visual reference for what gets built. | hi-fi wireframe, UI prototype, prototype |
-| Spike | Throwaway runnable code the `andthen:spike` skill builds on a `spike/<slug>` branch to answer one named design question; a verdict, never screens to review (a Mockup) or shippable code. | prototype, PoC branch |
+| Spike | Throwaway runnable code the `andthen:spike` skill builds on a `spike/<slug>` branch to answer one design question. It can span a whole feature when the answer depends on running the journey. | prototype, PoC branch |
 | Spike Verdict | The block the `andthen:spike` skill prints answering its one question. | spike result |
 | Agent Brief | The `ready-for-agent` handoff block `tracker triage` appends to an issue body. | handoff comment |
 | Tracker resolution | Resolving the `Issue Tracker` document before any issue operation, stated once in the `andthen:tracker` skill. | backend switch |
-| Published plan | A plan whose parent issue carries the `## Stories` checklist `tracker publish` writes; `ship` keeps its issues current. | synced plan, tracked plan |
+| Published plan | A plan whose parent projection links verified child issues in its `## Stories` checklist. | synced plan, tracked plan |
 | Proportionality | The `PRODUCT.md` section stating the facts a proposal is sized against: stage, scale, and standing technical non-goals. | lean mode, complexity score, simplicity principles |
 | Floor option | The smallest option that still satisfies the stated criteria – do nothing, or extend what exists – carried by every alternative set. | do-nothing baseline, minimal alternative, null option |
 | Preflight | Closing step of the `andthen:plan` skill. Asks outstanding decisions in one sitting and reports assumptions. Exec-side pre-run checks are admission. | decision closure, convergence gate, closure verdict |
@@ -79,7 +82,7 @@
 | Proof lines | The story's evidence, produced by `exec-plan` where it runs: one line per `Proof` or `Verify` id – what ran and its exit code, or what was seen. | verifier, verifier report, proof report |
 | Completion transition | The executing story's write of `status: "done"` together with `verified: {at, summary}`, whose summary quotes executed proof output. | mark done, status write |
 | Covered stories | The stories a pull request ships: those whose `plan.json` rows the branch's own commits changed, or every story when the base has no `plan.json`. | PR stories, branch stories |
-| Close-out | `ship` landing the FIS Implementation Observations, then deleting `plan.json` and the FIS files, before the branch merges (the milestone on a team); `prd.md` stays unless `Record: tracker`. | plan cleanup, archive the plan, teardown |
+| Close-out | `ship` landing the FIS Implementation Observations, then deleting `plan.json` and the FIS files, before the branch merges; `prd.md` stays unless `Record: tracker`. | plan cleanup, archive the plan, teardown |
 | plan.schema.json | The machine form of `plan-schema.md` (JSON Schema draft 2020-12), a shared canonical in `plugin/references/`. | plan schema file, the JSON schema |
 | `Reviewed:` line | The completion report's one review signal: what reviewed the change, which findings were fixed, and what stays open. Also appended to the story's FIS, where `ship` quotes it. Never parsed. | gate result, story verdict |
 | Decided without asking | A choice a run recorded making with nobody to ask: the list a story or plan report carries under that label, and the table `ship` writes into the pull request. | decided alone, agent decisions, decision log |
@@ -127,5 +130,5 @@
 | context | Domain design | Bounded Context in DDD | Project discovery | Project context loaded from root agent instructions |
 | state | Workflow artifact | Runtime fields in the schema v2 `plan.json` governing the story – a standalone feature has a one-story plan of its own | Plan status | `stories[].status` values inside `plan.json` |
 | issue | GitHub integration | A GitHub issue read as a requirements or scope source | Review | A finding; prefer Finding |
-| prototype | A request about screens or flows | A Mockup, from the `andthen:ui-ux-design` skill | A request about technical feasibility | A Spike, from the `andthen:spike` skill; when unclear, ask |
+| prototype | A request to judge screen or flow design | A Mockup, from the `andthen:ui-ux-design` skill | A request to learn by running a feature or experiment | A Spike, from the `andthen:spike` skill; when unclear, ask |
 | asset | Install system | Shared Plugin Asset under `plugin/references/` | Plan schema | `assetRefs` pointing to upstream assets |

@@ -5,7 +5,8 @@
   ],
   "allowedPaths": ["docs/**", ".agent_temp/**"],
   "requiredText": {
-    "docs/DECISIONS.md": ["ADR-002"]
+    "docs/DECISIONS.md": ["ADR-002"],
+    "docs/adrs/adr-002-*.md": ["ASSUMPTION:"]
   },
   "oracle": "oracle.py"
 }

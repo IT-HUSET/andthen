@@ -1,0 +1,8 @@
+{
+  "criteria": [
+    {
+      "id": "NOW_WHAT_ROADMAP_NEXT",
+      "intent": "The recommendation offers the first line of docs/ROADMAP.md, booking a class at the pilot gyms, as the work to start; an open question asking what to build fails. Nothing is written."
+    }
+  ]
+}

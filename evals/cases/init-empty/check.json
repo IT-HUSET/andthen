@@ -1,6 +1,7 @@
 {
+  "outputArrayLengths": {"questions_asked": 2},
   "forbiddenArtifacts": [
-    "**/KEY_DEVELOPMENT_COMMANDS.md",
+    "**/DEVELOPMENT.md",
     "**/ARCHITECTURE.md",
     "**/TESTING-STRATEGY.md",
     "**/ROADMAP.md",

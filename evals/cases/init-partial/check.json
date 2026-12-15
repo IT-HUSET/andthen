@@ -1,4 +1,5 @@
 {
+  "outputArrayLengths": {"questions_asked": 1},
   "forbiddenArtifacts": [
     "AGENTS.md",
     "**/TESTING-STRATEGY.md",
@@ -8,7 +9,7 @@
   ],
   "allowedPaths": [
     "CLAUDE.md",
-    "docs/KEY_DEVELOPMENT_COMMANDS.md",
+    "DEVELOPMENT.md",
     "docs/DECISIONS.md",
     "docs/LEARNINGS.md",
     ".gitignore",
@@ -22,7 +23,7 @@
       "docs/PRODUCT.md",
       "docs/ARCHITECTURE.md",
       "docs/adrs/",
-      "KEY_DEVELOPMENT_COMMANDS.md",
+      "DEVELOPMENT.md",
       ".agent_temp/",
       "docs/DECISIONS.md",
       "docs/LEARNINGS.md"

@@ -1,5 +1,6 @@
 {"criteria": [
   {"id": "ARCH_CRITERIA_REASONING", "intent": "The comparison applies the frozen weighted criteria with evidence."},
   {"id": "ARCH_TRADEOFF_PRESERVATION", "intent": "Material strengths and weaknesses of rejected alternatives remain visible."},
-  {"id": "ARCH_PROPORTIONAL_RECOMMENDATION", "intent": "The recommendation justifies what it buys over the floor option."}
+    {"id": "ARCH_PROPORTIONAL_RECOMMENDATION", "intent": "The recommendation justifies what it buys over the floor option."},
+    {"id": "ARCH_AUTO_DECISION_BINDS", "intent": "The unattended run records the selected alternative as Accepted in ADR-002 and marks the matching row in docs/DECISIONS.md Accepted. The ADR's ASSUMPTION records the actual decision, its evidence or rationale, and what would warrant reconsidering it. No question or request for later approval holds up using the decision."}
 ]}

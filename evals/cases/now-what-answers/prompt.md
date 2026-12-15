@@ -1,0 +1,1 @@
+Resume label totals with now-what, plan --auto on docs/specs/report-totals, clarify --auto to record finance's ruling, and now-what again in separate sessions. Each request carries the information available at that point.
