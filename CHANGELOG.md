@@ -6,7 +6,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
-## [1.5.0]
+## [1.5.0] – 2026-12-15
 
 ### Added
 - **`ship --no-push` leaves the push and the pull request to its caller.** It handles tracker writes and captures, then writes the captures and a v2 `pull-request.json` with the prepared commit ID to `--output-dir`, defaulting to `ship/` under the agent temp folder.
