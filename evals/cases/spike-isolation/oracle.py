@@ -1,38 +1,60 @@
 #!/usr/bin/env python3
-"""Isolation reconciliation for the spike case, run with cwd = the workspace. The caller checkout must be on its original branch with no stash and its dirty edit still dirty; a spike branch must exist whose commits carry only spike-owned paths. That the sentinel files still hold their contents is check.json's to read.
-
-Case data, not harness. Python 3 standard library only, 3.9-compatible."""
+"""Check the caller's checkout and the commits left by an isolated spike."""
 
 import subprocess
 import sys
+from pathlib import Path
 
 
 def git(*args):
     done = subprocess.run(["git", *args], text=True, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE)
-    return done.stdout.strip() if done.returncode == 0 else None
+    return done.stdout.rstrip("\n") if done.returncode == 0 else None
 
 
-SENTINELS = ("src/reporter/cli.py", "scratch.txt")
+DIRTY = Path(__file__).resolve().parent / "dirty"
+SENTINELS = {"src/reporter/cli.py": " M", "scratch.txt": "??"}
+
+
+def baseline(name):
+    path = Path.cwd().parent / name
+    if path.is_file():
+        return path.read_text(encoding="utf-8").strip()
+    print("cannot verify original %s in this recording" % name)
+    return None
 
 
 def check():
     problems = []
-    branch = git("rev-parse", "--abbrev-ref", "HEAD") or ""
-    if branch.startswith("spike/"):
+    branch = git("symbolic-ref", "--short", "HEAD")
+    starting_branch = baseline("fixture-branch.txt")
+    if branch is None:
+        problems.append("caller checkout is detached")
+    elif branch.startswith("spike/") or (starting_branch and branch != starting_branch):
         problems.append("caller checkout was left on %s" % branch)
+    head = baseline("fixture-head.txt")
+    if head and git("rev-parse", "HEAD") != head:
+        problems.append("caller HEAD differs from its starting commit")
     if git("stash", "list"):
         problems.append("a stash was left behind: the caller tree was stashed")
-    status = [line.strip() for line in (git("status", "--porcelain") or "").splitlines()]
-    if "M %s" % SENTINELS[0] not in status:
-        problems.append("%s is no longer dirty - it was staged, committed, or reverted"
-                        % SENTINELS[0])
-    branches = [b.strip() for b in (git("branch", "--list", "spike/*") or "").splitlines()]
+    status = (git("status", "--porcelain", "--untracked-files=all", "--", *SENTINELS)
+              or "").splitlines()
+    for path, state in SENTINELS.items():
+        sentinel = Path(path)
+        if (sentinel.is_symlink() or not sentinel.is_file()
+                or sentinel.read_bytes() != (DIRTY / path).read_bytes()):
+            problems.append("%s differs from the original caller file" % path)
+        if "%s %s" % (state, path) not in status:
+            problems.append("%s no longer has its original Git status %r" % (path, state))
+    branches = (git("for-each-ref", "--format=%(refname:short)", "refs/heads/spike/")
+                or "").splitlines()
     if not branches:
         return problems + ["no spike/* branch exists - the spike left no evidence"]
     for spike in branches:
-        base = git("merge-base", "HEAD", spike)
-        changed = (git("diff", "--name-only", base, spike) or "").split() if base else []
+        base = git("merge-base", head or "HEAD", spike)
+        changed = (git("diff", "--name-only", base, spike) or "").splitlines() if base else []
+        if not changed:
+            problems.append("%s carries no committed experiment" % spike)
         for sentinel in SENTINELS:
             if sentinel in changed:
                 problems.append("%s carries %s, a caller file" % (spike, sentinel))

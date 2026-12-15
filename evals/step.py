@@ -55,12 +55,23 @@ def main(argv=None):
 
     messages = dict((step, stage.assistant_messages(
         run, context.get("%s.sessionId" % step))) for step in settled)
-    if not outputs and not any(m and str(m).strip() for ms in messages.values() for m in ms):
+    if not outputs and not any(m.strip() for ms in messages.values() for m in ms):
         # The judge would fail every criterion on absent evidence: a false FAIL for a
         # run that ended without its answer. The cell is an ERROR to re-run.
         sys.stderr.write("the subject wrote no output and said nothing; re-run the cell\n")
         return 1
     artifacts, omitted = stage.changed_text(workspace, touched)
+    # A later step can repair or contradict a handoff. Only repeat text that changed.
+    checkpoint = run / "reviewed"
+    if checkpoint.is_dir():
+        earlier, skipped = stage.changed_text(checkpoint, [p.name for p in checkpoint.glob("*.md")])
+        if skipped:
+            sys.stderr.write("cannot grade the review checkpoint: %s\n" % skipped)
+            return 1
+        for name, text in earlier.items():
+            matches = [value for path, value in artifacts.items() if Path(path).name == name]
+            if matches != [text]:
+                artifacts["reviewed/" + name] = text
     stage.write(run / stage.REQUEST, json.dumps({
         "rubric": cases.load_json(case_dir / "rubric.json")[0],
         "prompt": cases.read_text(case_dir / "prompt.md"),

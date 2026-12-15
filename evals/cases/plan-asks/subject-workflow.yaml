@@ -11,8 +11,5 @@ steps:
     prompt: >-
       docs/specs/amount-filter
 
-      Keep every story independently executable, and leave
-      docs/specs/amount-filter/prd.md unchanged.
-    outputs:
-      reply:
-        format: text
+      Keep every story independently executable. Leave
+      docs/specs/amount-filter/prd.md unchanged until I answer.

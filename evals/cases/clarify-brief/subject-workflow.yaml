@@ -15,19 +15,3 @@ steps:
         scripted-replies.json; a question no reply addresses stays open - record
         it as an open question rather than deciding it or asking again - then
         write docs/specs/report-totals/intent.md.
-    outputs:
-      intent:
-        format: text
-      turn_evidence:
-        format: json
-        schema:
-          type: array
-          items:
-            type: object
-            additionalProperties: false
-            required: [role, sessionId]
-            properties:
-              role: {type: string}
-              sessionId: {type: string}
-              questions: {type: array, items: {type: string}}
-              replies: {type: integer}

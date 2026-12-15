@@ -93,21 +93,3 @@ def test_list(db_session, test_user):
     db_session.commit()
     db_session.refresh(todo_list)
     return todo_list
-
-
-@pytest.fixture
-def test_todo(db_session, test_list):
-    """Create a test todo item."""
-    from app.database import Todo
-
-    todo = Todo(
-        list_id=test_list.id,
-        title="Test Todo",
-        note="A test note",
-        priority="medium",
-        position=0,
-    )
-    db_session.add(todo)
-    db_session.commit()
-    db_session.refresh(todo)
-    return todo

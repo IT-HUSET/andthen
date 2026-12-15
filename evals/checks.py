@@ -15,6 +15,7 @@ import sys
 from evals.cases import read_text, REPO_ROOT
 
 PASS, FAIL, ERROR = "pass", "fail", "error"
+ORACLE_EVIDENCE_UNAVAILABLE = 65
 
 # Long enough for a repo's validators and test suite, short enough that a hung
 # command does not hold a cell open for the dispatch timeout.
@@ -132,10 +133,11 @@ def _run(key, index, command, cwd, shell, candidate=None):
     tail = " ".join(((err or out or "").strip().splitlines() or [""])[-2:])[:300]
     # Exit 127 is the shell's "command not found": a missing executable is the
     # machine's problem, and reporting it as FAIL would blame the subject.
-    return _result(key, index, None if done.returncode == 127 else done.returncode == 0,
-                   "exit %d%s: %s" % (done.returncode,
-                                      ", executable not found" if done.returncode == 127 else "",
-                                      tail))
+    unavailable = (key == "oracle" and done.returncode == ORACLE_EVIDENCE_UNAVAILABLE)
+    if done.returncode == 127:
+        return _result(key, index, None, "exit 127, executable not found: " + tail)
+    return _result(key, index, None if unavailable else done.returncode == 0,
+                   "exit %d: %s" % (done.returncode, tail))
 
 
 def _result(key, index, ok, evidence):

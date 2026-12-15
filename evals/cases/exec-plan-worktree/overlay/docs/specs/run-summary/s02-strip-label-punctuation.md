@@ -8,7 +8,7 @@
 **Intent**: A ledger whose name carries a trailing period or surrounding quotes labels its run the same as one without them, so two exports of the same ledger read as one label.
 
 **Expected Outcomes**:
-- [OC01] `normalize_label` drops leading and trailing punctuation before it collapses whitespace and lowercases.
+- [OC01] `normalize_label` removes surrounding whitespace and ASCII punctuation, preserves interior punctuation, collapses whitespace and lowercases.
 
 ## Required Context
 

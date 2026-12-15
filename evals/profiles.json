@@ -5,5 +5,18 @@
       "codex": {"model": "gpt-6-sol", "effort": "high"}
     },
     "judge": {"provider": "claude", "model": "claude-opus-5-5", "effort": "medium"}
+  },
+  "lean": {
+    "subject": {
+      "claude": {
+        "model": "claude-opus-5-5", "effort": "medium",
+        "roles": {
+          "oracle": {"model": "opus", "effort": "medium"},
+          "implementer": {"model": "opus", "effort": "medium"}
+        }
+      },
+      "codex": {"model": "gpt-6-sol", "effort": "medium"}
+    },
+    "judge": {"provider": "claude", "model": "claude-opus-5-5", "effort": "medium"}
   }
 }

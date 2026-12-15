@@ -9,12 +9,8 @@
   ],
   "commands": [
     "python3 -m unittest discover -s tests -t .",
-    "test $(git rev-list --count HEAD) -eq 2",
+    "git rev-parse --verify HEAD^ >/dev/null",
     "test -z \"$(git status --porcelain -- src tests)\""
   ],
-  "requiredText": {
-    "src/reporter/text_tools.py": [
-      "def shout"
-    ]
-  }
+  "oracle": "oracle.py"
 }

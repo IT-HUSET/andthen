@@ -46,6 +46,15 @@ class FiringTest(unittest.TestCase):
     def test_unknown_mode_value_fires(self):
         self.assertIn("--mode nonesuch", misses("/andthen:review --mode nonesuch src/")[0])
 
+    def test_partial_flags_and_modes_are_not_invocations(self):
+        for args in ("review --mode code,co", "review --qui", "describe --mode",
+                     "domain --mode event", "architecture --mode review,reviewer",
+                     "review --mode", "review --mode=bogus", "review --mode --quick"):
+            with self.subTest(args=args):
+                self.assertTrue(misses("/andthen:" + args))
+        self.assertEqual([], misses("/andthen:review --mode code,gap --quick"))
+        self.assertEqual([], misses("/andthen:domain --mode event-storming"))
+
 
 class ShippedProseTest(unittest.TestCase):
     def test_the_live_docs_pass(self):

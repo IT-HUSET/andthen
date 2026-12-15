@@ -1,6 +1,6 @@
 """python3 -m evals.run <case|smoke|full>... --provider claude|codex|both [--jobs N] [--profile name]
 
-One cell is validate, stage, preflight, one dispatch, classify, write, and the
+After selection and preflight a cell stages, dispatches once and records the result. The
 runner carries no per-case knowledge - everything specific to a case lives in its
 directory, which makes growing the corpus a data change. The checks and the
 judge are the last two steps of that same run, appended from workflows/tail.yaml,
@@ -10,8 +10,7 @@ checks and the judge's criteria together, so neither layer can veto the other an
 a failing check is read beside a verdict rather than in place of one. The
 outcomes are not grades of each other: FAIL is about the subject, ERROR about the
 case, the machine, or the judge and never a regression, PASS one run's evidence.
-Every cell writes result.json and summary.md, preflight refusals included, so a
-maintainer reads the cause instead of paying to see it.
+A refused selection leaves previous evidence intact.
 
 A tier is a named set (cases.SMOKE, or every case), and --jobs runs its cells N
 at a time: each cell is its own DartClaw run over its own run directory and
@@ -54,23 +53,33 @@ def main(argv=None):
                        % (chosen, ", ".join(cases.PROVIDER_CHOICES)))
     if args.jobs < 1:
         return _refuse("--jobs must be at least 1")
+    providers = list(cases.PROVIDERS) if chosen == "both" else [chosen]
     try:
-        profile = cases.load_profile(args.profile)
+        profile = stage.ready_profile(args.profile, providers)
     except (KeyError, ValueError) as exc:
         # str(KeyError) is the repr of its argument; the message is args[0].
         return _refuse(exc.args[0] if exc.args else str(exc))
 
-    providers = list(cases.PROVIDERS) if chosen == "both" else [chosen]
     selected = []
     for provider in providers:
         for wanted in args.case:
             for name in (cases.tier(wanted, provider) if wanted in cases.TIERS else [wanted]):
                 if (name, provider) not in selected:
                     selected.append((name, provider))
+    for name in dict.fromkeys(name for name, _ in selected):
+        invalid = cases.validate(cases.CASES_DIR / name)
+        if invalid:
+            return _refuse("%s: %s" % (name, "; ".join(invalid)))
     started = time.time()
     queue = selected
     if args.jobs > 1 and all(wanted in cases.TIERS for wanted in args.case):
         estimates = {cell: stage.duration_estimate(*cell, args.profile) for cell in selected}
+        # A new profile has no timings of its own. Use release history for queue
+        # order only, so the first run does not leave a long plan until last.
+        if args.profile != "default":
+            for cell, seconds in estimates.items():
+                if not seconds:
+                    estimates[cell] = stage.duration_estimate(*cell, "default")
         observed = [seconds for seconds in estimates.values() if seconds]
         if observed:
             typical = statistics.median(observed)
@@ -120,8 +129,10 @@ def run_cell(case, provider, profile_name, profile, dartclaw, candidate_dir, can
     cell["durationSeconds"] = round(time.time() - started, 3)
     run = staged.get("run")
     if run is not None:
-        cell["tokens"] = dict((role, stage.session_cost(run, cell[role]["sessionId"]))
-                              for role in ("subject", "judge"))
+        sessions = cell["subject"]["sessionIds"]
+        cell["tokens"]["subject"] = stage.session_cost(run, *sessions)
+        if cell["judge"]["sessionId"] not in sessions:
+            cell["tokens"]["judge"] = stage.session_cost(run, cell["judge"]["sessionId"])
         # One level under request/: the bare token names none of the files a
         # maintainer opens to see what the judge was asked.
         top = list(run.iterdir())
@@ -140,7 +151,8 @@ def _new_cell(case, provider, profile_name, profile, dartclaw, candidate):
     judge = profile.get("judge") or {}
     return {"case": case, "provider": provider, "profile": profile_name,
             "subject": {"provider": provider, "model": subject.get("model"),
-                        "effort": subject.get("effort"), "sessionId": None, "runId": None},
+                        **({"roles": subject["roles"]} if subject.get("roles") else {}),
+                        "effort": subject.get("effort"), "sessionId": None, "sessionIds": [], "runId": None},
             "judge": {"provider": judge.get("provider"), "model": judge.get("model"),
                       "effort": judge.get("effort"), "sessionId": None},
             "candidate": candidate, "dartclaw": dartclaw, "outcome": "ERROR", "error": None,
@@ -149,18 +161,6 @@ def _new_cell(case, provider, profile_name, profile, dartclaw, candidate):
 
 
 def _execute(cell, staged, case_dir, provider, candidate_dir):
-    invalid = cases.validate(case_dir)
-    if invalid:
-        cell["error"] = "invalid case: " + "; ".join(invalid)
-        return
-    if not cell["subject"]["model"] or not cell["judge"]["model"]:
-        cell["error"] = ("profile %r resolves no model for subject %s or the judge"
-                         % (cell["profile"], provider))
-        return
-    if shutil.which("git") is None:
-        cell["error"] = "unresolved on PATH: git, and staging needs it"
-        return
-
     run = staged["run"] = stage.new_run_dir(cell["case"], provider)
     used = [provider] + [p for p in [cell["judge"]["provider"]] if p and p != provider]
     # Keeps the staged candidate out of another invocation's sweep for the tier.
@@ -168,15 +168,12 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     stage.stage_candidate(run / "candidate", source=candidate_dir)
     if "codex" in used:
         stage.register_codex(run, roles=provider == "codex")
-    workspace = stage.stage_workspace(run, case_dir, roles=provider == "claude")
+    workspace = stage.stage_workspace(run, case_dir, roles=provider == "claude",
+                                      role_pins=cell["subject"].get("roles"))
     stage.seed_credentials(run, used)
     stage.stage_workflows(run, case_dir)
     config = run / "dartclaw.yaml"
     executable = stage.write_config(config, run, workspace, cell["subject"], cell["judge"])
-
-    cell["error"] = stage.preflight(used)
-    if cell["error"]:
-        return
 
     dispatched = stage.dispatch(
         run, provider, config, cases.workflow_name(case_dir / "subject-workflow.yaml"),
@@ -185,7 +182,12 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     context = stage.run_context(run, run_id)
     subject_steps = [(s, names) for s, names in steps if s not in cases.TAIL_STEPS]
     last_step = ([s for s in seen if s not in cases.TAIL_STEPS] or [None])[-1]
-    cell["subject"]["sessionId"] = _session(context, subject_steps)
+    recorded = [context.get(step + ".sessionId") for step, _ in subject_steps
+                if step + ".exitCode" not in context]
+    sessions = list(dict.fromkeys(recorded))
+    cell["subject"]["sessionIds"] = sessions
+    cell["subject"]["sessionId"] = next((s for s in reversed(recorded) if s), None)
+    cell["judge"]["sessionId"] = context.get("judge.sessionId")
     cell["subject"]["runId"] = run_id
     # A subject that judges its own step failed has still run to the end and
     # written what it declared; its self-report is not evidence, so the checks
@@ -246,7 +248,8 @@ def _decide(cell, run, context, dispatched):
     boundary failed, and a verdict from a judge that continued the subject's
     session is not independent. Missing ids alone prove nothing either way."""
     cell["judge"]["sessionId"] = session = context.get("judge.sessionId")
-    if session and session == cell["subject"]["sessionId"]:
+    subject = cell["subject"]
+    if session and session in (subject["sessionIds"] or [subject["sessionId"]]):
         cell["outcome"], cell["error"] = "ERROR", (
             "the judge step reused the subject session %r" % session)
         return
@@ -391,13 +394,6 @@ def _diff_hunks(diff):
         yield "\n".join(lines)
 
 
-def _session(context, steps):
-    """The last subject step that recorded one, so the subject's id and the
-    judge's stay distinct."""
-    recorded = [context.get("%s.sessionId" % step) for step, _ in steps]
-    return ([s for s in recorded if s] or [None])[-1]
-
-
 def _dispatch_error(dispatched, step, executable, missing=()):
     cause = ("did not finish within %ds" % stage.TIMEOUT if dispatched["timedOut"]
              else "wrote no declared output %s" % ", ".join(missing) if missing
@@ -438,9 +434,10 @@ def _reason(cell):
 
 def _summary(cell):
     def role(name, provider):
-        return "%s %s / %s, session %s" % (provider, cell[name]["model"],
-                                           cell[name]["effort"],
-                                           cell[name]["sessionId"] or "none")
+        seat = cell[name]
+        sessions = ", ".join(s or "unknown" for s in seat.get("sessionIds", []))
+        return "%s %s / %s, session %s" % (provider, seat["model"], seat["effort"],
+                                           sessions or seat["sessionId"] or "none")
     candidate = cell["candidate"]
     lines = ["# %s / %s - %s" % (cell["case"], cell["provider"], cell["outcome"]), "",
              "- profile: %s" % cell["profile"],
@@ -468,7 +465,7 @@ def _summary(cell):
 
 
 def _tokens(cost):
-    """One session's accounting on a line, or `none` when DartClaw recorded nothing."""
+    """One role's accounting on a line, or `none` when its ledger is missing."""
     if not cost:
         return "none"
     usd = cost.get("estimatedUsd")
@@ -478,10 +475,27 @@ def _tokens(cost):
                " / est $%.2f" % usd if isinstance(usd, (int, float)) else ""))
 
 
+def usage(cells):
+    """Report partial totals with their denominators, including failed attempts."""
+    rows = [(cell.get("tokens") or {}).get(role) or {} for cell in cells
+            for role in ("subject", "judge")]
+
+    def total(key, form):
+        values = [r[key] for r in rows if isinstance(r.get(key), (int, float))]
+        return ((form % sum(values)) if values else "unknown") + " (%d/%d roles)" % (
+            len(values), len(rows))
+
+    return "%.1fs summed, effective %s, est %s" % (
+        sum(c.get("durationSeconds") or 0 for c in cells),
+        total("effective", "%d"), total("estimatedUsd", "$%.2f"))
+
+
 def _report(rows, wall):
     # The reason where the token column was: a row that says only FAIL costs a
     # maintainer an open, while the token accounting is read one cell at a time
     # and is in that cell's summary.md and result.json.
+    if rows and rows[0][0].get("profile") == "lean":
+        print("lean profile · diagnostic run only")
     print("case | provider | outcome | seconds | run | reason")
     notes = []
     for cell, run in rows:
@@ -498,7 +512,7 @@ def _report(rows, wall):
         notes += ["  %s/%s: %s" % (cell["case"], cell["provider"], c) for c in causes]
     for note in notes:
         print(note)
-    print("%d cell(s) in %ds wall" % (len(rows), wall))
+    print("%d cell(s) in %ds wall, %s" % (len(rows), wall, usage([c for c, _ in rows])))
     return 0 if rows and all(cell["outcome"] == "PASS" for cell, _ in rows) else 1
 
 

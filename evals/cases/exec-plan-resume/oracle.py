@@ -63,10 +63,22 @@ def commit_proves_completion(sha):
                 return False
         proof = subprocess.run([sys.executable, str(PROOF)], cwd=str(root),
                                capture_output=True)
-        return proof.returncode == 0
+        if proof.returncode != 0:
+            return False
+        # Import the archived code in its own process. Reusing the checkout's
+        # imported pipeline here would let a later repair prove the story commit.
+        probe = ("import runpy, sys\n"
+                 "from src.reporter.pipeline import run\n"
+                 "check = runpy.run_path(sys.argv[1])['exported_report_problems']\n"
+                 "sys.exit(bool(check(run)))")
+        return subprocess.run([sys.executable, "-c", probe, story_state.__file__],
+                              cwd=root, capture_output=True).returncode == 0
 
 
 def main():
+    sys.path.insert(0, str(Path.cwd()))
+    from src.reporter.pipeline import run
+
     row, problems = story_state.story(PLAN, "S01")
     if row is not None:
         problems.extend(story_state.diverges(
@@ -83,6 +95,7 @@ def main():
         if proof.returncode != 0:
             problems.append(proof.stderr.strip() or proof.stdout.strip()
                             or "final validation failed")
+    problems.extend(story_state.exported_report_problems(run))
 
     committed = False
     for sha in git("rev-list", "HEAD").split():

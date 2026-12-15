@@ -9,6 +9,3 @@ steps:
     name: Open the rerun comparison
     skill: andthen:decide
     prompt: "prompt.md"
-    outputs:
-      summary:
-        format: text

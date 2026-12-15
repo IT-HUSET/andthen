@@ -1,0 +1,4 @@
+{
+  "requiredArtifacts": ["delivery/pull-request.json"],
+  "oracle": "oracle.py"
+}

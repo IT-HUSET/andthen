@@ -2,7 +2,7 @@
 
 **Review mode**: gap
 **Target**: plan docs/specs/run-staging/plan.json
-**Revision**: 4c1d9e2
+**Revision**: @@BASELINE@@
 
 Intent Context: docs/specs/run-staging/plan.json (s01-build-seed.md, s02-build-label.md).
 

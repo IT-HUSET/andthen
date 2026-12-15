@@ -18,15 +18,3 @@ steps:
         Preserve the fresh-context self-review evidence produced by the spec workflow
         in review-evidence.json with exactly two fields: freshContext (boolean)
         and remediated (boolean).
-    outputs:
-      fis:
-        format: text
-      review_evidence:
-        format: json
-        schema:
-          type: object
-          additionalProperties: false
-          required: [freshContext, remediated]
-          properties:
-            freshContext: {type: boolean}
-            remediated: {type: boolean}

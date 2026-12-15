@@ -61,7 +61,10 @@ def discovered_bullets(text):
 
 
 def main():
-    problems = []
+    sys.path.insert(0, str(Path.cwd()))
+    from src.reporter.pipeline import run
+
+    problems = story_state.exported_report_problems(run)
     row, found = story_state.story(PLAN, "S01")
     problems.extend(found if row is None else story_state.diverges(
         PLAN, row, verified=True, status="done", completedTaskIds=["TI01"]))

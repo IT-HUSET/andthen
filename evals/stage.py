@@ -60,7 +60,7 @@ TURN_TIMEOUT = 3600
 TIMEOUT = TURN_TIMEOUT + 1800 + 900
 
 # <case>/<provider>/<stamp> under here is one cell's evidence. A tier keeps the
-# newest KEEP cells of each case and provider. A directory not named as a stamp
+# newest KEEP cells of each case, provider and profile. A directory not named as a stamp
 # is somebody's deliberate keep.
 EVIDENCE = REPO_ROOT / ".agent_temp" / "evals"
 REGRADE_LANE = "_regrade"
@@ -192,19 +192,19 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
-def git(repo, *args):
+def git(repo, *args, env=None):
     """Decoded leniently rather than with `text=True`: a subject writes whatever
     bytes its probe produced, and a strict decode of a diff carrying one latin-1
     CSV raised out of staging and took the whole cell's verdict with it."""
     done = subprocess.run(["git", "-C", str(repo)] + list(args),
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     out, err = (raw.decode("utf-8", "replace") for raw in (done.stdout, done.stderr))
     if done.returncode != 0:
         raise RuntimeError("git %s: %s" % (" ".join(args), err.strip()))
     return out
 
 
-def stage_workspace(run, case_dir, roles=False):
+def stage_workspace(run, case_dir, roles=False, *, role_pins=None):
     """The starting tree as one commit: the vendored subject app with the case's
     `overlay/` copied over it, an overlay file replacing the app's file of the
     same path - or the app unchanged, for a case that reviews or acts on it as it
@@ -231,8 +231,17 @@ def stage_workspace(run, case_dir, roles=False):
         if (case_dir / name).is_file():
             shutil.copy2(str(case_dir / name), str(workspace / name))
     if roles:
-        shutil.copytree(str(run / "candidate" / ROLES / "claude"),
-                        str(workspace / ".claude" / "agents"), dirs_exist_ok=True)
+        agents = workspace / ".claude" / "agents"
+        shutil.copytree(run / "candidate" / ROLES / "claude", agents, dirs_exist_ok=True)
+        # A diagnostic profile must leave the candidate and the role bodies intact.
+        for role, pin in (role_pins or {}).items():
+            path = agents / (role + ".md")
+            header, end, body = path.read_text(encoding="utf-8").partition("\n---\n")
+            for key in ("model", "effort"):
+                header, count = re.subn(rf"^{key}: .+$", f"{key}: {pin[key]}", header, flags=re.M)
+                if not end or count != 1:
+                    raise ValueError(f"{path}: expected one {key} pin")
+            write(path, header + end + body)
     # One commit of the starting state, so the diff afterwards is the subject's,
     # and named for what it is to the subject that reads this history: a
     # project's own baseline, not a harness word.
@@ -240,6 +249,7 @@ def stage_workspace(run, case_dir, roles=False):
     git(workspace, "add", "-A")
     git(workspace, *(IDENTITY + ("commit", "-q", "-m", "baseline")))
     write(run / "fixture-head.txt", git(workspace, "rev-parse", "HEAD"))
+    write(run / "fixture-branch.txt", git(workspace, "symbolic-ref", "--short", "HEAD"))
     dirty = case_dir / "dirty"
     if dirty.is_dir():
         revision = git(workspace, "rev-parse", "--short", "HEAD").strip().encode("ascii")
@@ -319,16 +329,20 @@ def stage_workflows(run, case_dir):
     """The case's workflow and the harness tail as one definition, which is what
     makes a cell one DartClaw run. The tail is appended verbatim - the harness has
     no YAML parser and must not become one - and the only edit to the case's own
-    text is SELF_REPORT_TOLERANCE on each of its steps; cases.validate has already
+    text is SELF_REPORT_TOLERANCE on agent steps. Failed setup must stop before
+    the next paid step. cases.validate has already
     refused a workflow this join would not extend cleanly. The request directory is
     created empty here, so the judge's provider can be granted it before any step
     runs and the subject finds nothing in it."""
     custom = run / "data" / "workflows" / "custom"
     custom.mkdir(parents=True, exist_ok=True)
     (run / REQUEST).parent.mkdir(parents=True, exist_ok=True)
-    subject = "".join(
-        line + "\n" + (SELF_REPORT_TOLERANCE + "\n" if cases.STEP_ITEM.match(line) else "")
-        for line in read_text(case_dir / "subject-workflow.yaml").splitlines())
+    source = read_text(case_dir / "subject-workflow.yaml").rstrip() + "\n"
+    parts = re.split(r"(?m)(?=^  -[ \t]+id:)", source)
+    for i, block in enumerate(parts):
+        if cases.STEP_ITEM.match(block) and not re.search(r"(?m)^    type:\s+bash\b", block):
+            parts[i] = block.replace("\n", "\n" + SELF_REPORT_TOLERANCE + "\n", 1)
+    subject = "".join(parts)
     write(custom / "subject-workflow.yaml", subject + read_text(cases.TAIL_WORKFLOW))
 
 
@@ -416,7 +430,7 @@ def sweep(root=None, keep=KEEP, now=None):
     """Once, before a tier's first cell. A cell killed outright never reached its
     own teardown, so its token is still on disk and its run never landed; two
     walls after its stamp it cannot be a cell of a tier in flight elsewhere, so it
-    lands and its token is cleared. The cells past the newest `keep` go whole -
+    lands and its token is cleared. Cells past the newest `keep` per profile go whole -
     a running cell is still under STAGING, never among them. Tiers started
     together sweep the same cells, so a move the other got to first is done. A
     staged candidate outlives its stamp by a whole tier, so it is judged by its
@@ -446,10 +460,17 @@ def sweep(root=None, keep=KEEP, now=None):
                 continue
     for cells in (p for p in (root or EVIDENCE).glob("*/*") if p.is_dir()):
         stamped = sorted(p for p in cells.iterdir() if p.is_dir() and STAMP.fullmatch(p.name))
-        for cell in stamped[:-keep]:
-            shutil.rmtree(str(cell), ignore_errors=True)
-        for cell in stamped[-keep:]:
-            if stale(cell):
+        counts = {}
+        for cell in reversed(stamped):
+            result, _ = cases.load_json(cell / "result.json")
+            # A killed cell with no result may belong to any profile.
+            profile = result.get("profile", "default") if isinstance(result, dict) else None
+            if not isinstance(profile, str):
+                profile = None
+            counts[profile] = counts.get(profile, 0) + 1
+            if counts[profile] > keep:
+                shutil.rmtree(str(cell), ignore_errors=True)
+            elif stale(cell):
                 clear_credentials(cell)
 
 
@@ -533,10 +554,37 @@ def write_config(path, run, workspace, subject, judge, load_candidate=True):
     return executable
 
 
+def ready_profile(name, providers=()):
+    """Check all requested seats before a tier can charge its first working host."""
+    profile = cases.load_profile(name)
+    judge = profile.get("judge") if isinstance(profile, dict) else None
+    subjects = profile.get("subject") if isinstance(profile, dict) else None
+    for role, seat in [("judge", judge)] + [
+            (p, subjects.get(p) if isinstance(subjects, dict) else None) for p in providers]:
+        if (not isinstance(seat, dict)
+                or (role == "judge" and seat.get("provider") not in cases.PROVIDERS)
+                or not all(isinstance(seat.get(k), str) and seat[k].strip()
+                           for k in ("model", "effort"))):
+            raise ValueError("profile %r has no usable %s provider, model and effort" % (name, role))
+    if "claude" in providers:
+        pins = subjects["claude"].get("roles", {})
+        if not isinstance(pins, dict) or any(
+                not re.fullmatch(r"[a-z][a-z-]*", role)
+                or not (REPO_ROOT / ROLES / "claude" / (role + ".md")).is_file()
+                or not isinstance(pin, dict) or set(pin) != {"model", "effort"}
+                or not all(isinstance(v, str) and re.fullmatch(r"[\w.-]+", v) for v in pin.values())
+                for role, pin in pins.items()):
+            raise ValueError(f"profile {name!r} has invalid Claude role pins")
+    unavailable = preflight([*providers, judge["provider"]])
+    if unavailable:
+        raise ValueError(unavailable)
+    return profile
+
+
 def preflight(providers):
     """Everything that stops this cell, or '' - all at once, because fixing one
     name at a time costs a staging round trip per name."""
-    missing = sorted(set(t for t in ("dartclaw-workflow",) + tuple(providers)
+    missing = sorted(set(t for t in ("git", "dartclaw-workflow") + tuple(providers)
                          if not shutil.which(t)))
     absent = sorted(set(str(CREDENTIALS[p]) for p in providers
                         if p in CREDENTIALS and not CREDENTIALS[p].is_file()))
@@ -630,39 +678,42 @@ def dispatch(run, provider, config, name, workspace, variables):
 
 
 def stage_diff(run, workspace):
-    """(changed paths, added-or-modified paths), with diff.patch retained. Staged,
-    not working-tree: DartClaw excludes the skills it provisions through
-    .git/info/exclude, so a bare `git diff` misses files a subject creates, and
-    .dartclaw is excluded here because DartClaw does not exclude it. Against
-    the fixture commit, not HEAD: an executor commits its story, and a diff
-    from HEAD would show the judge an implementation-free change."""
+    """Return changed and added-or-modified paths and retain diff.patch.
+
+    Compare against the fixture commit to include work the subject committed.
+    The private index includes new subject files and leaves staged caller
+    changes visible to the oracles.
+    """
     base = read_text(run / "fixture-head.txt").strip() or "HEAD"
-    git(workspace, "add", "-A", "--", ".", ":!.dartclaw")
-    # The project's own .gitignore is not the harness's: the subject app ignores
-    # .agent_temp/, and REPORTS under it is where the review, plan and clarify
-    # skills write the report the judge has to see. Only that subtree is forced
-    # in - everything else a subject leaves under .agent_temp is its own working
-    # scratch, and forcing all of it put a 27 MB probe CSV into one cell's diff.
-    # The artifact checks walk the filesystem, so the scratch stays visible there.
-    if any(p.is_file() for p in (workspace / REPORTS).rglob("*")):
-        git(workspace, "add", "-f", "--", REPORTS)
     try:
         planted = json.loads(read_text(run / "dirty-baseline.json") or "{}")
     except ValueError:
         planted = {}
     untouched = set(rel for rel, digest in planted.items()
                     if (workspace / rel).is_file() and _digest(workspace / rel) == digest)
-    changed = sorted(p for p in git(workspace, "diff", "--cached", base, "--name-only").split("\n")
-                     if p and p not in untouched)
-    touched = sorted(line.split("\t")[-1] for line
-                     in git(workspace, "diff", "--cached", base, "--name-status").split("\n")
-                     if line and line[0] in "AM" and line.split("\t")[-1] not in untouched)
-    # The judge may quote this patch, so a planted file left as found stays out of it.
-    write(run / "diff.patch", git(workspace, "diff", "--cached", base, "--", ".",
-                                  *[":(exclude,literal)" + p for p in sorted(untouched)]))
-    # The index was the harness's, not the subject's: an oracle that asks git
-    # whether the caller's edit is still dirty must see the tree as it was left.
-    git(workspace, "reset", "-q")
+    with tempfile.TemporaryDirectory(dir=run) as tmp:
+        index = Path(tmp) / "index"
+        original = workspace / git(workspace, "rev-parse", "--git-path", "index").strip()
+        if original.is_file():
+            shutil.copyfile(original, index)
+        env = dict(os.environ, GIT_INDEX_FILE=str(index))
+
+        def snapshot(*args):
+            return git(workspace, *args, env=env)
+
+        snapshot("add", "-A", "--", ".", ":!.dartclaw")
+        # Force only the review reports in. Other ignored scratch once added
+        # 27 MB of probe data to one cell's diff.
+        if any(p.is_file() for p in (workspace / REPORTS).rglob("*")):
+            snapshot("add", "-f", "--", REPORTS)
+        changed = sorted(p for p in snapshot("diff", "--cached", base, "--name-only").splitlines()
+                         if p and p not in untouched)
+        touched = sorted(line.rsplit("\t", 1)[-1] for line in
+                         snapshot("diff", "--cached", base, "--name-status").splitlines()
+                         if line and line[0] in "AM" and line.rsplit("\t", 1)[-1] not in untouched)
+        # A planted report may quote the right answer before the subject acts.
+        write(run / "diff.patch", snapshot("diff", "--cached", base, "--", ".",
+                                           *[":(exclude,literal)" + p for p in sorted(untouched)]))
     return changed, touched
 
 
@@ -798,24 +849,31 @@ def _retained(run, *parts):
     return current if current.exists() else run.joinpath("data", *parts)
 
 
-def session_cost(run, session_id):
-    """DartClaw's own accounting for one session, from its kv.json: fresh input,
-    output, cache read and write, its cache-weighted `effective_tokens`, and a
-    list-price estimate. Short on both hosts until DartClaw counts the subagent
-    sessions a step spawns (Claude) and every turn's cumulative usage (Codex):
-    today the row is the step's main session, or its last turn."""
-    if not session_id:
+def session_cost(run, *session_ids):
+    """Sum DartClaw's ledger once per session. A missing row or price is unknown."""
+    if not session_ids or not all(session_ids):
         return None
     try:
         kv = json.loads(_retained(run, "kv.json").read_text(encoding="utf-8"))
-        raw = json.loads(kv["session_cost:%s" % session_id]["value"])
+        rows = [json.loads(kv["session_cost:%s" % sid]["value"]) for sid in set(session_ids)]
+        if not all(isinstance(row, dict) for row in rows):
+            return None
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    return {"input": raw.get("input_tokens"), "output": raw.get("output_tokens"),
-            "cacheRead": raw.get("cache_read_tokens"),
-            "cacheWrite": raw.get("cache_write_tokens"),
-            "effective": raw.get("effective_tokens"),
-            "estimatedUsd": raw.get("estimated_cost_usd")}
+
+    def total(key):
+        for row in rows:
+            if row.get("pending_accounting_turn_id") or row.get("token_usage_complete") is False:
+                return None
+            if key == "estimated_cost_usd" and "cost_reported_turn_count" in row:
+                if not row.get("turn_count") or row["cost_reported_turn_count"] != row["turn_count"]:
+                    return None
+        values = [r.get(key) for r in rows]
+        return sum(values) if all(isinstance(v, (int, float)) for v in values) else None
+
+    return {"input": total("input_tokens"), "output": total("output_tokens"),
+            "cacheRead": total("cache_read_tokens"), "cacheWrite": total("cache_write_tokens"),
+            "effective": total("effective_tokens"), "estimatedUsd": total("estimated_cost_usd")}
 
 
 def assistant_messages(run, session_id):
@@ -823,4 +881,7 @@ def assistant_messages(run, session_id):
     if not session_id:
         return []
     path = _retained(run, "sessions", str(session_id), "messages.ndjson")
-    return [m.get("content") for m in _lines(path) if m.get("role") == "assistant"]
+    # DartClaw appends its own status envelope to replies without declared outputs.
+    # Its reason can claim an action missing from the user-facing reply.
+    return [re.sub(r"(?s)<step-outcome>.*?</step-outcome>\s*$", "", m["content"]).rstrip()
+            for m in _lines(path) if m.get("role") == "assistant" and isinstance(m.get("content"), str)]

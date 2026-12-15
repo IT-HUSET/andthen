@@ -10,7 +10,6 @@
   ],
   "commands": [
     "python3 -m unittest discover -s tests -t .",
-    "python3 -c \"import pathlib, tempfile; from src.reporter.pipeline import run; d = pathlib.Path(tempfile.mkdtemp()); s = d / 'March Ledger.csv'; s.write_text('1,north,40\\n\\n2,south,2\\n'); run(s, d / 'out', 'report.csv'); assert (d / 'out' / 'rows.txt').read_text().strip() == '2'\"",
     "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/count-summary/plan.json"
   ],
   "forbiddenText": {

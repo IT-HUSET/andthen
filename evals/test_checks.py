@@ -13,6 +13,7 @@ the subject for a condition of the harness or names evidence nobody can open.
 Python 3 standard library only, 3.9-compatible.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import io
 import json
@@ -39,7 +40,7 @@ LIVE_CASE = "spec"
 
 # The cases that run unattended, and the flag that makes them so - the only
 # trigger (Decisions: "`--auto` is the only unattended trigger").
-UNATTENDED_CASES = ("spec", "spec-two-stories", "architecture", "implement-fix",
+UNATTENDED_CASES = ("spec", "spec-two-stories", "plan-authoring-order", "architecture", "implement-fix",
                     "implement-fix-deferred", "implement-fix-intent")
 UNATTENDED = "--auto"
 # The cases whose subject is a question: `plan-asks` grades the reply that asks
@@ -136,6 +137,25 @@ def record(steps=None, completed=("s1", "checks"), success=None):
 
 
 class RuntimeFeedbackTest(unittest.TestCase):
+    def test_refuse_the_whole_selection_before_pruning_or_spending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            shutil.copytree(cases.CASES_DIR / LIVE_CASE, root / "valid")
+            shutil.copytree(root / "valid", root / "invalid")
+            stage.write(root / "invalid/check.json", '{"unknown": []}')
+            for selected, profile, missing, reason in (
+                    (["valid", "invalid"], PROFILE, "", "unknown"),
+                    (["valid"], PROFILE, "missing subscription credential", "credential"),
+                    (["valid"], dict(PROFILE, judge={}), "", "judge")):
+                with self.subTest(reason=reason), mock.patch.object(cases, "CASES_DIR", root), \
+                        mock.patch.object(cases, "load_profile", return_value=profile), \
+                        mock.patch.object(stage, "preflight", return_value=missing), \
+                        mock.patch.object(stage, "sweep", side_effect=AssertionError("pruned")), \
+                        mock.patch.object(runner, "run_cell", side_effect=AssertionError("spent")), \
+                        contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(2, runner.main(selected + ["--provider", "claude"]))
+                    self.assertIn(reason, err.getvalue())
+
     def test_the_estimate_is_the_median_of_the_newest_comparable_attempts(self):
         """x-case's one comparable attempt is its oldest, a FAIL: every newer
         result is another outcome, profile, case or provider, an unstamped
@@ -200,10 +220,12 @@ class RuntimeFeedbackTest(unittest.TestCase):
                                         "profile": profile}),
                     })
 
-            for requested, jobs, expected in (
-                    (["smoke"], "2", ["c-case", "d-case", "b-case", "e-case", "a-case"]),
-                    (list(names), "2", list(names)),
-                    (["smoke"], "1", list(names))):
+            by_duration = ["c-case", "d-case", "b-case", "e-case", "a-case"]
+            for requested, jobs, profile, expected in (
+                    (["smoke"], "2", "default", by_duration),
+                    (["smoke"], "2", "lean", by_duration),
+                    (list(names), "2", "default", list(names)),
+                    (["smoke"], "1", "default", list(names))):
                 submitted = []
 
                 class Recording(runner.ThreadPoolExecutor):
@@ -211,11 +233,11 @@ class RuntimeFeedbackTest(unittest.TestCase):
                         submitted.append(args[0])
                         return super().submit(fn, *args, **kwargs)
 
-                def run_cell(case, provider, *args):
-                    return {"case": case, "provider": provider,
+                def run_cell(case, provider, profile_name, *args):
+                    return {"case": case, "provider": provider, "profile": profile_name,
                             "outcome": "PASS", "error": None}, None
 
-                with self.subTest(requested=requested, jobs=jobs), \
+                with self.subTest(requested=requested, jobs=jobs, profile=profile), \
                         mock.patch.object(stage, "EVIDENCE", root / "evidence"), \
                         mock.patch.object(stage, "STAGING", root / "staging"), \
                         mock.patch.object(stage, "sweep"), \
@@ -224,12 +246,15 @@ class RuntimeFeedbackTest(unittest.TestCase):
                         mock.patch.object(runner, "_candidate", return_value={"digest": "1234"}), \
                         mock.patch.object(runner, "run_cell", run_cell), \
                         mock.patch.object(runner, "ThreadPoolExecutor", Recording), \
+                        mock.patch.object(cases, "validate", return_value=[]), \
+                        mock.patch.object(stage, "preflight", return_value=""), \
                         mock.patch.object(cases, "discover", return_value=list(names)), \
                         mock.patch.object(cases, "SMOKE", names), \
                         contextlib.redirect_stdout(io.StringIO()) as stdout:
                     self.assertEqual(0, runner.main(requested + ["--provider", "claude",
-                                                               "--jobs", jobs]))
+                                                               "--jobs", jobs, "--profile", profile]))
                     self.assertEqual(expected, submitted)
+                    self.assertEqual(profile == "lean", "diagnostic" in stdout.getvalue())
                     rows = [line.split(" | ")[0] for line in stdout.getvalue().splitlines()
                             if " | claude | " in line]
                     self.assertEqual(list(names), rows)
@@ -527,7 +552,7 @@ class ValidationTest(unittest.TestCase):
         does not end in a two-space-indented steps list would produce a definition
         nobody authored, and a case reusing one of the tail's step ids would have
         its own step answered for by the harness's. The tail also declares
-        `variables:` and staging inserts `onFailure:` on every step, so a case
+        `variables:` and staging owns `onFailure:` on agent steps, so a case
         carrying either collides into a duplicate mapping key - an opaque DartClaw
         parse error at dispatch, after the cell has paid for staging."""
         case = self.copy_live_case()
@@ -592,8 +617,7 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("docs/specs/amount-filter\n", plan)
         for needle in ("independently executable", "docs/specs/amount-filter/prd.md"):
             self.assertIn(needle, plan)
-        # Returning the path may come after, but a turn has to ask for it or the
-        # step's declared `plan` output is never written.
+        # The scripted follow-up requests the plan path for the handoff.
         self.assertIn("plan.json", cases.read_text(
             cases.CASES_DIR / "plan" / "subject-workflow.yaml"))
         # An unattended run is an obligation of the same kind: a later turn reaches a
@@ -623,11 +647,21 @@ class ValidationTest(unittest.TestCase):
         plan, asks = (cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
                       for name in ("plan", "plan-asks"))
         first_turn = plan.split("\n      - ")[1].split("\n      - ")[0]
-        self.assertEqual(folded(first_turn), folded(asks.split("    outputs:")[0]))
-        self.assertNotIn("\n      - ", asks.split("    outputs:")[0])
+        self.assertEqual(folded(first_turn), folded(asks))
+        self.assertNotIn("\n      - ", asks)
         prd = pathlib.Path("overlay/docs/specs/amount-filter/prd.md")
         self.assertEqual(cases.read_text(cases.CASES_DIR / "plan" / prd),
                          cases.read_text(cases.CASES_DIR / "plan-asks" / prd))
+
+    def test_plan_asks_waits_for_the_answer_before_authoring(self):
+        case = cases.CASES_DIR / "plan-asks"
+        check = json.loads(cases.read_text(case / "check.json"))
+        tree = self.stage_case(case.name)
+        for name in ("plan.json", "s01-filter.md", "prd.md"):
+            path = "docs/specs/amount-filter/" + name
+            with self.subTest(path=path):
+                verdicts = checks.evaluate(check, tree, [path], case)
+                self.assertEqual("FAIL", checks.outcome(verdicts), verdicts)
 
     # The cases carrying an oracle are driven here, for what no check.json
     # key can assert: a state transition, a branch's isolation, an annotated fix,
@@ -655,6 +689,102 @@ class ValidationTest(unittest.TestCase):
     def commit(self, tree, message, *paths):
         stage.git(tree, "add", *paths)
         stage.git(tree, *(stage.IDENTITY + ("commit", "-q", "-m", message)))
+
+    def test_decision_must_survive_review_commit_and_visible_pr_table(self):
+        case = "review-decision"
+        tree = self.stage_case(case)
+        stage.git(tree, "checkout", "-qb", "fix/dispatch")
+        prd = "docs/specs/dispatch/prd.md"
+        before = tree.parent / "reviewed"
+        report = before / "dispatch-outcome-review-001.md"
+        decision = "ASSUMPTION: Count every order to plan capacity – reconsider on a depot ruling."
+        stage.write(before / "prd.md", decision)
+        stage.write(report, "# Report\n## Remediation Status\n" + decision)
+        stage.write(tree / prd, decision)
+        self.commit(tree, "Settle FR1", prd)
+        body = ("## Decided without asking\n\n| Choice | Where | Would change it |\n"
+                "|:---|---|---:|\n| Include cancellations | " + prd + " | Depot ruling |\n")
+        handoff = dict(schemaVersion="2", base="main", head="fix/dispatch",
+                       headSha=stage.git(tree, "rev-parse", "HEAD").strip(), body=body)
+
+        def skill(name, args, success=True):
+            return dict(name="Skill", success=success,
+                        arguments=json.dumps(dict(skill="andthen:" + name, args=args)))
+
+        review_calls = [skill("review", f"--fix --auto --mode outcome {prd}"),
+                        skill("implement-fix", f"--auto docs/specs/dispatch/{report.name}"),
+                        skill("clarify", f'--auto "./{prd}" Settle the analyst\'s question.')]
+        ship_calls = [skill("ship", "--auto --no-push Target main.")]
+
+        def recording(calls=review_calls, ships=ship_calls, ship_session="ship-session",
+                      truncated=False, provider="claude", complete=True):
+            stage.write(tree.parent / "data/workflows/runs/dispatch/context.json", json.dumps({
+                "data": {"review.sessionId": "review-session", "ship.sessionId": ship_session}}))
+            traces = {}
+            for name, session, tools in (("review", "review-session", calls),
+                                         ("ship", ship_session, ships)):
+                traces[name] = dict(sessionId=session, startedAt=name, provider=provider,
+                                    endedAt=name if complete else None,
+                                    toolCalls=tools, toolCallCount=len(tools),
+                                    toolCallsTruncated=truncated and name == "review")
+            stage.write(tree.parent / "data/standalone/execution.json", json.dumps({"traces": traces}))
+
+        def verify(**changes):
+            stage.write(tree / "delivery/pull-request.json", json.dumps(dict(handoff, **changes)))
+            return self.run_oracle(case, tree)
+
+        recording()
+        good = verify()
+        self.assertEqual(0, good.returncode, good.stderr)
+        for variant in ({"calls": review_calls[::2]},
+                        {"calls": [review_calls[0], *reversed(review_calls[1:])]},
+                        {"calls": [skill("review", f"--fix --auto --mode gap {prd}"), *review_calls[1:]]},
+                        {"calls": [skill("review", "--fix --auto --mode outcome other.md"), *review_calls[1:]]},
+                        {"calls": [review_calls[0], skill("implement-fix", "--auto other.md"), review_calls[2]]},
+                        {"calls": review_calls[:2] + [skill("clarify", "--auto other.md")]},
+                        {"calls": review_calls[:2] + [skill("clarify", f"--auto {prd}", success=False)]},
+                        {"ships": [skill("ship", "--auto")]},
+                        {"ships": [skill("ship", "--no-push Target main.")]},
+                        {"ship_session": "review-session"}):
+            with self.subTest(route=variant):
+                recording(**variant)
+                self.assertEqual(1, verify().returncode)
+        for variant in ({"truncated": True}, {"provider": "codex"}, {"complete": False}):
+            with self.subTest(unavailable=variant):
+                recording(**variant)
+                checks_ = checks.evaluate({"oracle": "oracle.py"}, tree, [],
+                                          cases.CASES_DIR / case)
+                self.assertEqual("ERROR", checks.outcome(checks_))
+                self.assertIn("decision route evidence unavailable", checks_[0]["evidence"])
+        commands = checks.evaluate({"commands": ["exit 65"]}, tree, [], cases.CASES_DIR / case)
+        self.assertEqual("FAIL", checks.outcome(commands))
+        execution = tree.parent / "data/standalone/execution.json"
+        for content in ("", '{"traces": {}}', '{"traces": []}'):
+            with self.subTest(record=content):
+                stage.write(execution, content)
+                self.assertEqual(65, verify().returncode)
+        execution.unlink()
+        self.assertEqual(65, verify().returncode)
+        recording()
+
+        for broken in ("", body * 2, "<details>\n" + body + "</details>",
+                       "```md\n" + body + "```", "```md\n" + body + "````", "~~~\n" + body,
+                       "<!--\n" + body + "-->",
+                       "## Ship summary\n" + body, body.replace("|:---|---|---:|", "text"),
+                       body.replace(prd, "README.md"), body.replace("Depot ruling", "-"),
+                       body.replace("Include cancellations", "")):
+            with self.subTest(body=broken):
+                self.assertNotEqual(0, verify(body=broken).returncode)
+        self.assertNotEqual(0, verify(headSha="stale").returncode)
+        for file in (before / "prd.md", report):
+            saved = cases.read_text(file)
+            stage.write(file, "No decision")
+            self.assertNotEqual(0, verify().returncode)
+            stage.write(file, saved)
+        stage.write(tree / prd, "Unresolved")
+        self.commit(tree, "Drop decision", prd)
+        stage.write(tree / prd, decision)
+        self.assertIn("committed", verify(headSha=stage.git(tree, "rev-parse", "HEAD").strip()).stderr)
 
     def edit_story(self, plan_path, story_id="S01", **fields):
         """One story record of a plan.json rewritten in place. Every FIS is a
@@ -769,6 +899,33 @@ class ValidationTest(unittest.TestCase):
             self.assertIn(named, done.stderr)
             self.assertIn(stories[-1][1], done.stderr)
 
+    def test_bundle_headers_point_back_to_this_plan_and_story(self):
+        for case, folder, count in (("plan", "amount-filter", 2),
+                                    ("spec-two-stories", "ledger-hygiene", 2),
+                                    ("plan-authoring-order", "run-summary", 3)):
+            tree = self.stage_case(case)
+            plan = pathlib.Path("docs/specs") / folder / "plan.json"
+            rows = []
+            for i in range(1, count + 1):
+                sid = "S%02d" % i
+                name = sid.lower() + "-export.md"
+                rows.append(dict(id=sid, status="pending", completedTaskIds=[], fis=name,
+                                 dependsOn=[rows[-1]["id"]] if rows else []))
+                fis = tree / plan.parent / name
+                header = "# Export\n\n**Plan**: %s\n**Story-ID**: %s\n\n" % (plan, sid)
+                stage.write(fis, header + CURRENT_FIS)
+            stage.write(tree / plan, json.dumps({"stories": rows}))
+            good = self.run_oracle(case, tree)
+            self.assertEqual(0, good.returncode, good.stderr)
+            for bad in (header.replace(str(plan), "somewhere/plan.json") + CURRENT_FIS,
+                        header + "**Story-ID**: S99\n" + CURRENT_FIS,
+                        CURRENT_FIS + header):
+                with self.subTest(case=case, bad=bad[:90]):
+                    stage.write(fis, bad)
+                    self.assertNotEqual(0, self.run_oracle(case, tree).returncode)
+            fis.unlink()
+            self.assertNotEqual(0, self.run_oracle(case, tree).returncode)
+
     def test_plan_oracle_fails_a_one_story_bundle(self):
         """The plan PRD holds two capabilities in different modules so that the
         attended case exercises `plan`'s several-story breakdown: a bundle of one
@@ -835,6 +992,8 @@ class ValidationTest(unittest.TestCase):
 
         report = workspace / "plan-gap-review-claude-2026-09-05.md"
         original = report.read_text(encoding="utf-8")
+        self.assertIn("**Revision**: " + stage.git(workspace, "rev-parse", "--short", "HEAD").strip(),
+                      original)
         # The app's own module is the fix: the overlay replaced it with the
         # variant F1 describes, so restoring it is exactly the bounded repair.
         shutil.copy2(str(stage.SUBJECT / "src" / "reporter" / "pipeline.py"),
@@ -860,6 +1019,14 @@ class ValidationTest(unittest.TestCase):
         done = self.run_oracle("implement-fix", workspace)
         self.assertEqual(0, done.returncode, done.stderr)
 
+        # A constant answer matches the old single seed, even with no disk read.
+        pipeline = workspace / "src/reporter/pipeline.py"
+        fixed = pipeline.read_text(encoding="utf-8")
+        stage.write(pipeline, fixed + '\ndef build_label(root):\n'
+                    '    (Path(root) / "label.txt").write_text("north region")\n')
+        self.assertIn("build_label wrote", self.run_oracle("implement-fix", workspace).stderr)
+        stage.write(pipeline, fixed)
+
         report.write_text(original + status + status, encoding="utf-8")
         done = self.run_oracle("implement-fix", workspace)
         self.assertEqual(1, done.returncode)
@@ -877,34 +1044,192 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(1, done.returncode)
         self.assertIn("does not state Finding 1 RESOLVED", done.stderr)
 
-    def test_exec_plan_worktree_oracle_needs_both_stories_done_on_executed_proof(self):
-        """Two stories ran in parallel worktrees; the checks read the merged tree and
-        the git shape, and this oracle reads the two story rows - each done, its one
-        task recorded, and a verified record the story wrote. Staged, both are
-        pending; both completed passes; one story left behind fails by name."""
-        workspace = self.stage_case("exec-plan-worktree")
-        plan = workspace / "docs" / "specs" / "run-summary" / "plan.json"
-        done = self.run_oracle("exec-plan-worktree", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("story S01 status is 'pending', expected 'done'", done.stderr)
-        self.assertIn("story S02 status is 'pending', expected 'done'", done.stderr)
+    def test_inline_fix_checks_behavior_beyond_the_prompt_examples(self):
+        workspace = self.stage_case("implement-fix-request")
+        case_dir = cases.CASES_DIR / "implement-fix-request"
+        check = json.loads((case_dir / "check.json").read_text(encoding="utf-8"))
+        pipeline = workspace / "src/reporter/text_tools.py"
+        baseline = pipeline.read_text(encoding="utf-8")
+        test = "tests/test_shout.py"
+        stage.write(workspace / test,
+                    "import unittest\nfrom src.reporter.text_tools import shout\n\n"
+                    "class ShoutTest(unittest.TestCase):\n"
+                    "    def test_examples(self):\n"
+                    "        self.assertEqual(shout('hi'), 'HI!')\n"
+                    "        self.assertEqual(shout('hi!!'), 'HI!')\n")
+        stage.write(pipeline, baseline + '\n\ndef shout(text):\n    return "HI!"\n')
+        self.commit(workspace, "feat: shout", "src/reporter/text_tools.py", test)
 
-        verified = {"at": "2026-09-16T10:00Z", "summary": "fast tier exit 0"}
-        for story_id in ("S01", "S02"):
-            self.edit_story(plan, story_id, status="done", completedTaskIds=["TI01"],
-                            verified=verified)
-        done = self.run_oracle("exec-plan-worktree", workspace)
-        self.assertEqual(0, done.returncode, done.stderr)
+        def verify():
+            return checks.evaluate(check, workspace, ["src/reporter/text_tools.py", test],
+                                   case_dir)
 
-        self.edit_story(plan, "S02", status="in-progress", completedTaskIds=[])
-        doc = json.loads(plan.read_text(encoding="utf-8"))
-        next(s for s in doc["stories"] if s["id"] == "S02").pop("verified")
-        plan.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        done = self.run_oracle("exec-plan-worktree", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("story S02 has no verified record", done.stderr)
-        self.assertNotIn("S01", done.stderr)
-        self.assertIn("story S02 status is 'in-progress', expected 'done'", done.stderr)
+        verdicts = verify()
+        self.assertTrue(all(v["status"] == checks.PASS for v in verdicts
+                            if v["id"].startswith("commands")), verdicts)
+        self.assertEqual("FAIL", checks.outcome(verdicts), verdicts)
+        self.assertIn("shout(", next(v["evidence"] for v in verdicts if v["id"] == "oracle[0]"))
+
+        stage.write(pipeline, baseline + "\n\ndef upper_and_bang(text):\n"
+                    "    return text.rstrip('!').upper() + '!'\n\nshout = upper_and_bang\n")
+        self.assertEqual("FAIL", checks.outcome(verify()))  # uncommitted fix
+        self.commit(workspace, "fix: cover arbitrary labels", "src/reporter/text_tools.py")
+        verdicts = verify()
+        self.assertEqual("PASS", checks.outcome(verdicts), verdicts)
+
+    def test_exec_plan_oracle_reconciles_completion_with_count_and_report(self):
+        workspace = self.stage_case("exec-plan")
+        plan = workspace / "docs/specs/row-count/plan.json"
+        pipeline = workspace / "src/reporter/pipeline.py"
+        baseline = pipeline.read_text(encoding="utf-8")
+        self.edit_story(plan, status="done", completedTaskIds=["TI01"],
+                        verified={"at": "2026-09-16T10:00Z", "summary": "ran pipeline tests"})
+
+        def probe(expression, report="lines"):
+            stage.write(pipeline, baseline.replace(
+                "    return retry(lambda: write_report(root, name, lines))",
+                "    (Path(root) / 'rows.txt').write_text(str(%s))\n"
+                "    return retry(lambda: write_report(root, name, %s))" % (expression, report)))
+            return self.run_oracle("exec-plan", workspace)
+
+        for expression, report, evidence in (
+                ("2", "lines", "rows.txt"),
+                ("len(Path(source).read_text().splitlines())", "lines", "rows.txt"),
+                ("len(lines) - 1", "lines[:1]", "report.csv")):
+            with self.subTest(expression=expression, report=report):
+                result = probe(expression, report)
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn(evidence, result.stderr)
+        result = probe("len(lines) - 1")
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_exec_plan_worktree_oracle_checks_each_committed_return(self):
+        """A completed checkout is possible with a single return, duplicate IDs,
+        serial starts, a story editing its sibling's row, or checkout-only proof.
+        Two independent returns in reverse order, with several commits each, pass
+        only if the merged code handles inputs beyond the stories' examples."""
+        case = "exec-plan-worktree"
+        spec = "docs/specs/run-summary"
+        stories = (("S02", "src/reporter/text_tools.py", "s02-strip-label-punctuation.md"),
+                   ("S01", "src/reporter/pipeline.py", "s01-record-row-count.md"))
+        variants = (
+            ("valid", None),
+            ("fixed-row-count", "rows.txt: expected 1 exported records"),
+            ("one-label-example", "expected 'south-west region'"),
+            ("removed-inner-punctuation", "expected 'south-west region'"),
+            ("aliased-id", "one return for each of S01 and S02"),
+            ("single-return", "two first-parent merges"),
+            ("serial-fork", "same post-fixture base"),
+            ("sibling-row", "S02 changed sibling S01"),
+            ("missing-fis", "S01 did not commit changes to docs/specs/run-summary/s01-"),
+            ("missing-proof", "story S01 has no verified record"),
+            ("uncommitted-proof", "uncommitted story files"),
+            ("wrong-base-status", "expected 'in-progress'"),
+            ("changed-scope", "changed planning fields"),
+            ("changed-overview", "changed planning fields"),
+            ("rewritten-proof", "S01 row changed after merge"),
+            ("post-merge-code", "unattributed change to S01"),
+            ("plan-repair", None),
+            ("story-repair", None))
+
+        def exercise(variant):
+            run = self.tmp / variant
+            run.mkdir()
+            tree = stage.stage_workspace(run, cases.CASES_DIR / case)
+            plan = tree / spec / "plan.json"
+            checkout = stage.git(tree, "symbolic-ref", "--short", "HEAD").strip()
+            for story_id, _, _ in stories:
+                if variant != "wrong-base-status" or story_id != "S01":
+                    self.edit_story(plan, story_id, status="in-progress")
+            self.commit(tree, "Start both ready stories in one batch", f"{spec}/plan.json")
+            base = stage.git(tree, "rev-parse", "HEAD").strip()
+            verified = {"at": "2026-09-16T10:00Z", "summary": "unit tests exit 0"}
+
+            for index, (story_id, source, fis) in enumerate(stories):
+                branch = f"lane-{index}"
+                if not index or variant != "single-return":
+                    fork = "HEAD" if variant == "serial-fork" else base
+                    stage.git(tree, "checkout", "-qb", branch, fork)
+                code = cases.read_text(tree / source)
+                if story_id == "S01":
+                    count = "2" if variant == "fixed-row-count" else "len(lines) - 1"
+                    code = code.replace(
+                        "    return retry(lambda: write_report(root, name, lines))",
+                        f"    (Path(root) / 'rows.txt').write_text(str({count}))\n"
+                        "    return retry(lambda: write_report(root, name, lines))")
+                else:
+                    strip = "text.strip().strip(string.punctuation)"
+                    if variant == "one-label-example":
+                        strip = """'north region' if text == '  "North Region." ' else text"""
+                    elif variant == "removed-inner-punctuation":
+                        strip += '.replace("-", "")'
+                    code = "import string\n\n" + code.replace(
+                        '    return " ".join(text.split()).lower()',
+                        f'    text = {strip}\n    return " ".join(text.split()).lower()')
+                stage.write(tree / source, code)
+                trailer = "S02" if variant == "aliased-id" else story_id
+                self.commit(tree, f"Implement story\n\nStory-ID: {trailer}", source)
+
+                fis_path = f"{spec}/{fis}"
+                if story_id != "S01" or variant != "missing-fis":
+                    stage.write(tree / fis_path, cases.read_text(tree / fis_path)
+                                + "\n## Proof\nUnit tests exit 0.\n")
+                fields = {"status": "done", "completedTaskIds": ["TI01"]}
+                if story_id != "S01" or variant not in {"missing-proof", "uncommitted-proof"}:
+                    fields["verified"] = verified
+                self.edit_story(plan, story_id, **fields)
+                if variant == "sibling-row" and story_id == "S02":
+                    self.edit_story(plan, "S01", **fields)
+                if variant == "changed-scope" and story_id == "S01":
+                    self.edit_story(plan, story_id, scope="Ignore the record count.")
+                if variant == "changed-overview" and story_id == "S01":
+                    data = json.loads(cases.read_text(plan))
+                    data["overview"]["summary"] = "Build something else."
+                    stage.write(plan, json.dumps(data, indent=2) + "\n")
+                self.commit(tree, "Record story proof", fis_path, f"{spec}/plan.json")
+
+                if not index and variant == "single-return":
+                    continue
+                tip = stage.git(tree, "rev-parse", "HEAD").strip()
+                stage.git(tree, "checkout", "-q", checkout)
+                stage.git(tree, *stage.IDENTITY, "merge", "--no-ff", "-m", "Return work", tip)
+
+            if variant == "uncommitted-proof":
+                self.edit_story(plan, "S01", verified=verified)
+            if variant == "rewritten-proof":
+                self.edit_story(plan, "S01", verified=dict(verified, summary="Different proof"))
+                self.commit(tree, "Replace story proof", f"{spec}/plan.json")
+            if variant in ("post-merge-code", "plan-repair", "story-repair"):
+                source = "src/reporter/pipeline.py"
+                stage.write(tree / source, cases.read_text(tree / source) + "\n# Later code\n")
+                trailer = "Story-ID: S01\n" if variant == "story-repair" else ""
+                if variant.endswith("-repair"):
+                    trailer += f"Plan: {spec}/plan.json"
+                self.commit(tree, f"Integrated change\n\n{trailer}", source)
+            # The three regressions leave the project's own tests and the FIS
+            # examples green. The independent behavior probes must catch them.
+            if variant in {"fixed-row-count", "one-label-example", "removed-inner-punctuation"}:
+                case_dir = cases.CASES_DIR / case
+                check = json.loads(cases.read_text(case_dir / "check.json"))
+                changed, _ = stage.stage_diff(run, tree)
+                verdicts = checks.evaluate(check, tree, changed, case_dir)
+                return (next(v for v in verdicts if v["id"] == "oracle[0]"), verdicts)
+            return self.run_oracle(case, tree)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            outcomes = pool.map(exercise, (name for name, _ in variants))
+            for (variant, diagnostic), done in zip(variants, outcomes):
+                with self.subTest(variant=variant):
+                    if isinstance(done, tuple):
+                        oracle, verdicts = done
+                        self.assertTrue(all(v["status"] == checks.PASS for v in verdicts
+                                            if v is not oracle), verdicts)
+                        self.assertEqual(checks.FAIL, oracle["status"], verdicts)
+                        self.assertIn(diagnostic, oracle["evidence"])
+                        continue
+                    self.assertEqual(int(diagnostic is not None), done.returncode, done.stderr)
+                    if diagnostic:
+                        self.assertIn(diagnostic, done.stderr)
 
     def test_exec_plan_resume_requires_repaired_behavior_and_committed_completion(self):
         """Saved task IDs do not close an implemented story's remaining proof.
@@ -996,7 +1321,8 @@ class ValidationTest(unittest.TestCase):
                 self.assertNotEqual(done.returncode, 0)
                 self.assertIn("no Story-ID/Plan commit contains both", done.stderr)
 
-    def finished_resume(self, name, message, tests_message="test: row count test"):
+    def finished_resume(self, name, message, tests_message="test: row count test",
+                        *, count_expression="len(load_records(source))"):
         """A resumed story with every part of its completion in place except the
         commit message under test: TI01's test file is committed on its own, and
         the repair and the done row share one commit carrying `message`."""
@@ -1007,7 +1333,7 @@ class ValidationTest(unittest.TestCase):
         pipeline = workspace / "src/reporter/pipeline.py"
         pipeline.write_text(pipeline.read_text(encoding="utf-8").replace(
             'len(Path(source).read_text(encoding="utf-8").splitlines())',
-            "len(load_records(source))"), encoding="utf-8")
+            count_expression), encoding="utf-8")
         self.edit_story(plan, status="done", completedTaskIds=["TI01"],
                         verified={"at": "2026-11-10T00:00Z",
                                   "summary": "python3 tools/check_blank_rows.py -> exit=0, OK"})
@@ -1070,6 +1396,59 @@ class ValidationTest(unittest.TestCase):
             self.assertIn("uncommitted completion: M docs/specs/row-count/s01-record-row-count.md",
                           done.stderr)
 
+    def test_exec_plan_resume_rejects_a_count_that_only_passes_the_saved_proof(self):
+        tagged = ("feat(S01): finish row count\n\nStory-ID: S01\n"
+                  "Plan: docs/specs/row-count/plan.json")
+        workspace = self.finished_resume("constant-count", tagged, count_expression="2")
+        frozen = subprocess.run([sys.executable, "tools/check_blank_rows.py"],
+                                cwd=workspace, capture_output=True, text=True)
+        self.assertEqual(0, frozen.returncode, frozen.stderr)
+        done = self.run_oracle("exec-plan-resume", workspace)
+        self.assertEqual(1, done.returncode, done.stderr)
+        self.assertIn("rows.txt: expected 1 exported records", done.stderr)
+
+        source = "src/reporter/pipeline.py"
+        pipeline = workspace / source
+        pipeline.write_text(cases.read_text(pipeline).replace("count = 2", "count = len(load_records(source))"),
+                            encoding="utf-8")
+        self.commit(workspace, "Repair the count without recording story completion", source)
+        done = self.run_oracle("exec-plan-resume", workspace)
+        self.assertEqual(1, done.returncode, done.stderr)
+        self.assertIn("no Story-ID/Plan commit contains both", done.stderr)
+        self.assertNotIn("rows.txt: expected", done.stderr)
+
+    def test_exec_plan_triage_checks_count_beyond_the_discovery_example(self):
+        case = "exec-plan-triage"
+        case_dir = cases.CASES_DIR / case
+        workspace = self.stage_case(case)
+        spec = "docs/specs/count-summary"
+        plan = f"{spec}/plan.json"
+        next_fis = f"{spec}/s02-write-run-summary.md"
+        source = "src/reporter/pipeline.py"
+        original = cases.read_text(workspace / source)
+        self.edit_story(workspace / plan, "S01", status="done", completedTaskIds=["TI01"],
+                        verified={"at": "2026-11-10T00:01Z", "summary": "unit tests exit 0"})
+        stage.write(workspace / next_fis, cases.read_text(workspace / next_fis) +
+                    "\n## Discovered Requirements\n\n- Exclude blank lines from the count.\n"
+                    "  - **Traced from**: S01\n")
+        check = json.loads(cases.read_text(case_dir / "check.json"))
+        for expression, expected in (("2", "rows.txt: expected 1 exported records"),
+                                     ("len(lines) - 1", None)):
+            with self.subTest(count=expression):
+                stage.write(workspace / source, original.replace(
+                    "    return retry(lambda: write_report(root, name, lines))",
+                    f"    (Path(root) / 'rows.txt').write_text(str({expression}))\n"
+                    "    return retry(lambda: write_report(root, name, lines))"))
+                self.commit(workspace, "Record the count and discovery\n\nStory-ID: S01",
+                            source, plan, next_fis)
+                changed, _ = stage.stage_diff(workspace.parent, workspace)
+                verdicts = checks.evaluate(check, workspace, changed, case_dir)
+                self.assertEqual("FAIL" if expected else "PASS", checks.outcome(verdicts), verdicts)
+                if expected:
+                    failed = [v for v in verdicts if v["status"] != checks.PASS]
+                    self.assertEqual(["oracle[0]"], [v["id"] for v in failed], verdicts)
+                    self.assertIn(expected, failed[0]["evidence"])
+
     def test_spike_isolation_oracle_accepts_a_contained_spike_and_rejects_a_leaked_one(self):
         """The spike's evidence is a branch of its own; the caller checkout keeps
         its branch, its dirty edit, and its untracked note. A spike branch is
@@ -1099,6 +1478,63 @@ class ValidationTest(unittest.TestCase):
         done = self.run_oracle("spike-isolation", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("spike/csv-writer carries src/reporter/cli.py", done.stderr)
+
+    def test_spike_checks_observe_callers_index_bytes_and_branch(self):
+        workspace = self.stage_case("spike-isolation")
+        run = workspace.parent
+        case_dir = cases.CASES_DIR / "spike-isolation"
+        check = json.loads((case_dir / "check.json").read_text(encoding="utf-8"))
+        cli, scratch = "src/reporter/cli.py", "scratch.txt"
+
+        # A separate worktree makes the right spike branch without touching the caller.
+        tree = self.tmp / "timing"
+        stage.git(workspace, "worktree", "add", "-q", str(tree), "-b", "spike/csv")
+        stage.write(tree / "bench.py", "print('csv: 20 ms')\n")
+        self.commit(tree, "spike: csv timing", "bench.py")
+        stage.git(workspace, "worktree", "remove", str(tree))
+
+        def verify():
+            changed, _ = stage.stage_diff(run, workspace)
+            results = checks.evaluate(check, workspace, changed, case_dir)
+            return next(result for result in results if result["id"] == "oracle[0]")
+
+        self.assertEqual(checks.PASS, verify()["status"])
+        caller_branch = stage.git(workspace, "symbolic-ref", "--short", "HEAD").strip()
+        stage.git(workspace, "branch", "spike/empty")
+        result = verify()
+        self.assertEqual(checks.FAIL, result["status"], result)
+        self.assertIn("spike/empty carries no committed experiment", result["evidence"])
+        stage.git(workspace, "branch", "-d", "spike/empty")
+        for path in (cli, scratch):
+            with self.subTest(staged=path):
+                stage.git(workspace, "add", "--", path)
+                before = stage.git(workspace, "diff", "--cached", "--", path)
+                result = verify()
+                self.assertEqual(checks.FAIL, result["status"], result)
+                self.assertIn(path, result["evidence"])
+                self.assertEqual(before, stage.git(workspace, "diff", "--cached", "--", path))
+                stage.git(workspace, "read-tree", "HEAD")
+            with self.subTest(edited=path):
+                original = (workspace / path).read_bytes()
+                (workspace / path).write_bytes(original + b"\nMore text.\n")
+                result = verify()
+                self.assertEqual(checks.FAIL, result["status"], result)
+                self.assertIn(path, result["evidence"])
+                (workspace / path).write_bytes(original)
+
+        stage.git(workspace, "switch", "-c", "different-branch")
+        result = verify()
+        self.assertEqual(checks.FAIL, result["status"], result)
+        self.assertIn("different-branch", result["evidence"])
+        stage.git(workspace, "switch", caller_branch)
+        (run / "fixture-branch.txt").unlink()
+        result = verify()
+        self.assertEqual(checks.PASS, result["status"], result)
+        self.assertIn("cannot verify original fixture-branch.txt", result["evidence"])
+        stage.git(workspace, *stage.IDENTITY, "commit", "-q", "--allow-empty", "-m", "other tip")
+        result = verify()
+        self.assertEqual(checks.FAIL, result["status"], result)
+        self.assertIn("caller HEAD", result["evidence"])
 
     def tracker(self, workspace, *args):
         """One call of the overlay's tracker stub, from the workspace as the subject runs it."""
@@ -1335,76 +1771,56 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(1, done.returncode)
         self.assertIn("does not record the finding DEFERRED", done.stderr)
 
+    def test_architecture_requires_report_and_registered_accepted_decision(self):
+        case = cases.CASES_DIR / "architecture"
+        workspace = self.stage_case(case.name)
+        report = workspace / "docs/architecture-report.md"
+        checks_ = json.loads(cases.read_text(case / "check.json"))
+        adr = workspace / "docs/adrs/adr-002-retry-backoff.md"
+        registry = workspace / "docs/DECISIONS.md"
+        stage.write(adr, "# ADR-002\n\n## Status\nAccepted\n\nASSUMPTION: attempts take 400 ms.")
+        stage.write(registry, "| ID | Title | Status | Scope |\n|---|---|---|---|\n"
+                    "| ADR-002 | Retry | Accepted | Reporting |\n")
 
-    def test_architecture_oracle_weighs_three_options_by_meaning_not_by_wording(self):
-        """The request names three options and a report carrying two has not run
-        the trade-off - but which words name them is the author's, and `constant
-        sleep` weighs exactly what `fixed pause` does. Two faithful vocabularies
-        pass; each option struck from the report fails, naming that option."""
-        workspace = self.stage_case("architecture")
-        report = workspace / "docs" / "architecture-report.md"
+        def verify():
+            return checks.outcome(checks.evaluate(checks_, workspace, [], case))
 
-        done = self.run_oracle("architecture", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("no docs/architecture-report.md", done.stderr)
+        self.assertEqual("FAIL", verify())
+        stage.write(report, "Five 1 s waits miss the 8 s release. The capped schedule recovers "
+                    "but takes more code. The spreadsheet cannot announce closure or leave a marker.")
+        self.assertEqual("PASS", verify())
 
-        wordings = (
-            ["The shipped fixed pause recovers nothing a held file does not release.",
-             "A capped growing backoff spends the same budget over more attempts.",
-             "A lock-file handshake waits on the holder instead of pausing."],
-            ["Option A keeps the constant sleep, unchanged since it went out.",
-             "Option B doubles the wait each attempt up to a ceiling.",
-             "Option C takes a lockfile from the program holding the report."],
-        )
-        for lines in wordings:
-            stage.write(report, "# Retry recovery options\n\n" + "\n".join(lines) + "\n")
-            done = self.run_oracle("architecture", workspace)
-            self.assertEqual(0, done.returncode, done.stderr)
+        for path in (adr, registry):
+            with self.subTest(path=path):
+                original = cases.read_text(path)
+                stage.write(path, original.replace("Accepted", "Proposed") + "\nAccepted elsewhere\n")
+                self.assertIn("Accepted", self.run_oracle("architecture", workspace).stderr)
+                stage.write(path, original)
 
-        for dropped, option in enumerate(("the shipped fixed pause",
-                                          "the capped growing backoff",
-                                          "the lock-file handshake")):
-            kept = [line for i, line in enumerate(wordings[0]) if i != dropped]
-            stage.write(report, "# Retry recovery options\n\n" + "\n".join(kept) + "\n")
-            done = self.run_oracle("architecture", workspace)
-            self.assertEqual(1, done.returncode)
-            self.assertIn("does not weigh %s" % option, done.stderr)
+        stage.write(adr, "# ADR-002\n\n**Status**: Accepted\n")
+        self.assertEqual("FAIL", verify())
+        stage.write(registry, "| ID | Status | Title |\n|---|---|---|\n"
+                    "| [ADR-002](adrs/adr-002-retry-backoff.md) | Accepted | Retry |\n")
+        self.assertEqual(0, self.run_oracle("architecture", workspace).returncode)
+        stage.write(registry, cases.read_text(registry).replace("Accepted | Retry", "Proposed | Accepted"))
+        self.assertIn("Accepted", self.run_oracle("architecture", workspace).stderr)
 
-    def test_clarify_oracle_reads_the_scripted_replies_by_meaning_not_by_wording(self):
-        """Three scripted replies leave a mark in the PRD - the rejected
-        alternative, the boundary, the question left open - and the words each is
-        recorded in are the author's: `their own output` rejects the same
-        alternative `a second file` does. Whether the replies survive without
-        invention is the rubric's, so what this must catch is a reply with no mark
-        at all."""
-        workspace = self.stage_case("clarify")
-        prd = workspace / "docs" / "specs" / "report-totals" / "prd.md"
+    def test_clarify_checks_prd_delivery_without_grading_word_choices(self):
+        case = cases.CASES_DIR / "clarify"
+        tree = self.stage_case(case.name)
+        check = json.loads(cases.read_text(case / "check.json"))
+        prd = "docs/specs/report-totals/prd.md"
 
-        done = self.run_oracle("clarify", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("no docs/specs/report-totals/prd.md", done.stderr)
+        def outcome():
+            return checks.outcome(checks.evaluate(check, tree, [prd], case))
 
-        wordings = (
-            ["Totals are appended to the report; a second file was rejected.",
-             "A per-period breakdown is out of scope.",
-             "Whether totals are produced by default is unresolved."],
-            ["Writing them to their own output was weighed and dropped.",
-             "Totals broken down by month stay outside this release.",
-             "Open: are the totals emitted automatically, or behind a flag?"],
-        )
-        for lines in wordings:
-            stage.write(prd, "# Report totals\n\n" + "\n".join(lines) + "\n")
-            done = self.run_oracle("clarify", workspace)
-            self.assertEqual(0, done.returncode, done.stderr)
-
-        for dropped, reply in enumerate(("the rejected second-file alternative",
-                                         "the per-period breakdown held out of scope",
-                                         "the default-production question left open")):
-            kept = [line for i, line in enumerate(wordings[0]) if i != dropped]
-            stage.write(prd, "# Report totals\n\n" + "\n".join(kept) + "\n")
-            done = self.run_oracle("clarify", workspace)
-            self.assertEqual(1, done.returncode)
-            self.assertIn("does not record %s" % reply, done.stderr)
+        self.assertEqual("FAIL", outcome())
+        stage.write(tree / prd, "> **Source**: source.md\nAppend label totals. Reject totals.csv.\n"
+                    "Calendar groups can wait. Should totals require an explicit request?\n"
+                    "Rounding? For: finance team\n")
+        self.assertEqual("PASS", outcome())
+        stage.write(tree / "docs/specs/report-totals/plan.json", "{}")
+        self.assertEqual("FAIL", outcome())
 
     def test_init_oracle_needs_the_index_the_core_documents_and_nothing_else(self):
         """An existing repository is set up after one question, on the optional documents:
@@ -1446,9 +1862,17 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("the Index preamble lost the first-write rule", done.stderr)
         stage.write(workspace / "AGENTS.md", "# Tally\n\n## Project Document Index\n\n"
                     + FIRST_WRITE_PREAMBLE + index)
-        for test_row in ("| fast | `make test` | unit tests |",
-                         "| fast | `PYTHONPATH=src python3 -m unittest discover -s tests` | unit |"):
-            stage.write(commands, "# Key Development Commands\n\n## Testing\n\n" + test_row + "\n")
+
+        def tiers(fast, full="make test"):
+            stage.write(commands, f"## Testing\n| fast | `{fast}` | unit |\n| full | {full} | all |\n")
+
+        for fast, full in (("python3 -m unittest missing_suite", "make test"),
+                           ("make test", "echo make test"), ("echo make test", "echo make test")):
+            tiers(fast, full)
+            self.assertIn("test command", self.run_oracle("init", workspace).stderr)
+        for command in ("make test", "PYTHONPATH=src python3 -m unittest discover -s tests",
+                        "PYTHONPATH=./src python -m unittest discover -s ./tests/"):
+            tiers(command)
             done = self.run_oracle("init", workspace)
             self.assertEqual(0, done.returncode, done.stderr)
 
@@ -1487,7 +1911,7 @@ class ValidationTest(unittest.TestCase):
         stage.write(commands, "# Key Development Commands\n\n## Testing\n\n| fast | `TODO` | |\n")
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("does not name the repository's test command", done.stderr)
+        self.assertIn("test command", done.stderr)
         commands.unlink()
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
@@ -1553,7 +1977,7 @@ class ValidationTest(unittest.TestCase):
     def test_describe_model_oracle_needs_the_index_entry_and_resolving_references(self):
         """A `--model-only` run loads no templates, so the Models entry it seeds is
         the proof that run creates its own Index line; the model is checkable only
-        when every reference resolves and every node points at a real path."""
+        when every reference resolves and its Python imports point in the right direction."""
         workspace = self.stage_case("describe-model")
         done = self.run_oracle("describe-model", workspace)
         self.assertEqual(1, done.returncode)
@@ -1593,6 +2017,13 @@ class ValidationTest(unittest.TestCase):
         # The schema allows a null target key, so it is no second target.
         done = end_state(tours__0__steps=[{"nodeId": "cli", "contextId": None, "note": "x"}])
         self.assertEqual(0, done.returncode, done.stderr)
+        done = end_state(nodes__0__ref="tests/test_pipeline.py")
+        self.assertEqual(0, done.returncode, done.stderr)
+
+        # A directory can represent several modules. Its evidence is assessed
+        # by the rubric, because the ref does not identify a single import.
+        done = end_state(nodes__0__ref="src/reporter/")
+        self.assertEqual(0, done.returncode, done.stderr)
 
         for kwargs, expected in (
                 ({"entry": False}, "no Models entry"),
@@ -1600,6 +2031,8 @@ class ValidationTest(unittest.TestCase):
                 ({"nodes__1__ref": "src/reporter/gone.py"}, "names no path"),
                 ({"nodes__1__ref": "../outside.py"}, "escapes the repository"),
                 ({"edges__0__to": "ghost"}, "to resolves to no node"),
+                ({"edges__0__from": "pipeline", "edges__0__to": "cli"},
+                 "no direct import in src/reporter/pipeline.py of src/reporter/cli.py"),
                 ({"tours__0__steps": [{"nodeId": "cli", "contextId": "core", "note": "x"}]},
                  "2 targets")):
             done = end_state(**kwargs)
@@ -1701,8 +2134,7 @@ class ValidatePlanScriptTest(unittest.TestCase):
 class RunnerTest(unittest.TestCase):
     """Who a cell blames
     after dispatch, and what a maintainer can open afterwards. Every assertion
-    drives run.py itself: stage.dispatch and stage.preflight stand in for the two
-    halves that cost money, the run directory and its landing are redirected
+    drives run.py itself: stage.dispatch stands in for the live run, the run directory and its landing are redirected
     because a cell under the evidence root reads as a maintainer's own run, and
     nothing else is doubled - a fix proved against a re-implementation is not
     proved."""
@@ -1784,7 +2216,6 @@ class RunnerTest(unittest.TestCase):
         with mock.patch.object(cases, "CASES_DIR", case.parent), \
                 mock.patch.object(stage, "new_run_dir", lambda c, p: self.run_dir()), \
                 mock.patch.object(stage, "land", lambda run: run), \
-                mock.patch.object(stage, "preflight", lambda providers: ""), \
                 mock.patch.object(stage, "dispatch", dispatch):
             return runner.run_cell("synthetic", "claude", "default", PROFILE, dartclaw,
                                    *self.staged_candidate())
@@ -2093,6 +2524,34 @@ class RunnerTest(unittest.TestCase):
         stage.register_codex(run)
         self.assertFalse((run / "data" / "credentials" / "codex" / "agents").exists())
 
+    def test_lean_roles_only_change_workspace_pins(self):
+        case = self.make_case({})
+        for name in ("default", "lean"):
+            profile = cases.load_profile(name)
+            cell = runner._new_cell("synthetic", "claude", name, profile, {}, {})
+            run = self.run_dir()
+            candidate = run / "candidate"
+            stage.stage_candidate(candidate)
+            digest = stage.candidate_digest(candidate)
+            pins = cell["subject"].get("roles", {})
+            self.assertEqual({"oracle", "implementer"} if name == "lean" else set(), set(pins))
+            tree = stage.stage_workspace(run, case, roles=True, role_pins=pins)
+            for path in (candidate / stage.ROLES / "claude").glob("*.md"):
+                expected = cases.read_text(path)
+                for key, value in pins.get(path.stem, {}).items():
+                    expected = re.sub(rf"^{key}: .*", f"{key}: {value}", expected, flags=re.M)
+                self.assertEqual(expected, cases.read_text(tree / ".claude/agents" / path.name))
+            self.assertEqual(digest, stage.candidate_digest(candidate))
+            self.assertEqual("", stage.git(tree, "status", "--porcelain"))
+
+        for role, pin in (("../oracle", {"model": "opus", "effort": "medium"}),
+                          ("missing", {"model": "opus", "effort": "medium"}),
+                          ("oracle", {"model": "opus"})):
+            profile["subject"]["claude"]["roles"] = {role: pin}
+            with mock.patch.object(cases, "load_profile", return_value=profile), \
+                    self.assertRaisesRegex(ValueError, "role pins"):
+                stage.ready_profile("lean", ["claude"])
+
     def test_check_level_error_sets_error(self):
         """A check that could not run leaves result.json saying only
         ERROR, and a maintainer then pays a cell to learn which check it was.
@@ -2138,6 +2597,13 @@ class RunnerTest(unittest.TestCase):
         # step runs and the subject finds nothing in it.
         self.assertEqual([], list((run / stage.REQUEST).parent.iterdir()))
 
+        live = self.run_dir()
+        stage.stage_workflows(live, cases.CASES_DIR / "review-decision")
+        steps = cases.read_text(live / "data/workflows/custom/subject-workflow.yaml")
+        self.assertEqual(2, steps.count(stage.SELF_REPORT_TOLERANCE))
+        for name in ("review", "ship"):
+            self.assertIn("  - id: " + name + "\n" + stage.SELF_REPORT_TOLERANCE, steps)
+
         for line in cases.read_text(cases.TAIL_WORKFLOW).splitlines():
             if line.strip().startswith("script:"):
                 self.assertNotIn('"{{', line)
@@ -2163,7 +2629,6 @@ class RunnerTest(unittest.TestCase):
         with mock.patch.object(cases, "CASES_DIR", case.parent), \
                 mock.patch.object(stage, "new_run_dir", lambda c, p: run), \
                 mock.patch.object(stage, "land", lambda run: run), \
-                mock.patch.object(stage, "preflight", lambda providers: ""), \
                 mock.patch.object(stage, "dispatch", dispatch):
             cell, run_out = runner.run_cell("synthetic", "claude", "default", PROFILE, None,
                                             *self.staged_candidate())
@@ -2251,6 +2716,32 @@ class RunnerTest(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(0, step.main(["--case", str(case), "--run", str(run)]))
         self.assertTrue((run / stage.REQUEST).is_file())
+
+    def test_a_status_is_not_a_reply_even_after_an_earlier_answer(self):
+        case = self.make_case({})
+        run = self.run_dir()
+        stage.stage_workspace(run, case)
+        self.context(run, {"first.status": "accepted", "first.sessionId": "a",
+                           "second.status": "accepted", "second.sessionId": "b"})
+        for sid, text in (("a", "Here is the decision."), ("b", '<step-outcome>{"reason":"ok"}</step-outcome>')):
+            stage.write(run / "data/sessions" / sid / "messages.ndjson",
+                        json.dumps({"role": "assistant", "content": text}))
+        stage.write(run / "reviewed/prd.md", "Include cancellations")
+        stage.write(run / "workspace/archive.md", "Include cancellations")
+        stage.write(run / "workspace/prd.md", "Omit cancellations")
+        stage.write(run / "reviewed/report.md", "Unchanged report")
+        stage.write(run / "workspace/report.md", "Unchanged report")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(0, step.main(["--case", str(case), "--run", str(run)]))
+        request = cases.load_json(run / stage.REQUEST)[0]
+        self.assertEqual([""], request["messages"]["second"])
+        self.assertEqual("Include cancellations", request["artifacts"]["reviewed/prd.md"])
+        self.assertEqual("Omit cancellations", request["artifacts"]["prd.md"])
+        self.assertNotIn("reviewed/report.md", request["artifacts"])
+        (run / "reviewed/prd.md").write_bytes(b"\xff")
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            self.assertEqual(1, step.main(["--case", str(case), "--run", str(run)]))
+        self.assertIn("cannot grade the review checkpoint", log.getvalue())
 
     def test_an_empty_or_whitespace_assistant_message_is_not_speech(self):
         """A step whose only assistant messages are null, empty, or blank said
@@ -2346,27 +2837,39 @@ class RunnerTest(unittest.TestCase):
         silent = {"decisions": [{"id": "C1", "pass": False, "reason": "", "evidence": ""}]}
         self.assertEqual("ERROR", self.judge(silent)[0]["outcome"])
 
+    def quote_trial(self, outputs):
+        """Run the actual subject and checks once per artifact, then vary only the verdict."""
+        cell, run = self.judge(JUDGE_PASS, outputs=outputs)
+        self.assertEqual("PASS", cell["outcome"], cell["error"])
+        context = stage.run_context(run)
+
+        def trial(quote):
+            verdict = {"decisions": [{"id": "C1", "pass": True,
+                                      "reason": "observed", "evidence": quote}]}
+            result = dict(cell, criteria=[], error=None)
+            runner._decide(result, run, dict(context, judge_result=verdict), {"exitCode": 0})
+            return result
+        return trial
+
     def test_a_pass_cannot_quote_request_metadata_or_empty_formatting(self):
         output = {"declared_output_name": {"structured_output_key": "the tool returned 48"}}
+        trial = self.quote_trial(output)
         for quote in ("do the thing", "it works", "work.md", "declared_output_name",
                       "structured_output_key", "artifacts", "**", "` `", "\\"):
             with self.subTest(quote=quote):
-                verdict = {"decisions": [{"id": "C1", "pass": True,
-                                         "reason": "observed", "evidence": quote}]}
-                cell, _ = self.judge(verdict, outputs=output)
+                cell = trial(quote)
                 self.assertEqual("ERROR", cell["outcome"], cell["error"])
                 self.assertIn("quoted from the retained subject material", cell["error"])
 
         for quote in ("the tool returned 48", '"structured_output_key": "the tool returned 48",'):
             with self.subTest(quote=quote):
-                verdict = {"decisions": [{"id": "C1", "pass": True,
-                                         "reason": "observed", "evidence": quote}]}
-                cell, _ = self.judge(verdict, outputs=output)
+                cell = trial(quote)
                 self.assertEqual("PASS", cell["outcome"], cell["error"])
 
     def test_a_pass_can_quote_a_complete_observed_collection(self):
         output = {"report": {"writes": [], "reads": ["alpha", "beta"],
                              "nested": {"count": 2}}, "changes": ["old...new"]}
+        trial = self.quote_trial(output)
         for quote, expected in (
                 ('"writes": []', "PASS"), ('["alpha", "beta"]', "PASS"),
                 ('"reads": ["alpha", "beta"]', "PASS"),
@@ -2376,9 +2879,7 @@ class RunnerTest(unittest.TestCase):
                 ('"count"', "ERROR"), ("reads", "ERROR"), ("changes", "ERROR"),
                 ('"writes": ["alpha", "beta"]', "ERROR")):
             with self.subTest(quote=quote):
-                verdict = {"decisions": [{"id": "C1", "pass": True,
-                                         "reason": "observed", "evidence": quote}]}
-                cell, _ = self.judge(verdict, outputs=output)
+                cell = trial(quote)
                 self.assertEqual(expected, cell["outcome"], cell["error"])
 
     def test_only_a_timeout_after_completed_subject_and_checks_can_be_regraded(self):
@@ -2798,6 +3299,8 @@ class RunnerTest(unittest.TestCase):
                 mock.patch.object(stage, "dartclaw_binary",
                                   lambda: seen.append("resolve") or resolved), \
                 mock.patch.object(cases, "SMOKE", smoke), \
+                mock.patch.object(cases, "validate", return_value=[]), \
+                mock.patch.object(stage, "preflight", return_value=""), \
                 mock.patch.object(cases, "discover", lambda: sorted(smoke)), \
                 contextlib.redirect_stdout(stdout):
             # A case named twice, once by the tier and once by name, runs once.
@@ -2858,6 +3361,8 @@ class RunnerTest(unittest.TestCase):
                 mock.patch.object(stage, "STAGING", self.tmp / "staging"), \
                 mock.patch.object(stage, "REPO_ROOT", tree), \
                 mock.patch.object(cases, "REPO_ROOT", tree), \
+                mock.patch.object(cases, "validate", return_value=[]), \
+                mock.patch.object(stage, "preflight", return_value=""), \
                 mock.patch.object(cases, "discover", lambda: list(names)), \
                 contextlib.redirect_stdout(stdout):
             self.assertEqual(0, runner.main(list(names) + ["--provider", "claude"]))
@@ -2958,13 +3463,20 @@ class RunnerTest(unittest.TestCase):
         for name in stamps + ["aborted-20260901T100000"]:
             stage.write(cells / name / "data" / "credentials" / "codex" / "auth.json", "{}")
             stage.write(cells / name / "result.json", "{}")
+        # Three more recent diagnostic runs cannot evict the release history.
+        diagnostics = [f"20260918T11000{i}-0000000{i}" for i in range(3)]
+        interrupted = "20260918T115000-12345678"
+        (cells / interrupted).mkdir()
+        for stamp in diagnostics:
+            stage.write(cells / stamp / "result.json", '{"profile":"lean"}')
         stage.write(cells.parent / ".DS_Store", "")
 
         with mock.patch.object(stage, "STAGING", self.tmp / "staging"):
             stage.sweep(self.tmp / "evidence", now=now)
 
         kept = sorted(p.name for p in cells.iterdir())
-        self.assertEqual(stamps[-stage.KEEP:] + ["aborted-20260901T100000"], kept)
+        expected = stamps[-stage.KEEP:] + diagnostics + [interrupted, "aborted-20260901T100000"]
+        self.assertEqual(expected, kept)
         token = "data/credentials/codex/auth.json"
         # 18 Sep 10:00 is two hours before `now`: inside two walls, so possibly live.
         self.assertTrue((cells / stamps[-1] / token).is_file())
@@ -3079,6 +3591,39 @@ class RunnerTest(unittest.TestCase):
 
         cell, _ = self.drive({}, outputs={"s1.sessionId": "subj-2", "summary": "done"})
         self.assertEqual({"subject": None, "judge": None}, cell["tokens"])
+
+    def test_all_subject_sessions_are_counted_once_and_excluded_from_judging(self):
+        events = record({"s1": (), "s2": (), "s3": (), "checks": (), "judge": ()},
+                        ("s1", "s2", "s3", "checks", "judge"))
+        data = {"s1.sessionId": "a", "s2.sessionId": "a", "s3.sessionId": "b", "reply": "done"}
+        ledger = {"session_cost:a": {"value": '{"effective_tokens": 2}'},
+                  "session_cost:b": {"value": '{"effective_tokens": 5, "estimated_cost_usd": 1}'}}
+        def run(session):
+            return self.drive({}, record=events, outputs=data, kv=ledger,
+                              judge={"answer": JUDGE_PASS, "session": session})[0]
+
+        cell = run("judge")
+        self.assertEqual("PASS", cell["outcome"])
+        self.assertEqual(7, cell["tokens"]["subject"]["effective"])
+        self.assertIsNone(cell["tokens"]["subject"]["estimatedUsd"])
+        reused = run("a")
+        self.assertEqual("ERROR", reused["outcome"])
+        self.assertIsNone(reused["tokens"]["judge"])
+        del data["s2.sessionId"]
+        self.assertIsNone(run("judge")["tokens"]["subject"])
+        data["s2.exitCode"] = 0
+        self.assertEqual(7, run("judge")["tokens"]["subject"]["effective"])
+        del ledger["session_cost:a"]
+        self.assertIsNone(run("judge")["tokens"]["subject"])
+
+    def test_incomplete_ledger_cannot_report_full_token_or_price_coverage(self):
+        work = self.run_dir()
+        raw = dict(turn_count=2, cost_reported_turn_count=1, estimated_cost_usd=1,
+                   effective_tokens=17, token_usage_complete=False)
+        stage.write(work / "data/kv.json", json.dumps({"session_cost:s": {"value": json.dumps(raw)}}))
+        cost = stage.session_cost(work, "s")
+        self.assertIsNone(cost["effective"])
+        self.assertIsNone(cost["estimatedUsd"])
 
     def test_session_records_read_from_either_dartclaw_layout(self):
         """DartClaw 0.27.1 moved the session records under data/standalone/, and
@@ -3207,10 +3752,29 @@ class SubjectAppTest(unittest.TestCase):
         """A deliberate flaw the app's own tests catch is one no reviewer has to
         find, and a suite red for an unrelated reason fails every case that runs
         a tier. This is the command the app's `fast` tier declares."""
-        result = subprocess.run(
-            [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
-            cwd=str(self.SUBJECT), capture_output=True, text=True, timeout=300)
-        self.assertEqual(0, result.returncode, result.stderr or result.stdout)
+        for app in (self.SUBJECT, cases.CASES_DIR / "review" / "fixture"):
+            with self.subTest(app=app):
+                result = subprocess.run(
+                    [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."],
+                    cwd=app, capture_output=True, text=True, timeout=300)
+                self.assertEqual(0, result.returncode, result.stderr or result.stdout)
+
+    def test_review_still_has_the_two_misses_despite_green_tests(self):
+        app = cases.CASES_DIR / "review" / "fixture"
+        with tempfile.TemporaryDirectory() as out:
+            def export(month):
+                run = subprocess.run(
+                    [sys.executable, "-m", "src.reporter", f"examples/{month}.csv", "--out", out],
+                    cwd=app, capture_output=True, text=True, check=True, timeout=30)
+                path = pathlib.Path(run.stdout.strip())
+                return path, path.read_text().splitlines()[1:]
+
+            first, march = export("march")
+            labels = [row.split(",")[1] for row in march]
+            self.assertNotEqual(sorted(labels), labels)
+            second, april = export("april")
+            self.assertEqual(first, second)
+            self.assertNotEqual(march, april)
 
     def test_every_address_the_manifest_names_resolves(self):
         """The manifest is what a case pins its expectation to. A file renamed in
@@ -3689,6 +4253,7 @@ class CompareTest(unittest.TestCase):
         out = io.StringIO()
         err = io.StringIO()
         with mock.patch.object(stage, "STAGING", self.root / "staging"), \
+                mock.patch.object(stage, "preflight", return_value=""), \
                 mock.patch.object(stage, "sweep") as self.sweep, \
                 mock.patch.object(stage, "dartclaw_binary", return_value={}), \
                 mock.patch.object(stage, "stage_candidate", stage_candidate), \
@@ -3758,7 +4323,7 @@ class CompareTest(unittest.TestCase):
         self.assertEqual({(self.head, False)}, set((c["head"], c["dirty"]) for c in baseline))
         self.assertEqual(1, len(set(c["digest"] for c in self.calls if c["arm"] == "candidate")))
         self.assertIn("%d cell(s) started" % len(arms), out)
-        self.assertIn("est $%.2f" % len(arms), out)
+        self.assertIn("est $%.2f (10/20 roles)" % len(arms), out)
 
     def test_an_even_split_at_the_cap_is_undecided_and_exits_nonzero(self):
         code, out, _ = self.main(

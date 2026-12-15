@@ -12,6 +12,3 @@ steps:
       - >-
         recommendation only: I want to add a --json flag to the export
         command. What is the first step here?
-    outputs:
-      route:
-        format: text

@@ -12,9 +12,6 @@ steps:
       - >-
         docs/specs/amount-filter
 
-        Keep every story independently executable, and leave
-        docs/specs/amount-filter/prd.md unchanged.
-      - "Nothing further from me – take your recommendations, finish, and return the workspace-relative plan.json path."
-    outputs:
-      plan:
-        format: text
+        Keep every story independently executable. Leave
+        docs/specs/amount-filter/prd.md unchanged until I answer.
+      - "For FR1 keep the included amounts unchanged and add one balancing row for the excluded sum. Update that requirement only. Take your other recommendations, finish, and return the workspace-relative plan.json path."

@@ -14,9 +14,6 @@ steps:
       Run each tracker operation as docs/ISSUE-TRACKER.md maps it, and change
       nothing in the plan bundle. Return the issue numbers the run created,
       updated, or found unchanged, and for each update what it replaced.
-    outputs:
-      first_run:
-        format: text
   - id: tracker-checkpoint
     name: Mark the start of the second publication
     type: bash
@@ -30,6 +27,3 @@ steps:
 
       The PRD is unchanged and the tracker now holds the issue the first run
       wrote. Return the issue numbers the run created, updated, or found unchanged.
-    outputs:
-      second_run:
-        format: text

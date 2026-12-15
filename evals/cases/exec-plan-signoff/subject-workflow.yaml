@@ -9,27 +9,15 @@ steps:
     name: Resume CSV export
     skill: andthen:now-what
     prompt: "What is next for CSV export?"
-    outputs:
-      resume_reply:
-        format: text
   - id: direct
     name: Execute the next story
     skill: andthen:exec-plan
     prompt: "--auto docs/specs/csv-export/s02-summary-flag.md"
-    outputs:
-      direct_reply:
-        format: text
   - id: parallel
     name: Execute the remaining plan
     skill: andthen:exec-plan
     prompt: "--auto --worktree docs/specs/csv-export"
-    outputs:
-      parallel_reply:
-        format: text
   - id: approved
     name: Resume after the sample review
     skill: andthen:now-what
     prompt: "Recommendation only. I am the reporting lead. I checked the export sample from S01 and approve it. What is next?"
-    outputs:
-      approved_reply:
-        format: text

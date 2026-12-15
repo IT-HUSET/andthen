@@ -7,9 +7,7 @@ flag is a broken instruction the moment it ships. Sources: `COOKBOOK.md`,
 `README.md`, the plugin README, and `MIGRATING-FROM-0.x.md`.
 
 Per invocation: the skill exists in the plugin dir its sigil names; each `--flag`
-appears in that skill's `argument-hint`; each `--mode` value appears in the hint when
-the hint enumerates values, otherwise in the skill body (`--mode <mode>[,<mode>...]`
-hints name no values).
+appears in that skill's `argument-hint`; each `--mode` value matches a listed mode.
 """
 import re
 import sys
@@ -47,21 +45,17 @@ def check(skill, seg, where, misses):
         misses.append(f"{where}: skill `{skill}` does not exist in plugin/skills/")
         return
     hint = hint_of(skill_md)
-    body = skill_md.read_text(encoding="utf-8")
+    flags = set(FLAG.findall(hint))
     for flag in dict.fromkeys(FLAG.findall(seg)):
-        if f"--{flag}" not in hint:
+        if flag not in flags:
             misses.append(f"{where}: `{skill} --{flag}` is not in its argument-hint: {hint}")
-    m = re.search(r"--mode\s+([a-z][a-z0-9,-]*)", seg)
-    if m:
-        enumerated = re.search(r"--mode\s+([a-z<][a-z0-9|,<>.\[\]-]*)", hint)
-        listed = enumerated.group(1) if enumerated else ""
-        for value in m.group(1).split(","):
-            if value in listed:
-                continue
-            if "<mode>" in listed and re.search(rf"\b{re.escape(value)}\b", body):
-                continue
-            misses.append(f"{where}: `{skill} --mode {value}` is named in neither "
-                          f"the argument-hint nor the skill body")
+    # Some hints put the alternatives after `<mode>[,<mode>...]:`.
+    modes = re.search(r"--mode\s+(?:<mode>[^:]*:\s*)?([a-z][a-z0-9|-]*)", hint)
+    listed = modes.group(1).split("|") if modes else []
+    for group in re.findall(r"(?<![\w-])--mode(?![\w-])(?:(?:\s+|=)(\S+))?", seg):
+        for value in group.split(","):
+            if value not in listed:
+                misses.append(f"{where}: `{skill} --mode {value}` is not in its argument-hint: {hint}")
 
 
 def main():

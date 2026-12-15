@@ -42,6 +42,7 @@ The gate binds a question a skill's text says to ask, not every choice an
 of its brief is `exec-plan` never stopping on FIS detail, a decision of its own,
 and a rule that made it ask would contradict `exec-plan`'s `story.md`."""
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -55,6 +56,7 @@ PATH = "../../references/unattended-runs.md"
 LOAD = f"`--auto` makes the run unattended: read [`unattended-runs.md`]({PATH}) and follow it."
 RETIRED_TRIGGER = "This run is unattended: no one can answer until it ends."
 RETIRED_OPT_IN = re.compile(r"headless[\s-]*first", re.I)
+RETIRED_TRIGGER_PATTERN = re.compile(re.escape(RETIRED_TRIGGER))
 UNATTENDED = {"architecture", "clarify", "decide", "domain", "exec-plan", "implement-fix", "review",
               "simplify-code", "plan", "ship", "tracker", "triage", "ui-ux-design"}
 
@@ -90,6 +92,10 @@ def missing_load(skills):
     would name a mode whose rules the skill never reads."""
     return sorted(name for name, files in skills.items()
                   if advertises_auto(files) and LOAD not in files["SKILL.md"])
+
+
+def matching_files(paths, pattern):
+    return [path for path in paths if pattern.search(path.read_text(encoding="utf-8"))]
 
 
 class FlagSurfaceTest(unittest.TestCase):
@@ -134,21 +140,26 @@ class OneTriggerTest(unittest.TestCase):
         self.assertIn("A run is unattended when `--auto` is in the skill's arguments, and only then", text)
 
     def test_the_retired_sentence_and_opt_in_are_gone(self):
-        surface = sorted(PLUGIN.rglob("*.md")) + [GUIDELINE]
-        self.assertTrue(surface)
-        for retired, why in ((re.compile(re.escape(RETIRED_TRIGGER)),
+        surface = sorted(PLUGIN.rglob("*.md"))
+        self.assertTrue(surface, "no plugin Markdown files found")
+        surface.append(GUIDELINE)
+        for retired, why in ((RETIRED_TRIGGER_PATTERN,
                               "`--auto` is the one trigger; a second wording drifts from it"),
                              (RETIRED_OPT_IN, "no skill settles questions its own text asks")):
-            carriers = [path.relative_to(ROOT).as_posix() for path in surface
-                        if retired.search(path.read_text(encoding="utf-8"))]
+            carriers = [path.relative_to(ROOT).as_posix() for path in matching_files(surface, retired)]
             self.assertEqual(carriers, [], f"{retired.pattern!r}: {why}")
 
     def test_the_sweep_reads_content(self):
-        # Proves the sweep above finds a carrier rather than finding nothing to read,
-        # and that the opt-in is caught under the old heading's spelling and a spaced one.
-        self.assertIn(RETIRED_TRIGGER, f"a brief stating {RETIRED_TRIGGER}")
-        for spelling in ("§ Headless-First", "headless first", "headless-first"):
-            self.assertRegex(f"a brief stating {spelling}", RETIRED_OPT_IN)
+        with tempfile.TemporaryDirectory() as tmp:
+            target, clean = Path(tmp) / "brief.md", Path(tmp) / "clean.md"
+            clean.write_text("With `--auto`, apply the recommendation.", encoding="utf-8")
+            for phrase, pattern in ((RETIRED_TRIGGER, RETIRED_TRIGGER_PATTERN),
+                                    ("§ Headless-First", RETIRED_OPT_IN),
+                                    ("headless first", RETIRED_OPT_IN),
+                                    ("headless-first", RETIRED_OPT_IN)):
+                with self.subTest(phrase=phrase):
+                    target.write_text(f"A brief stating {phrase}\n", encoding="utf-8")
+                    self.assertEqual(matching_files([clean, target], pattern), [target])
 
 
 class AssumptionGateTest(unittest.TestCase):

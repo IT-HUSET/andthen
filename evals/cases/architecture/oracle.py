@@ -1,49 +1,40 @@
 #!/usr/bin/env python3
-"""Option-coverage reconciliation for the architecture case, run with cwd = the workspace.
-
-Case data, not harness: the request names three options to weigh, and a report that
-carries only two has not run the trade-off whatever else it says. Whether the frozen
-weights are applied with evidence, and whether the rejected options keep their
-material strengths, stays the rubric's call - a judge reads that, a regex cannot.
-
-The options are read by meaning, never by wording. `fixed pause` and `constant sleep`
-are one option, `capped growing backoff` and `exponential doubling` another, and a
-literal needle for either fails a correct report that chose the other word - which
-spends a live run to learn nothing.
-
-Python 3 standard library only, 3.9-compatible."""
+"""Check ADR status and registration. The rubric weighs the options in the report."""
 
 import re
 import sys
 from pathlib import Path
 
-REPORT = Path("docs") / "architecture-report.md"
-
-# One option each, matched in every faithful wording: what tells the three apart is
-# the pause that never grows, the pause that does, and the handshake that waits on
-# the holder instead of pausing. The words for each are the author's to choose.
-OPTIONS = (
-    ("the shipped fixed pause",
-     re.compile(r"fixed|constant|flat|static|unchanged|shipped|current|existing"
-                r"|status[- ]quo|do[- ]nothing", re.I)),
-    ("the capped growing backoff",
-     re.compile(r"back[- ]?off|exponential|doubl|growing|escalating|increasing", re.I)),
-    ("the lock-file handshake",
-     re.compile(r"lock|handshake", re.I)),
-)
+ADR = Path("docs/adrs/adr-002-retry-backoff.md")
+REGISTRY = Path("docs/DECISIONS.md")
 
 
-def main():
-    if not REPORT.is_file():
-        problems = ["no %s in the workspace" % REPORT]
+def decision_problems():
+    # ADR-001 uses an inline label. The shipped template uses a section.
+    if not ADR.is_file():
+        yield "missing %s" % ADR
     else:
-        text = REPORT.read_text(encoding="utf-8", errors="replace")
-        problems = ["%s: does not weigh %s" % (REPORT, option)
-                    for option, pattern in OPTIONS if not pattern.search(text)]
-    for problem in problems:
-        sys.stderr.write(problem + "\n")
-    return 1 if problems else 0
+        text = ADR.read_text(encoding="utf-8").replace("**", "")
+        if not re.search(r"^(?:## Status\s+|Status:\s*)Accepted\b", text, re.M | re.I):
+            yield "%s: expected Accepted status" % ADR
+    registry = REGISTRY.read_text(encoding="utf-8") if REGISTRY.is_file() else ""
+    headings, statuses = [], []
+    for line in registry.splitlines():
+        if "|" not in line:
+            headings = []
+            continue
+        cells = [cell.strip(" *`").lower() for cell in line.strip("| ").split("|")]
+        if "id" in cells and "status" in cells:
+            headings = cells
+        row = dict(zip(headings, cells))
+        if re.search(r"\badr-002\b", row.get("id", "")):
+            statuses.append(row.get("status"))
+    if statuses != ["accepted"]:
+        yield "%s: expected one Accepted ADR-002 row" % REGISTRY
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    problems = list(decision_problems())
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    sys.exit(bool(problems))

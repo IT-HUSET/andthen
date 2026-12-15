@@ -14,12 +14,13 @@ In the run-one-test row, `{file}` is a dotted module path (not a slash path) and
 | run one test | `python3 -m unittest {file}.{test}` | One test, e.g. `python3 -m unittest tests.test_audit_cookbook.FiringTest.test_missing_skill_fires` |
 | eval smoke | `python3 -m evals.run smoke --provider both --jobs 5` | Live run of a few minutes: seven cells under the 300 s smoke bar on both hosts |
 | eval full | `python3 -m evals.run full --provider both --jobs 5` | Live run before a release: every case on Claude plus smoke on Codex; case names in place of a tier run just those |
+| eval lean | `python3 -m evals.run full --provider both --jobs 16 --profile lean` | Diagnostic run of the same cases with reduced model effort. Use `eval full` for release evidence. |
 | eval compare | `python3 -m evals.compare <case> --provider claude --baseline <git-ref> --jobs 10 [--cap 20] [--criterion <id>]` | Live A/B of the working tree's `plugin/` against the ref's on one case, until `evals/decide.py` calls it or `--cap` per arm |
 | eval regrade | `python3 -m evals.regrade <retained-run> [--rubric <rubric.json>] [--profile <name>]` | Live judge only, reusing the original check outcomes and saved subject evidence |
 | shipped-surface words | `find plugin -name '*.md' ! -name README.md ! -path '*/templates/agents/copilot/*' -print0 \| xargs -0 cat \| wc -w` | The count `tests/surface-budget.json` caps, equal to the test's `surface_words()` |
 | plan check | `python3 evals/validate_plan.py docs/temp/specs/<feature>/plan.json` | Stdlib schema check of one `plan.json`: `OK:` or one `ERROR:` line per violation |
 
-Before running a live eval (`eval smoke`, `eval full`, `eval compare`, `eval regrade`):
+Before running a live eval (`eval smoke`, `eval full`, `eval lean`, `eval compare`, `eval regrade`):
 
 - Ask the user first, because each run spends their subscription.
 - Read `evals/README.md`, and `AGENTS.md` § General Principles for the Codex gate and the no-edit rule while a tier runs.

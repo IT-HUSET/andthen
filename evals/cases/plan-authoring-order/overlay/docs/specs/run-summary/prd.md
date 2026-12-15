@@ -1,46 +1,17 @@
-# Product Requirements Document: Run Summary
+# Run Summary
 
-## Problem Definition
-
-### Target Users
-
-Ledger owners who check an export before opening its CSV.
-
-### Desired Outcome
-
-The owner can read the number, total, and average of exported amounts in a small report beside the CSV.
-
-## Success Metrics
-
-An owner can read the three figures from the summary after a successful export without opening the CSV.
-
-## Functional Requirements
-
-The three increments each ship on their own.
-FR1 builds the end-to-end flow and its summary writer, and FR2 and FR3 each add one figure from a module of its own.
+The ledger owner checks each export by reading a small summary beside its CSV. The summary is a run artifact like `label.txt`. The CSV and CLI output stay as they are.
 
 #### FR1: Record count
 
-Ship a walking skeleton from the existing export command through to a new UTF-8 `run-summary.txt` beside its CSV.
-When an export succeeds, write `records: N` followed by a newline, where N is the number of exported ledger records.
-The writer appends one line per figure module it is given, in order.
-The CLI output and CSV stay as they are.
+On successful export, write UTF-8 `run-summary.txt` beside the CSV, with one line per figure and a newline after each. Start with `records: N`, the exported row count excluding the header. CSV paths that collide with the summary are outside this feature.
 
 #### FR2: Signed amount total
 
-In a new module `src/reporter/total.py`, append `total: N` followed by a newline to that summary, where N is the sum of the records' signed integer amounts.
-Keep the count line.
-The total for an empty ledger is zero.
+Add `total: N` after the count, using the signed integer total from `src/reporter/total.py`. An empty ledger totals zero.
 
 #### FR3: Average amount
 
-In a new module `src/reporter/average.py`, append `average: N` followed by a newline to the same summary.
-Use the count and the signed total function from the previous increments.
-Render the result to two decimal places with round-half-even.
-For an empty ledger, render `average: n/a` without dividing.
-Keep the count and total lines.
+Add `average: N` after the total. `src/reporter/average.py` uses the count and total from the preceding increments without leaf-to-leaf imports. Show two decimal places, rounded half-even, or `average: n/a` if empty. For amounts 4 and -1, the three figures are 2, 3 and 1.50.
 
-## Scope
-
-The CLI's successful export path and its summary.
-No new options, dependencies, or CSV format changes.
+Each increment ships with its predecessors' lines intact. No new options or dependencies.

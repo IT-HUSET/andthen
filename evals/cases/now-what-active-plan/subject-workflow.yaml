@@ -11,6 +11,3 @@ steps:
     prompt:
       - >-
         recommendation only: what is the next step for this project?
-    outputs:
-      route:
-        format: text

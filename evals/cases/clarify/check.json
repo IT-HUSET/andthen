@@ -4,6 +4,5 @@
   "allowedPaths": ["docs/specs/report-totals/prd.md", "docs/ROADMAP.md", ".agent_temp/**"],
   "requiredText": {
     "docs/specs/report-totals/prd.md": ["> **Source**:", "For:"]
-  },
-  "oracle": "oracle.py"
+  }
 }

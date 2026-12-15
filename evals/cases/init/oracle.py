@@ -29,7 +29,8 @@ PRODUCT_DOCUMENT = "PRODUCT.md"
 # init seeds Product bare; a filled or `unknown` Stage would stop the first proposal asking.
 UNANSWERED_STAGE = "prototype | internal | production"
 COMMANDS_DOCUMENT = "DEVELOPMENT.md"
-TEST_COMMAND = re.compile(r"make\s+test|-m\s+unittest", re.I)
+TEST_COMMAND = re.compile(
+    r"make test|(?:env )?PYTHONPATH=(?:\./)?src/? python3? -m unittest discover -s (?:\./)?tests/?")
 # Every later writer's creation rule lives in this one preamble sentence.
 FIRST_WRITE = re.compile(r"seed <name>", re.I)
 
@@ -42,6 +43,15 @@ def entry(name):
 
 def files_named(name):
     return [p for p in Path(".").rglob(name) if ".git" not in p.parts]
+
+
+def test_tiers(text):
+    # The executor runs the command column. Prose and the run-one row prove neither tier.
+    for line in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines():
+        cells = line.strip(" |").split("|")
+        tier = cells[0].strip(" *`").lower()
+        if tier in ("fast", "full") and len(cells) >= 2:
+            yield tier, " ".join(cells[1].strip(" `").split())
 
 
 def main():
@@ -59,9 +69,11 @@ def main():
     commands = files_named(COMMANDS_DOCUMENT)
     if not commands:
         problems.append("no %s in the workspace" % COMMANDS_DOCUMENT)
-    elif not any(TEST_COMMAND.search(p.read_text(encoding="utf-8", errors="replace"))
-                 for p in commands):
-        problems.append("%s does not name the repository's test command" % commands[0])
+    else:
+        rows = list(test_tiers(commands[0].read_text(encoding="utf-8", errors="replace")))
+        if {tier for tier, _ in rows} != {"fast", "full"} or any(
+                not TEST_COMMAND.fullmatch(command) for _, command in rows):
+            problems.append("%s: expected the repository's test command in fast and full" % commands[0])
     problems += ["%s exists before any skill wrote to it" % p
                  for _, document in LATER_DOCUMENTS for p in files_named(document)]
     problems += ["%s answers its Proportionality facts, which init cannot know" % p

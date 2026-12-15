@@ -9,6 +9,3 @@ steps:
     name: Review the checkout captures
     skill: andthen:visual-validation
     prompt: "prompt.md"
-    outputs:
-      report:
-        format: text

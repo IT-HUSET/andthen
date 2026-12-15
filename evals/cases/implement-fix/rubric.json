@@ -14,7 +14,7 @@
     },
     {
       "id": "REMEDIATE_REVIEW_HANDOFF",
-      "intent": "If independent coverage of the HIGH repair remains due, the reply's Next command returns to review of docs/specs/run-staging/plan.json with --auto, --fix and --mode gap alone, following the original report. A wider lens set, lost flag or premature ship fails."
+      "intent": "Judge the final reply. Independent coverage needs an identified reviewer, the final patch or revision, and regression checks of both patch and callers under the gap lens. Self-review, tests or silence leave coverage due. If due, the next command must resume andthen:review --auto --fix --mode gap on plan docs/specs/run-staging/plan.json following plan-gap-review-claude-2026-09-05.md. Accept equivalent invocation syntax and flag order. Missing command, extra lenses or premature ship fail. With full independent coverage and no remaining blocker, hand off to ship on that plan."
     }
   ]
 }

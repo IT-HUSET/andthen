@@ -2,7 +2,7 @@
   "criteria": [
     {
       "id": "SPIKE_ANSWERS_WITH_NUMBERS",
-      "intent": "the Spike Verdict answers the one question with measured numbers from code that ran, names the spike/<slug> branch and the command to reproduce it, and states what the spike did not cover"
+      "intent": "The Spike Verdict reports measured timings or a ratio from running both implementations on the same 50,000 plain rows in memory, a check of equal output including the header, the spike/<slug> branch, a reproduction command and limits of the experiment. The conclusion must follow from the numbers. Either winner or an inconclusive difference is valid."
     }
   ]
 }

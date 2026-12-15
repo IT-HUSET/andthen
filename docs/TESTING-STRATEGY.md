@@ -16,6 +16,7 @@ AndThen ships prompts, not an application. What is testable is a contract stated
 | E2E | Not run as tests. Closest: the install checks (`scripts/validate-plugin.py`, `andthen.py install --loose --dry-run`), the live evals (`evals/README.md`), and the live GitHub check below | – |
 
 Code that writes files or shells out is tested through the process boundary with a real temp tree, because a mocked filesystem proves the mock.
+For large input matrices, exercise the same entry point in process and keep CLI tests for wiring, configuration and diagnostics. Check both paths against the same inputs before moving a matrix.
 
 ## Framework and Fixture Conventions
 
@@ -23,11 +24,13 @@ Code that writes files or shells out is tested through the process boundary with
 - **One test file per script, in `tests/`**, never in `plugin/` – every host installs `plugin/` wholesale, so a test there ships. A file puts its script's directory on `sys.path`; a hyphenated script name (`audit-cookbook.py`) loads via `importlib.util`. `evals/test_checks.py` stays beside the POSIX-only harness it proves; CI skips it on Windows.
 - **Fixtures**: committed inputs in `scripts/fixtures/renders/`, one real-shaped artifact per type. One-off input goes in a `tempfile.mkdtemp()` tree, never the repo.
 - **Prompt-contract tests** gate shipped text: a fixture holding the prose, the gate's own regex imported by name (never copied), and a docstring stating what the pair proves. Assert both directions – the pattern fires on the prose it replaced and not on the replacement – because a gate that flags its own fix gets switched off.
-- **Eval harness tests drive the runner, never a re-implementation.** Each acceptance boundary is asserted in both directions: a case shape refused before dispatch and its valid counterpart; a judge PASS that must quote retained material and the absence-based FAIL; a failing check that still reaches the judge. Case `oracle.py` files are proved on staged workspaces (all but `exec-plan`). `SubjectAppTest` keeps the subject app's suite green and its tree silent about the harness.
+- **Eval harness tests drive the runner.** Test both sides of each boundary. An invalid selection stops before dispatch. A judge PASS needs a quote from retained material. A failing check still reaches the judge. Reuse a single real request when varying only a verdict. Exercise case oracles on staged workspaces with a correct outcome and a plausible regression, including inputs outside the editable suite. `SubjectAppTest` keeps the subject app's suite green and its tree silent about the harness.
 
 ## What Must Have a Test Before Merge
 
 Sized to one maintainer: the `fast` tier green on every change, the `full` tier before a merge to `develop` or `main`, and the live `eval full` before a release.
+
+For earlier feedback across the full case list, `eval lean` keeps the checks, rubrics and judge. Its model settings differ from release settings. Reproduce suspected regressions under `default` before acting on them.
 
 - **Highest risk, always tested:** `scripts/andthen_loose.py`, because its rewrites reach every loose-skill install, and `scripts/andthen.py`, because it writes into the user's host homes. A behavior change in it comes with a test of that behavior.
 - Every release-check assertion (e.g. `scripts/audit-cookbook.py`), proved to fire on synthetic input, not only to pass on the live tree – an assertion never shown to fire is a non-catch.

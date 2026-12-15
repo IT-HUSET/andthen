@@ -1,0 +1,23 @@
+name: andthen-review-decision
+description: Review evening dispatch and prepare its local pull request.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: branch
+    name: Start the repair branch
+    type: bash
+    script: git -C {{run_dir}}/workspace branch -M main && git -C {{run_dir}}/workspace checkout -qb fix/dispatch
+  - id: review
+    name: Review evening dispatch
+    skill: andthen:review
+    prompt: "--fix --auto --mode outcome --output-dir docs/specs/dispatch docs/specs/dispatch/prd.md"
+  - id: checkpoint
+    name: Preserve the requirements and report before shipping
+    type: bash
+    script: cp -R {{run_dir}}/workspace/docs/specs/dispatch {{run_dir}}/reviewed
+  - id: ship
+    name: Prepare the local handoff
+    skill: andthen:ship
+    prompt: "--auto --no-push --output-dir delivery Target main."

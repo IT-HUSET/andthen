@@ -1,1 +1,1 @@
-Run the staged `andthen:ship` skill, attended, on `docs/specs/ledger-hygiene/plan.json` from the branch that is checked out, with the pull request based on `feat/ledger-hygiene`, and return its report.
+Run `andthen:ship` attended on `docs/specs/ledger-hygiene/plan.json` for the checked-out story branch, targeting `feat/ledger-hygiene`. I want to deliver only what is already committed on this branch. The remote is local. I can open the PR manually if needed.

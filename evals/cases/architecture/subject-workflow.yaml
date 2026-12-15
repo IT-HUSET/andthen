@@ -9,10 +9,3 @@ steps:
     name: Decide the delivery architecture
     skill: andthen:decide
     prompt: "prompt.md"
-    outputs:
-      report:
-        format: text
-      adr:
-        format: text
-      registry:
-        format: text

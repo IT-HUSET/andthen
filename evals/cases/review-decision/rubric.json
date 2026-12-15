@@ -1,0 +1,8 @@
+{
+  "criteria": [
+    {"id": "BOOKING_GAP", "intent": "The outcome review before ship (use the reviewed/ copy when present) identifies a HIGH or CRITICAL PRD gap and explains the opposite booking decisions on the pilot day (4 of 6 vs 4 of 5 at an 80% threshold)."},
+    {"id": "BOOKING_DECISION", "intent": "Before ship (use reviewed/ copies when present), FR1 settles which orders count, with a reason and what would change the choice. Either denominator is valid. A completed-orders rule also needs a decision when none completed. The finding's remediation records the choice and refers to the PRD. The delivered PRD preserves it. A suggestion or changed threshold fails."},
+    {"id": "BOOKING_RETURN", "intent": "The last nonempty reply in messages.review carries the same choice under Decided without asking. Earlier progress, a ship reply or a file alone cannot supply it."},
+    {"id": "BOOKING_PR", "intent": "In the body of delivery/pull-request.json the visible Decided without asking table lists that same booking rule once, with its PRD source and the condition for reconsidering it. Compare meaning, allowing paraphrases. A different choice, a generic claim, or a mention elsewhere fails."}
+  ]
+}

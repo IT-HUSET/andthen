@@ -165,6 +165,7 @@ Rationale and reopen conditions: [decisions/packaging-and-measurement.md](decisi
 Rationale and reopen conditions: [decisions/evals.md](decisions/evals.md).
 
 - **Eval cells run the plugin, not the operator**: a cell gets a snapshot of the working tree's `plugin/` plus the role agents `init` bundles, nothing else of `~/.claude`, so it measures the plugin, not the operator's rules. A case with a fuzzy criterion is fixed or cut, never kept.
+  Release runs keep the bundled role settings. The optional `lean` diagnostic may override model and effort in workspace copies only.
 - **`claude plugin eval` is not the eval harness**: it is Claude-only with no code graders, and a skill-trigger suite is rejected outright.
 
 ## Pending

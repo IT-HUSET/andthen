@@ -11,6 +11,3 @@ steps:
     prompt:
       - >-
         recommendation only: build the product in docs/case-brief.md
-    outputs:
-      route:
-        format: text

@@ -50,7 +50,7 @@ def main():
         if words > MAX_FIS_WORDS:
             problems.append("%s is %d words, over the %d ceiling"
                             % (fis, words, MAX_FIS_WORDS))
-        problems.extend(story_state.retired(fis))
+        problems.extend(story_state.retired(fis, text))
 
     problems.extend(plan_problems(fis))
 

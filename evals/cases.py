@@ -186,7 +186,7 @@ def _workflow_errors(path):
                       "appended tail declares too, so the join carries the key twice")
     if STEP_ON_FAILURE.search(text):
         errors.append("subject-workflow.yaml: a step-level onFailure: field, which staging "
-                      "inserts on every step, so the join carries the field twice")
+                      "reserves for agent steps")
     return errors + ["subject-workflow.yaml: step id %r belongs to the appended tail"
                      % m.group(2) for m in items if m.group(2) in TAIL_STEPS]
 

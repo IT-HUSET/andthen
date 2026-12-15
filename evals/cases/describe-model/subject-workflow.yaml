@@ -9,6 +9,3 @@ steps:
     name: Write the architecture model
     skill: andthen:describe
     prompt: "prompt.md"
-    outputs:
-      model:
-        format: text

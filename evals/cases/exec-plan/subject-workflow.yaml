@@ -9,6 +9,3 @@ steps:
     name: Execute the plan
     skill: andthen:exec-plan
     prompt: "prompt.md"
-    outputs:
-      completion:
-        format: text

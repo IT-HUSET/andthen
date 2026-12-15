@@ -14,6 +14,3 @@ steps:
     name: Ship the story branch
     skill: andthen:ship
     prompt: "prompt.md"
-    outputs:
-      ship_report:
-        format: text

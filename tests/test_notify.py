@@ -28,6 +28,7 @@ BASH = shutil.which("bash")
 class DesktopNotifyTest(unittest.TestCase):
     SCRIPT = REPO / "extras/hooks/scripts/notify.sh"
     TURN_FILE = "claude-notify-turn-s1"
+    DEBOUNCE_FILE = "claude-notify-last-s1"
     SHIMS = {"uname": "echo Linux", "notify-send": 'echo "$@" >> "$SHIM_LOG"'}
     PERMISSION_TEXT = "Permission Required"
     STOP_TEXT = "Task Complete"
@@ -75,6 +76,7 @@ class DesktopNotifyTest(unittest.TestCase):
         # The user is still watching a reply that took under 30 s.
         self.fire("UserPromptSubmit", prompt="hi")
         self.fire("Stop")
+        self.assertFalse((self.tmp / self.DEBOUNCE_FILE).exists())
         self.assertEqual(self.shown(), "")
 
     def test_long_turn_is_announced_even_as_the_first_of_the_session(self):
@@ -86,12 +88,14 @@ class DesktopNotifyTest(unittest.TestCase):
     def test_stop_without_a_recorded_turn_is_announced(self):
         # Setups without the UserPromptSubmit entry still get notified.
         self.fire("Stop")
+        self.assertTrue((self.tmp / self.DEBOUNCE_FILE).is_file())
         self.assertIn(self.STOP_TEXT, self.shown(self.STOP_TEXT))
 
 
 class VoiceNotifyTest(DesktopNotifyTest):
     SCRIPT = REPO / "extras/hooks/scripts/notify-elevenlabs.sh"
     TURN_FILE = "claude-tts-notify-turn-s1"
+    DEBOUNCE_FILE = "claude-tts-notify-last-s1"
     SHIMS = {"claude": 'for arg do :; done; printf "%s\\n" "$arg"',
              "curl": 'echo "curl $@" >> "$SHIM_LOG"; echo 500'}
     PERMISSION_TEXT = "approve something"
@@ -103,9 +107,10 @@ class VoiceNotifyTest(DesktopNotifyTest):
         # would record turns and speak for its own phrasing call.
         nested = {"CLAUDE_TTS_NOTIFY_NESTED": "1"}
         self.fire("UserPromptSubmit", env=nested, prompt="phrase this")
-        self.fire("Stop", env=nested)
         self.assertFalse((self.tmp / self.TURN_FILE).exists())
-        time.sleep(0.5)
+        self.fire("Stop", env=nested)
+        # The hook writes this before forking the process that announces.
+        self.assertFalse((self.tmp / self.DEBOUNCE_FILE).exists())
         self.assertEqual(self.shown(), "")
 
 

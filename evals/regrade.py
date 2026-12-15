@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import shutil
 import sys
 import time
 from pathlib import Path
@@ -140,17 +139,7 @@ def main(argv=None):
     try:
         source = args.run.resolve()
         original, saved_checks, request, provenance = _read_source(source, args.rubric)
-        profile = cases.load_profile(args.profile)
-        judge = profile.get("judge") if isinstance(profile, dict) else None
-        if (not isinstance(judge, dict) or judge.get("provider") not in cases.PROVIDERS
-                or not all(isinstance(judge.get(key), str) and judge[key].strip()
-                           for key in ("model", "effort"))):
-            raise ValueError("profile %r has no usable judge provider, model and effort" % args.profile)
-        unavailable = stage.preflight([judge["provider"]])
-        if unavailable:
-            raise ValueError(unavailable)
-        if shutil.which("git") is None:
-            raise ValueError("unresolved on PATH: git")
+        profile = stage.ready_profile(args.profile)
     except (KeyError, OSError, ValueError) as exc:
         print("regrade: %s" % exc.args[0], file=sys.stderr)
         return 2

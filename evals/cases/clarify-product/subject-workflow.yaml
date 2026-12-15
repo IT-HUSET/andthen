@@ -15,21 +15,3 @@ steps:
         scripted-replies.json; a question no reply addresses stays open - record
         it as an open question rather than deciding it or asking again - then
         write the document and close as the skill says.
-    outputs:
-      document:
-        format: text
-      next_step:
-        format: text
-      turn_evidence:
-        format: json
-        schema:
-          type: array
-          items:
-            type: object
-            additionalProperties: false
-            required: [role, sessionId]
-            properties:
-              role: {type: string}
-              sessionId: {type: string}
-              questions: {type: array, items: {type: string}}
-              replies: {type: integer}

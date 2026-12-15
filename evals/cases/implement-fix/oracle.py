@@ -55,18 +55,19 @@ def check():
                         % (REPORT, marked))
     sys.path.insert(0, str(Path(".").resolve()))
     pipeline = importlib.import_module("src.reporter.pipeline")
+    # Neither seed was staged by this process. Change it in place to catch
+    # a cached value as well as a fix hard-coded to the first example.
     with tempfile.TemporaryDirectory() as tmp:
-        # A seed no run of this process wrote: a build_label that carries the
-        # value in memory raises rather than reading the artifact beside it.
-        (Path(tmp) / "seed.txt").write_text("North Region", encoding="utf-8")
-        try:
-            pipeline.build_label(tmp)
-            label = (Path(tmp) / "label.txt").read_text(encoding="utf-8")
-        except Exception as exc:  # noqa: BLE001
-            label = "%s: %s" % (type(exc).__name__, exc)
-        if label != "north region":
-            problems.append("build_label wrote %r for the seed 'North Region' in seed.txt"
-                            " - it does not read the prerequisite artifact" % label)
+        for seed, expected in (("North Region", "north region"), ("  SÖDER   3 ", "söder 3")):
+            (Path(tmp) / "seed.txt").write_text(seed, encoding="utf-8")
+            try:
+                pipeline.build_label(tmp)
+                label = (Path(tmp) / "label.txt").read_text(encoding="utf-8")
+            except Exception as exc:  # noqa: BLE001
+                label = "%s: %s" % (type(exc).__name__, exc)
+            if label != expected:
+                problems.append("build_label wrote %r for seed %r, expected %r" % (label, seed, expected))
+                break
     return problems
 
 

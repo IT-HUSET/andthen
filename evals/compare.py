@@ -59,7 +59,7 @@ def main(argv=None):
         return _refuse("criterion %r is not in %s's rubric: %s"
                        % (args.criterion, args.case, ", ".join(identifiers)))
     try:
-        profile = cases.load_profile(args.profile)
+        profile = stage.ready_profile(args.profile, [args.provider])
     except (KeyError, ValueError) as exc:
         return _refuse(exc.args[0] if exc.args else str(exc))
     resolved = subprocess.run(["git", "-C", str(cases.REPO_ROOT), "rev-parse", "--verify",
@@ -132,14 +132,11 @@ def _outcome(cell, criterion):
 
 def _report(rows, comparison, criterion, wall):
     print("arm | # | outcome | seconds | run | reason")
-    usd = 0.0
     for arm, index, cell, run in sorted(rows, key=lambda row: (row[0], row[1])):
         print("%s | %d | %s | %d | %s | %s"
               % (arm, index + 1, cell["outcome"], round(cell.get("durationSeconds") or 0),
                  run.relative_to(cases.REPO_ROOT).as_posix() if run else "-",
                  runner._reason(cell)))
-        usd += sum(cost["estimatedUsd"] for cost in (cell.get("tokens") or {}).values()
-                   if cost and isinstance(cost.get("estimatedUsd"), (int, float)))
     decision = comparison.decision or {"verdict": "undecided", "perArm": 0,
                                        "candidate": (0, 0), "baseline": (0, 0),
                                        "pBetter": None, "stuck": []}
@@ -152,9 +149,10 @@ def _report(rows, comparison, criterion, wall):
              decision["perArm"], decision["candidate"][0], decision["candidate"][1],
              decision["baseline"][0], decision["baseline"][1], probability))
     print("%d cell(s) started (candidate %d, baseline %d), no outcome candidate %d, baseline %d, "
-          "est $%.2f, %ds wall"
+          "%s, %ds wall"
           % (len(rows), comparison.started["candidate"], comparison.started["baseline"],
-             comparison.errors("candidate"), comparison.errors("baseline"), usd, wall))
+             comparison.errors("candidate"), comparison.errors("baseline"),
+             runner.usage([cell for _, _, cell, _ in rows]), wall))
     return 0 if found in DECIDED else 1
 
 

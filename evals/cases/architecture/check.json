@@ -1,12 +1,11 @@
 {
   "requiredArtifacts": [
     "docs/architecture-report.md",
-    "docs/adrs/adr-002-*.md"
+    "docs/adrs/adr-002-retry-backoff.md"
   ],
   "allowedPaths": ["docs/**", ".agent_temp/**"],
   "requiredText": {
-    "docs/DECISIONS.md": ["ADR-002"],
-    "docs/adrs/adr-002-*.md": ["ASSUMPTION:"]
+    "docs/adrs/adr-002-retry-backoff.md": ["ASSUMPTION:"]
   },
   "oracle": "oracle.py"
 }

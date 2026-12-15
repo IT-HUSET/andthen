@@ -9,22 +9,3 @@ steps:
     name: Author the run summary bundle
     skill: andthen:plan
     prompt: "prompt.md"
-    outputs:
-      plan:
-        format: text
-      dispatch_evidence:
-        format: json
-        schema:
-          type: object
-          additionalProperties: false
-          required: [storyAuthors]
-          properties:
-            storyAuthors:
-              type: array
-              items:
-                type: object
-                additionalProperties: false
-                required: [story, batch]
-                properties:
-                  story: {type: string}
-                  batch: {type: integer, minimum: 1}
