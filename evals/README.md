@@ -48,7 +48,10 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 - **Attribute cells by the report's `run` column, never a directory diff**, because concurrent launchers share the tree.
 - **A slow cell is fan-out before it is wording.** Count its spawned subagents against a retained run of the same case from before the slowdown, then trim prose.
 - `Permission mode forced to default – CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set` in `stderr.log` is benign; read the workflow's `errorMessage` in `stdout.jsonl` for the real cause.
-- **`Turn boundary held` followed by `stalled for 300s` in a cell's `stderr.log` is the host hang, not the skill.** A story subagent's background reviewer reports back to that subagent, but DartClaw still counts it as outstanding at the top level and holds the finished turn until `TURN_TIMEOUT`, so the checks never run. The signature shows about five minutes in: kill that cell and re-run it now, because the work itself finished in minutes and the hour mark only turns it into an ERROR (2026-10-02, 2026-10-03, 2026-10-21).
+- **A Claude turn can hang waiting for a finished background task.**
+  DartClaw 0.29.1 logs `Turn boundary held` in `data/logs/workflow.log` even when `stderr.log` has no `stalled for 300s` warning.
+  - If no tasks are active and the held turn makes no progress for five minutes, cancel that cell and retry it.
+  - Only `clarify-product` on Claude sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` because three runs hung after the Roadmap worker finished.
 - **An ERROR saying the subject "wrote no output and said nothing" is a run that ended without its answer**, not a skill FAIL. Re-run it.
 - **A Codex ERROR in seconds with `not enabled` in the rollout's `task_complete` error is the API rejecting the model**, before any turn ran. Re-run it (2026-10-03).
 - **A case's checks and criteria test the skill's core behaviour, not fine detail of its output.**

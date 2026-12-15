@@ -46,8 +46,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   Every committing skill writes its paths literally or with `--pathspec-from-file`, never through a shell variable or command substitution.
 - **Every unattended run keeps `--auto` on its `Next` line, except on `ship` and on `plan` outside a review repair.** `architecture`, `domain`, `ui-ux-design`, `simplify-code`, and `tracker` now carry it too, and publishing stays the choice of whoever starts `ship`.
 - **Agents wait for a subagent's result instead of polling for it.** The critical-rules starter `init` places, `exec-plan`, `implement-fix`, `plan`, and `review` say the result comes from the dispatch's return, else the host's blocking wait, else its completion notice, and that a writer must stop before another agent takes over its work.
-- **`ship` previews the issues it will refresh or close, including a parent it will create for a local PRD under `Record: tracker`, and creates no story issues.** A failed preview or update keeps the bundle, leaves the affected closing links out, and stops the push unless `--no-push` hands off.
-  Each story's acceptance scenarios go into the pull request's collapsed per-story detail.
+- **`ship` shows the full PR draft for approval before a push or handoff, with acceptance scenarios in each story's collapsed details.**
+  It previews the issues it will refresh or close, including a parent it will create for a local PRD under `Record: tracker`, and creates no story issues.
+  A failed preview or update keeps the bundle, leaves the affected closing links out, and stops the push unless `--no-push` hands off.
 - **`review`'s gap lens checks the implementation against the ADRs that bind it.** Each `Accepted` ADR and Still Current decision a story's `assetRefs` or its FIS cites, or whose scope covers a changed file, gets a coverage-matrix row. A FIS line overrides a decision only by naming it or as the FIS Intent and Expected Outcomes, and a departure no ADR records gets a reconciliation finding for `decide`.
 - **Unattended `review --fix` settles and records open decisions before continuing repairs.** `decide --auto` records binding decisions, `clarify --auto` amends an existing PRD for a CRITICAL or HIGH gap, and local repairs and follow-up reviews stay unattended. `review --fix` prints each choice made without asking, and `ship` lists those recorded in a PRD or ADR first, pointing at the PRD issue under `Record: tracker`; the report links the decisions and retains any independent review still due.
 - **Key Dev Commands lives in `DEVELOPMENT.md` by default, and `init` indexes the conventions you already keep.** Setup derives check tiers when it finds a manifest, and standalone skills use an existing `docs/KEY_DEVELOPMENT_COMMANDS.md` even before it is indexed. `init` also indexes your `CONTRIBUTING.md` and existing ADR folder, where `decide` uses that folder's numbering.
@@ -57,6 +58,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   On Codex, or with a copied Claude Code style file, update your copy.
 
 ### Fixed
+- **Follow-up reviews distinguish new defects from regressions.**
+  The `implement-fix` follow-up command names the original target and report, keeps the same review lenses and carries `--auto` when unattended.
 - **`plan` asks its questions in a headless Claude Code run with a connector awaiting sign-in.** The host's note that the session is non-interactive made it skip its requirement round and assume the answers in about half of runs; only `--auto` does that now.
 - **A resumed `exec-plan` reports outstanding verification when a completed story's FIS is missing or unreadable.** Available checks still run, and the report names the story whose obligations could not be collected.
 

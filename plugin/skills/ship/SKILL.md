@@ -134,19 +134,22 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 - A failed lookup, preview or publish keeps the bundle despite earlier delete consent and withholds affected closing links.
   If a required preview or publish fails during ordinary remote delivery, stop before push and report the retry command (`BLOCKED:` under `--auto`).
   Under `--no-push` still deliver the handoff.
-- Record the branch and tip when showing the base, outgoing commits, title and full body for approval.
-  If publishing, show the tracker changes and closing links from the preview, naming any new parent to be closed by title.
-- Outside `--auto`, ask once whether to push and open it, or under `--no-push` whether to hand it off, and end the turn on the question.
-  Offer and recommend deleting a ready plan's tracked bundle unless tracker lookup or preview failed.
-  It also names each feature folder under the `Wireframes` or `Mockups` locations that the branch added or the plan cites (`assetRefs`, its FIS files), never a location itself, and asks whether to delete them.
-  Recommend deleting them unless their build is still to come: the plan is not ready, or the branch changed nothing outside design and spec folders.
-  With no remote, ask only about the bundle, those folders, and the issues.
-  Where the branch changes visible UI and the request says nothing about captures, the question offers screenshots, recommending them where the `Visual Validation` document exists.
-  It also recommends a recording where that document's **Recording** section covers the change.
+- Record the branch and tip at preview time.
+  If publishing issues, show the tracker changes and closing links, naming any new parent to be closed by title.
+- Outside `--auto`, if any choice applies, end the turn with one approval question:
+  - Under `--no-push`, ask whether to hand off the PR, even without a remote.
+    Otherwise, with a remote, ask whether to push and open the PR.
+  - Show the base, outgoing commits, title and full draft PR body verbatim in the reply asking for push or handoff approval.
+  - For either delivery with visible UI changes and no capture request, offer screenshots, recommending them where the `Visual Validation` document exists.
+    Recommend a recording too where its **Recording** section covers the change.
+  - Without either delivery, ask only about applicable cleanup and tracker changes.
+  - Offer and recommend deleting a ready plan's tracked bundle unless tracker lookup or preview failed.
+  - Name each feature folder under `Wireframes` or `Mockups` that the branch added or the plan cites (`assetRefs`, its FIS files) and offer to delete it, never the location itself.
+    Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
 - On consent or under `--auto`, recheck the branch and tip before writes. If either moved, restart the preview. Send the previewed tracker inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, put the parent URL on the `PRD:` line and in each Where cell naming the PRD.
-- A deletion, the `> **Shipped**:` stamp, and the `shipped` marker happen only when the push or the handoff goes ahead, or there is no remote.
+- Delete, stamp `> **Shipped**:` or mark `shipped` only when delivery goes ahead or neither push nor handoff applies.
 - On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
   Under `Record: tracker`, that file goes too once its issue carries the PRD, and until then it stays, because it is the PRD's only copy.
@@ -158,7 +161,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   Under `--no-push`, `pr` stays null for the caller to set.
 - Use the reviewed tip for delivery, advanced only through this run’s approved cleanup commits, each directly following the last. If the branch diverges, restart the preview.
   Take requested or accepted captures at that revision per `Visual Validation`. Keep captures that show the named flow; inspect recording frames. Reference each above the Ship summary as `![<alt text>](<relative path>)` for upload. Use a recording’s flow as its filename and describe it above the reference.
-- With consent and a remote, push the prepared commit to the branch and open the pull request, attaching every kept capture and step 3's SVGs through the host's upload, such as `gh pr create --attach <file>` (gh 2.99 or later).
+- With consent and a remote, unless `--no-push`, push the prepared commit to the branch and open the pull request, attaching every kept capture and step 3's SVGs through the host's upload, such as `gh pr create --attach <file>` (gh 2.99 or later).
   A create that exits non-zero after printing its URL opened the pull request, and the publication is complete.
   Remove the body's reference to each file not uploaded, and list it for the user.
 - Under `--no-push`, on a yes or under `--auto`, write the handoff instead, its attachments every kept capture and step 3's SVGs.

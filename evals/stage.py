@@ -526,6 +526,9 @@ def write_config(path, run, workspace, subject, judge, load_candidate=True):
     for role, seat in (("workflow", subject), ("reviewer", judge)):
         text += ("    %s:\n      provider: %s\n      model: %s\n      effort: %s\n"
                  % (role, seat["provider"], seat["model"], seat["effort"]))
+    # DartClaw's content guard uses agent.provider and has no default Codex model.
+    if provider == "codex":
+        text += "guards:\n  content:\n    model: %s\n" % model
     write(path, text)
     return executable
 
@@ -603,6 +606,9 @@ def dispatch(run, provider, config, name, workspace, variables):
     neighbours, so a path cannot reach the checks step any other way."""
     case = Path(str(variables.get("case_dir", ""))).name
     env = dispatch_env(run, provider, case in HOME_PROBING_CASES)
+    if provider == "claude" and case == "clarify-product":
+        # Remove when DartClaw releases the turn after the Roadmap worker finishes.
+        env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
     command = ["dartclaw-workflow", "--config", str(config), "run", name,
                "--inline", "--force", "--json", "--approvals", "auto"]
     for key, value in variables.items():

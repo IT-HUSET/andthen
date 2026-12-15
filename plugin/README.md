@@ -319,7 +319,8 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
   - The review pass runs in a fresh reviewer subagent unless this session neither wrote nor reasoned about the target. A chained review always uses one.
   - Very large diffs (20+ files, 1000+ changed lines, or 3+ top-level modules) are split across several passes.
   - A follow-up reads the latest report on the same target beside the report you name, or in the usual output directory.
-    It records whether each open finding is resolved. A surfaced or deferred MEDIUM or LOW stays in the summary.
+    It cites evidence for each earlier finding's status against the original failure.
+    A surfaced or deferred MEDIUM or LOW stays in the summary.
     With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers and open findings.
     An added lens or a Revision outside the current history brings the whole target into scope.
   - A full review routes open CRITICAL or HIGH findings first, including Notes that still need a decision.
@@ -378,6 +379,7 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
   - It is one round: re-validate, fix, verify once, re-check each finding. What stays open is escalated with evidence.
   - Run on a report, it applies the [same blocker priority and review coverage requirements as `review --fix`](#review).
+    A follow-up review command keeps the original lenses and carries `--auto` when unattended.
   - Attended, you answer once for open Notes, decisions, and proposed `Tech Debt` writes. "Go" takes every recommendation.
   - Unattended, it resolves in-scope findings, including Notes. Local choices go in the report, binding technical choices go through `decide --auto`, and a CRITICAL or HIGH gap in an existing PRD goes through `clarify --auto`; a lower one is surfaced with a recommended amendment. Larger repairs go to `plan --auto` with those decisions.
   - It never edits `plan.json`.
@@ -396,7 +398,7 @@ Closes out the current branch and opens its pull request (a merge request on Git
 - **You get**: the traps from each FIS's `Implementation Observations` written as `Learnings` bullets, recommendations for the rest, the branch's fixes committed with the bundle's deletion (or, if you keep it, its `shipped` marker), and a pull request that states the change's intent, outcomes, and proof: the PRD's why, each story's Intent and Expected Outcomes, its `verified.summary`, the story run's `Reviewed:` line, and the review's verdict.
 - **In the PR body**: where a reviewer should read closely, which is the files where an error does the most harm, choices no check can judge (such as a pattern others will copy), and what the proof left unchecked (skipped checks, surfaces no review read, work committed or fixed after the review). It also says whether the change is a one-way or two-way door, what breaks if it is wrong, and how to undo it where reverting the merge would not. A visible `## Decided without asking` table lists each choice a run made with nobody to ask (every `ASSUMPTION:` line, those a run wrote into the PRD or an ADR first, and each divergence or reading a run chose), with where it was recorded (the PRD's issue under `Record: tracker`) and what would change it, because the FIS files that hold them go with the bundle. The body ends on a fixed `## Ship summary` section, collapsed where the host renders `<details>`, that repeats those facts in tables a viewer can parse: each outcome with its story, plan, PRD `FRn` IDs, and proof, each review lens's PASS or FAIL verdict, reviewed commit, and whether fixes landed after that review, and each read-closely item with its reason.
 - **Good to know**:
-  - An attended run asks before the push, showing the base branch, the commits leaving, and the PR title and body.
+  - An attended run shows the base branch, outgoing commits, title and full PR body in the message asking you to approve the push or handoff.
     On a shared branch it first asks whether to start a feature branch; under `--auto` it starts one before editing.
     Commits run unasked, because the branch history keeps them.
     Commit messages and the PR title and body carry no secret, no path into a home folder, and no `@name` outside a code span.
@@ -412,14 +414,14 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
   - For a ready plan, the attended question before the push also asks whether to delete the bundle unless tracker resolution or a required preview failed.
     It recommends deletion when offered.
-    With no remote, the question covers applicable cleanup and tracker operations.
+    Without a remote, only applicable cleanup and tracker operations need approval unless you specify `--no-push`, which still asks about the handoff.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.
     Kept folders are listed in the report.
   - A delete removes `plan.json`, the FIS files, any `intent.md`, and any `superseded/` folder, and `prd.md` gains a `> **Shipped**:` header line so `now-what` reads it as a record; a later `clarify` amendment removes it. `prd.md` stays unless the `Issue Tracker` document sets `Record: tracker`. `prd.md` or the PRD's issue, and the PR body, then carry the stories' intent, so a squash merge loses none of it.
   - A ready plan whose bundle stays gets a top-level `shipped: {at, pr}` field in `plan.json`.
     A tracked one commits it before the push, and `pr` is the PR's URL once it opens, else null, which under `--no-push` the caller may set.
   - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
-    With no remote, the deletion, stamp, and marker go ahead without a push.
+    With neither a remote nor `--no-push`, cleanup proceeds without delivery.
   - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.
     A plan is published when the tracker verifies the child identities linked in its parent projection.
     If the parent projection or checklist cannot be verified, the bundle stays and the report names the failed lookup.

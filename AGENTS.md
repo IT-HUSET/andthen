@@ -64,6 +64,8 @@ Create a missing document or folder and its entry here from `project-document-te
 
 ### Skill, Prompt and Intent Engineering Rules
 
+- Justify each new `plugin/` instruction by its value to users under the **Product** Decision Rule.
+  If only the eval judge needs it, fix the eval.
 - Shipped skills and references cite nothing outside `plugin/` (this repo's `docs/`, ADRs, `AGENTS.md`), because only `plugin/` ships; state what a skill needs in the skill or a shared reference. A file in the user's project, such as a default `docs/PRODUCT.md`, is fine. No external URLs unless asked.
 - Review a changed prompt-like file with the project-level `skill-review` skill (`.claude/skills/skill-review/`, symlinked at `.agents/skills/` for Codex, ADR-021).
   It outranks the `andthen:review` skill for those files, so a mixed change leaves only scripts and tests to `andthen:review`.

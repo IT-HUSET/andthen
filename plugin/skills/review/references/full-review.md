@@ -20,7 +20,12 @@ Narrow the scope only when all three hold, and otherwise name the failed one on 
 The narrowed scope is the work since that Revision, untracked files included, the callers of the code that work changes, and the findings the report left open.
 Step 2's fan-out trigger and the `security` escalation read that delta.
 
-The report states whether each finding the earlier report left open is now resolved or still open, and a finding or observation an earlier report carried stays that finding when this run finds it again, never a new one. Each one still open enters Step 4 as a finding of this review, except a MEDIUM or LOW one the earlier report marks `SURFACED` or `DEFERRED`, in its `## Remediation Status` or its summary list: it is already the user's decision, so it stays in this summary's list with that mark, holding neither readiness nor another fix round.
+For each earlier finding or open FIS observation:
+
+- Cite the evidence for its current state against the original failure, even if marked resolved.
+- Reopen a resolved finding only when its original failure recurs, even at a new site.
+- Send open or regressed findings to Step 4, except MEDIUM or LOW ones marked `SURFACED` or `DEFERRED` in the earlier report's `## Remediation Status` or summary.
+  Keep their Coverage Matrix rows and list them in the summary with their mark, without blocking readiness or triggering another fix round.
 
 Resolve the lenses by the first rule that applies:
 
@@ -45,7 +50,11 @@ Stop only when no declared lens can resolve a required target or baseline, an un
 
 ### 2. Plan Coverage
 
-For every active lens, list the surfaces that must be attacked:
+On a narrowed follow-up, the Coverage Matrix has rows only for changed behavior or artifacts, affected callers and open findings.
+Give each its own row, grouping equivalent callers.
+Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
+
+For each active lens, check these surfaces within the scope set in Step 1:
 
 - FIS/PRD/issue claims, Acceptance Scenarios, Structural Criteria, Work Areas, Expected Outcomes, Non-Goals, and explicit deferrals
 - Changed implementation/config/test/doc artifacts and their obvious callers/consumers
@@ -63,7 +72,11 @@ For each surface, capture:
 
 **Test-contract falsification.** When any proof-bearing artifact above changed, ask for each important assertion: “What bad state would still pass?” A missing probe is a finding when it threatens the story intent.
 
-Group falsifiers by threatened invariant and cover relevant equivalence classes together; a later manifestation amends that finding family. Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression. Otherwise give it one bounded inspection, then route it `Note`.
+Group falsifiers by threatened invariant and cover relevant equivalence classes together.
+Distinct defects can break the same invariant, so a shared symptom alone does not reopen a finding.
+
+Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
+Otherwise give it one bounded inspection, then route it `Note`.
 
 On a narrowed follow-up, credit independent checks documented in remediation evidence where their lens, proof and falsifier still cover the current patch and callers.
 Attack the gaps, later changes, open findings and outstanding failures.

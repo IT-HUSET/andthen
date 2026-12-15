@@ -1846,6 +1846,24 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(1, config.count("\n  claude:\n"))
         self.assertNotIn("codex", config)
 
+    def test_content_guard_uses_the_primary_codex_roles_model(self):
+        """DartClaw 0.29.1 refuses a Codex primary without a content guard model."""
+        claude = {"provider": "claude", "model": "claude-opus-5", "effort": "high"}
+        codex = {"provider": "codex", "model": "gpt-5.6-luna", "effort": "high"}
+        codex_judge = {"provider": "codex", "model": "gpt-6-sol", "effort": "medium"}
+        for subject, judge, load_candidate in (
+                (codex, claude, True), (claude, codex_judge, True), (codex_judge, codex_judge, False)):
+            with self.subTest(subject=subject, judge=judge):
+                run = self.run_dir()
+                path = run / "dartclaw.yaml"
+                stage.write_config(path, run, run / "workspace", subject, judge,
+                                   load_candidate=load_candidate)
+                config = path.read_text(encoding="utf-8")
+                if subject is claude:
+                    self.assertNotIn("guards:", config)
+                else:
+                    self.assertIn("\nguards:\n  content:\n    model: %s\n" % subject["model"], config)
+
     def test_a_codex_cells_judge_step_gets_a_claude_wrapper(self):
         """The judge step spawns `claude` under the empty HOME dispatch_env gives
         a Codex cell, so the bare CLI would report `Not logged in`. A Codex cell's
@@ -1890,6 +1908,19 @@ class RunnerTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"SHELL": "/bin/zsh"}):
             for provider in ("claude", "codex"):
                 self.assertEqual("/bin/bash", stage.dispatch_env(run, provider)["SHELL"])
+
+    def test_only_the_claude_product_interview_forces_foreground_tasks(self):
+        run = self.run_dir()
+        flag = "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"
+        with mock.patch.dict(os.environ), mock.patch.object(stage.subprocess, "run") as launch:
+            os.environ.pop(flag, None)
+            launch.return_value.returncode = 0
+            for case, provider, expected in (("clarify-product", "claude", "1"),
+                                             ("plan", "claude", None),
+                                             ("clarify-product", "codex", None)):
+                stage.dispatch(run, provider, run / "dartclaw.yaml", "wf", run / "workspace",
+                               {"case_dir": cases.CASES_DIR / case})
+                self.assertEqual(expected, launch.call_args.kwargs["env"].get(flag))
 
     def test_a_cell_whose_skill_inspects_the_home_directory_gets_a_scratch_one(self):
         """`init` looks at ~/.claude/agents and ~/.codex, so its branch depended on

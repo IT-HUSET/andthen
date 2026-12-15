@@ -180,8 +180,9 @@ Invoked by another skill, return it to the caller with the `Decided without aski
   Attended, use the answer on the same report.
 - **Unattended, a required check still fails and can be investigated** – the `andthen:triage` skill with `--auto`, the failure, and the review continuation when there is a report.
 - **Unattended, a CRITICAL or HIGH finding still cannot proceed after recovery attempts** – report the technical failure and its evidence.
-- **Any Fix PARTIALLY RESOLVED, or a CRITICAL or HIGH repaired since the review's Revision whose final patch lacks that coverage** – `Next (fresh session):` the `andthen:review` skill with `--fix` on the same target and lenses, following `<report-path>`.
-  Name the partial fix or missing coverage in the command.
+- **Any Fix PARTIALLY RESOLVED, or a CRITICAL or HIGH repaired since the review's Revision whose final patch lacks that coverage** – `Next (fresh session):` the `andthen:review` skill with `--fix --mode <lenses> <Target> following <report-path>` and the partial fix or missing coverage.
+  Add `--auto` when unattended.
+  Copy the report's `Target` including its path, and use its original lens or comma-separated `Resolved chain`, since adding a lens reopens the whole target.
 - **A `plan <plan.json>` target ready under [`plan-schema.md`](../../references/plan-schema.md) § Shipping** – `Next (fresh session):` the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
 
