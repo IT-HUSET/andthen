@@ -9,6 +9,7 @@
 
 1. **Provenance.** Resolve `PLAN_FILE_PATH` and `STORY_ID` from the FIS's `**Plan**:` / `**Story-ID**:` header – the path project-root-relative, never from the working directory.
 2. **Plan check.** Stop unless `PLAN_FILE_PATH` holds that story and its `fis` names this file; writing a missing plan or row, or repointing a row's `fis`, is the `andthen:plan` skill's.
+   Apply `plan-schema.md` § Story prerequisites to this story before any edit or status change, even on a direct FIS run.
 3. **Dependencies.** A `dependsOn` story not yet `done` means this one would build on work that is not there: ask whether to run anyway, recommending no.
 4. **Shared decisions and discoveries.** Applicable `sharedDecisions` and the FIS's Discovered Requirements (read through their Interpretation) are execution input and outrank FIS text contradicting them: record that text as a `spec-stale` `#### DRIFT` line, and the scenario's bound Proof follows the outranking reading.
 
@@ -86,7 +87,7 @@ A missing link in that chain is unfinished work.
    - Then Step 3's `Reviewed:` line, never omitted.
    - Below them, as reference: each commit, each tidy and simplification with its file, Step 3's proof lines with the tier result, the visual results where they apply, and a pointer to `## Implementation Observations`.
    - A dispatched story run names each discovery that affects an unstarted story, and that story, for its plan run to triage.
-   - End on the `Next (fresh session):` line of Follow-up.
+   - Close per Follow-up.
 
 ## Failure handling
 

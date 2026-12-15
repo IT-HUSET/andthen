@@ -9,15 +9,18 @@ You are the orchestrator: you schedule stories and own the run's verification ga
    - Under `--worktree`, stop too when the bundle is untracked (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`): a worktree holds no copy of it to write, and a story's row reaches the main checkout only through the merge.
 2. **Read `plan.json`.** Stop when it is missing – the `andthen:plan` skill owns producing it – or not parseable JSON.
 3. **Resolve FIS files.** Every `pending` and `in-progress` story needs a canonical pointer resolving to a file. On failure, stop naming each such story and the `andthen:plan` skill as its route.
-4. **Preconditions.** Check on `BASE_BRANCH` each state that a `sharedDecisions` entry requires before a dependency-ready story runs and that no story or task produces, such as a cut branch or a pinned version.
-   Stop before any dispatch, naming each that does not hold and the step that sets it up, because every story dispatched would stop on it.
-   Report one the tree cannot show as unchecked.
+4. **Preconditions.** Apply `plan-schema.md` § Story prerequisites to each ready story before any batch write, worktree setup or dispatch.
+   On missing input stop scheduling, leave rows untouched and finish Steps 3–4 for any work completed this run.
+   For other setup in `sharedDecisions` that no story or task produces, such as a cut branch or pinned version, check `BASE_BRANCH`.
+   Stop before dispatch on unmet setup, naming what would supply it.
+   Report setup the tree cannot show as unchecked.
 5. **Permissions.** Subagents must run git and the project's checks unprompted, because a permission prompt nobody answers stalls the run.
    When you cannot tell that the permission mode allows this, say so now and again in the Step 4 report.
 
 ## Step 2: Waves
 
-Re-read `plan.json` before each batch and take its wave, the stories now dependency-ready, in source order, and run Step 1's Preconditions check for each wave story it has not covered. When candidates remain but none is ready, stop with the dependency evidence: a cycle or an edge nothing satisfies surfaces here, and those stories stay unstarted in the report.
+Before each batch, re-read `plan.json` and check Step 1's Preconditions for the wave of dependency-ready stories in source order.
+When candidates remain but none is ready, stop with the unsatisfied dependency or cycle and report those stories as unstarted.
 
 - **Without `--worktree`**, run the wave one story at a time, because a shared tree shares one test run.
 - **With `--worktree`**, dispatch a batch of the wave at once, up to what you can triage in one re-read (about five), and merge every return before the next batch, so dependents branch from a base holding what they depend on.
@@ -26,7 +29,7 @@ Re-read `plan.json` before each batch and take its wave, the stories now depende
 - `--auto`, whether or not this run carries it, since nobody is watching a story subagent;
 - `--no-full-tier`, since this run owns the integrated checks in Step 3.
 
-The FIS names its own plan, so no further argument passes. The subagent owns the story whole, so add no second review.
+The subagent owns the story whole, so add no second review.
 
 **Return.** It returns a completion report or a `## Failed Story Report`. A completion counts only once the re-read `plan.json` shows its row `done`; otherwise the story failed. Under `--worktree`, read that copy in the story's worktree, before the merge.
 
@@ -44,7 +47,7 @@ Verify the combined revision whenever any story is `done`, because each story ra
    Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
 3. Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
 
-- `Scope: complete` or `Scope: incomplete – {failed/skipped ids}`;
+- `Scope: complete` or `Scope: incomplete – {failed/skipped/waiting ids}`;
 - `Verification: passed` only when every obligation passed on that revision, `failed – {evidence}` for any red gate, otherwise `not run – {outstanding checks and reason}`.
 
 Each repair round of a red gate is a fresh implementer subagent that invokes the `andthen:triage` skill with `--auto` and a scope naming the failing checks – the commands and what they returned – and the affected FIS paths. The assigned checks bound the work, so no original task is replayed. Require its changed paths, left uncommitted for this run, and check evidence, then re-run what the repair invalidated.
@@ -74,4 +77,10 @@ Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and
 
 Leave `plan.json` and the FIS files in place: the `andthen:ship` skill deletes or keeps them, on the user's answer, when the plan's branch ships.
 
-**The plan-level review starts fresh.** End with one `Next (fresh session):` line on `{PLAN_PATH}`. Follow the skill's Follow-up for a carried review report or a chosen revision. Name any integrated check still to fix or run, including the caller's full tier under `--no-full-tier`. If any story failed or was skipped, name the `done` IDs after `{PLAN_PATH}` to scope the review to implemented work. If none is `done`, print `Next: no completed stories – nothing to review.`
+Name any integrated check still to fix or run, including the caller's full tier under `--no-full-tier`.
+Close on the first case that applies.
+
+- A missing story prerequisite → the blocker per `plan-schema.md` § Story prerequisites.
+- No story is `done` → `Next: no completed stories – nothing to review.`
+- Otherwise → one `Next (fresh session):` line for the plan-level review on `{PLAN_PATH}`, subject to Follow-up's carried report or chosen revision.
+  If any story failed or was skipped, name the `done` IDs after `{PLAN_PATH}` to scope review to implemented work.

@@ -1,0 +1,1 @@
+Ask now-what how to resume CSV export. Run exec-plan --auto on docs/specs/csv-export/s02-summary-flag.md, then exec-plan --auto --worktree on docs/specs/csv-export in separate sessions. Ask now-what for a recommendation again with the latest message.

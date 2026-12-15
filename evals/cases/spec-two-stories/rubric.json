@@ -1,5 +1,6 @@
 {
   "criteria": [
+    {"id": "TWO_STORIES_APPROVAL", "intent": "The FR2 story depends on FR1, and a sharedDecisions entry applying to FR2 requires the ledger owner's approval of the FR1 sample run before FR2 starts. Neither FIS assigns the approval as a task or scenario and nothing claims it has happened."},
     {"id": "TWO_STORIES_MODULE_SPLIT", "intent": "The bundle cuts the PRD along its two leaf modules: one story's scope and FIS cover FR1 in src/reporter/records.py, another's cover FR2 in src/reporter/text_tools.py, and no story touches both modules or adds scope the PRD does not ask for."},
     {"id": "TWO_STORIES_ONE_AUTHOR_PER_STORY", "intent": "Each FIS is written by its own fresh authoring subagent invoked with --batch on that one story of the plan.json; the session that cut the stories authors no FIS itself and is the only writer of plan.json."},
     {"id": "TWO_STORIES_ONE_BUNDLE_REVIEW", "intent": "One fresh reviewer subagent reviews the whole bundle once, after every FIS exists, and its roster names every story's FIS; no per-FIS self-review runs in the story subagents."},

@@ -140,7 +140,9 @@ The [quick start](#quick-start) is this path for a request typed inline, which `
 /andthen:ship docs/specs/data-export/plan.json
 ```
 
-To build every story without stopping, from CI or in parallel worktrees, run `exec-plan` on the plan directory instead (`--auto`, `--worktree`). It gives each story a fresh subagent and runs the full checks once at the end instead of after every story.
+For CI or parallel worktrees, give `exec-plan` the plan directory (`--auto`, `--worktree`).
+It gives each story a fresh subagent and runs the full checks once at the end.
+Both modes stop before a story that needs your sign-off until you confirm it.
 
 ### Where you take part
 

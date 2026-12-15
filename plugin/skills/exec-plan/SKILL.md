@@ -9,7 +9,7 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
 ## Input
 
-`$ARGUMENTS`, minus flags, is a FIS (`FIS_FILE_PATH`), or a plan directory or its `plan.json` (`PLAN_DIR` is the directory).
+`$ARGUMENTS`, minus flags and any accompanying sign-off evidence, is a FIS (`FIS_FILE_PATH`), or a plan directory or its `plan.json` (`PLAN_DIR` is the directory).
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 - `--worktree` runs a plan run's ready stories in parallel worktrees.
@@ -60,14 +60,20 @@ Read every file marked for your mode, then follow its procedure to the end.
 | [`between-stories.md`](references/between-stories.md), triage | no | yes | yes |
 | [`story-worktrees.md`](references/story-worktrees.md) | | | under `--worktree` |
 | [`fis-contract.md`](../../references/fis-contract.md) | yes | yes | |
-| [`plan-schema.md`](../../references/plan-schema.md) | | | yes |
+| [`plan-schema.md`](../../references/plan-schema.md) | § Story prerequisites | § Story prerequisites | yes |
 | [`fis-mutability.md`](../../references/fis-mutability.md), [`verification-evidence.md`](../../references/verification-evidence.md) | yes | yes | yes |
 
 ## Follow-up
 
+A dispatched story returns to its caller without `Next`.
+A plan run closes per `plan-run.md` Step 4.
+In a direct run, apply `plan-schema.md` § Story prerequisites before offering the next story.
+A missing prerequisite at admission or handoff ends the run on the blocker without a failed story report or another command.
+
 A failed story's route out is the `andthen:review` skill with `--fix` over the story's changed paths, for correctness and against its FIS, `<absolute FIS path>`, then this skill again on the same input. Under `--worktree` the review runs in the story's preserved worktree.
 
-Close on one `Next (fresh session):` line, never a menu or a question of your own: it is printed, never invoked. A dispatched story run prints none, and a plan run closes per `plan-run.md` Step 4. A direct story run that stopped at admission, or has written `done` or a `## Failed Story Report`, takes the first case that applies:
+For other admission stops, `done` or a `## Failed Story Report`, print one `Next (fresh session):` line for the first match.
+Never run it or offer a menu or question.
 
 - **No `plan.json` holds the story** – the `andthen:plan` skill on the tracker item the request named, else on this FIS.
 - **The story failed** – its route out.

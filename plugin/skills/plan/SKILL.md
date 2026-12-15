@@ -52,9 +52,13 @@ For a tracker item:
 For `story {story_id} of {plan.json}`, take the request from its brief (`scope`, `sourceRefs`, optional `provenance`, `assetRefs`, `sequencing`) and `dependsOn` in the plan.
 
 - Read the other briefs for seam ownership.
-- Cite the story's `sourceRefs` and read its `assetRefs`.
+- Cite the story's `sourceRefs`, read its `assetRefs` and check its PRD's Open Questions for requirements the story needs.
 - Apply the plan's `sharedDecisions` and `bindingConstraints`.
 - Under `--batch`, read only the walking skeleton's FIS among siblings, when it exists.
+
+When the requested work needs an open PRD requirement reserved by `For:` for a person or team, stop before authoring.
+With answers or a pointer to them, recommend the `andthen:clarify` skill with the PRD path and that input.
+Otherwise end on `Next: blocked –` (`BLOCKED:` under `--auto`) naming who owes what, without a command or an assumed reply.
 
 ### 2. Orient
 
@@ -68,8 +72,8 @@ A description, a plan story, and a written source the user asks to keep as one s
 
 Read by condition:
 
-- Every run but `--batch`: [`preflight.md`](references/preflight.md), [`plan.schema.json`](../../references/plan.schema.json).
-- Several stories: [`breakdown.md`](references/breakdown.md) and [`plan-schema.md`](../../references/plan-schema.md). Follow the breakdown's own Steps 1–6 to its end, then step 10; steps 4–9 are the one-story path.
+- Every run but `--batch`: [`preflight.md`](references/preflight.md), [`plan.schema.json`](../../references/plan.schema.json) and [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites.
+- Several stories: [`breakdown.md`](references/breakdown.md) and all of `plan-schema.md`. Follow the breakdown's own Steps 1–6 to its end, then step 10; steps 4–9 are the one-story path.
 - One story: [`fis-template.md`](references/fis-template.md), [`fis-contract.md`](../../references/fis-contract.md), [`fis-authoring-guidelines.md`](references/fis-authoring-guidelines.md).
 - Named in a subagent's prompt, and read by you only to run the self-review in context: [`self-review.md`](../../references/self-review.md), with `fis-contract.md` and `fis-authoring-guidelines.md`.
 
@@ -102,6 +106,7 @@ Run `preflight.md` over the FIS even when nothing is open. Each answer but a per
 
 ### 9. Record the story _(skip under `--batch`)_
 
+Include Preflight's required manual checks in `sharedDecisions` for new and existing plans.
 Write the story's row: `fis` the FIS basename, `status` `pending`. Standalone, write the one-story `plan.json` beside the FIS, two-space JSON in schema order, every path project-root-relative POSIX, ending in one trailing newline: `schemaVersion` `"2"`; `prd` the input PRD's path or `null`; `overview.summary` the feature's one line; one story, `S01` unless Output numbers it after a prior plan, with `name` and `scope` from the feature, `dependsOn` `[]`, `completedTaskIds` `[]`, and `sourceRefs` every written source read, cited as Rules say (a tracker item as its URL, empty for a description). Check the candidate against `plan.schema.json` before writing it.
 
 ### 10. Commit _(skip under `--batch`)_
@@ -121,7 +126,7 @@ Every FIS is `s{NN}-{name}.md` beside its plan: `NN` the zero-padded story numbe
   A first write to `Specs & Plans` at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 
 Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative `ASSUMPTION:` line in the FIS.
-A sign-off or manual check the source assigns to a person belongs only in the report.
+Return a person's sign-off or manual check only in that report for the caller's Preflight.
 
 Each `--batch` open item carries a `blocks: requirements | architecture | empirical | no` value.
 
@@ -132,7 +137,9 @@ Each `--batch` open item carries a `blocks: requirements | architecture | empiri
 
 ## Follow-up
 
-Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies, never a menu: the FIS is the whole hand-off. An unattended run prints it too, with `--auto` only on the repair case, because the flag covered the authoring, not the execution.
+Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies.
+Apply `plan-schema.md` § Story prerequisites before offering execution.
+An unattended run prints `--auto` only on the repair case, because the flag covered authoring.
 
 - **The run stopped for another skill** – that skill on the source.
 - **An unattended review repair is planned** – the `andthen:exec-plan` skill with `--auto` on the repair FIS or plan directory, carrying the original review target, report and lenses.

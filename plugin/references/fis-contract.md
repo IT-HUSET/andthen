@@ -2,7 +2,8 @@
 
 What a Feature Implementation Specification is: the surfaces it carries, the shapes an executor and a reviewer read, and what proves each one.
 
-A FIS's executor is an unattended agent, so **human interaction is not schedulable work**: no task, scenario, or plan story waits on a person. Decisions a person owns close in Preflight, and human judgment of results follows the run.
+A FIS's executor is an unattended agent, so **human interaction is not schedulable work**.
+Settle decisions in Preflight and check any required sign-off before starting the story, outside its tasks and scenarios.
 
 ## Proof Surfaces
 

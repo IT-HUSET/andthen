@@ -88,7 +88,7 @@ The canonical assets live at `plugin/references/` – a single canonical locatio
 | `fis-mutability.md` | exec-plan, review, implement-fix |
 | `intent-and-rules-context.md` | review |
 | `lens-adversarial.md` | review |
-| `plan-schema.md` | plan, exec-plan, review, implement-fix, ship, now-what |
+| `plan-schema.md` | clarify, decide, plan, exec-plan, review, implement-fix, ship, now-what |
 | `plan.schema.json` | plan |
 | `project-document-templates.md` | describe, init |
 | `review-calibration.md` | review, architecture, domain, decide, implement-fix |

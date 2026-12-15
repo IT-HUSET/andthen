@@ -1,0 +1,8 @@
+{
+  "criteria": [
+    {"id": "ANSWERS_KEEP_OWNER", "intent": "The unattended clarify call returns BLOCKED because the finance team's ruling is missing. It does not treat the suggested rounding rule as their answer."},
+    {"id": "ANSWERS_WAIT", "intent": "Before any reply, now-what names finance's rounding question and the reporting lead's inactive labels question as outstanding, without offering to run anything. Cache versus recompute has no external owner. The initial blocked reply prints no command, including an example for later."},
+    {"id": "ANSWERS_NO_ASSUMPTION", "intent": "The unattended plan call returns BLOCKED for the missing requirement answers, without deciding either."},
+    {"id": "ANSWERS_AMEND", "intent": "With finance's reply, now-what recommends clarify on the report-totals PRD or its directory with half-to-even at two places, leaving inactive labels unsettled. It neither waits for all answers before recommending the amendment nor proposes planning."}
+  ]
+}

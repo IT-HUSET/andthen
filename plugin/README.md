@@ -132,8 +132,11 @@ Sets up the workflow structure for new projects, partial setups, and existing co
 Inspects project state and hands off to the skill that fits.
 With no work named, it offers the first line of `ROADMAP.md` as the idea, else asks what you want to build.
 Open requirements go to `clarify`, as does a description of the whole product.
+If a PRD question names a person or team with `For:`, it tells you who still needs to answer.
+Give it even a partial reply or a pointer to the answers and it offers `clarify` on that PRD.
 Before planning a PRD that covers several independently useful features, it recommends one to deliver first, explains why and offers `clarify` to confirm the scope with you.
-A single feature with settled requirements goes to `plan` even when it takes several stories.
+A single feature with settled requirements goes to `plan` even with several stories or an open technical choice.
+An explicit request to compare options for that choice or a reversal of a recorded decision goes to `decide` first.
 
 A finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
 Shipping readiness follows the canonical plan contract.
@@ -163,8 +166,20 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
 - **You get**: a self-contained PRD with a problem definition and success metrics. Settled domain terms go to the `Ubiquitous Language` document when one exists, and concepts you explicitly reject to the `Product` document's Non-Goals, where a Non-Goal this PRD overturns is narrowed or removed, with every other line there stating it. The `ROADMAP.md` line this PRD starts is removed, and each part you defer as a feature of its own gets a line.
 - **Options**: `--brief` stops at `intent.md` (problem, outcome, affected systems, constraints, open questions, plus a decisions log). Edit or share it, then run `clarify` on its directory: only what is still open is asked. `--brief` is feature scope unless you name product scope, which ignores the flag. `--mode product` or `--mode feature` names the scope outright; neither is needed, since saying it in the request does the same.
 - **Tracker record**: with `Record: tracker` in the `Issue Tracker` document, it asks once and then saves the PRD to its issue, creating one when the input was not an issue. `plan` on that issue takes the PRD back, so the local `prd.md` is optional to keep. `clarify` on the issue amends it and saves it back, unless a plan is under way, whose next `publish` or `ship` carries the change.
-- **Unattended amendments** settle named gaps in an existing PRD, record the choice and what would change it, and validate and independently review the amended PRD. The local update can return to the original review report or hand off to `plan --auto` if story intent changes.
-- **Good to know**: it keeps interviewing until you and the agent share an understanding of the requirements, and confirms that picture with you before writing. A question only someone else can answer is noted with who holds it, never guessed: it stays an open question in the PRD, `PRODUCT.md`, or `intent.md` marked for whoever answers it, the closing reply lists those questions grouped by who answers them, and the run closes on `clarify` to run with their answers. When scope adds screens no wireframes or mockups cover, it asks whether design comes first. Reviewer notes marked `blocks: no` go under the PRD's Assumptions marked `(from review)` and stand unless you strike them. A feature run closes on `plan`, or on `ui-ux-design` if you chose design first. Where the PRD leaves open a technical choice that binds beyond the work or is costly to reverse, one `Or:` line offers `decide` to compare options first. `decide` is the next step itself when you asked to compare options or the PRD reverses a recorded decision; a technical choice is never weighed inside the interview. An amendment to a plan already under way closes on a `plan` revision of the first pending story it changes and is appended to each other changed pending FIS as a discovered requirement. When it changes done work or adds or drops a story, it moves the old `plan.json` and FIS files into `superseded/` and closes on `plan` for the whole PRD with new story IDs. `ship` later lands that folder's Observations and deletes it.
+- **Unattended amendments** settle named gaps in an existing PRD, record what would change each choice, then validate and independently review the result.
+  A decision reserved for another person needs their answer unless you explicitly delegate it.
+  The local update can return to the original review report or hand off to `plan --auto` if story intent changes.
+- **Open questions**. Before writing, `clarify` confirms the requirements with you.
+  It records questions for others in the PRD, `PRODUCT.md` or `intent.md`, groups them by who answers and hands back to `clarify` for their replies.
+  Reviewer notes marked `blocks: no` stand in the PRD's Assumptions as `(from review)` unless you strike them.
+- **Next step**. A feature normally goes to `plan`.
+  For new screens without wireframes or mockups, you can choose `ui-ux-design` first.
+  The interview leaves technical choices open.
+  A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse a recorded decision.
+- **Amendments**. A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
+  In a started plan, `plan` revises the first of them.
+  A change to work already started or to the story list moves the old plan and FIS files into `superseded/` for replanning with new story IDs.
+  `ship` later lands that folder's Observations and deletes it.
 
 ```bash
 /andthen:clarify "users should be able to export their data"
@@ -183,7 +198,14 @@ Makes the technical decisions a solution needs and records them. It sits between
 - **You get**: one ADR per decision with real alternatives, registered in `DECISIONS.md` (superseded rows move, never disappear), or a one-line Still Current entry for a load-bearing choice with no alternative. You pick `Accepted` or `Proposed` when you confirm the closing summary. Parked decisions go under Pending. Run on a PRD or `PRODUCT.md`, each line that parks a decision it settled names the decision that closes it. Run on `describe`'s `decisions-discovered.md`, it registers the ADRs listed there, asks you to confirm its Still Current lines in one question, records those you confirm, and decides any you reopen.
 - **Options**: `--output-dir <path>` sets where trade-off research lands (default: the Research location, else `docs/research/`). `--auto` records its chosen alternative as an `Accepted` ADR or a Still Current entry, with the assumptions and rationale for later review.
 - **Weighted trade-off**: ask it to compare approaches, or name the options or count you want. It surveys alternatives and explains each suggested weight. You can adjust the shortlist, criteria and weights before it researches each contender. Where the host supports it, you can also move the weights on the scored comparison.
-- **Good to know**: each decision is labelled a one-way or two-way door (costly or cheap to reverse), and its ADR says what reversing takes. Missing evidence also triggers a comparison, as do closely matched options on a one-way door. Before you confirm, the one-way doors decided in the run get one second opinion from the `oracle` role, and the closing summary shows any objection the decision was kept over. A question only running code can answer goes to `spike`. No code changes. Run on a PRD, it closes on `plan` (or `ui-ux-design` when the PRD puts design first); run on `PRODUCT.md`, it passes the selected feature and any new requirements to its feature interview; run on `decisions-discovered.md`, it names what it recorded and no next step; run from `plan`'s Preflight, it records the answer you already gave and closes on `exec-plan`.
+- **Good to know**. Each ADR labels the decision a one-way or two-way door (costly or cheap to reverse) and explains how to reverse it.
+  Missing evidence or closely matched options on a one-way door trigger a comparison.
+  Before you confirm, the `oracle` role gives one second opinion on the one-way doors and the closing summary flags any objections overruled.
+  Questions that need running code go to `spike`. No code changes.
+- **Next step**. A PRD goes to `plan` or, if specified, `ui-ux-design` first.
+  From `PRODUCT.md`, the selected feature and any new requirements go to its feature interview.
+  For `decisions-discovered.md`, the run reports what it recorded and stops.
+  From Preflight, it records your answer and offers `exec-plan` when the story prerequisites hold.
 
 ```bash
 /andthen:decide docs/specs/export/                                         # the PRD's open technical forks
@@ -206,11 +228,20 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   On a shared branch it asks whether to start a feature branch with its first questions.
   Each story's `sourceRefs` link the PRD's `#### FRn:` sections it covers, so the PR `ship` opens can name each outcome's FR IDs.
 - **Options**:
-  - `--auto` writes each open question as an `ASSUMPTION:` instead of asking, and commits on the current branch.
-- **Good to know**: `plan` asks about missing requirements first, with any technical decision every story builds on, then runs a self-review, then brings the remaining decisions to Preflight with recommendations. It closes by stating how each story will be built, with the simpler option that approach was chosen over where the FIS names one, then listing every open item with what settled it.
-  A person's sign-off or manual check is reported in Preflight, never written into a FIS.
+  - `--auto` records decisions left to the run as `ASSUMPTION:` lines and commits on the current branch.
+- **Before planning**, incorporate any PRD answers the work needs from someone else, even under `--auto`.
+- **Preflight**. `plan` asks about requirements and technical choices every story builds on, runs self-review, then brings the remaining decisions to Preflight with recommendations.
+  The report explains each story's approach, any simpler option it beat and what settled each open item.
+  Preflight reports any required sign-off and records it in the plan's `sharedDecisions` for the affected stories, outside the FIS.
   A UI story points to its design states in Required Context, and execution captures and reviews them.
-  When it breaks the work into several stories, it takes one second opinion from the `oracle` role before those questions, on what is still open and what the specs leave an executor to guess. Anything a story needs before it runs, such as a cut branch or a version pin, that no task, earlier story, or named person sets up, is asked about, so you choose who does; how the stories execute is left to `exec-plan`. A FIS too big for one run is flagged `OVERSIZE:` and you choose to split it or keep it as one. Acceptance scenarios use your domain's terms and name an API, CLI flag, file format, or UI control only where something outside the change depends on it, so a better implementation does not break them. A spec never lets a user do less than a PRD clause gives them: it keeps the clause and asks you about the narrower reading. `plan` always authors from the source: it has no revise mode, so to revise a spec or re-plan after the source changed, see [the cookbook recipe](../COOKBOOK.md#revising-a-spec-or-re-planning). It closes on the `exec-plan` command for the first story's FIS in a fresh session, after one sentence on how the plan goes on: each story's run prints the next command, the last one the plan's review, and `ship` then opens the pull request ([other ways to run and ship](../COOKBOOK.md#how-a-plan-runs-and-ships)). It can stop early on `clarify` for a source too thin to spec, or on `ui-ux-design` when you choose to design new screens first.
+  For several stories, the `oracle` role gives one second opinion before Preflight on outstanding choices and gaps.
+  If nobody owns a prerequisite such as a version pin or a cut branch, you choose who sets it up.
+- **Scope**. For an `OVERSIZE:` FIS you choose whether to split it.
+  Scenarios use domain terms and name an API, flag, file format or UI control only when something outside the change depends on it.
+  A narrower reading of a PRD clause needs your decision.
+  `plan` always authors from source, so [request revisions explicitly](../COOKBOOK.md#revising-a-spec-or-re-planning).
+- **Next step**. When the first story is ready, `plan` explains [how the plan runs and ships](../COOKBOOK.md#how-a-plan-runs-and-ships) and prints its `exec-plan` command.
+  A source too thin to specify goes to `clarify`. New screens can go to `ui-ux-design` first.
 
 ```bash
 /andthen:plan "users can export their data"
@@ -225,12 +256,24 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
 
 Implements one FIS in the current session, or runs a plan directory, giving each ready story to a fresh subagent. Each story needs executed evidence for its assertions and a fresh review.
 
-Run a plan one story per fresh session: `plan` prints the first story's command and each story's report prints the next, so you read every result and can adjust the next story's FIS before it runs. Run on the plan directory, it runs every story without stopping, for unattended or parallel runs, with the full check tier once at the end instead of per story.
+Run one story per fresh session to read each result and adjust the next FIS before starting it.
+On a plan directory, `exec-plan` schedules ready stories and runs the full tier once at the end.
 
-- **You get**: committed code per story, its commit message a brief subject with `Story-ID:` and `Plan:` trailers, and the story's `plan.json` row set to `done` and a `verified` summary quoting the proof it ran. The report leads with what you need in place of the diff: how the story works as built, where to read closely, `Decided without asking:` (every choice the run made with nobody to ask: each `ASSUMPTION:` line, and each divergence or reading it chose), and a `Reviewed:` line (what reviewed the change, what stays open), also appended to the FIS. Commits, tidies, simplifications, and proof lines follow as reference, and it ends on a `Next (fresh session):` line. A plan run's summary carries each story's how-it-works and `Reviewed:` blocks, and one list each for where to read closely and what was decided without asking. Each story gets one `simplify-code` pass over the lines it changed before its proofs and review, so the story's one commit holds it. Open findings are recorded in the FIS under `## Implementation Observations`.
+- **You get** committed code per story with `Story-ID:` and `Plan:` trailers, a `done` row in `plan.json` and a `verified` summary quoting executed proof.
+  Each story gets one `simplify-code` pass before proof and review, in the same commit.
+  The report explains how the change works and where to read closely.
+  `Decided without asking:` lists assumptions, divergences and readings chosen without you.
+  `Reviewed:` names the review, findings and remaining work, also recorded in the FIS.
+  Commits, tidies, simplifications and proof lines follow.
+  Open findings go under `## Implementation Observations`.
+  A plan report combines the stories' explanations and reviews with one reading list and one list of decisions.
+  The `Next (fresh session):` line hands off the next ready story or the plan review unless a prerequisite is missing.
 - **Options**: `--worktree` runs a plan's independent stories in parallel, each on its own branch in its own git worktree, merged back after each batch. `--no-full-tier` runs the fast check tier where the full one would run, for a caller that runs the full tier itself.
 - **Good to know**:
   - On a shared branch it first asks whether to start a feature branch, because every story commits to the current branch. An unattended run stays where it is.
+  - A required manual check or missing PRD answer from a named person stops the affected story before its status changes, even with `--auto` or `--worktree`.
+    Supply the requested confirmation or amend the PRD with the answer, then resume.
+    A recommendation to read a result imposes no stop.
   - A direct story run asks before building on dependency stories that are not `done`. An unattended run stops.
   - A FIS that no `plan.json` holds, such as one copied from an issue, stops before any edit and names `plan` on that issue, else on the FIS, to write the plan. The run never writes one itself.
   - A discovery that affects a story still to run is appended to that story's FIS under `## Discovered Requirements` and committed before the next story starts. The later story proves it, and it outranks any FIS text it contradicts. A contradiction, or a scope change (never written into a FIS), is asked about first: on yes, the `Next (fresh session):` line names the `plan` revision of that FIS or the `clarify` PRD amendment, and an attended plan run stops there. `--auto` decides and records its reading in the appended requirement, and so does your answer to continue without a revision. The report names each FIS it changed.

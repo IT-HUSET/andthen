@@ -98,4 +98,4 @@ For a late story, keep the approved source.
 
 ## Follow-up
 
-Close as the skill's Follow-up says, with the `plan.json` path before the `Next (fresh session):` line, whose `Otherwise` case is the `andthen:exec-plan` skill on the first dependency-ready story's FIS, relative to the project root, so a person reads every result, and any stop Preflight settled for their look, before the next story runs.
+Give the `plan.json` path, then close per the skill's Follow-up, taking the first dependency-ready story's FIS relative to the project root for `Otherwise`.

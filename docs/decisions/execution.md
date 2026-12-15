@@ -70,7 +70,7 @@ Reopens if an orchestrator needs a stop reason beyond `BLOCKED:` versus failure.
 
 ## `exec-plan` never stops on FIS detail
 
-The FIS is the executable brief, and authoring polices its detail. The orchestration stops that remain are unresolvable provenance, unfinished dependencies, and an unsafe action. For a foreign change overlapping the story's hunks, only the commit has to stay separate, never the work.
+The FIS is the executable brief, and authoring polices its detail. The orchestration stops that remain are unresolvable provenance, unfinished dependencies, missing required input and an unsafe action. For a foreign change overlapping the story's hunks, only the commit has to stay separate, never the work.
 
 ## No edge-case knobs, no strictness blocks, one verification run
 

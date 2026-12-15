@@ -87,10 +87,13 @@ One story:
 
 **Elsewhere.**
 
-- A question left unanswered becomes an `ASSUMPTION:` line in the FIS. To overturn one before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
+- A planning decision left to the agent becomes an `ASSUMPTION:` line in the FIS. To overturn one before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
 - `OVERSIZE:` means a story does not fit one run: `plan` offers to slice it, in the same run for a written source and through `clarify` for a description, or to proceed as one.
 - A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan` ([re-planning](#revising-a-spec-or-re-planning)).
-- To run every story without stopping, run `exec-plan` on the plan directory: one fresh subagent per ready story, `--worktree` for independent stories in parallel with the fast tier on each merged batch, then the full tier once on the final tree. It ends on the same review line, unless you choose to revise a spec when it asks about a discovery. [Unattended execution](#unattended-execution) chains it from CI.
+- Give `exec-plan` the plan directory to run the whole plan with one fresh subagent per ready story.
+  `--worktree` runs independent stories in parallel and checks each merged batch with the fast tier.
+  After the full tier on the final tree, you get the review command unless you chose a revision or a [required check](#how-a-plan-runs-and-ships) is outstanding.
+  [Unattended execution](#unattended-execution) chains it from CI.
 - A failed story reports its route out: `review --fix` on the story's changed paths, for correctness and against its FIS (under `--worktree`, in the story's preserved worktree), then `exec-plan` again on the same input.
 - `ship` draws diagrams in Mermaid. For an SVG diagram in the pull request, ask for one: `/andthen:ship docs/specs/workspace-invitations/plan.json "with an SVG diagram of the invitation flow"`.
 
@@ -200,7 +203,15 @@ Edit it freely: answer an open question in place, or leave it and it is asked ag
 /andthen:clarify "https://github.com/org/repo/issues/42 – the reporter answered in the issue comments"
 ```
 
-**Expect.** One numbered list, each question with a recommended answer and each follow-up naming the earlier answer it assumes, and the turn ends there. Ask for another language in the same line, and post the list yourself. Without asking, a run that writes its document anyway lists the questions it records for someone else the same way, grouped by who answers each, and closes on `clarify` to run with their answers. The second run reads the answers, re-asks what an answer changed, and plays the settled picture back for you to confirm before it writes the PRD.
+**Expect.** The first turn ends with a numbered list of questions, each with a recommended answer.
+Each follow-up names the earlier answer it assumes.
+Ask for another language in the same prompt and post the list yourself.
+When `clarify` writes the PRD, it groups outstanding questions by who answers them.
+
+Give `now-what` even a partial reply, such as “Finance says round to two decimal places, ties to even.”
+It hands the answer to `clarify` with the PRD path.
+The amendment leaves other people's questions open.
+Without a reply, `now-what` lists who still owes what.
 
 **Elsewhere.** To share your framing as a document they answer inside, use [an intent doc](#an-intent-doc-before-the-prd) instead. `decide` takes the same request for technical choices.
 
@@ -318,7 +329,7 @@ To run a skill from CI or an agent runner with no one to answer, pass `--auto` (
 Every skill in the chain takes the same flag:
 
 ```
-/andthen:plan --auto docs/requests/workspace-invitations.md    # open questions → ASSUMPTION: lines
+/andthen:plan --auto docs/requests/workspace-invitations.md    # record decisions left to the agent
 /andthen:exec-plan --auto docs/specs/workspace-invitations/    # runs every ready story
 /andthen:review --auto --fix docs/specs/workspace-invitations/plan.json   # the Next (fresh session): line exec-plan printed
 /andthen:ship --auto docs/specs/workspace-invitations/plan.json   # pushes the branch and opens the PR
@@ -328,8 +339,12 @@ Every skill in the chain takes the same flag:
 An unusable call ends on `BLOCKED: <what is needed>`.
 
 - `clarify --auto` settles named gaps in an existing PRD. A pipeline starting from an existing requirements file or issue can begin at `plan`.
-- `plan` records each open question's recommendation in the FIS as an `ASSUMPTION:`. Its `Next` line names the first story's FIS, for a person running story by story; the chain runs the plan directory.
-- `exec-plan` on a plan leaves a failed story `in-progress`, skips its dependents, finishes the rest, and ends with the aggregate report. It never reviews the plan itself: the `Next (fresh session):` line is the review, and something has to launch it.
+- `plan` records decisions left to it as `ASSUMPTION:` lines in the FIS.
+  It stops if a required answer belongs to someone else.
+  When ready, it names the first story's FIS for a person running story by story. CI runs the plan directory.
+- `exec-plan` stops before a story missing a required [sign-off](#how-a-plan-runs-and-ships), leaving its status unchanged.
+  A failed story stays `in-progress` and its dependents sit out the run.
+  The runner launches the plan review only when the aggregate report hands it off.
 - `review --fix` passes the flag to `implement-fix`, which settles and records in-scope choices before fixing findings. It uses `decide --auto` for binding technical decisions and `clarify --auto` for a CRITICAL or HIGH gap in an existing PRD, recording an `ASSUMPTION:` line there that `ship` lists first in the pull request.
   Local repair, planning, and independent review handoffs keep `--auto`. Follow those handoffs until the review is clear or an attempted repair fails for a technical reason.
 - `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
@@ -640,7 +655,7 @@ Design comes in before the spec, on your answer: `clarify` asks, with the closin
 ### The two loops
 
 - **Outer loop, once per PRD** – `clarify`, then `plan`: what and why, then the stories and each one's FIS.
-- **Inner loop, once per story** – `exec-plan`: build one story and prove it, review included. Run it one story per session and read each result before the next. On the plan directory `exec-plan` runs this loop for you without stopping, one story at a time in the shared tree, or independent stories in parallel under `--worktree`, one worktree each.
+- **Inner loop, once per story** – `exec-plan`: build one story and prove it, review included. Run it one story per session and read each result before the next. On the plan directory `exec-plan` runs this loop for you, one story at a time in the shared tree, or independent stories in parallel under `--worktree`, one worktree each.
 
 **When the PR opens.** `ship` opens it after one confirmation, or without asking under `--auto`.
 The plan's branch ships once its plan-level review's `Next (fresh session):` line names `ship`: that is the feature's one PR, solo or on a team.
@@ -656,6 +671,12 @@ This is a scope-and-cadence split, not the DevEx sense of inner loop (edit-build
 | One pull request for the plan (default) | every story on the plan's branch, then `review --fix` and `ship` ([working in a team](#working-in-a-team)) | one review reads the whole change |
 | A pull request per story | each story on its own branch off the plan's branch: name that branch as the base on every `ship` (`"into feat/workspace-invitations"`), and on a story branch ignore the next story `exec-plan` prints and run `ship` instead | each story needs its own review |
 | Several stories per pull request | run them on one branch, then `ship`, naming the base where it is not the default branch | a group of stories reads best together |
+
+If the reporting lead must approve S01's sample before S02, say so during planning.
+`plan` records the check in `plan.json`.
+Once S01 finishes, both execution routes stop before S02, even with `--auto`.
+Give `now-what` the lead's confirmation or point it to the required evidence to resume.
+A suggestion to read the sample leaves S02 ready to run.
 
 ### Terms
 

@@ -83,6 +83,25 @@ An older plan runs as it stands: `spec-ready` and `blocked` read as `pending`, a
 
 `verified.summary` is one line quoted from executed output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`). An exit code alone records that something ran, not what it found, and "looks right" is never a verification.
 
+## Story prerequisites
+
+When the source or a Preflight answer **requires** a person's check before a story, record it in `sharedDecisions`, even for one story.
+Name the check in `title`, who must confirm what and any required evidence in `description`, and the affected IDs in `stories`.
+For a check between stories, order them with `dependsOn` and require the check on the later story.
+A suggestion to read a result imposes no stop.
+
+Before offering or starting a story, including on resume, check both inputs.
+
+- **PRD** – read Open Questions when the plan names a PRD.
+  If a requirement this story needs still awaits a person or team named by `For:`, their answer must reach the PRD through the `andthen:clarify` skill first.
+- **Manual checks** – for each check `sharedDecisions` requires of this story, verify the specified evidence.
+  Where no source is prescribed, accept the person's explicit confirmation.
+  Carry evidence visible only in this session into the handoff or dispatch.
+
+Agreeing to schedule a check, asking to run and `--auto` never supply either.
+For missing input replace the next command with `Next: blocked –` naming the story, person and what they must supply.
+An unattended executor ends on `BLOCKED:` with the same details.
+
 ## Canonical serialization
 
 - UTF-8 JSON, two-space indentation, one trailing newline.

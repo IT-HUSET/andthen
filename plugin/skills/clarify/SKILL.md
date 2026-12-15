@@ -123,7 +123,9 @@ Probe a request or answer that states a solution until you hold the need behind 
 
 **Answer-by-building.** A load-bearing question hinging on an empirical unknown that only runnable code settles (feasibility, performance, integration shape) goes to the `andthen:spike` skill, rather than ratifying a guess.
 
-**Technical choices come after the requirements.** A load-bearing technical choice still open between viable options is never weighed in this interview: record it as an Open Question, and write the requirement it serves without naming an option.
+**Technical choices come after the requirements.** Never weigh or choose an implementation in the interview, even when asked to pick one.
+Keep the open choice and the user's full request, including any delegation, in Open Questions so it survives an amendment.
+Write the outcome and constraints the options must meet, even when they favour one option.
 
 **Settled terms land where the project keeps them.** Read the `Ubiquitous Language` document (Project Document Index) before settling a name: a synonym its rows already ban must not be re-settled under a new spelling. Record a name the user chooses or corrects in that same turn, as a glossary row where that document exists, otherwise in the output's `Decisions Log`, because a batch at the end loses what settled them. Where the vocabulary warrants a document the project does not have, offer the `andthen:domain` skill in `--mode glossary`.
 
@@ -138,6 +140,7 @@ An intent doc folds in whole: carry a section its author invented verbatim after
 
 For a new PRD, set `> **Source**:` to `SOURCE_ID`.
 When amending, edit only what changed and preserve `Source` and the working copy's location.
+Fold each supplied answer into its requirement and retire just that question, keeping unanswered questions with their owners.
 Remove any `**Shipped**` line because the amendment is unshipped work.
 Save a fetched baseline here as the working copy, with its issue reference in the header.
 On an amendment skip Step 7 when the `andthen:plan` skill invoked this run or a FIS or `plan.json` sits beside the PRD, because the plan carries the next publish.
@@ -187,16 +190,22 @@ With `Record: tracker` in the `Issue Tracker` document, invoke the `andthen:trac
 
 ## Follow-up
 
-Close on one `Next (fresh session):` line for the first case that applies.
+Close on one `Next (fresh session):` line when a command applies.
 Under a `Next` from the last two cases, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.
 A run another skill invoked returns the PRD path, anchored decisions and evidence, and any blocker or next action to its caller without printing `Next`.
 
-- **An answer the plan already carries** – an amendment whose decision the FIS beside the PRD already states, as a Preflight answer does – the `andthen:exec-plan` skill on the FIS of that plan's first dependency-ready story.
-- **A started plan the amendment changes** – a `plan.json` beside the PRD with a story past `pending`:
-  - Only `pending` stories change: the `andthen:plan` skill on `"story <id> of <plan.json> – <what the amendment changed, and the FIS's Discovered Requirements>; revise its FIS"` for the first, because planning the PRD again rewrites `plan.json` over the stories already run, and `plan` never reads the old FIS.
-    Append the amendment now to each other changed pending FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
-  - Otherwise: move the old `plan.json` and FIS files into `superseded/` beside the PRD now (`git mv`, else `mv`), then close on the `andthen:plan` skill on `<prd-dir>`, naming the change, the done stories to keep out, and that new stories number after the highest superseded ID.
-- **Answers someone else holds** – an Open Question marked `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
-- **An open design fork** – the user asked to compare options for a technical choice the PRD leaves open; or a `Decisions Log` row superseding a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork.
+Reconcile the amendment with the plan beside the PRD even on a partial reply.
+A plan has started once any story is past `pending`.
+
+- If a started plan gains or loses a story, or work past `pending` changes, move its `plan.json` and FIS files into `superseded/` beside the PRD (`git mv`, else `mv`).
+- For changes confined to existing pending stories, append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
+
+Choose the first matching handoff.
+
+- **Answers someone else holds** – an Open Question still awaiting a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
+- **The FIS already states the amended decision**, as for a Preflight answer – apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
+- **A started plan with changed pending stories** – the `andthen:plan` skill on `"story <id> of <plan.json> – <what the amendment changed, and the FIS's Discovered Requirements>; revise its FIS"` for the first, because planning the PRD again overwrites completed rows.
+- **A superseded plan with no replacement** – the `andthen:plan` skill on `<prd-dir>`, naming the changes, the done stories to keep out and the highest superseded ID to number after.
+- **An open design fork** – the user asked to compare options for an open technical choice, here or in the PRD, or a `Decisions Log` row supersedes a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork and carrying the full request.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **Otherwise** – the `andthen:plan` skill on `<prd-dir>`, whatever the size: the story count is `plan`'s call.

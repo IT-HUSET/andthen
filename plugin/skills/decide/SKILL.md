@@ -91,7 +91,7 @@ When invoked by another skill, return each settled decision's binding artifact a
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.
 - **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **An accepted review decision leaves a re-check or a repair within `implement-fix` scope** – the `andthen:implement-fix` skill on the report with the finding and decision.
-- **Every decision recorded is one the FIS already states** – the `andthen:exec-plan` skill on that FIS.
+- **Every decision recorded is one the FIS already states** – apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before offering the `andthen:exec-plan` skill on that FIS.
 - **The run served a plan or FIS** – the `andthen:plan` skill on the FIS, or on `story <id> of <plan.json>` for a story the decisions change (never the plan directory, which re-plans whole), with the recorded decisions as what changed.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.

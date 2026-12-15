@@ -83,14 +83,22 @@ Mid-flow, do not onboard: no recap.
 **Freshness gate.** When the framing suggests new work ("let's start something new") and the mid-flow signal is a stale artifact (a paused FIS, a plan whose stories have not moved), take Branch C. When in doubt, ask: "Continuing, or starting something new?"
 
 First match wins, top-down. *The plan review* is the latest review report beside `plan.json` whose `**Target**:` is `plan <plan.json>`.
-When every plan story is `done` or `skipped`, read [`plan-schema.md`](../../references/plan-schema.md) § Shipping for readiness.
+For a plan, read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites while stories remain, else § Shipping.
 
 - **`intent.md` present, no sibling `prd.md` or `plan.json`** – the `andthen:clarify` skill, which folds it into the PRD.
+- **A PRD Open Question still awaits a person or team named by `For:`** – for an unplanned PRD or a requirement the next story needs, recommend the `andthen:clarify` skill on the PRD path **and** any answers or pointer supplied, even for a partial reply.
+  With a partial reply, name who still owes what after that amendment and leave planning out of the handoff.
+  Without answers or a pointer, end on `Next: blocked –` with each question and who must answer it before resuming with the `andthen:clarify` skill.
+  A recommendation is no answer, and a label like `For: technical decision` names no person.
 - **`prd.md` exists, no `plan.json`** – first match:
-  - The user asks to compare options for an open technical choice, or the PRD's `Decisions Log` supersedes a recorded constraint or ADR → the `andthen:decide` skill.
+  - A `superseded/plan.json` beside the PRD → the `andthen:plan` skill on the PRD directory, naming what changed and which completed work to exclude.
+  - The user explicitly asks in `REQUEST` or the PRD to compare **still-open** options, or a `Decisions Log` row supersedes a recorded constraint or ADR → the `andthen:decide` skill with the full request, including any delegated choice.
+    Cite the request or reversal.
+    Leaving a technical choice for later, even in the log, requests no comparison.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
-  - Otherwise take the planning route.
-- **`plan.json` with a story neither `done` nor `skipped`** – the `andthen:exec-plan` skill on the FIS of the first dependency-ready story in source order; with none, on the plan directory.
+  - Otherwise take the planning route, which settles open technical choices.
+- **`plan.json` with a story neither `done` nor `skipped`** – check `plan-schema.md` § Story prerequisites for the first dependency-ready story in source order before offering the `andthen:exec-plan` skill on its FIS.
+  With none dependency-ready, offer it on the plan directory.
 - **All stories `done` or `skipped`, with a plan review** – take the first blocker route matching the current disposition, or continue below:
   - **Open CRITICAL or HIGH finding is a PRD-side outcome gap or unsettled reconciliation** – the `andthen:clarify` skill on the PRD with the gap, or the `andthen:decide` skill on the report with the design decision needed.
   - **Open CRITICAL or HIGH finding has an authorized repair in `implement-fix` scope still to attempt** – the `andthen:implement-fix` skill on the report with the finding and any decision authorizing its repair.
@@ -115,7 +123,8 @@ Name the workflow position, print each step of the route on its own line, then a
 
 Two routes print in place of that format and end the run:
 
-- **`Next: blocked –`** and what keeps the plan from meeting § Shipping, with the decision or work that clears each blocker.
+- **`Next: blocked –`** and what is missing, with the answer, evidence or work that clears each blocker.
+  Omit commands, even examples for later, because a pasted command starts a fresh session without the warning.
 - **`Next (fresh session):`** and the `andthen:ship` skill on `<plan.json>`.
 
 ## Follow-up

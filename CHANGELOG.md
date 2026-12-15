@@ -23,6 +23,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   `init` invites you to adapt the rules and shows a diff when you ask to update an adopted copy.
 - **`clarify` keeps a roadmap of features, each the smallest part of the product that gives its users something on its own.** The product run writes `ROADMAP.md` and hands its first feature to `clarify --mode feature`, which asks which part comes first when your input holds several, takes its line off, and adds one per part you defer.
   A `Roadmap` Index entry naming a place in your tracker gets no file.
+- **`plan` records mandatory manual checks in `plan.json`.** `now-what` and `exec-plan` wait for confirmation before the affected story, including on unattended and parallel runs.
+  A suggested read remains optional.
 - **`plan` commits, and on a shared branch asks about a feature branch with its first questions.** It commits the plan's outputs and uncommitted documents it depends on by individual file path, on the current branch under `--auto`. Each story's run prints the next command, the last one the plan's review, and `ship` then opens the pull request.
 - **`plan` merges stories that would depend on each other only because they change the same screen, route or stored record, and ends the walking skeleton at the main flow's final outcome.** A merge stops at about 10 of the source's acceptance criteria per story, and nothing merges into the skeleton, which builds the thinnest version of each step and names its stubs in its scope.
 - **`plan` keeps each spec to its PRD's clauses and traces what stories share.** A narrower reading of a clause is asked, never settled in the FIS, and each identity or record two stories share names its writing code in `sharedDecisions`.
@@ -32,8 +34,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   When an unplanned PRD covers several independently useful features, `now-what` recommends one and offers `clarify` to confirm its scope.
 - **`clarify` closes on `plan`.** An open technical choice that binds beyond the work or is costly to reverse gets an `Or:` line offering `decide`, which is the `Next` line only when you asked to compare options or the PRD reverses a recorded decision; `clarify` never weighs a technical choice inside the interview.
   Reviewer notes marked `blocks: no` go under the PRD's Assumptions marked `(from review)` and stand unless you strike them.
-- **`clarify` interviews until you and the agent share one understanding of the requirements, and notices answers someone else holds.** It drills into every gap and every question an answer opens, and a question only a customer, stakeholder, or colleague can answer is noted with who holds it, never guessed.
-  It stays an open question marked for whoever answers it, in the PRD, `PRODUCT.md`, or `intent.md`; the closing reply lists those questions grouped by who answers them, and the run closes on `clarify` to run with their answers.
+- **`clarify` marks questions only someone else can answer with `For:` in the PRD, `PRODUCT.md` or `intent.md`.**
+  It groups those questions by who answers them and closes on `clarify` to record the replies.
+  For a PRD, `now-what` passes even partial replies to `clarify` and names the outstanding questions.
 - **`domain` and `decide` join the new-project flow.** The product run adds an `Or:` line for `domain --mode subdomains,contexts` where several teams will own parts, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on.
   Both close on `clarify --mode feature` on the next feature, a `ROADMAP.md` line or a tracker issue, and a requirement `decide` finds before the PRD exists goes with it.
 - **`testing --mode strategy` asks one question fewer.** It no longer asks where scenario tests enter; the strategy still records it.
