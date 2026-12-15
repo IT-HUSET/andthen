@@ -6,6 +6,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ---
 
+## [1.6.0]
+
 ## [1.5.0] – 2026-12-15
 
 ### Added
