@@ -47,7 +47,10 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 
 ### 1. Route
 
-Your mode is the first that matches:
+Read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before routing, including its recovery checks on resume.
+For a recovered separate copy use the original `--worktree` plan and scope from its plan root, unless dispatched into the story itself.
+Keep a direct request limited to that story unless more was authorized.
+Use the first matching mode.
 
 - **Dispatched story run**: a FIS, where your request says you are a story subagent of an `andthen:exec-plan` plan run.
 - **Direct story run**: any other FIS, even with a `plan.json` beside it, as one sits beside every FIS the `andthen:plan` skill writes.
@@ -62,17 +65,19 @@ Read every file marked for your mode, then follow its procedure to the end.
 | [`between-stories.md`](references/between-stories.md), triage | no | yes | yes |
 | [`story-worktrees.md`](references/story-worktrees.md) | | | under `--worktree` |
 | [`fis-contract.md`](../../references/fis-contract.md) | yes | yes | |
-| [`plan-schema.md`](../../references/plan-schema.md) | § Story prerequisites | § Story prerequisites | yes |
+| Rest of `plan-schema.md` | | | yes |
 | [`fis-mutability.md`](../../references/fis-mutability.md), [`verification-evidence.md`](../../references/verification-evidence.md) | yes | yes | yes |
 
 ## Follow-up
 
 A dispatched story returns to its caller without `Next`.
+Apply `plan-schema.md` § Story prerequisites at every handoff.
 A plan run closes per `plan-run.md` Step 4.
-In a direct run, apply `plan-schema.md` § Story prerequisites before offering the next story.
-A missing prerequisite at admission or handoff ends the run on the blocker without a failed story report or another command.
+After a direct story's requested reading pause, wait without a command.
+For a direct story, a missing prerequisite at admission or handoff ends on the blocker without a failed story report or command.
 
-A failed story's route out is the `andthen:review` skill with `--fix` over the story's changed paths, for correctness and against its FIS, `<absolute FIS path>`, then this skill again on the same input. Under `--worktree` the review runs in the story's preserved worktree.
+For a failed story offer the `andthen:review` skill with `--fix` over its changed paths for correctness and against `<absolute FIS path>`, then this skill on the original input.
+Under `--worktree` review in the preserved copy and resume from the plan root.
 
 For other admission stops, `done` or a `## Failed Story Report`, print one `Next (fresh session):` line for the first match.
 Never run it or offer a menu or question.
@@ -84,5 +89,10 @@ Never run it or offer a menu or question.
 - **Every story is `done` or `skipped`** – the plan-level review.
 - **Otherwise** – this skill on the plan directory.
 
-The plan-level review is the `andthen:review` skill with `--fix {plan.json}`.
+Plan-level review uses the `andthen:review` skill on `{plan.json}`:
+
+- Requested review, automatic start or manual handoff alike → omit `--fix` unless repairs were ordered.
+  Use a fresh independent reviewer session on the verified revision and return its report and findings.
+- Default recommendation only → offer `--fix`.
+
 After an unattended review repair, follow the original report on its target and lenses. If a replacement plan superseded that target, review the replacement and carry forward the original review's implemented surfaces and uncovered callers.

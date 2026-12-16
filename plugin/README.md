@@ -73,7 +73,13 @@ It records each choice as `ASSUMPTION: <what> – <what would change it>` with i
 Only the flag does this, never how the run was launched, and the run passes it on to every skill it invokes.
 `clarify --auto` amends an existing PRD for named gaps or decisions. New discovery uses the interview.
 
-**Fresh sessions.** Start `plan` on several stories and `exec-plan` in a fresh session, because the plan or FIS is their whole context. Each step of the pipeline – `clarify`, `decide`, `ui-ux-design`, `plan`, `exec-plan`, `review` – ends on one `Next (fresh session):` command, never a menu (`clarify` may add `Or:` lines below it), and skips a step with nothing to do. With the critical rules adopted, the run never swaps that command for a question of its own or skips it without your word. Where your host can start a new session, the run offers to start the command in one. A skill you run on a spec, plan, report, or issue in a session that already did other work first offers a fresh one. Every skill recommendation includes the full invocation in your host's syntax, with its target or request and required arguments, ready to paste. `handoff` compacts a session that has to end mid-work.
+**Fresh sessions.** Start planning and execution in fresh sessions.
+With the critical rules adopted, the agent offers a fresh start for a spec, plan, report or issue after other work.
+By default it offers a single `Next (fresh session):` command, skipping empty steps.
+`clarify` can add alternatives.
+A delegated build or review starts in fresh context where supported.
+Otherwise copy the whole command, including the working copy, remaining checks, approvals and where to stop.
+Use `handoff` to save a session ending mid-work.
 
 **Proportionality.** `clarify`, `decide`, `plan`, `architecture`, and `domain` size proposals against the stage, scale, and technical non-goals in your `PRODUCT.md`. If they are missing, the first of these skills you run asks once and records the answers (`unknown` for anything left open). Every set of alternatives includes a do-nothing or extend-what-exists option.
 
@@ -265,7 +271,9 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   Scenarios use domain terms and name an API, flag, file format or UI control only when something outside the change depends on it.
   A narrower reading of a PRD clause needs your decision.
   `plan` always authors from source, so [request revisions explicitly](../COOKBOOK.md#revising-a-spec-or-re-planning).
-- **Next step**. When the first story is ready, `plan` explains [how the plan runs and ships](../COOKBOOK.md#how-a-plan-runs-and-ships) and prints its `exec-plan` command.
+- **Next step**. `plan` names who must approve what before each affected story.
+  It normally offers the first ready FIS.
+  You can [choose where to stop](../COOKBOOK.md#how-a-plan-runs-and-ships), including a pause after each result, a whole build after plan approval or a build and independent review.
   A source too thin to specify goes to `clarify`. New screens can go to `ui-ux-design` first.
 
 ```bash
@@ -292,7 +300,8 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   Commits, tidies, simplifications and proof lines follow.
   Open findings go under `## Implementation Observations`.
   A plan report combines the stories' explanations and reviews with one reading list and one list of decisions.
-  The `Next (fresh session):` line hands off the next ready story or the plan review unless a prerequisite is missing.
+  A requested reading pause waits for a new instruction.
+  Otherwise the next ready story or plan review is offered when prerequisites hold.
 - **Options**: `--worktree` runs a plan's independent stories in parallel, each on its own branch in its own git worktree, merged back after each batch. `--no-full-tier` runs the fast check tier where the full one would run, for a caller that runs the full tier itself.
 - **Good to know**:
   - On a shared branch it first asks whether to start a feature branch, because every story commits to the current branch. An unattended run stays where it is.
@@ -312,13 +321,20 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
     Checks from an unreadable `done` FIS and checks left for the caller under `--no-full-tier` stay outstanding.
     A failed story's dependents are reported skipped.
     Other stories continue only when the failure's changes are provably isolated, which always holds under `--worktree`.
-  - A plan run, `--worktree` included, stops before its first story while a story has no FIS, naming each one. It also stops, there or before a later batch, when a state a `sharedDecisions` entry requires before a ready story runs, such as a cut branch or a version pin, does not hold, naming the step that sets it up. Under `--worktree` each story works in its own worktree whatever checkout the plan names, and a proof that needs a server on a fixed port a sibling may hold runs on another port or waits for the final verification on the merged tree.
+  - A missing FIS stops scheduling.
+    Missing approvals or setup block only affected work and dependents.
+    Under `--worktree` each story uses its own copy and a separate server port or defers a fixed-port check to integrated verification.
   - A plan run says before its first story, and again in its report, when it cannot tell that the permission mode lets its subagents run git and your checks without a prompt, because a prompt nobody answers stalls the run.
   - `--worktree` needs a clean tracked tree and a committed bundle (a gitignored specs directory fails this). The fast tier runs on each merged batch before the next one branches, and a failure there is repaired first. A failed story keeps its branch and worktree, and a rerun resumes there. A merge conflict fails the story, except lines both sides appended to the changelog or `Learnings`.
   - Another session's uncommitted changes are never staged, stashed, or reverted.
   - A red gate is work to finish until a `triage` repair turns nothing green. A failed story ends with a route out: `review --fix` over the story's changed paths, for correctness and against its FIS, then `exec-plan` again on the same input.
-  - The plan-level review (`review --fix <plan.json>`) is printed, never run for you.
-  - `plan.json` and the FIS files stay in the tree. After a clean plan-level review, a `Next (fresh session):` line for `ship` lands their observations and asks whether to delete them. `prd.md` stays under `Record: repo`; under `Record: tracker`, its issue carries the record.
+  - On interruption, `now-what` and `exec-plan` match the active plan and surviving worktrees.
+    Integration needs a successful return on the assigned root and tip and a verified completion commit with both trailers.
+    Local files can keep a worktree in place after integration.
+  - A delegated build stops after integrated verification.
+    A requested review follows complete, passing verification and returns findings.
+    The usual `review --fix` recommendation is an offer.
+  - `plan.json` and the FIS files stay in the tree. When publication is within scope and the plan is ready, the `Next (fresh session):` line can offer `ship` to land observations and ask whether to delete the bundle. `prd.md` stays under `Record: repo`; under `Record: tracker`, its issue carries the record.
 
 ```bash
 /andthen:exec-plan docs/specs/data-export/s01-data-export.md
@@ -337,7 +353,9 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
   - `--fix` applies Fix-routed findings through `implement-fix` after the report, in one round, and commits the verified change (under `--quick` too, unless `exec-plan` runs it, which commits the fixes with its story).
     On a shared branch it first asks whether to start a feature branch.
     A direct request such as "review this and fix what you find" counts as the flag.
-    Vaguer wording such as "this should be cleaned up" stays read-only.
+    Review alone leaves the target unchanged.
+    A later repair order can limit fixes to named findings.
+    A PR hold excludes shipping, including cleanup and tracker updates.
   - `--quick` returns one pass's findings inline: no report file, coverage matrix, or verdict. `exec-plan` uses it for the per-story review.
   - `--output-dir <path>` overrides the report directory.
 - **Good to know**:

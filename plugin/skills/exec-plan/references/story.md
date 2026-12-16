@@ -20,7 +20,11 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
 Keep FIS references, including local IDs, out of the code, tests, and lasting documentation you write because the bundle is normally deleted at ship.
 When a durable ADR or requirement explains a non-obvious implementation choice, give the reason and cite that source at the choice.
 
-**Baseline the tree before the first edit**, because the worktree may be shared. What `git status` shows then is foreign, except on a re-run of this story the changes implementing its FIS tasks. Never revert, stash, or stage a foreign change. Then set the row's `status` to `in-progress`, before the first task edit, so a reader of `plan.json` sees the story executing.
+Baseline `git status` before editing.
+Preserve foreign changes, attributing earlier work by evidence from this story.
+Set a pending row `in-progress` before task edits.
+On resume reuse proven work and run missing or affected checks.
+For a lost return on a committed `done` row, verify completion in place and return its evidence without reopening the row.
 
 - **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next – in a dispatched story run, only the part the next bullet keeps.
 - **A dispatched story runs only what proves its own Acceptance Scenarios and Structural Criteria**, in the fast tier and every `Verify`, `Proof`, and checklist item, because the plan run runs broad checks once on the combined revision.

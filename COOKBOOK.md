@@ -398,7 +398,7 @@ An unusable call ends on `BLOCKED: <what is needed>`.
   The runner still needs credentials and permission to publish.
   A runner that pushes and opens the PR itself adds `--no-push`: `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir` for the runner to push the prepared commit and open the PR.
 
-**Chaining the stages.** An authoring skill prints one next-step line and stops, because the next stage wants a clean context. Put the chain where the trigger and authorization already live, such as a CI job keyed to the merge:
+**Chaining the stages.** When CI owns the starts, give each stage its own fresh context and only that stage's order.
 
 ```bash
 # on a merge that touched prd.md – plan the bundle in a fresh unattended session
@@ -626,7 +626,12 @@ Resume from .agent_temp/handoff/handoff-20260831-142210.md
 
 **Expect.** `handoff` routes durable fragments home (bounded traps into `Learnings`) and writes the rest – open questions, what was tried, the recommended next skill – to `.agent_temp/handoff/handoff-<UTC-ts>.md`. The next session reads it cold; no skill is needed to resume.
 
-**Without a handoff.** Asking what is active reads `docs/specs/workspace-invitations/plan.json` – status and completed task IDs are the answer – and `/andthen:now-what` routes from the artifacts on disk. Mid-story, `exec-plan` reruns the story using its existing work and plan state; earlier story edits stay in scope, and foreign paths are never staged or reverted.
+**Without a handoff.** Ask `now-what` to resume the feature on its plan branch.
+Give it any approvals that only the previous chat held.
+It checks the active plan, Git history and surviving worktrees before continuing.
+A stopped story resumes in its original copy with the missing and affected checks.
+The plan run integrates the verified story once and checks the combined revision.
+Leave a copy with local files in place until their owner has recovered them.
 
 ### A recipe you run every week
 
@@ -680,7 +685,7 @@ Reference for [the workflow](README.md#the-workflow): what each step reads and w
 `plan` sizes the work before it writes a FIS.
 When a story still turns out too big for one run, it offers to split it in the same run for a written source, or through `clarify` for a description.
 `review --fix` runs one review and one fix round. [Review and fix until clean](#review-and-fix-until-clean-from-a-coordinating-session) shows how to follow the `Next (fresh session):` lines when review is still due.
-Once the plan is ready to ship, the `Next (fresh session):` line names `ship`.
+When the plan is ready and publication is within scope, the `Next (fresh session):` line offers `ship`.
 
 ### The design stage and ADRs
 
@@ -728,15 +733,26 @@ Authorizing a push leaves the merge decision to the approver.
 - **Inner loop, once per story** – `exec-plan`: build one story and prove it, review included. Run it one story per session and read each result before the next. On the plan directory `exec-plan` runs this loop for you, one story at a time in the shared tree, or independent stories in parallel under `--worktree`, one worktree each.
 
 **When the PR opens.** `ship` opens it after one confirmation, or without asking under `--auto`.
-The plan's branch ships once its plan-level review's `Next (fresh session):` line names `ship`: that is the feature's one PR, solo or on a team.
+A `Next (fresh session):` line for `ship` offers the feature’s PR once the plan is ready.
 
 This is a scope-and-cadence split, not the DevEx sense of inner loop (edit-build-test) versus outer loop (CI/CD). A third motion, the **knowledge cycle**, is not a loop: FIS `Implementation Observations` graduate into `LEARNINGS.md` at close-out through `ship`, which recommends the `DECISIONS.md` lines, recurring review traps become lint rules or tests, and settled trade-offs become ADRs.
 
 #### How a plan runs and ships
 
+Tell the agent where to stop when you ask for the plan.
+
+- “I want to read each part.” After each story you get the result and decide when to continue.
+- “Build the whole feature after I approve the plan.” Approve that plan to start the build through the integrated checks.
+- “Build and review after my approval. Hold the PR.” A fresh reviewer reports findings on the verified revision. Ask separately for fixes, naming the findings you want repaired.
+
+Where your host supports fresh starts, it carries delegated work forward.
+Otherwise paste the complete next line once per transition, including the working copy and approvals.
+A PR hold also keeps tracker updates and cleanup on hold.
+You decide when to merge into the shared branch.
+
 | Choice | How | Pick it when |
 |---|---|---|
-| One story per session (default) | `exec-plan` on each story's FIS in a fresh session; each report prints the next command, after the last story the plan's review | you read each result before the next story runs |
+| One story per session (default) | `exec-plan` on each FIS in a fresh session; by default the report offers the next command | you decide when each story starts |
 | The whole plan in one run | `exec-plan` on the plan directory; `--worktree` runs independent stories in parallel | the specs are settled, or CI runs it ([unattended](#unattended-execution)) |
 | One pull request for the plan (default) | every story on the plan's branch, then `review --fix` and `ship` ([working in a team](#working-in-a-team)) | one review reads the whole change |
 | A pull request per story | each story on its own branch off the plan's branch: name that branch as the base on every `ship` (`"into feat/workspace-invitations"`), and on a story branch ignore the next story `exec-plan` prints and run `ship` instead | each story needs its own review |

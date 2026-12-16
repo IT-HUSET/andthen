@@ -134,8 +134,15 @@ No skill declares `context: fork`.
 
 Per transition – the boundary it crosses, then its reason:
 
-- **`now-what` → the routed skill** – same conversation; hands off in place, deliberately without `context: fork`. No reason needed: routing.
-- **`clarify` → `decide` → `ui-ux-design` → `plan` → `exec-plan` → `review`** – fresh session; each skill closes on one paste-ready `Next (fresh session):` line, the first case of its Follow-up that applies, and offers nothing in-session; `clarify` may add one `Or:` line offering `decide`, or at product scope one each offering `domain` and `decide`, which then close on the Roadmap's first feature. Under the critical-rules starter, where the host can start a new session, the run also offers to start the line there. A skill with nothing to do is skipped: the line goes to the next one in this order. A `decide` or `clarify` run that records a decision the FIS already states, as a Preflight answer is, hands back to `exec-plan`, and a run another skill invoked prints no line. Context rot: planning and execution each perform best in a clean session, and the artifact is the whole hand-off.
+- **`now-what` → the routed skill** – in place for ordinary routing, preserving fresh starts for delegated builds and independent reviews.
+- **`clarify` → `decide` → `ui-ux-design` → `plan` → `exec-plan` → `review`** – fresh context limits accumulated conversation.
+  Skip empty steps.
+  `clarify` or `decide` recording a decision the FIS already states can return to execution.
+  A skill invoked by another returns to its caller.
+  For delegated work the host starts the authorized step when supported.
+  Otherwise one paste-ready `Next (fresh session):` line carries the target, working copy, order, approvals and remaining work.
+  The critical-rules starter offers to launch a recommended line where supported.
+  `clarify` may add `Or:` alternatives.
 - **`review --fix` → blocker resolution or follow-up review** – fresh session when there is a command to run.
   Open CRITICAL or HIGH blockers take priority, and the report carries any independent review still due.
 - **`clarify` / `plan` → self-review** – fresh-context subagent loading the `self-review.md` rubric (§ PRD or § FIS, the latter beside `fis-authoring-guidelines.md` and `fis-contract.md`) by absolute path; the author-loaded guidelines carry no reviewer text, so the author never reads the rubric it is judged by. Reviewer independence: the author does not review its own document.
@@ -149,7 +156,9 @@ Per transition – the boundary it crosses, then its reason:
 - **`exec-plan` → the per-story review** – one fresh reviewer subagent invoking the `andthen:review` skill with `--quick`, over the story's changed paths against its FIS, on every run. Reviewer independence: `exec-plan` wrote the code, so the independent pass is not its own; one quick pass is the depth a story earns, and the rest stays at the plan-level review ([ADR-014](adrs/ADR-014-story-runs-where-invoked.md)).
 - **`exec-plan` → `visual-validation`** – subagent. Reviewer independence.
 - **`exec-plan` → `simplify-code`** – one fresh subagent with `--auto` per story, over the lines the story changed, after its last task's `Verify` and before its Direct Checks, proofs, and review, so the story's reviewer covers its edits. Reviewer independence: the author is the worst judge of its own bloat.
-- **`exec-plan` on a plan → plan-level review (`review --fix` on the plan)** – fresh session; the run ends on a `Next (fresh session):` line carrying that one invocation, whose `--fix` runs `implement-fix` on the report. Context rot: after N stories the run session is the most loaded context in the workflow; `implement-fix` applies the fixes as one round, and is where a per-story review's open findings are enforced.
+- **`exec-plan` on a plan → plan-level review** – fresh independent session on the verified revision.
+  The usual offer includes `--fix` for one round through `implement-fix`.
+  Delegated review stops at findings unless repairs were requested.
 - **`exec-plan` on a plan → final repair after a red full tier, or a red fast tier on a merged `--worktree` batch** – one fresh subagent invoking the `andthen:triage` skill with `--auto`, on the failing checks and the affected FIS paths; the run session re-runs what the repair invalidated. Context rot: the repair reads the failing checks, not the run's history.
 - **`review` → a chain's lens pass, fan-out partitions and boundary pass** – fresh reviewer subagents, partitions dispatched as one flat batch. Context rot: a chain's rubrics, or a large diff's partitions, against a session that still owes filtering, verdict, and report. A single lens below the fan-out trigger runs in the invoking session, which the caller already made the independent reader; the Critic is a posture every lens applies, never its own pass.
 - **any session → `handoff` → the next session** – the document is written for a fresh session. Context rot: the session is ending or low on context.

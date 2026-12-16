@@ -85,22 +85,45 @@ An older plan runs as it stands: `spec-ready` and `blocked` read as `pending`, a
 
 ## Story prerequisites
 
-When the source or a Preflight answer **requires** a person's check before a story, record it in `sharedDecisions`, even for one story.
-Name the check in `title`, who must confirm what and any required evidence in `description`, and the affected IDs in `stories`.
-For a check between stories, order them with `dependsOn` and require the check on the later story.
-A suggestion to read a result imposes no stop.
+During planning record mandatory checks and requested stops in `sharedDecisions`, even for one story.
+Use `title` for the check, `description` for who must confirm what with which evidence, and `stories` for affected IDs.
+Order checks between stories with `dependsOn` and gate the later story.
 
-Before offering or starting a story, including on resume, check both inputs.
+At plan presentation and on discovery, name who owes what before which action.
+Before offering, launching or resuming, including before status, tests or edits:
 
-- **PRD** – read Open Questions when the plan names a PRD.
-  If a requirement this story needs still awaits a person or team named by `For:`, their answer must reach the PRD through the `andthen:clarify` skill first.
-- **Manual checks** – for each check `sharedDecisions` requires of this story, verify the specified evidence.
-  Where no source is prescribed, accept the person's explicit confirmation.
-  Carry evidence visible only in this session into the handoff or dispatch.
+- Read Open Questions in the plan’s `prd` when present.
+  Route even partial answers for a person or team named by `For:` through the `andthen:clarify` skill on that source.
+  Block affected stories until their answers reach the source.
+- Check every applicable condition against current evidence for that person, action, plan, story and sample.
+  Accept explicit confirmation where no source is prescribed.
+  A recorded condition, scheduling, a run request and `--auto` grant no sign-off.
+- For missing evidence withhold the affected command and work, including dependents.
+  Report `Next: blocked –` (unattended `BLOCKED:`) with the missing input and owner.
+  Continue independent authorized work.
 
-Agreeing to schedule a check, asking to run and `--auto` never supply either.
-For missing input replace the next command with `Next: blocked –` naming the story, person and what they must supply.
-An unattended executor ends on `BLOCKED:` with the same details.
+On interruption, before routing or writing, match the active plan path, `prd` and FIS headers against `git worktree list`, branch history and surviving edits.
+Establish root, branch, tip, original mode, stopped writer, authority and outstanding proofs.
+Leave active or foreign copies untouched.
+Resolve uncertainty before acting, asking only for missing facts.
+Return separate copies to the original `--worktree` coordinator, even from a direct FIS.
+A dispatched executor stays in its assigned copy.
+
+For each authorized transition:
+
+- Default to offering one dependency-ready FIS at a time without asking how to run.
+  A reading suggestion changes nothing.
+  An explicit reading pause requires a new instruction after showing each story's result.
+- For a whole build use the plan directory through integrated verification.
+  Stop there unless the order includes independent review.
+- Start delegated steps in fresh sessions where supported, otherwise give one transferable `Next (fresh session):` invocation per allowed transition.
+  Keep target and context together inside one code span for copying, or one dispatch.
+
+  - goal, source, answers, limits, stopping point and remaining work and checks
+  - absolute target and working root, branch and revision
+  - current approvals naming person, check and scope or an accessible evidence source.
+
+  Verify these on receipt before acting.
 
 ## Canonical serialization
 

@@ -141,17 +141,19 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-**`--fix`** invokes the `andthen:implement-fix` skill on `<report-path>`, with `--auto` when unattended.
+**`--fix`** invokes the `andthen:implement-fix` skill on `<report-path>` with the requested scope and stops, adding `--auto` when unattended.
 Skip and say why if there are no findings or, attended, only Notes.
 Commit verified changes per `verification-evidence.md` § The commit rule.
 Attended, ask the returned questions after `Next` unless the handoff covers them.
 
-**A recurring trap** – the same mistake made at two or more sites, in one finding or several – is appended to the `Learnings` document (**Project Document Index**) under the fitting topic, admitted against its header note, each site counting as one time it was made.
+Record recurring traps (two or more sites) per the `Learnings` admission rule, in the report alone for read-only work.
 
-**On completion**, print the report path relative to the project root, absolute when unattended, and after a `--fix` the returned `Decided without asking:` lines.
-For a PR target, stop at the report because its detached checkout is disposable.
+Print the report path relative to the project root, absolute when unattended, and after `--fix` the returned `Decided without asking:` lines.
+Stop at findings for a PR or a requested report-only endpoint.
+A publication hold excludes the whole shipping step, including tracker writes and cleanup, even with a prepared PR.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.
+Carry the authorized findings, working copy, revision and any publication hold inside every handoff.
 
 - **Unattended remediation returned a plan handoff** – relay it with `<report-path>` and the original review target and lenses.
 - **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
@@ -161,6 +163,7 @@ Print commands as `Next (fresh session):` or return the handoff to the calling s
   Supply the same review command for triage to print after a verified repair.
 - **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.
 - **Another open finding matches a finding route below** – take that route.
+- **Publication on hold** – no shipping step.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
 

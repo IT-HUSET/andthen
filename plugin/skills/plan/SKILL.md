@@ -126,6 +126,7 @@ Check against `plan.schema.json` before writing.
 
 ### 10. Commit _(skip under `--batch`)_
 
+Include the request's conditions per `plan-schema.md` § Story prerequisites.
 Commit the plan files this run produced or changed, its Index edits, and attributable uncommitted documents the plan depends on.
 Use explicit file paths and leave gitignored files uncommitted.
 
@@ -155,12 +156,11 @@ Each `--batch` open item carries a `blocks: requirements | architecture | empiri
 
 ## Follow-up
 
-Close on Preflight's report, when it ran, and one `Next (fresh session):` line for the first case that applies.
-Apply `plan-schema.md` § Story prerequisites before offering execution.
-An unattended run prints `--auto` only on the repair case, because the flag covered authoring.
+Give Preflight's report when applicable and explain how the plan runs and ships within the request.
+If another skill must go first, close on its `Next (fresh session):` invocation on the source.
 
-- **The run stopped for another skill** – that skill on the source.
-- **An unattended review repair is planned** – the `andthen:exec-plan` skill with `--auto` on the repair FIS or plan directory, carrying the original review target, report and lenses.
-- **Otherwise** – the `andthen:exec-plan` skill on `<fis-path>`.
-
-Before a story's `Next` line, say how the plan goes on: each story run prints the next command, the last one the plan's review, and the `andthen:ship` skill then opens the pull request.
+For execution apply `plan-schema.md` § Story prerequisites.
+Use the `andthen:exec-plan` skill only as authorized.
+Planning alone offers one `Next (fresh session):` command.
+When approval releases a conditional build order for this plan, launch it in fresh context or supply the manual handoff.
+Authoring's `--auto` carries over only for an unattended review repair, with the repair FIS or plan directory, original target, report and lenses.

@@ -71,15 +71,22 @@ For a known goal, lead with a concrete proposed behavior and its consequence, ev
 
 ### 3. Continue or reconcile
 
-Use the first applicable row for the affected outcome.
-The plan review is the latest report beside `plan.json` whose `**Target**:` is `plan <plan.json>`.
-For a matching plan read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites while stories remain, else § Shipping.
+For a matching plan apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites and the Shipping rule.
+Use the latest adjacent report whose `**Target**:` is `plan <plan.json>`, checking its Revision against current work.
+On resuming a delegated build, credit only complete scope and passing integrated checks for this plan and revision.
+With that proof, stop at the build result unless review was ordered.
+Credit an ordered review only when the independent report covers the requested scope on that verified revision.
+If ordered repairs remain, continue from that report through the finding routes below.
+At either completed endpoint wait for a new order.
+
+Take the first applicable row per affected outcome.
+An unanswered requirement blocks only work depending on it.
 
 - **`intent.md` alone** – the `andthen:clarify` skill on that source.
-- **A PRD Open Question still awaits a person or team named by `For:`** – for an unplanned PRD or a requirement the affected or next story needs, recommend the `andthen:clarify` skill on the PRD path **and** any answers or pointer supplied, even for a partial reply.
-  With a partial reply, name who still owes what after that amendment and leave planning out of the handoff.
-  Without answers or a pointer, end on `Next: blocked –` with each question and who must answer it before resuming with the `andthen:clarify` skill.
-  A recommendation is no answer, and a label like `For: technical decision` names no person.
+- **Open PRD question affecting this outcome for a person or team named by `For:`** – recommend the `andthen:clarify` skill on that PRD with any supplied answers or pointer.
+  Name who still owes what, without offering planning.
+  Without answers or a pointer give the blocker instead.
+  A recommendation is no answer and `For: technical decision` names no person.
 - **Changed promise missing approval or scope in its source** – use the `andthen:clarify` skill for a PRD, otherwise block on the issue owner.
 - **Approved change affects started work or the story list in an active, started plan** – block replacement until the plan owner preserves the plan and FIS files under `superseded/`.
 - **Approved change missing from an active plan’s pending work** – recommend the `andthen:plan` skill on the first affected story with the change and regression scope.
@@ -89,9 +96,10 @@ For a matching plan read [`plan-schema.md`](../../references/plan-schema.md) § 
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
   - An approved amendment → the `andthen:plan` skill on its source for just the change with regression tests.
   - Otherwise use Step 2 with the source.
-- **`plan.json` with a story neither `done` nor `skipped`** – check prerequisites for the affected story, or for general continuation the first dependency-ready story in source order.
-  Offer the `andthen:exec-plan` skill on its FIS only when ready.
-  Name unmet dependencies or sign-offs as blockers.
+- **Delegated build missing that proof** – use the `andthen:exec-plan` skill on the plan for all eligible work through integrated verification, carrying the requested stop.
+- **Unfinished plan** – offer the `andthen:exec-plan` skill on the requested FIS or first eligible one in source order.
+  Name unmet dependencies.
+- **Requested plan review still missing** – the `andthen:review` skill in a fresh independent session on this plan and revision, adding `--fix` only for requested repairs.
 - **All stories `done` or `skipped`, with a plan review** – take the first blocker route matching the current disposition, or continue below:
   - **Open CRITICAL or HIGH finding is a PRD-side outcome gap or unsettled reconciliation** – the `andthen:clarify` skill on the PRD with the gap, or the `andthen:decide` skill on the report with the design decision needed.
   - **Open CRITICAL or HIGH finding has an authorized repair in `implement-fix` scope still to attempt** – the `andthen:implement-fix` skill on the report with the finding and any decision authorizing its repair.
@@ -100,9 +108,10 @@ For a matching plan read [`plan-schema.md`](../../references/plan-schema.md) § 
   - **Load-bearing check still failing** – the `andthen:triage` skill with the failure and report.
     Credit newer verification for the current tree when the review predates a repair.
 
-- **Review report present (any lens) with findings and no `## Remediation Status`, not retained evidence** – the `andthen:implement-fix` skill.
-- **All stories `done` or `skipped`, no plan review** – the `andthen:review` skill on `<plan.json>` with `--fix`.
-- **All stories `done` or `skipped`, partial Fix or CRITICAL or HIGH repair since the plan review's Revision with independent regression coverage still due** – the `andthen:review` skill with `--fix` on the same target and lenses, naming the report and what still needs review.
+- **Active review with findings and no `## Remediation Status`** – offer the `andthen:implement-fix` skill on the report, keeping any repair limits.
+- **Finished plan without review, partial Fix or missing independent coverage of a CRITICAL or HIGH repair** – offer the `andthen:review` skill with `--fix` on `<plan.json>`.
+  For follow-up keep the target and lenses and name the report and outstanding coverage.
+  For limited repairs without another authorized round, omit `--fix` and specify a report-only stop.
 - **All stories `done` or `skipped`** – the `andthen:ship` skill on `<plan.json>` if § Shipping holds, else `Next: blocked –` with the unmet condition.
 - **A domain report whose `contexts` run first registered the `Domain Map`'s Bounded Contexts, and the `Roadmap` document holds a line** – the `andthen:clarify` skill in `--mode feature` on its first line.
 - **Architecture or domain report present (any mode), its recommended next step not yet taken** – that step, else the `andthen:decide` skill on the report.
@@ -112,7 +121,7 @@ For a matching plan read [`plan-schema.md`](../../references/plan-schema.md) § 
 
 ### 4. Check setup
 
-A blocker ends routing before setup.
+A blocker ends routing for that work before setup.
 
 When the project lacks an Index or the work needs a setup gap filled, offer the `andthen:init` skill for just those gaps with the selected action.
 For active work, fill only a gap that blocks the selected step.
@@ -120,20 +129,21 @@ Mapping an existing codebase without a filled Architecture document is optional 
 
 ## Output
 
-Name the next action and print one complete invocation in the host's syntax, preserving requested flags without adding unattended mode.
-Inside the command, keep the primary request, path or URL distinct from accompanying context:
+Name the action and print one complete invocation in host syntax for manual starts.
+Preserve requested flags without adding unattended mode.
+For plan work use § Story prerequisites.
+Otherwise include the goal, source, constraints, answers, stopping point and approvals inside the invocation, separate from the target.
+Supply the absolute working copy and branch with instructions to verify both and the target before writing and stop on mismatch.
 
-- the goal, source, constraints, answers and authorized stopping point
-- the intended absolute working copy and branch under project rules, with instructions to verify both and the target before writing and stop on mismatch
-- who approved which check for which story, or an accessible evidence source.
-
-For shipping, prefix the complete `andthen:ship` skill invocation on `<plan.json>` with `Next (fresh session):` and label the working branch as the source, separate from the PR base.
+When publication must wait, omit shipping entirely, even for a prepared PR.
+For shipping offers prefix the invocation with `Next (fresh session):` and distinguish source branch from PR base.
 Stop there.
-For a blocker print only `Next: blocked –` with what is missing and who or what clears it, without commands, and stop.
+For blocked work replace its command with `Next: blocked –` naming what is missing and who or what clears it.
+Continue routing independent authorized work.
 
 ## Follow-up
 
 For advice or a declined start, stop without writes.
 For setup, request approval for the gaps and name what will resume.
-For other proposed starts, ask `Run it? (Y/n)`.
-On acceptance or an explicit order, start the authorized action as a standalone run with its normal approvals and commit.
+For other proposed starts within the requested stopping point, ask `Run it? (Y/n)`.
+On acceptance or an explicit order, start only the authorized action with its usual approvals and commit rules.

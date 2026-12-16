@@ -9,7 +9,8 @@ Review a change or an implementation through the resolved lenses, prove coverage
 
 ## Input
 
-`$ARGUMENTS`, minus flags, is the target: paths, a PRD, plan, or FIS, a PR, or a focus. An invalid flag value stops the run rather than being guessed.
+`$ARGUMENTS` minus flags and accompanying context is the target.
+Stop on invalid flags or a mismatch with the requested root, branch or revision.
 
 - `--mode` names the lenses. Without it the full review resolves them, and the quick path runs `code`.
 - `--quick` runs one pass over a change instead of the full review, which on a small diff costs more than it finds. Only the flag selects it.

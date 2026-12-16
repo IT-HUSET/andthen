@@ -93,12 +93,15 @@ Rationale and reopen conditions: [decisions/execution.md](decisions/execution.md
 - **`exec-plan` never stops on FIS detail**: a broken anchor, a missing or form-less proof, an unbound scenario, or text a `sharedDecision` contradicts gets the best reading, recorded under Implementation Observations. Only a contradiction with no defensible implementation, or an orchestration stop, halts the run; a foreign change overlapping the story's hunks is left uncommitted and reported.
 - **No edge-case knobs, no strictness blocks, one verification run**: the code root is the git root, a missing reviewer subagent falls back and says so in `Reviewed:`, and a story runs one tier, because each knob costs a flag, a validity rule, a trigger, docs, and tests.
 - **Plan-bundle paths start at the project root, not the git root**: the nearest directory above the bundle whose instruction file holds the Project Document Index, else the git root. `cmd:` proofs run there too, so a sub-project with its own Index keeps its plan paths and commands relative to itself. `ship` and `tracker` still write repository paths from the git root.
-- **A plan run hands off the plan-level review**. After the full tier passes, `exec-plan` hands off `review --fix <plan.json>` in a fresh session to keep the review out of the workflow's most loaded context.
-  A missing story prerequisite takes precedence over review.
-- **A plan runs story by story by default**. When prerequisites hold, `plan` (even with `--auto`) and each story hand off the next dependency-ready FIS so a person can read each result before continuing.
-  A story run commits discoveries into each affected unstarted FIS, asking first about contradictions and scope changes.
+- **A plan runs story by story by default**. Offer one dependency-ready FIS per fresh session.
+  A reading pause waits for a new instruction after each result.
+  A story commits discoveries into affected unstarted FIS files, asking about contradictions and scope changes.
   The next story attests each inherited Discovered Requirement over its proof.
-  The plan directory stays the unattended and parallel route.
+- **Delegated work follows the requested stop**. A whole build uses the plan directory through integrated verification.
+  After complete, green verification, a requested review starts in fresh independent context, without fixes unless ordered.
+  The usual `review --fix <plan.json>` is an offer.
+  Carry the order and approvals through host starts or one manual command per transition.
+  A required sign-off blocks only affected work and a PR hold excludes shipping altogether.
 - **Each story is simplified before the next builds on it**: each story runs `simplify-code` on its own lines before its proofs and review, inside its one commit, so later stories and the reader between them meet tidied, reviewed code (2026-12-08). Not in `implement-fix`, whose patch stays the smallest a finding needs.
 - **The `Product` document is read where scope is chosen or the result validated, never where code is transformed**: `simplify-code` and `implement-fix` on a report anchor on the governing FIS or PRD, which already distilled what binds. `implement-fix` on an inline request adds the Non-Goals.
 - **A fresh-session hand-off says so in the line it prints**. A runnable handoff uses one `Next (fresh session): <command>` line in the host's syntax because a bare command reads as "continue here".

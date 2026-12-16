@@ -100,4 +100,4 @@ For a late story, keep the approved source.
 
 ## Follow-up
 
-Give the `plan.json` path, then close per the skill's Follow-up, taking the first dependency-ready story's FIS relative to the project root for `Otherwise`.
+Give the `plan.json` path and close per the skill's Follow-up.

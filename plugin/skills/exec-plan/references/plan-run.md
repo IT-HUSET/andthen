@@ -1,41 +1,45 @@
 # Plan Run
 
-You are the orchestrator: you schedule stories and own the run's verification gate, while one fresh subagent per ready story owns everything inside it, its `plan.json` row included. You write no row, except under `--worktree`, where you mark each batch `in-progress` before it branches. `PLAN_PATH` is `PLAN_DIR/plan.json`, absolute.
+Schedule stories and verify the combined revision.
+Each story owns its row except for the coordinator's pre-branch `in-progress` writes under `--worktree`.
+`PLAN_PATH` is absolute `PLAN_DIR/plan.json`.
 
 ## Step 1: Parse the plan
 
-1. **Branch.** Ask `verification-evidence.md` § The commit rule's feature-branch question here, before any dispatch, because every story commits to the branch it starts on. Then take `BASE_BRANCH` from the current git root's HEAD and print `BASE_BRANCH={value}`.
-   - Under `--worktree`, stop when a tracked file carries uncommitted changes, rather than stash or commit what the run does not own: stories branch from HEAD and merge back into it, so that dirt neither reaches them nor survives the merge.
-   - Under `--worktree`, stop too when the bundle is untracked (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`): a worktree holds no copy of it to write, and a story's row reaches the main checkout only through the merge.
-2. **Read `plan.json`.** Stop when it is missing – the `andthen:plan` skill owns producing it – or not parseable JSON.
-3. **Resolve FIS files.** Every `pending` and `in-progress` story needs a canonical pointer resolving to a file. On failure, stop naming each such story and the `andthen:plan` skill as its route.
-4. **Preconditions.** Apply `plan-schema.md` § Story prerequisites to each ready story before any batch write, worktree setup or dispatch.
-   On missing input stop scheduling, leave rows untouched and finish Steps 3–4 for any work completed this run.
-   For other setup in `sharedDecisions` that no story or task produces, such as a cut branch or pinned version, check `BASE_BRANCH`.
-   Stop before dispatch on unmet setup, naming what would supply it.
-   Report setup the tree cannot show as unchecked.
-5. **Permissions.** Subagents must run git and the project's checks unprompted, because a permission prompt nobody answers stalls the run.
-   When you cannot tell that the permission mode allows this, say so now and again in the Step 4 report.
+1. **Plan.** Stop on missing or invalid JSON.
+   For every `pending` or `in-progress` story lacking a resolving canonical FIS, stop and name the story and the `andthen:plan` skill.
+2. **Branch.** Apply `verification-evidence.md` § The commit rule before dispatch and print the resulting branch as `BASE_BRANCH={value}`.
+   Under `--worktree` require clean tracked files and a tracked plan (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`), since only HEAD reaches new copies.
+3. **Preconditions.** Apply `plan-schema.md` § Story prerequisites before batch writes, setup and each dispatch.
+   Check required setup in `sharedDecisions` that no task supplies against `BASE_BRANCH`.
+   Block unmet setup and name the remedy, reporting unverifiable setup as unchecked.
+   Exclude blocked stories and their checks.
+   When no eligible story remains and some work is complete, proceed to Steps 3–4 for completed work, listing blocked checks as outstanding.
+   With neither eligible nor completed work, return the blockers alone.
+4. **Permissions.** Warn here and in Step 4 if subagents may stall on permission prompts for git or checks.
 
 ## Step 2: Waves
 
-Before each batch, re-read `plan.json` and check Step 1's Preconditions for the wave of dependency-ready stories in source order.
-When candidates remain but none is ready, stop with the unsatisfied dependency or cycle and report those stories as unstarted.
+For a reading pause run just one story, report its result and wait for a new instruction.
+Re-read `plan.json` and recheck Preconditions for each dependency-ready wave in source order.
+When none can run, report blockers or cycles and unstarted IDs.
 
-- **Without `--worktree`**, run the wave one story at a time, because a shared tree shares one test run.
-- **With `--worktree`**, dispatch a batch of the wave at once, up to what you can triage in one re-read (about five), and merge every return before the next batch, so dependents branch from a base holding what they depend on.
+- In a shared tree dispatch one story at a time.
+- Under `--worktree` dispatch in parallel batches small enough to triage together (about five).
+  Integrate successful returns before branching the next batch.
 
-**Dispatch** a fresh implementer subagent that invokes the `andthen:exec-plan` skill on `{FIS_PATH}`, telling it it is a story subagent of an `andthen:exec-plan` plan run, with:
-- `--auto`, whether or not this run carries it, since nobody is watching a story subagent;
-- `--no-full-tier`, since this run owns the integrated checks in Step 3.
+**Dispatch** a fresh implementer subagent as a story subagent of this plan run.
+Pass § Story prerequisites' context and invoke the `andthen:exec-plan` skill with `--auto --no-full-tier {FIS_PATH}`.
+Those flags and local decisions apply only inside that story, including its review.
 
-The subagent owns the story whole, so add no second review.
+**Return.** Require a completion report and re-read `done` row in the executing copy.
+Treat a missing prerequisite as a blocker and a `## Failed Story Report` or unconfirmed completion as failure.
 
-**Return.** It returns a completion report or a `## Failed Story Report`. A completion counts only once the re-read `plan.json` shows its row `done`; otherwise the story failed. Under `--worktree`, read that copy in the story's worktree, before the merge.
+Report failed stories' dependents as `skipped` with `blocked_by` without changing their rows.
+After failure continue only unattended on provably isolated work.
+Keep unfinished edits with their sole writer.
 
-**Containment.** Report a failed story's dependents `skipped`, with `blocked_by`, in the run report only: their rows stay unchanged, because `skipped` is terminal and they would never run again. An unattended run continues independent stories only where the failed changes are provably isolated – always so under `--worktree`, where they never left the story's worktree – and stops otherwise. Never start a second writer over a failed story's unfinished edits.
-
-**Between stories.** After each story, or each batch under `--worktree`, take `between-stories.md` § Discovery triage before the next dispatch or Step 3.
+Apply `between-stories.md` § Discovery triage after each story or parallel batch before scheduling or verification.
 
 ## Step 3: Final verification
 
@@ -43,7 +47,8 @@ Verify the combined revision whenever any story is `done`, because each story ra
 
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations.
    Name the story for each missing or unreadable `done` FIS and leave its obligations outstanding.
-2. Run each available check once from the project root on that tree.
+2. Run each available check once from the integrated project root, including checklist comparisons against locally supplied inputs.
+   Bring authorized local inputs to that root unchanged and report missing ones.
    Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
 3. Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
 
@@ -58,7 +63,7 @@ Commit a repair per `verification-evidence.md` § The commit rule, under the own
 
 ## Step 4: Aggregate report
 
-Always write the summary, leading with what the person reads in place of the stories' diffs:
+Lead with the following, identifying unavailable earlier reports on resume.
 
 - the `Scope:` and `Verification:` lines;
 - each completed story's **How it works** and `Reviewed:` blocks, verbatim;
@@ -75,12 +80,12 @@ Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and
 
 **Notes rollup**: each completed story's open findings and any Drift Note the list above does not carry, or `none`, and every stale upstream target a Drift Note names, with a recommend-only reconciliation.
 
-Leave `plan.json` and the FIS files in place: the `andthen:ship` skill deletes or keeps them, on the user's answer, when the plan's branch ships.
+Keep the bundle for shipping.
 
-Name any integrated check still to fix or run, including the caller's full tier under `--no-full-tier`.
-Close on the first case that applies.
-
-- A missing story prerequisite → the blocker per `plan-schema.md` § Story prerequisites.
-- No story is `done` → `Next: no completed stories – nothing to review.`
-- Otherwise → one `Next (fresh session):` line for the plan-level review on `{PLAN_PATH}`, subject to Follow-up's carried report or chosen revision.
-  If any story failed or was skipped, name the `done` IDs after `{PLAN_PATH}` to scope review to implemented work.
+- Missing prerequisite → its blocker.
+- Requested pause → wait without a command.
+- Nothing `done` → `Next: no completed stories – nothing to review.`
+- Delegated build → stop here unless scope is complete, verification passed and review was requested.
+  Then start the plan-level review per Follow-up.
+- Otherwise → offer the plan-level review on `{PLAN_PATH}` via `Next (fresh session):`, respecting any chosen revision or carried report.
+  Scope partial reviews to the listed `done` IDs.
