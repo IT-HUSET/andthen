@@ -57,9 +57,8 @@
 <text x="46" y="110" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">START HERE</text>
 <text x="46" y="134" class="t1" font-size="16" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">What do you have?</text>
 <text x="46" y="153" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">A yes runs the skill on its right; a no moves down.</text>
-<text x="500" y="110" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">FIRST TIME IN THIS PROJECT?</text>
-<text x="500" y="133" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Run init once. It sets up the document index the skills</text>
-<text x="500" y="149" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">find your specs and docs through.</text>
+<text x="500" y="110" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">DOES THE TASK NEED PROJECT SETUP?</text>
+<text x="500" y="133" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Use init to fill the approved gaps.</text>
 <rect x="24" y="678" width="912" height="130" rx="14" class="band-core"/>
 <text x="500" y="179" class="kick" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.1em">SMALL WORK · ENDS HERE, WITHOUT A SPEC</text>
 <path d="M74,188 H406 L420,213 L406,238 H74 L60,213 Z" class="core" stroke-linejoin="round"/>
@@ -74,8 +73,8 @@
 <line x1="240" y1="242" x2="240" y2="280" class="arrow" marker-end="url(#ah)"/>
 <text x="249" y="254" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">no</text>
 <path d="M74,284 H406 L420,309 L406,334 H74 L60,309 Z" class="core" stroke-linejoin="round"/>
-<text x="240" y="305" class="t1" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600">Can you state the change in one sentence?</text>
-<text x="240" y="323" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">with no design question behind it</text>
+<text x="240" y="305" class="t1" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600">Is the change small and well understood?</text>
+<text x="240" y="323" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">and within existing decisions</text>
 <line x1="425" y1="309" x2="495" y2="309" class="arrow" marker-end="url(#ah)"/>
 <text x="460" y="302" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">yes</text>
 <rect x="500" y="289" width="160" height="40" rx="9" class="tail"/>
@@ -87,7 +86,7 @@
 <text x="500" y="371" class="kick" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.1em">OPTIONAL · THEN ON TO THE NEXT QUESTION</text>
 <path d="M74,380 H406 L420,405 L406,430 H74 L60,405 Z" class="core" stroke-linejoin="round"/>
 <text x="240" y="401" class="t1" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="600">Are the requirements still open?</text>
-<text x="240" y="419" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">you can't list three acceptance criteria</text>
+<text x="240" y="419" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">the answer would change what you build</text>
 <line x1="425" y1="405" x2="495" y2="405" class="arrow" marker-end="url(#ah)"/>
 <text x="460" y="398" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">yes</text>
 <rect x="500" y="385" width="160" height="40" rx="9" class="pre"/>

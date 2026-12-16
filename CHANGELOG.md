@@ -8,6 +8,9 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.6.0]
 
+### Changed
+- **Start with a request in your own words.** `now-what` keeps small changes independent of unrelated plans, routes unexplained failures to diagnosis and carries your request through setup. `clarify` asks what you need when the goal is unclear and proposes a concrete choice when it’s known.
+
 ## [1.5.0] – 2026-12-15
 
 ### Added

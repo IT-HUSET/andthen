@@ -274,7 +274,7 @@ f.box(224, key="review", label="review", cls="tail", sub="code · gap · securit
 f.arrow(read=True)
 f.box(120, key="implement-fix", label="implement-fix", cls="tail", size=12, sub="the Fix findings",
       kicker="andthen · implement-fix",
-      body=["Apply a report's Fix-routed findings – what review --fix runs on its own report – or a sentence-sized request of your",
+      body=["Apply a report's Fix-routed findings – what review --fix runs on its own report – or a small, well-defined request of your",
             "own, as minimal changes across code, specs, and docs, then re-verify once and annotate. No re-review."])
 f.arrow()
 f.ship(gate=3, key="ship", kicker="andthen · ship",
@@ -403,9 +403,9 @@ PITCH = QH + 46                   # room under a question for the "no" label and
 questions = [
     ("Is something broken and you don't know why?", "a failing build, a failing test, a bug",
      "triage", "tail", ["Reproduces it, finds the root cause,", "fixes it, runs the checks, and commits."], False),
-    ("Can you state the change in one sentence?", "with no design question behind it",
+    ("Is the change small and well understood?", "and within existing decisions",
      "implement-fix", "tail", ["Tests where the change adds a branch,", "the change, the checks, and a commit."], False),
-    ("Are the requirements still open?", "you can't list three acceptance criteria",
+    ("Are the requirements still open?", "the answer would change what you build",
      "clarify", "pre", ["Interviews you, then writes the PRD:", "the problem and what counts as solved."], True),
     ("Is a technical choice costly to reverse?", "or does it reach beyond this work",
      "decide", "pre", ["Settles the choice with you and", "records it as an ADR."], True),
@@ -430,9 +430,8 @@ text(C_BX, 62, "Answer from the top – or run now-what, which reads your projec
 
 band(C_BX, B1_Y, C_BW, B1_H, "band-flow", "START HERE", "What do you have?",
      "A yes runs the skill on its right; a no moves down.")
-text(SKX, B1_Y + 26, "FIRST TIME IN THIS PROJECT?", "kick", 11, family=MONO, spacing="0.12em")
-text(SKX, B1_Y + 49, "Run init once. It sets up the document index the skills", "t2", 12)
-text(SKX, B1_Y + 65, "find your specs and docs through.", "t2", 12)
+text(SKX, B1_Y + 26, "DOES THE TASK NEED PROJECT SETUP?", "kick", 11, family=MONO, spacing="0.12em")
+text(SKX, B1_Y + 49, "Use init to fill the approved gaps.", "t2", 12)
 # drawn before the questions, so the last "no" arrow lands on plan above this band
 out.append(f'<rect x="{C_BX}" y="{B2_Y}" width="{C_BW}" height="{B2_H}" rx="14" class="band-core"/>')
 

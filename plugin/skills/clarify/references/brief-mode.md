@@ -4,7 +4,7 @@ Deltas to the `andthen:clarify` skill's steps under `--brief`; everything the bo
 
 The subject is whatever needs sharpening: a feature before its PRD, or a decision, a plan, a proposal. The project anchors the body reads (`Product`, `Architecture`, the glossary) bind only where the subject is this product's.
 
-**Step 1** – an existing `intent.md` is amended in place, touched sections only, never rewritten. On a subject that is not a feature, the gap list is the intent doc's own sections rather than the PRD's, and the Vague-Input Bailout infers the narrowest coherent framing where a feature would get the smallest coherent MVP.
+**Step 1** – an existing `intent.md` is amended in place, touched sections only, never rewritten. For a non-feature subject, use the intent doc sections as the gap list and recommend the narrowest coherent framing once the need is clear.
 
 **Step 2** – the interview may stop earlier than a PRD's, where the user says the picture is clear enough to share. What is still open becomes the intent doc's Open Questions, not a gap to close here, and the gate takes each one recorded there in place of "no blocking ambiguities". The document replaces only the closing confirmation, never the rounds before it: its edit is the correction. On a subject that is not a feature, the questions are the intent doc's sections and the forks between them.
 

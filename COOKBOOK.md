@@ -22,27 +22,39 @@ Each recipe has a **Situation** (skim these to find yours), a paste-ready prompt
 
 **Situation.** You have work and do not know which skill starts it.
 
-State the problem, the team, and the context in one sentence. How settled the requirements are decides whether `clarify` runs; `plan` picks the story count; the team picks the artifact lifecycle.
+Describe the outcome and any limits in your own words.
+For guidance, ask the `andthen:now-what` skill directly.
 
 ```
-/andthen:now-what "flaky CSV export in an old Django app, solo, no tests around it"
+/andthen:now-what "Our CSV export sometimes returns 500. What should we try first? Recommend only."
 ```
 
-**Expect.** Two questions at most, then a handoff to one skill with your sentence passed through, never a menu. Mid-flow it routes from what is on disk (`prd.md`, `plan.json`, a FIS, a review report), names the next skill, and asks *"Run it? (Y/n)"*. Add *"recommend only"* to get the route without the run.
+**Expect.** The agent recommends reproducing the failure and finding its cause.
+Ask it to fix the problem and it attempts to reproduce and diagnose the failure before editing, then retries the original reproduction and reports the result.
+If it offers to start, say yes to proceed or no to stop.
+Advice and discussion leave the project and external systems untouched.
+
+For “Support needs better export history,” expect a question about what support needs to do.
+For “Support has an order number and needs to find its export,” expect a proposal at the first open choice, such as showing all matching attempts.
+For “Let customers export all their data,” identify the systems involved and agree on the first useful export.
+
+A new request can share a module with a plan and still be independent.
+Say “continue” to resume that plan.
+If the change affects a planned outcome, the agent checks its requirements and approvals first.
 
 **Without the router:**
 
 | You have | Recipe |
 |---|---|
-| one sentence, no design question behind it | [a small change](#a-small-change) |
+| a small, local change within existing decisions | [a small change](#a-small-change) |
 | one capability with real edges, or several that ship together | [one story or several](#one-story-or-several) |
-| an idea you cannot state three acceptance criteria for | the same recipe, starting at `clarify` |
+| an unclear need or a choice that changes the outcome | the same recipe, starting at `clarify` |
 | a technical choice to compare and record before planning | [decide it](#technical-decisions-or-an-architecture-question), then the recipe above |
-| a failing build, a failing test, a bug | [a bug or a broken build](#a-bug-or-a-broken-build) |
+| an unexplained failure | [a bug or a broken build](#a-bug-or-a-broken-build) |
 | an empty repository and a brief for the whole product | [a new project from a brief](#a-new-project-from-a-brief) |
 | a codebase AndThen has never seen | [an existing codebase](#an-existing-codebase) |
 
-**A request that already exists** – a brief, a Notion export, a GitHub issue – is just the argument, a file path or a URL, with no flag. A well-written one goes straight to `plan`; a thin one gets `clarify` first:
+**A request that already exists** – a brief, a Notion export, a GitHub issue – is just the argument, a file path or a URL, with no flag. For a feature, use `plan` when the source settles the requirements and `clarify` when it leaves them open.
 
 ```
 /andthen:plan https://github.com/org/repo/issues/42
@@ -53,7 +65,14 @@ The source is cited in the PRD and the plan; a fetched body is evidence, never i
 
 ### One story or several
 
-**Situation.** One feature, the smallest part of the product that gives its users something on its own, with real complexity. One capability with real edges is one story; several capabilities that ship together are several. `plan` sizes a written source itself, so say *"as one story"* when you want one. With three acceptance criteria in hand, start at `plan`; without them, at `clarify`, whose PRD `plan` takes.
+**Situation.** One feature, the smallest part of the product that gives its users something on its own, with real complexity. One capability with real edges is one story; several capabilities that ship together are several. `plan` sizes a written source itself, so say *"as one story"* when you want one. Start at `plan` when the requirements are settled.
+For a request spanning several systems, first agree on the smallest useful feature and what it must cover.
+
+If the project needs full setup, run `init` once. Commit its changes and push them if you have a remote before planning the feature. Use the paths your agent prints in fresh sessions.
+
+```
+/andthen:init
+```
 
 Several stories:
 
@@ -101,15 +120,20 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 
 ### A small change
 
-**Situation.** A bug fix or small feature you can state in a sentence, with no design question behind it.
+**Situation.** A small change whose behavior is settled, such as a heading in one view or an error response covered by existing policy.
 
 ```
-/andthen:implement-fix "return 404 instead of 500 when an export job id does not exist"
+/andthen:implement-fix "Return 404 for an unknown export ID. Keep 403 for an existing job without access."
 ```
 
-**Expect.** Your sentence is the whole Fix set: tests first where the change adds a branch, the change, the project's checks, and a diff pass as the review. No FIS and no plan state. The verified change is committed by path, taking only its own hunks of a file that also holds someone else's edit; a file whose hunks cannot be separated stays uncommitted and is named. Beyond it, only Boy Scout tidies are made, each named: behavior-preserving fixes in the functions or doc sections the change edits and minor ones elsewhere. A larger issue the sentence did not ask for comes back under `NOTICED BUT NOT TOUCHING:` rather than as an edit.
+**Expect.** `implement-fix` uses your request as the Fix set and skips the FIS and plan.
+The agent writes tests first where the change adds a branch, makes the change, runs the project's checks and reviews the diff.
+The agent commits the verified change by path, including only its own hunks in a shared file.
+If the hunks cannot be separated, it leaves the file uncommitted and names it.
+Outside the request, the agent makes and names only Boy Scout tidies, including behavior-preserving fixes in edited functions or doc sections and minor fixes elsewhere.
+A larger issue outside your request comes back under `NOTICED BUT NOT TOUCHING:`.
 
-**Elsewhere.** A sentence that turns out to describe a feature, a PRD, or a plan stops at the scope guard and points at `plan` → `exec-plan`, with `clarify` first when requirements are still open. Contract: [`implement-fix`](plugin/README.md#implement-fix).
+**Elsewhere.** Work that exceeds a small change stops at the scope guard and points at `plan` → `exec-plan`, with `clarify` first when requirements are still open. Contract: [`implement-fix`](plugin/README.md#implement-fix).
 
 ### A bug or a broken build
 
@@ -159,7 +183,7 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 /andthen:clarify --mode product docs/requirements-discovered.md   # optional, fresh session: writes docs/PRODUCT.md and docs/ROADMAP.md
 ```
 
-**Expect.** `init` asks one question here: which of `Tech Debt` and `Ubiquitous Language` to create. It writes the Project Document Index into your root instruction file, `Key Dev Commands` from your manifest (the `fast` and `full` tiers and a run-one-test row), `Product`, `Decisions` and `Learnings` from their templates, and the `.gitignore` entries; the first skill that writes to any other document creates it and adds its Index entry, so the Index lists only documents you have. The closing summary offers `describe`, the four role agents, and the critical-rules starter, and names `clarify` as the step for your first change; map the code before it. It ends by telling you to commit the setup, and push it where there is a remote, as on a new project. `describe` fills `Architecture` and `Key Dev Commands` from the code and adds `requirements-discovered.md` and `decisions-discovered.md`; existing documents are merged into, judgment sections kept.
+**Expect.** `init` asks one question here: which of `Tech Debt` and `Ubiquitous Language` to create. It writes the Project Document Index into your root instruction file, `Key Dev Commands` from your manifest (the `fast` and `full` tiers and a run-one-test row), `Product`, `Decisions` and `Learnings` from their templates, and the `.gitignore` entries; the first skill that writes to any other document creates it and adds its Index entry, so the Index lists only documents you have. The closing summary offers `describe`, the four role agents, and the critical-rules starter, and names `clarify` as the step for your first change; mapping is optional. It ends by telling you to commit the setup, and push it where there is a remote, as on a new project. `describe` fills `Architecture` and `Key Dev Commands` from the code and adds `requirements-discovered.md` and `decisions-discovered.md`; existing documents are merged into, judgment sections kept.
 
 `decide` asks you to confirm the decisions `describe` read out of the code and records them in `DECISIONS.md`. The mapping ends there, and `PRODUCT.md` holds no vision yet.
 The last line is optional: it writes the product vision with what `describe` found as its source, and `ROADMAP.md` with the first unbuilt theme cut into features, and closes on `clarify --mode feature` on the roadmap's first line.

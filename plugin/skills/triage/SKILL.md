@@ -9,7 +9,8 @@ Investigate an issue to a root cause, fix it under a failing test, and close on 
 
 ## Input
 
-`SCOPE` is `$ARGUMENTS` minus flags.
+`SCOPE` is `$ARGUMENTS` minus flags and accompanying context, possibly empty.
+Keep supplied constraints and prior evidence with the investigation.
 
 - `--plan-only` sets `MODE=plan-only`: stop after the fix plan (end of Step 3). The default mode is `fix`.
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
@@ -18,6 +19,8 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
 
 ## Rules
 
+- Before writing, verify the target, actual working copy and branch against project rules and any handoff.
+  Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **Anti-rationalization** – *"this failing check is unrelated"*, *"the fix is proof enough without a failing test first"*, *"the local test is green, I'll check the original symptom later"*, *"three attempts is fine if I'm close"*.
@@ -48,12 +51,14 @@ Document each issue with severity, location, symptoms, and the relevant error ou
 ### 3. Root Cause and Fix Plan
 
 1. Prioritize issues: critical (build/start, security, core functionality broken), then high (failing tests, regressions, integration and performance failures), then medium/low quality and polish.
-2. For each critical/high issue, reach a root cause worth fixing:
+2. For the reported symptom at any severity and each critical/high issue, establish the cause before repair:
    - Rank hypotheses by probability and investigate several in parallel.
    - Ask why again (the Five Whys) while the cause you found is itself a symptom.
 3. Search for each root cause's other instances, the same pattern or wrong assumption elsewhere, and put them in the fix plan, because an instance left in place fails later as a new report.
 
-**Gate**: each critical and high issue has a root cause that a test or reproduction separates from the other hypotheses, and its other instances are listed or none were found. With `MODE=plan-only`, stop here and deliver the fix plan in the shape under Output.
+**Gate**: a test or reproduction distinguishes each required cause from competing explanations and other instances are accounted for.
+If the evidence cannot establish the cause, stop and report the attempts and missing evidence.
+With `MODE=plan-only`, stop here and deliver the fix plan in the shape under Output.
 
 ### 4. Fix Mode
 
@@ -66,12 +71,15 @@ Work in dependency order, validating each fix before moving on:
 
 ### 5. Full Verification
 
+For a reported symptom, repeat the original reproduction after repair and report the attempt and result.
 Run the checks Step 1 resolved, plus the critical user flows and security/performance validation where relevant.
 
 - **Review**: re-read the diff against the root cause yourself. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill to review the diff for correctness only when a defect would not be visible in that diff, because a fresh reviewer over a three-line fix costs more than it finds. It is the installed `reviewer` role agent when available, else a generic inherited subagent; never pin model or effort in a prompt.
 - **Diagnosis beyond the code**: invoke the `andthen:architecture` skill at architecture level, and the `andthen:visual-validation` skill at UI level.
 
-**Gate**: the originating symptom no longer reproduces, and every check Step 1 resolved is green or named as skipped.
+**Gate**: every check Step 1 resolved is green or named as skipped.
+For a reported symptom, require a retest showing it no longer reproduces.
+If the retest cannot run or is inconclusive, stop with the evidence gap and leave the repair uncommitted.
 
 ### 6. Close the Loop
 

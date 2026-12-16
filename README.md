@@ -26,7 +26,7 @@ An agent writes code faster than you can read it, and you still answer for what 
 - **Trust** – nothing is done on the agent's word. A subagent that didn't write the code reviews every story against its spec, and a story is marked done only with a quoted line from the check that proved it.
 - **Transparency** – you can see what was done and why. Each story ends in a report, and the PR states the intent, each outcome with its proof, where to read closely, and how to undo the change. Each story report and the PR list what the run decided without asking.
 
-The process is sized to the work: a change you can state in one sentence skips the specs (`implement-fix`), and a plan's specs are deleted before the merge unless you keep them. [Where you take part](#where-you-take-part) lists each point where the work waits for you.
+The process is sized to the work: a small change with settled behavior skips the specs (`implement-fix`), and a plan's specs are deleted before the merge unless you keep them. [Where you take part](#where-you-take-part) lists each point where the work waits for you.
 
 It is one plugin with 21 skills and nothing else to install: no CLI, no runtime, no tool directory to commit. Skills find your specs and docs through an index in `CLAUDE.md` / `AGENTS.md`. The skills are prompts, and a [live eval harness](evals/README.md) runs cases for about half of them on Claude Code, with a smoke set on Codex.
 
@@ -54,30 +54,22 @@ copilot plugin marketplace add IT-HUSET/andthen
 copilot plugin install andthen@andthen
 ```
 
-The `/andthen:<name>` commands on this page are Claude Code's and Copilot's. On ChatGPT/Codex, ask for a skill by name: *Run the `andthen:init` skill*. This works on every host.
+In your project, tell the agent what you want in your own words.
 
-Then set up your project once and build a first feature. Run each command in a fresh session (`/clear` in Claude Code). Each step after `init` ends by printing the full next command to paste:
+| Try saying | What happens next |
+|---|---|
+| “Change the heading on the Exports page to My exports.” | The agent checks the view, makes the change, verifies it and commits locally. |
+| “Support needs a better export history.” | The agent asks what support needs to do today. |
+| “Just talk me through ways to find a failed export.” | You get options. Nothing changes. |
 
-```bash
-# once per project: sets up the document index
-/andthen:init
+Your host decides which skills run.
+If AndThen doesn’t pick up the request, say *“Use the `andthen:now-what` skill for my request above.”*
+You can also ask for a recommendation only.
+If the work needs [project setup](#starting-a-project), the agent asks before filling the gaps.
 
-# writes the spec (the FIS) and its one-story plan.json
-/andthen:plan "users can export their data"
-
-# builds the story, runs its checks, has it reviewed
-/andthen:exec-plan docs/specs/data-export/s01-data-export.md
-
-# reviews the whole change and applies its fixes
-/andthen:review --fix docs/specs/data-export/plan.json
-
-# shows you the PR, then opens it after your yes
-/andthen:ship docs/specs/data-export/plan.json
-```
-
-Not sure where to start, or where you are? `/andthen:now-what` reads your project state and sends you to the right skill.
-If your PRD covers several independently useful features, it recommends one to deliver first and explains why.
-A whole new product, or a codebase AndThen has never run in, takes a few steps first: [starting a project](#starting-a-project).
+Commands here use Claude Code and Copilot syntax.
+On ChatGPT/Codex, ask for a skill by name as in the example above.
+The Cookbook shows [how to choose a path](COOKBOOK.md#choosing-a-path) and [every command from setup to a pull request](COOKBOOK.md#one-story-or-several).
 
 > [!NOTE]
 > AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
@@ -86,7 +78,7 @@ A whole new product, or a codebase AndThen has never run in, takes a few steps f
 ## The workflow
 
 <p align="center">
-  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/choose-path.svg"><img src="assets/choose-path.svg" width="780" alt="Which skill starts the work – five yes/no questions asked in order. Something broken with no known cause goes to triage, and a change you can state in one sentence goes to implement-fix; both end there, without a spec. Open requirements go to clarify, a technical choice that is costly to reverse to decide, and new screens to ui-ux-design; each then carries on to the next question. Everything else starts at plan, followed by exec-plan, review --fix and ship. now-what, spike, domain and handoff apply at any point. In a new project, run init once first."></a>
+  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/choose-path.svg"><img src="assets/choose-path.svg" width="780" alt="Which skill starts the work – five yes/no questions asked in order. Something broken with no known cause goes to triage. A small change that fits existing decisions goes to implement-fix. Both end there, without a spec. Open requirements go to clarify, a technical choice that is costly to reverse to decide, and new screens to ui-ux-design. Each then carries on to the next question. Everything else starts at plan, followed by exec-plan, review --fix and ship. now-what, spike, domain and handoff apply at any point. If the task needs project setup, use init to fill the approved gaps."></a>
 </p>
 
 Where a piece of work starts depends on what you have. Work that gets a spec takes this path:
@@ -107,7 +99,7 @@ How we recommend organizing features, issues, and epics is a [Cookbook recipe](C
 
 What each step does:
 
-1. **`clarify`** (optional) interviews you and writes the PRD for one feature, the smallest part of the product that gives its users something on its own. Skip it when the requirements already exist, in your head, an issue, or a document. A rule of thumb: if you can't list three concrete acceptance criteria, you have an idea, not requirements.
+1. **`clarify`** (optional) interviews you and writes the PRD for one feature, the smallest part of the product that gives its users something on its own. Skip it when the requirements already exist, in your head, an issue, or a document.
 2. **`decide`** (optional) compares the options for a technical choice that reaches beyond this work or is costly to reverse, and records it as an architecture decision record (ADR). `clarify` offers it when the PRD leaves such a choice open; otherwise `plan` asks it. **`ui-ux-design`** (optional) designs new screens first when you choose that.
 3. **`plan`** writes the specs and commits them. It decides whether the work is one story or several.
    It writes the walking skeleton's spec first when there is one, then writes the remaining specs in parallel.
@@ -118,7 +110,7 @@ What each step does:
    The PR body states the intent, outcomes, and proof, so with `prd.md` the stories' intent outlives the FIS files.
    On a team, the feature is still one branch and one PR: [Working in a team](COOKBOOK.md#working-in-a-team).
 
-The [quick start](#quick-start) is this path for a request typed inline, which `plan` treats as one story.
+The [Cookbook example](COOKBOOK.md#one-story-or-several) shows how `plan` treats an inline request as one story.
 
 ### From a PRD
 
@@ -160,7 +152,7 @@ Two more reads pay off when you have the time: the review report, and after `pla
 Two skills change code without a spec:
 
 ```bash
-# a change you can state in one sentence
+# a small change with settled behavior
 /andthen:implement-fix "return 404 instead of 500 for an unknown export job id"
 
 # something is broken and you don't know why

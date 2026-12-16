@@ -9,13 +9,15 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 
 ## Input
 
-`$ARGUMENTS` minus flags is the request: a description, a requirements file (PRD, intent doc, any note) or its directory, a tracker item, or a plan story.
+`$ARGUMENTS` minus flags and accompanying context is the request: a description, a requirements file (PRD, intent doc, any note) or its directory, a tracker item, or a plan story.
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 - `--batch`, which the breakdown passes its story subagents, writes the FIS and returns the report in Output. It never writes `plan.json` or `prd.md`: the breakdown session is the plan's only writer.
 
 ## Rules
 
+- Before writing, verify the target, actual working copy and branch against project rules and any handoff.
+  Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 - Without `--auto`, ask the requirement round and Preflight even when the host calls the session non-interactive: whoever launched it reads the reply.
 - An out-of-scope observation is `NOTICED BUT NOT TOUCHING:`.
@@ -39,7 +41,7 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 
 ### 1. Read the request
 
-Read what the request points to.
+Read the original source with any supplied answers and constraints.
 
 For a tracker item:
 
@@ -79,7 +81,10 @@ Read by condition:
 
 ### 4. Settle the intent
 
-Lock the Intent and Expected Outcomes before any scenario, from the PRD's Problem Statement, Target Users, Desired Outcome and Success Metrics, else the source's goal, and from the story's scope. Ask what the source leaves open at requirements altitude – the outcome or end state, an actor, a threshold, an unhappy path the intent turns on – in one round per `preflight.md`'s sitting. With no PRD or intent doc upstream, the drafted Intent and Expected Outcomes open the round as its first recommendation: an anchor the user never saw is a guess every scenario inherits. A source too thin to draft them is requirements work: the run stops and closes on the `andthen:clarify` skill.
+Lock the Intent and Expected Outcomes before any scenario, from the PRD's Problem Statement, Target Users, Desired Outcome and Success Metrics, else the source's goal, and from the story's scope.
+Ask what the source and supplied answers leave open at requirements altitude – the outcome or end state, an actor, a threshold, an unhappy path the intent turns on – in one round per `preflight.md`'s sitting.
+With no PRD, intent doc or already confirmed intent upstream, the drafted Intent and Expected Outcomes open the round as its first recommendation: an anchor the user never saw is a guess every scenario inherits.
+A source too thin to draft them is requirements work: the run stops and closes on the `andthen:clarify` skill.
 
 ### 5. Write the FIS
 

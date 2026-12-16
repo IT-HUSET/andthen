@@ -167,7 +167,7 @@
 <g class="d">
 <rect x="24" y="782" width="1112" height="86" rx="14" class="panel"/>
 <text x="46" y="808" class="dk" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">andthen · implement-fix</text>
-<text x="46" y="830" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Apply a report's Fix-routed findings – what review --fix runs on its own report – or a sentence-sized request of your</text>
+<text x="46" y="830" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Apply a report's Fix-routed findings – what review --fix runs on its own report – or a small, well-defined request of your</text>
 <text x="46" y="848" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">own, as minimal changes across code, specs, and docs, then re-verify once and annotate. No re-review.</text>
 </g>
 </g>

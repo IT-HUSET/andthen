@@ -37,9 +37,12 @@ A branch carrying a plan bundle – `plan.json` and the FIS files beside it – 
 
 ### 1. Check for open work
 
+Before writing, verify the target, actual working copy and branch against project rules and any handoff.
+Stop on mismatch.
+
 The pull request's **base** is the first of:
 
-- the branch the request names;
+- the branch the request names as the destination, excluding handoff source details;
 - this branch's open pull request's base;
 - the branch the project's written convention says pull requests merge into;
 - the remote's default branch.

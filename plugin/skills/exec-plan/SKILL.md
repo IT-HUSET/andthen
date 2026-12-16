@@ -9,7 +9,7 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
 ## Input
 
-`$ARGUMENTS`, minus flags and any accompanying sign-off evidence, is a FIS (`FIS_FILE_PATH`), or a plan directory or its `plan.json` (`PLAN_DIR` is the directory).
+`$ARGUMENTS`, minus flags and accompanying context including sign-off evidence, is a FIS (`FIS_FILE_PATH`), or a plan directory or its `plan.json` (`PLAN_DIR` is the directory).
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 - `--worktree` runs a plan run's ready stories in parallel worktrees.
@@ -17,6 +17,8 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
 ## Rules
 
+- Before writing, verify the target, actual working copy and branch against project rules and any handoff.
+  Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 - **Stop-the-Line.** A red objective gate – build, tests, lint, type-check, a substance or wiring scan, a task's `Verify` – is work to finish, not a delivery caveat.
   - Iterate it to green, invoking the `andthen:triage` skill when iteration stalls, and never write `Done` on a broken tree.

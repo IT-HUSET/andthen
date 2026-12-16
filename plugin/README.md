@@ -57,7 +57,8 @@ With a request or report, `implement-fix` skips the mode question because its on
 
 Every skill works standalone. The cookbook covers [how the workflow fits together](../COOKBOOK.md#how-the-workflow-fits-together) and runnable sequences such as [one story or several](../COOKBOOK.md#one-story-or-several), [a small change](../COOKBOOK.md#a-small-change), and [unattended execution](../COOKBOOK.md#unattended-execution).
 
-**Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` stop and wait for your answer, each question with a recommended answer.
+**Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` wait for your answer.
+They recommend answers except when asking what you need to accomplish.
 `plan`'s Preflight reports defensible readings as assumptions and asks about the decisions that still need you.
 Ask `clarify` or `decide` for the complete set of questions to pass on, to a colleague or as a reply on an issue, and you get them in one list, each follow-up naming the earlier answer it assumes.
 Paste the answers back, or point the run at the issue, to continue ([recipe](../COOKBOOK.md#questions-for-someone-else-to-answer)).
@@ -110,15 +111,16 @@ You rarely need flags. Describe what you want and the skill picks its mode or le
 
 ### `init`
 
-`[project name | seed <Index entry>]`
+`[project name | setup gaps and request | seed <Index entry>]`
 
-Sets up the workflow structure for new projects, partial setups, and existing codebases. It asks one question, unless the project already has both: which optional documents (`Tech Debt`, `Ubiquitous Language`) to create. In an empty one it also asks what the project is.
+Sets up the workflow structure for new projects, partial setups, and existing codebases. It asks one question, unless the project already has both: which optional documents (`Tech Debt`, `Ubiquitous Language`) to create. In an empty one it also asks what the project is if that is still unknown.
 
 - **You get**: the root instruction file(s) with the Project Document Index, listing the documents the project already has, and `.gitignore` entries for `.agent_temp/` and review reports.
   With a manifest, `init` adds the `fast` and `full` tiers and a run-one-test row to your `Key Dev Commands`, defaulting to `DEVELOPMENT.md` for a new document.
   A partial setup gets only what is missing.
 - **Options**: `seed <Index entry>` creates one missing document from its template and adds its Index entry. Skills use it internally.
-- **Good to know**: it always creates `Product`, `Decisions` and `Learnings` from their templates; `clarify` at product scope fills `Product`, and the first proposal skill you run asks its Proportionality facts. Every other document (`Roadmap`, `Architecture`, `Testing Strategy`) is created, and its entry added, by the first skill that writes to it. It indexes files you already keep: a `CONTRIBUTING.md`, which committing skills read for your branch and pull request conventions, and an ADR folder at another path, so `decide` adds to it rather than starting a second one. The closing summary offers the rest, one line each: role agents, critical rules, `describe` for existing code without a filled-in `Architecture` document, `testing --mode strategy`, and `visual-validation --mode setup`. Take one up by replying; an offer you ignore writes nothing. The summary ends by telling you to commit the setup, and push it where there is a remote, before the first feature, because a story's worktree holds only what is committed and the feature-branch question needs the remote's default branch. Whether it writes `CLAUDE.md`, `AGENTS.md`, or both follows the hosts you use: the one running `init`, any you name, and any configured in `.claude/`, `.codex/` or `.github/`. Reports are gitignored by default; delete that `.gitignore` line to commit them.
+- **With a task from `now-what`**, it fills only the approved gaps and carries your request and answers forward. You can decline mapping and continue. Approving setup alone authorizes only setup.
+- **Full setup** creates `Product`, `Decisions` and `Learnings` from their templates; `clarify` at product scope fills `Product`, and the first proposal skill you run asks its Proportionality facts. Every other document (`Roadmap`, `Architecture`, `Testing Strategy`) is created, and its entry added, by the first skill that writes to it. It indexes files you already keep: a `CONTRIBUTING.md`, which committing skills read for your branch and pull request conventions, and an ADR folder at another path, so `decide` adds to it rather than starting a second one. The closing summary offers the rest, one line each: role agents, critical rules, `describe` for existing code without a filled-in `Architecture` document, `testing --mode strategy`, and `visual-validation --mode setup`. Take one up by replying; an offer you ignore writes nothing. The summary ends by telling you to commit the setup, and push it where there is a remote, before the first feature, because a story's worktree holds only what is committed and the feature-branch question needs the remote's default branch. Whether it writes `CLAUDE.md`, `AGENTS.md`, or both follows the hosts you use: the one running `init`, any you name, and any configured in `.claude/`, `.codex/` or `.github/`. Reports are gitignored by default; delete that `.gitignore` line to commit them.
 
 ```bash
 /andthen:init
@@ -129,9 +131,14 @@ Sets up the workflow structure for new projects, partial setups, and existing co
 
 `[brief description of what you want to do]`
 
-Inspects project state and hands off to the skill that fits.
-With no work named, it offers the first line of `ROADMAP.md` as the idea, else asks what you want to build.
-Open requirements go to `clarify`, as does a description of the whole product.
+Matches your request to the outcomes in existing plans.
+An unrelated plan in the same module can wait.
+Ask to continue and it finds the active work, asking which one if several fit.
+With nothing to resume, it offers the first local roadmap entry or asks what you want to do.
+
+A small change within existing decisions goes to `implement-fix`.
+An unexplained failure goes to `triage`.
+Open requirements and whole products go to `clarify`.
 If a PRD question names a person or team with `For:`, it tells you who still needs to answer.
 Give it even a partial reply or a pointer to the answers and it offers `clarify` on that PRD.
 Before planning a PRD that covers several independently useful features, it recommends one to deliver first, explains why and offers `clarify` to confirm the scope with you.
@@ -144,7 +151,12 @@ A plan bundle counts as shipped when its `plan.json` carries `shipped` or its `p
 A review report whose `plan.json` is gone also counts as a record.
 Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
 
-- **Good to know**: it invokes the skill it recommends. Ask for a recommendation only, or decline, and it prints the route and stops. It has no unattended form. It starts no branch: `plan`, the first skill that commits, asks on a shared branch whether to start one, as every committing skill does.
+- **Starting work**. A direct order starts the selected skill with its usual approvals, checks and commit rules.
+  A proposed start waits for your yes.
+  Discussion, advice and a declined start leave the project and external systems untouched.
+  A handoff carries the request, source, constraints, answers, working copy, branch and any required approval evidence.
+  Missing prerequisites block the step without a start command.
+  There is no unattended mode.
 
 ```bash
 /andthen:now-what
@@ -157,7 +169,10 @@ Wireframes, mockups, and a design system count as work in progress only until th
 
 `--auto <existing PRD path, directory, or tracker item URL> <gaps or decision>`
 
-The requirements skill. It interviews you in rounds about gaps, edge cases, scope, and alternatives you had not considered, then writes the document. Scope is stated before the interview, so you can switch.
+If the need is unclear, the interview starts by asking what you need to do in your own words.
+When the goal is known, it proposes an answer to the first open question that affects the result.
+It states the scope before the interview so you can redirect it.
+An explicitly requested interview waits for your confirmation of the requirements before writing them.
 **Product scope** writes `PRODUCT.md`: vision, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts. It then writes `ROADMAP.md`, unless one exists: the first unbuilt theme cut into features in build order, as its playback round recommends, then one line per later theme. It closes on `clarify --mode feature` for the first queued feature or the one agreed in playback, with an `Or:` line for `domain --mode subdomains,contexts` where the interview named several teams, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on.
 A tracker roadmap stays in the tracker. Use the selected issue URL for the feature interview.
 It is chosen when you describe the product as a whole and `PRODUCT.md` does not yet say what the product is, as on a new project ([a new project from a brief](../COOKBOOK.md#a-new-project-from-a-brief)), or when you ask for the product vision or pass a `PRODUCT.md` path.
@@ -371,7 +386,9 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
 
 `[--auto] <request | review-report path or URL | tracker item URL>`
 
-Implements a small change, or a review report's Fix-routed findings, with the smallest safe edit and re-validation. No FIS needed. A tracker item URL works from the item's `## Agent Brief`, else its body. A request describing a plan, PRD, or FIS stops and points you to `plan`, then `exec-plan`.
+Implements a small change, or a review report's Fix-routed findings, with the smallest safe edit and re-validation. No FIS needed. A tracker item URL works from the item's `## Agent Brief`, else its body. Work covered by an active plan returns to that plan’s prerequisites.
+A conflict with binding policy needs a decision before the change.
+A request to write a plan, PRD or FIS goes to planning or requirements discovery.
 
 - **You get**: a verified change committed by path (on a shared branch it first asks whether to start a feature branch), only its own hunks of a file that also holds another session's edit (the file left uncommitted and named where they cannot be separated), a table with each finding resolved, deferred, or surfaced, the `Reviewed:` line, and `Decided without asking:` (each `ASSUMPTION:` line it or a skill it invoked recorded). A writable report gets a `## Remediation Status` section written back.
 - **Good to know**:
@@ -403,7 +420,7 @@ Closes out the current branch and opens its pull request (a merge request on Git
     Commits run unasked, because the branch history keeps them.
     Commit messages and the PR title and body carry no secret, no path into a home folder, and no `@name` outside a code span.
   - Your PR template or documented PR process sets the body's layout. The key points come first and per-story detail, each story's acceptance scenarios included, collapses below them, because without published story issues no other record keeps the scenarios after the merge. A flow or structure change gets a diagram where a picture reads faster: Mermaid where the host renders it, and an SVG only when you ask for one. For a UI change it captures screenshots or a recording of the pushed commit when you ask, and otherwise offers them in that one question: screenshots, recommended when the project has a `Visual Validation` document, and a recording when that document's Recording section covers the change. A recording is kept only when its frames show the flow. Images and recordings upload with the PR (`gh pr create --attach`, gh 2.99 or later). One that cannot be uploaded is listed for you to attach, and the PR still opens. The PR links the parent for closure once the plan is ready and each verified open child of a covered story marked `done` or `skipped`, subject to the tracker rules below. Without a plan, it links the tracker item the request cites. A link closes only from a PR into the default branch, so for another base `ship` names the issues left open for you to close after the merge.
-  - The PR's base is the branch your request names, else the base of the branch's open PR, else the branch your written convention says pull requests merge into, else the default branch. The PR covers the stories whose `plan.json` rows the branch's own commits changed, every story when the base has no `plan.json`.
+  - The PR's base is the destination branch your request names, else the base of the branch's open PR, else the branch your written convention says pull requests merge into, else the default branch. The PR covers the stories whose `plan.json` rows the branch's own commits changed, every story when the base has no `plan.json`.
   - `--auto` authorizes the branch push, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and PR creation with its images without a question.
     It takes the recommendation on the bundle (delete, for a ready plan), the design folders, and captures, and records an `ASSUMPTION:` line in its report.
   - `--no-push`, with or without `--auto`, is for a caller that pushes and opens the PR itself, such as a workflow host.
@@ -446,7 +463,8 @@ Closes out the current branch and opens its pull request (a merge request on Git
 
 `[--auto] [--plan-only] [scope]`
 
-Investigates, diagnoses, and fixes build failures, configuration errors, runtime bugs, regressions, and test failures. Not for sorting tracker items: that is `tracker triage`.
+Investigates, diagnoses, and fixes build failures, configuration errors, runtime bugs, regressions, and test failures.
+It reports whether the original symptom could be reproduced and what happened on retest. Not for sorting tracker items: that is `tracker triage`.
 
 - **You get**: a root-cause fix checked against the original symptom and committed once green (on a shared branch, after asking whether to start a feature branch), with other places the same cause appears fixed too or listed. Traps go to `Learnings`. Fixes deliberately deferred go to the `Tech Debt` backlog, created if missing. A discovery too large to be a fix is offered to `clarify --brief`, never opened unprompted.
 - **Options**: `--plan-only` stops at a structured fix plan without applying it.

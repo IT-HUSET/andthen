@@ -1,6 +1,6 @@
 ---
 description: Set up the AndThen workflow structure – new projects, partial setups, brownfield codebases. Trigger on 'set up AndThen', 'initialize the workflow'.
-argument-hint: "[project name | seed <Index entry>]"
+argument-hint: "[project name | setup gaps and request | seed <Index entry>]"
 ---
 
 # Initialize Project
@@ -9,7 +9,8 @@ Write the root agent instruction file(s) and the defaults the AndThen skills rel
 
 ## Input
 
-`$ARGUMENTS` is the project name, optional: absent, infer it from the directory name or the package config.
+`$ARGUMENTS` names the project, a scoped setup with the request to resume, or a seed.
+Infer a missing project name from the directory or package config.
 
 Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
 
@@ -22,9 +23,11 @@ Read [`project-document-templates.md`](../../references/project-document-templat
 
 ## Rules
 
+- Before writing, verify the target, actual working copy and branch against project rules and any handoff.
+  Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- Until the closing summary, ask only the questions Step 1 ends on, so runs on one repository reach the same files, questions and offers.
+- Until the closing summary, ask only the applicable Step 1 questions, so runs on one repository reach the same files, questions and offers.
 
 - **Non-destructive** – preserve existing content; beyond the defaults Step 2b applies, replace only what the user asks to replace.
 
@@ -43,9 +46,18 @@ Scan the project for:
 - **A test suite and a served UI** – a test directory or a manifest test script; a UI framework dependency, HTML templates, or a dev or serve script.
 - **The hosts in play** – the host running this skill, each host the request names, and each host the project already configures: `.claude/` for Claude Code, `.codex/` for Codex, `.github/agents/` or `.github/copilot-instructions.md` for Copilot.
 
-Then, before writing anything, ask in one turn:
+**Scoped setup.** For a request to resume after setup, apply only the approved gaps using the relevant parts of Step 2, including for partial setups.
+This replaces the full setup gates, optional questions, offers and default follow-up.
+Stop without writing for advice, discussion or a declined start.
+Before writing, confirm any missing consent and ask only for facts still needed.
+Report what changed and resume the selected skill as a standalone run only within the original authorization.
+For a fresh session, put the original invocation in the handoff with its source, constraints, answers, approvals, stopping point, absolute working copy and branch.
+A declined mapping leaves the request intact.
+End here.
 
-- in an empty repository, with no manifest, README or source file, what the project is;
+For full setup, ask in one turn before writing:
+
+- in an empty repository, what the project is if still unknown;
 - unless both exist, one multi-select question: which of `Tech Debt` and `Ubiquitous Language` to create.
 
 **Gate**: The questions answered, and one path taken – no `CLAUDE.md` or `AGENTS.md` → Step 2a; one exists → Step 2b.
