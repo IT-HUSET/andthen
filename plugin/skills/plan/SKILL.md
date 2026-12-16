@@ -58,7 +58,7 @@ For a tracker item:
 For `story {story_id} of {plan.json}`, take the request from its brief (`scope`, `sourceRefs`, optional `provenance`, `assetRefs`, `sequencing`) and `dependsOn` in the plan.
 
 - Read the other briefs for seam ownership.
-- Cite the story's `sourceRefs`, read its `assetRefs` and check its PRD's Open Questions for requirements the story needs.
+- Read the story’s `sourceRefs` and `assetRefs` and check each governing PRD’s Open Questions.
 - Apply the plan's `sharedDecisions` and `bindingConstraints`.
 - Under `--batch`, read only the walking skeleton's FIS among siblings, when it exists.
 
@@ -74,7 +74,14 @@ Open code only where a decision, a `Proof` binding or a rename's inventory needs
 
 ### 3. One story or several
 
-A description, a plan story, and a written source the user asks to keep as one story are one story each, and step 6 still asks past its limit. Otherwise only a written source breaks down, since story briefs point into it: it is one story when one vertical slice, in one module where boundaries are strong, fits a fresh-context exec run with headroom, about 12 tasks.
+Identify required external stops and what they gate before sizing.
+A description, a plan story or an explicit one-story request stays one story, subject to step 6.
+Resolve any required mid-story sign-off before authoring.
+A person’s check belongs before a story.
+A task’s automated proof runs inside it.
+
+Otherwise keep a written source together when one coherent outcome fits a fresh session with room for verification (about 12 tasks), even across modules.
+Split independently deliverable outcomes and isolate work that requires a stop.
 
 Read by condition:
 
@@ -109,7 +116,13 @@ For a plan story, recommend decomposing it in its plan. Standalone, recommend sl
 
 ### 7. Self-review _(skip under `--batch`)_
 
-Spawn one fresh reviewer subagent. Its prompt names `self-review.md` § FIS, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, the saved FIS, the requested change, and its intent anchors: the `sourceRefs` spans or the intent doc, and the `Product` document. Without nested subagents, run it in context. It is one pass: its `Applied:` edits are already in the FIS and are not re-reviewed.
+Give one fresh reviewer subagent the following inputs.
+
+- Absolute paths to `self-review.md` § FIS, `fis-authoring-guidelines.md` and `fis-contract.md`.
+- The saved FIS, request, intended `sourceRefs` spans and applicable constraints, any intent doc and the `Product` document.
+
+Without nested subagents, run it in context.
+Do not re-review its `Applied:` edits.
 A `Notes:` entry with `blocks: no` becomes an `ASSUMPTION:` line where it bites, listed under `Assumed:`.
 
 ### 8. Preflight _(skip under `--batch`)_
@@ -120,6 +133,7 @@ Run `preflight.md` over the FIS even when nothing is open. Each answer but a per
 
 Include Preflight's required manual checks in `sharedDecisions` for new and existing plans.
 Set `fis` to the FIS basename and `status` to `pending`.
+Keep the row’s requirement links current after Preflight.
 Standalone, write `plan.json` beside it in schema order, two-space JSON with a final newline and project-root-relative POSIX paths.
 
 - `schemaVersion` `"2"`, `prd` the input PRD path or `null`, `overview.summary` the one-line feature summary.

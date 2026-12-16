@@ -12,29 +12,31 @@ Ask every gap the cut or a story's intent turns on, at requirements altitude –
 
 ### 2. Cut the stories
 
-Cut the requested scope into the fewest non-overlapping stories, each a vertical slice demoable through every layer.
-A story with no user-facing behavior (infrastructure, a migration) is cut by module and proven by tests.
+Cut the fewest non-overlapping vertical slices, each independently demonstrable or, for infrastructure and migrations, testable.
+Check each slice against step 3 of the skill for session fit.
 
-- **Single-session rule**: a story fits one fresh-context exec run with headroom, the measure in the skill's step 3. An oversized story splits into thinner vertical slices, never into layers.
+- Record external checks per `plan-schema.md` § Story prerequisites before dispatching authors.
+  Separate work that can proceed without the check from work that needs it.
 - **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton.
   It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
   Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
-- **Module fan-out**: where module boundaries are strong, a feature crossing modules splits along the seam into per-module stories, each vertical within its module, the interface pinned in `sharedDecisions`.
-- Merge stories that touch substantially the same files, that chain with no independent demo ("define endpoint", "wire handler", "surface in UI"), or that would need a `dependsOn` edge only because they change the same screen, route or stored record.
-  A merge stops at about 10 acceptance criteria per story, counting each EARS rule under a requirement the story owns, its `If` rules included, or each bullet of a requirement that has none.
-  A requirement split across stories counts each bullet once, in the story that owns it.
-  Nothing merges into the walking skeleton.
-- `dependsOn` holds every order the run must keep, because the executor reads no other field: a predecessor whose artifact, contract or decision the story consumes, or one that changes the same or adjacent lines.
-  `andthen:exec-plan --worktree` runs two stories with no edge between them side by side, and fails the second merge where their lines overlap.
-- A story entry is a brief its authoring subagent reads once before the FIS supersedes it. Keep out what the FIS will state (scenarios, criteria, approach, file paths) and the source's rationale. Cite the source through `sourceRefs`; a story no source covers carries `provenance` saying why.
+- Merge work that shares an outcome and can start together, especially across a shared screen, route or record.
+  Keep the walking skeleton separate.
+  Pin interfaces crossing stories in `sharedDecisions`.
+- Use `dependsOn` only for required order.
+  Include consumed artifacts, contracts or decisions and changes to the same or adjacent lines.
+  Independent stories can run concurrently in worktrees, where overlapping edits can fail the merge.
+- Keep the brief to scope, seams, sources and sequencing.
+  Link requirements through `sourceRefs`, or give `provenance` for unsourced work.
+  Leave scenarios, criteria and approach to the FIS.
 
-**Gate**: each seam is named once in domain terms in the owning story's `scope`.
+**Gate**: each seam has one owner in `scope`, and `sequencing` explains necessary boundaries and dependencies.
 
 ### 3. Write `plan.json`
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
-- `sharedDecisions`: one entry per contract two stories must agree on, such as an interface or a name.
+- `sharedDecisions`: the checks above and one entry per cross-story contract.
   An invented entry binds every story downstream.
   An entry for an identity or stored record existing code writes names the writing `file#symbol`, each entry point reaching it, the key it is stored and read under, and what shares one instance.
   How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
@@ -81,13 +83,16 @@ Record each remaining item or Note with `blocks: no` as an `ASSUMPTION:` where i
 Include these assumptions under `Assumed:` in the closing reply.
 Run `preflight.md` once over every item and Note not recorded as an assumption, even when nothing is open.
 
-Integrate each answer yourself where it is owned, a sign-off's or manual check's only when it produces a state a story needs before it runs:
+Integrate each answer yourself where it is owned.
 
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- A state stories need before they run → the task producing it, named in the `sharedDecisions` entry stating the state, with a `dependsOn` edge from each other story needing it, or a new story through Step 5's unowned-leg route, or the named person's step in `sharedDecisions`.
+- External approval → record it for the affected stories per `plan-schema.md` § Story prerequisites.
+- A prerequisite another story produces → name its task in `sharedDecisions` and depend on that story.
+  Return unowned work to Step 5.
 
+Refresh affected `sourceRefs` after amendments.
 For a late story, keep the approved source.
 
 - Keep only `blocks: no` assumptions, excluding scope trades.

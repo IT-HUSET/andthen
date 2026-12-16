@@ -22,7 +22,7 @@ Route the session's durable fragments to their homes, then write the document a 
 
 ## Workflow
 
-**1. Triage by durability.** Bin each substantive fragment. Ends with every fragment in a bin.
+**1. Triage by durability.**
 
 | Bin | Examples | Where it goes |
 |---|---|---|
@@ -31,13 +31,13 @@ Route the session's durable fragments to their homes, then write the document a 
 | **Structural decision needing rationale** | "We chose X over Y because…" with real trade-offs and consequences | Recommend the `andthen:decide` skill – do not auto-create the ADR |
 | **Transient context** | Open questions, hypotheses, things tried, failed approaches, a story blocked or stopped mid-way, next-session priming | The handoff doc itself |
 
-**2. Apply durable mutations.** Write the `Learnings` bullets Step 1 admitted, creating the document per the Index preamble when it does not exist. Ends with every admitted entry a written bullet.
-
-**3. Write the handoff doc** at the Output path with required headings.
+**2.** Write admitted `Learnings` bullets, creating the document per the Index preamble if needed.
 
 ## Output
 
-Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u +%Y%m%d-%H%M%S`. Use this exact template:
+Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u +%Y%m%d-%H%M%S`.
+Keep the focus and warning.
+Omit empty sections and index only paths not already cited.
 
 ````markdown
 > Handoff context for a fresh session. May contain conversation excerpts – review before sharing or restoring.
@@ -45,8 +45,9 @@ Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u 
 # Handoff – <UTC-ts>
 
 ## Next session focus
-<what changed, check results with evidence, uncertainty and next action with owner or none>
-<optional FOCUS as a topic, omitting any blocked command>
+<result, check evidence, uncertainty and next action with owner, or none>
+<next skill if applicable, or what waits for whose evidence without a start command>
+<optional FOCUS as a topic, omitting blocked commands>
 
 ## Where we are
 <active feature, artifact and phase by path, uncommitted changes by file, current choices and sourced corrections separately>
@@ -59,21 +60,13 @@ Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u 
 - <item>
 
 ## Pending durable writes
-<Step 1’s recommendations, omit this section when empty>
-
-## Recommended next skill
-<next skill, or at a required stop, what waits, owner and evidence, with no start command>
+<Step 1’s recommendations>
 
 ## Index
-- PRD: <path or omit>
-- plan.json: <path or omit>
-- FIS: <paths or omit>
-- Review reports: <paths or omit>
-- ADRs: <paths or omit>
-- Ubiquitous Language: <path or omit>
+- <remaining paths to requirements, plan, FIS, reviews, ADRs and Ubiquitous Language>
 ````
 
-Lead with the focus block and list applied mutations.
+Lead the reply with the focus block and list any applied mutations.
 
 ## Follow-up
 

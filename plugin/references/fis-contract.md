@@ -1,27 +1,25 @@
 # FIS Contract
 
-What a Feature Implementation Specification is: the surfaces it carries, the shapes an executor and a reviewer read, and what proves each one.
-
 A FIS's executor is an unattended agent, so **human interaction is not schedulable work**.
 Settle decisions in Preflight and check any required sign-off before starting the story, outside its tasks and scenarios.
 
 ## Proof Surfaces
 
-Three surfaces carry acceptance, each in its own role:
-
 - **Acceptance Scenarios** – the behavioral requirements.
-- **Structural Criteria** – the non-behavioral ones, proved by task `Verify` lines.
-- `### Work Areas` – the forward-coverage anchor. Each component, file, or surface changed maps to ≥1 task or scenario, and one with neither is a forward-coverage gap.
-
-**Criteria are story-scoped.** Each needs a proving `Verify` in *this* FIS.
+- **Structural Criteria** – non-behavioral requirements, each proved by a task `Verify` in this FIS.
+- `### Work Areas` – each changed surface maps to a task or scenario for forward coverage.
 
 **In-FIS tie-breaker** – at execution time an ambiguous scenario or task is resolved by its tagged Expected Outcome (behavioral) or the Structural Criterion its `SATISFIES` names (structural).
 
 ## Consuming Upstream Context
 
 The **project root** is the nearest directory above the plan bundle whose instruction file holds the Project Document Index, else the git root.
-A FIS's paths start there, and a reader resolves a `Required Context` path against the project root, then the FIS directory.
-An Accepted ADR recording an attested design change governs the FIS clause it revises. Otherwise an unresolved reference, or one conflicting with Intent or Expected Outcomes, is `spec-stale`; the FIS governs.
+Use the FIS header to find its story in the plan.
+Read the row’s `sourceRefs` alongside applicable `bindingConstraints`, `assetRefs` and any `Required Context`, including older FIS citations.
+Resolve paths from the project root, trying the FIS directory second for `Required Context`.
+Trace each Expected Outcome to the defining source and FR anchor where one exists, even when the plan’s `prd` is an overview.
+An Accepted ADR recording an attested design change governs the clause it revises.
+Otherwise mark unresolved references and conflicts with Intent or Expected Outcomes `spec-stale` and follow the FIS.
 
 ## Acceptance Scenario Shape
 

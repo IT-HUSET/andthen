@@ -27,7 +27,8 @@ Look for ambiguity, contradiction between sections, a missing unhappy path, and 
 
 ## FIS
 
-Apply the authoring guidelines' *Self-Check*, *Plan-Spec Alignment Check*, and *Reverse Coverage Check*, and confirm the `Required Context` anchors resolve per *Consuming Upstream Context*. Phantom scope is a `PHANTOM_SCOPE` Note, never removed.
+Apply the authoring guidelines' *Self-Check*, *Plan-Spec Alignment Check*, and *Reverse Coverage Check*, and check each outcome’s sources per *Consuming Upstream Context*, using the supplied spans before the plan exists.
+Phantom scope is a `PHANTOM_SCOPE` Note, never removed.
 
 With no Architecture or Decisions baseline behind it, an architectural prescription needs code-pattern evidence or reads as an assumption.
 

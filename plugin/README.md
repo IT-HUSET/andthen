@@ -258,7 +258,9 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   A retained plan marked `shipped` stays intact. The new bundle goes in a free sibling directory and points back to the PRD.
   It commits the plan's outputs and uncommitted documents it depends on by individual file path, leaving gitignored files uncommitted.
   On a shared branch it asks whether to start a feature branch with its first questions.
-  Each story's `sourceRefs` link the PRD's `#### FRn:` sections it covers, so the PR `ship` opens can name each outcome's FR IDs.
+  Each story’s `sourceRefs` cite its written requirements, using an FR anchor for each PRD requirement and retaining any tracker source URL.
+  Required Context adds missing sources, outcome-specific exceptions and design states.
+  Cohesive work can cross modules in one story. A required approval between parts separates the work it gates.
 - **Options**:
   - `--auto` records decisions left to the run as `ASSUMPTION:` lines and commits on the current branch.
 - **Before planning**, incorporate any PRD answers the work needs from someone else, even under `--auto`.
@@ -266,7 +268,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   The report explains each story's approach, any simpler option it beat and what settled each open item.
   Before handoff, the planner records choices affecting behavior, risk or review in the FIS or a shared decision.
   Preflight reports any required sign-off and records it in the plan's `sharedDecisions` for the affected stories, outside the FIS.
-  A UI story points to its design states in Required Context, and execution captures and reviews them.
+  Execution captures and reviews the required UI states.
   For several stories, the `oracle` role gives one second opinion before Preflight on outstanding choices and gaps.
   If nobody owns a prerequisite such as a version pin or a cut branch, you choose who sets it up.
 - **Scope**. For an `OVERSIZE:` FIS you choose whether to split it.
@@ -308,6 +310,7 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
 - **Options**: `--worktree` runs a plan's independent stories in parallel, each on its own branch in its own git worktree, merged back after each batch. `--no-full-tier` runs the fast check tier where the full one would run, for a caller that runs the full tier itself.
 - **Good to know**:
   - On a shared branch it first asks whether to start a feature branch, because every story commits to the current branch. An unattended run stays where it is.
+  - Even a direct FIS run follows the story’s plan links and any Required Context, including older citations.
   - A required manual check or missing PRD answer from a named person stops the affected story before its status changes, even with `--auto` or `--worktree`.
     Supply the requested confirmation or amend the PRD with the answer, then resume.
     A recommendation to read a result imposes no stop.
@@ -376,7 +379,8 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
     It cites evidence for each earlier finding's status against the original failure.
     A surfaced or deferred MEDIUM or LOW stays in the summary.
     With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers, open findings and outstanding independent checks.
-    An added lens, a Revision outside the current history or an unidentified dirty patch brings the whole target into scope.
+    It rechecks gaps in independent evidence, including missing proof or falsifiers.
+    An added lens, uncertain scope, a Revision outside the current history or an unidentified dirty patch brings the whole target into scope.
   - The reply distinguishes the review verdict from finding status after fixes.
     A review checks approval and scope for changed requirements and identifies open proposals separately.
   - A full review routes open CRITICAL or HIGH findings first, including Notes that still need a decision.
@@ -442,7 +446,8 @@ A request to write a plan, PRD or FIS goes to planning or requirements discovery
   - A review-only request leaves the target untouched and returns open findings and checks.
   - A repair request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
-  - It is one round: re-validate, fix, verify once, re-check each finding. What stays open is escalated with evidence.
+  - Name individual findings to limit revalidation and repairs. The report keeps the others and outstanding checks.
+  - It is one round: re-validate, fix, verify once, re-check each selected finding. What stays open is escalated with evidence.
   - Run on a report, it applies the [same blocker priority and review coverage requirements as `review --fix`](#review).
     A follow-up review command keeps the original lenses and carries `--auto` when unattended.
   - Attended, you answer once for open Notes, decisions, and proposed `Tech Debt` writes. "Go" takes every recommendation.
@@ -472,7 +477,8 @@ Closes out the current branch and opens its pull request (a merge request on Git
   Your sourced corrections appear separately and supersede older assumptions even when those survive in git.
   The closing `## Ship summary` tables link outcomes to stories, plans, PRD requirements and proof, and give each lens’s verdict, reviewed commit and remediation, and the reasons to read closely.
 - **Good to know**:
-  - Where FR numbers overlap, the PR pairs each outcome with its own source and flags inaccessible records.
+  - Where FR numbers overlap, the PR pairs each outcome with its defining sources and flags inaccessible records.
+    One outcome spanning multiple PRDs keeps one table row, with additional sources and checks in Outcome proof.
     Open proposals stay outside the closing links.
     `Shipped` and a local PR draft can precede a push.
     The reply identifies the confirmed branch pair and revision, what changed since review and which approvals apply.
@@ -579,7 +585,7 @@ Test strategy, coverage, and test authoring. With no mode it writes tests for th
 
 Compacts the conversation into a document a fresh session can resume from cold.
 
-- **You get**: `.agent_temp/handoff/handoff-<UTC-ts>.md` with the result, checks, uncertainty, next action, open questions and what was tried. Resume with `Resume from <doc-path>` in a fresh session.
+- **You get**: `.agent_temp/handoff/handoff-<UTC-ts>.md` with the result, checks, uncertainty, next action, open questions and what was tried. Empty sections and repeated references are omitted. Resume with `Resume from <doc-path>` in a fresh session.
 - **Good to know**: clearly bounded gotchas are appended to `Learnings`. Structural decisions are recommended to `decide`, never written as ADRs. Secrets are redacted, but the file sits under `.agent_temp/`, so treat it as not private.
 
 ```bash
@@ -635,7 +641,7 @@ Documents what a project already is, without modifying code. A glossary request 
 - **You get**: the repository mapped into the `Architecture` and `Key Dev Commands` documents, `requirements-discovered.md` and `decisions-discovered.md` for team review, and a `## Conventions` section in `CLAUDE.md` / `AGENTS.md`. A monorepo also gets a short instruction file per sub-project. Existing documents are merged into, never overwritten. The run closes on `decide` over `decisions-discovered.md`, which promotes the decisions you confirm into `DECISIONS.md`. The mapping ends there: `requirements-discovered.md` describes what the code already does, a reference for the work you bring next.
 - **Options**:
   - `--model` also writes the typed model, `architecture-model.json`, under the `Models` location. A bounded context takes its `id` and `name` from the Domain Map's Bounded Contexts section when it has one, so on a domain-heavy project, run `domain --mode contexts` before the first `--model` run.
-  - `--model-only` writes just the model, no documentation. It is the refresh path.
+  - `--model-only` writes just the model, no documentation. A bounded refresh runs in the current session and adds the `Models` entry if missing.
 - **Good to know**: `describe` uses the project's existing `Key Dev Commands` location, including `docs/KEY_DEVELOPMENT_COMMANDS.md` before it is indexed.
   `plan`, `domain --mode contexts`, and `visualize` read the architecture model.
 
@@ -731,7 +737,7 @@ When you bring a feature, you agree on what trying it should tell you. The proto
 
 Behavior-preserving simplification: clarity, reuse, less over-engineering, and no comments that repeat the code, within the scope you give.
 
-- **You get**: edits that keep behavior, checked against the baseline it records first and committed once green (on a shared branch, after asking whether to start a feature branch). Cleanups that contradict the governing FIS's `What We're NOT Doing` or `Architecture Decision` are dropped and reported. Run standalone, a substantial change ends on a `Next (fresh session):` line for a `review` of the changed paths.
+- **You get**: edits that keep behavior, checked against the baseline it records first and committed once green (on a shared branch, after asking whether to start a feature branch). An unchanged passing check can count again when its inputs, environment, runner and proof obligations match and project rules permit. Cleanups that contradict the governing FIS's `What We're NOT Doing` or `Architecture Decision` are dropped and reported. Run standalone, a substantial change ends on a `Next (fresh session):` line for a `review` of the changed paths.
 - **Good to know**: without a scope it falls back to the current branch diff, and an unattended run stops if that is not a cohesive set. Removing anything observable or exported needs your approval; unattended, it is deferred. It deletes a comment a reader could write from the adjacent code alone, judging a doc comment against its declaration, and cuts plan, spec, and review-report IDs out of comments. A reason, a constraint, a contract the signature leaves open, a comment a project guideline requires, a licence header, and anything a build, a linter, or the running program acts on stay, as does any comment it cannot classify. `exec-plan` runs it inside each story, over the lines the story changed, before the story's proofs and review.
 
 ```bash

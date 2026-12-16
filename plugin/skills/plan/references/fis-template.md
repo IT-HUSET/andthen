@@ -1,6 +1,6 @@
 # {{Story name}}
 
-> Both provenance lines, always – a standalone feature has a one-story plan of its own. A partial pair is malformed.
+> Always include both provenance lines.
 
 **Plan**: <project-root-relative-posix-path-to-plan.json>
 **Story-ID**: <S##>
@@ -17,9 +17,9 @@
 
 ## Required Context
 
-> **Omit this section** when empty.
+> Omit when the row resolves each outcome and no extra source, exception or design contract applies.
 
-- `{{project/root/relative/path.md}}#{{heading-slug-or-id}}` – {{why it binds this FIS, one clause}}
+- `{{project/root/relative/path.md}}#{{heading-slug-or-id}}` – {{affected outcomes and what this adds}}
 
 
 ## Acceptance Scenarios

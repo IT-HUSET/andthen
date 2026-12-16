@@ -21,8 +21,12 @@ A task adds only what none of those carries. **Intent** says why the feature exi
 
 ## Cross-Document References
 
-Prefer a durable, addressable artifact to a description or extract: a test over restated acceptance prose, a function over pseudocode, a mockup over a visual description. Cite a PRD's sections as Required Context.
-Use one Required Context entry for a UI story's design contract, naming the states the story owns.
+Prefer a durable test, symbol or design to an extract.
+Keep requirement links in the story’s `sourceRefs`.
+In Required Context:
+- Add sources and exceptions the row misses.
+- Resolve ambiguous matches by pairing each affected outcome ID with its source and FR anchor.
+- Name owned states in one entry for a UI story’s design contract.
 
 - **Anchors over line numbers.** Paths are project-root-relative POSIX, anchored by heading, symbol or dotted key path, lines only where no stable identifier exists. Never comma-join fragments (`path#A,B`).
 - **Resolve at authoring time.** Open every reference and run every Proof binding; a Required source must be durable and available to the executor.

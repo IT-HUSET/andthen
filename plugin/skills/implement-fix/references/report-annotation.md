@@ -2,6 +2,9 @@
 
 The two marks Phase 5 writes into the input report: the `## Remediation Status` section and the `**Remediated**:` header line. Both are exact, so a re-run on the same report never duplicates them.
 
+- **Limited repairs** preserve each unselected finding’s prior status, evidence and choices verbatim.
+  Only an unselected finding with no prior status gets `UNRESOLVED` as outside this round.
+  Preserve outstanding checks and review obligations.
 - **Replace the section when it exists**: find the LAST line that starts at column 0 with `## Remediation Status` and is not inside a fenced code block, and overwrite from that line to EOF.
 - **Append it otherwise**, with a leading blank line.
 - **One bullet per finding, in the report's finding order**: `- **Finding {N} - {title}** - {STATUS} - {one-line evidence or justification}`.

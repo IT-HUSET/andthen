@@ -5,33 +5,41 @@ argument-hint: "[--model] [--model-only] [output directory]"
 
 # Describe
 
-Describe documents what a project already is and never modifies its code.
+Map the whole project without modifying its code.
 
 ## Input
 
-`$ARGUMENTS` minus flags is the output directory `OUTPUT_DIR` (default `docs/`). The whole project is always mapped.
+`$ARGUMENTS` minus flags is the output directory `OUTPUT_DIR` (default `docs/`).
 
-- `--model` (`MODEL`), also set when the request asks for the model in words, adds the typed `architecture-model`. Write it against [`architecture-model.md`](references/architecture-model.md) and [`architecture-model.schema.json`](references/architecture-model.schema.json).
-- `--model-only` (`MODEL_ONLY`) writes the model against the same two files and no documentation – the refresh path when only the model must be current.
+- `--model` (`MODEL`), also implied by a model request in words, adds the Architecture Model.
+  Use [`architecture-model.md`](references/architecture-model.md) and [`architecture-model.schema.json`](references/architecture-model.schema.json).
+- `--model-only` (`MODEL_ONLY`) refreshes just that model against both files.
 
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-- Every dispatch is a fresh subagent: the installed role agent it names (`worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
-- A `--model-only` run with no `Models` Index entry seeds it through a `worker` subagent that invokes the `andthen:init` skill with `seed Models`, because that run loads no templates.
+- Read `Learnings` when present.
+- Start fresh subagents without inherited conversation where supported.
+  Supply the task, named outputs, boundaries, decisions, constraints and evidence.
+  Limit writes to named outputs and keep source read-only.
+  Use `worker` when named and available, else a generic inherited subagent.
+  Leave model and effort to the role.
 
 ## Workflow
 
-1. **Map the codebase.** Follow `mode-codebase.md` end to end. Loads:
+Read only the applicable parts of [`project-document-templates.md`](../../references/project-document-templates.md) below.
+Read the whole file if a required excerpt is unavailable.
 
-   - Every run: [`mode-codebase.md`](references/mode-codebase.md).
-   - Every run but `--model-only`, which writes no documentation: [`project-document-templates.md`](../../references/project-document-templates.md).
+- With either model flag and no `Models` Index entry, use the Index rules and row to add it yourself.
+- For documentation, take the opening rules, applicable Index rules and rows, Regeneration contract and templates for Architecture, DEVELOPMENT and DECISIONS.
 
-   **Gate**: the reference's Output is printed.
+Identify the workspace tool and all sub-projects in a monorepo (`IS_MONOREPO`).
+
+- `MODEL_ONLY` – produce and check the whole model yourself.
+  Delegate only analyses too broad for this context to fresh read-only generic subagents, collecting dependencies and evidence by sub-project.
+  Print only the model’s project-relative path on success.
+- Otherwise follow [`mode-codebase.md`](references/mode-codebase.md) through Output.
 
 ## Follow-up
 
-Close on one `Next (fresh session):` line for the first case that applies, never a menu.
-
-- **`MODEL_ONLY`** – no line.
-- **Otherwise** – the `andthen:decide` skill on `OUTPUT_DIR/decisions-discovered.md`.
+After documentation, print `Next (fresh session):` with the `andthen:decide` skill on `OUTPUT_DIR/decisions-discovered.md`.

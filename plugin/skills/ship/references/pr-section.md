@@ -32,7 +32,7 @@
 
 PRD: {{the requirements file's path at the pull request's head, its tracker issue's URL under `Record: tracker`, or -}}
 
-> One `PRD:` line per distinct `prd` the plans name, else per requirements file their stories' `sourceRefs` cite.
+> One `PRD:` line per distinct defining requirements source, using the plan’s `prd` only when it qualifies or no more specific source exists.
 
 | Story | Plan | Outcome | Requirements | Outcome proof |
 |---|---|---|---|---|
@@ -41,9 +41,9 @@ PRD: {{the requirements file's path at the pull request's head, its tracker issu
 > One row per Expected Outcome, grouped per story in plan order, and one row with Outcome `-` for a story whose FIS has none; a `skipped` story has no row.
 > Without a plan, each outcome the body states is one untagged row, with Story, Plan, and Outcome proof `-`.
 > Use bare IDs from the defining PRD's `#### FRn:` headings.
-> Trace each outcome through `sourceRefs` and Required Context.
 > Use `-` for no match.
 > With two or more `PRD:` lines, a `PRD` column after `Requirements` carries the outcome's `PRD:` value verbatim.
+> For a cross-source outcome, put one source’s IDs in Requirements and its value in PRD, with the other source/ID pairs and their checks in Outcome proof.
 
 | Lens | Verdict | Reviewed commit | Remediated |
 |---|---|---|---|

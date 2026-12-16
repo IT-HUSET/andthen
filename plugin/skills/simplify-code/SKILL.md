@@ -35,7 +35,12 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
    4. Files named or edited earlier in this conversation.
 
    In an unattended run, the diff/conversation fallback is defensible only when it yields a non-empty, cohesive set; otherwise stop rather than simplifying against noise.
-2. Use the check commands the invocation supplies, else resolve them per `verification-evidence.md`, for this baseline and Step 4. A green result supplied for this tree is the baseline; otherwise run them and record the result.
+2. Use the supplied checks or resolve them per `verification-evidence.md`.
+   For both baseline and Step 4, reuse a recorded pass only where project rules permit and all match:
+   - command, inputs, revision including uncommitted changes, and environment;
+   - responsible runner and proof required.
+
+   Run and record every other check, including any required personal rerun.
 3. The governing FIS is the Intent anchor: the one the arguments name, each FIS of a plan they name, else the one discoverable for the scope's paths. Read its `What We're NOT Doing` and `Architecture Decision` sections, and the PRD or `Product` document only where it cites them: the FIS already carries what binds from them. With none, record `Intent Context: none discoverable` in the completion summary.
 
 **Gate**: scope defined, baseline recorded, Intent anchor read or recorded as absent.
@@ -83,9 +88,12 @@ Execute improvements from the prioritized list:
 
 ### 4. Verification
 
-Re-run the checks the baseline ran.
+Account for every baseline check per Step 1, identifying reused results and their scope.
+Leave the caller’s required proofs and integrated run intact.
 
-**Gate**: every check the baseline had green still passes, no new lint/type errors, and a check already failing at the baseline is reported, not fixed. A cleanup that turns a check red is edited back, never fixed forward, because behavior is the contract.
+**Gate**: every previously green check passes with no new lint or type errors.
+Report pre-existing failures.
+Undo a cleanup that breaks a check, because behavior must stay unchanged.
 
 ## Output
 

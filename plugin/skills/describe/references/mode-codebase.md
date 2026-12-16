@@ -1,67 +1,51 @@
 # Mode: codebase
 
-Map an existing codebase into structured documentation and discovered implicit requirements; with `MODEL`, emit the typed Architecture Model.
-
 ## Rules
 
-`Learnings`, `Architecture`, `Key Dev Commands`, `Domain Map`, `ADRs`, and `Models` are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`. Read `Learnings`, when it exists, before starting.
-
-- **Discovery, not invention.**
-- **Merge, never overwrite.** `Architecture` and `Key Dev Commands` are derived documents: an existing one is merged per the **Regeneration contract** in `project-document-templates.md`. Name any `<NAME>.discovered.md` pair it produces in the completion summary.
+`Architecture`, `Key Dev Commands` and `ADRs` are Project Document Index entries.
+Name any `<NAME>.discovered.md` pair from regeneration in the completion summary.
 
 ## Workflow
 
-`MODEL_ONLY` runs Step 1 and Step 2a's model emission only, skipping every documentation output and Steps 3 and 4. Existing `Architecture` and `Domain Map` documents inform clustering.
+### 1. Parallel analysis
 
-### 1. Survey
+Dispatch the following analyses in parallel, one generic subagent per analysis except a tightly scoped command inventory (`worker`).
+Assign one writer per file, combining conventions and commands when they share an instruction file.
+Give each derived document’s writer its template and the Regeneration contract from `project-document-templates.md` before it writes, so it preserves existing judgments.
 
-Detect a monorepo or workspace. When one is found, list the workspace tool and sub-projects, set `IS_MONOREPO`, and pass the sub-project list to every analysis subagent.
+For `IS_MONOREPO`, pass every analyst the sub-project list.
+Group results by sub-project and document shared aspects once.
 
-**Gate**: `IS_MONOREPO` is decided, with the sub-project list when set.
+#### Architecture
 
-### 2. Parallel analysis
+Document what the system is built on (language, runtime, main framework – versions stay in the manifest), system design and component boundaries, key modules and their responsibilities, data flow, entry points (routes, CLI, event handlers), and integration points with external systems and infrastructure.
+In a monorepo, add sub-project boundaries and inter-project relationships.
 
-Spawn parallel subagents, each prompt carrying its task and a scope that is read-only on source: a subagent writes only the output files its brief names, such as its document or `architecture-model.json`.
-
-- **Small retrieval** – the command inventory (2c), when tightly scoped: a `worker`.
-- **High judgment** – everything else: architecture with its testing overview, boundary analysis, conventions synthesis, and requirements and decision discovery. Use a generic inherited subagent for each analysis.
-
-A subagent briefed to write a derived document carries the Regeneration contract in its brief: an analyst who never sees it overwrites the file it was meant to merge into.
-
-Under `IS_MONOREPO`, every subagent organizes findings by sub-project boundary, documents shared aspects once, and calls out per-sub-project specifics only where they differ.
-
-#### 2a. Architecture
-
-Document what the system is built on (language, runtime, main framework – versions stay in the manifest), system design and component boundaries, key modules and their responsibilities, data flow, entry points (routes, CLI, event handlers), and integration points with external systems and infrastructure. In a monorepo, add sub-project boundaries and inter-project relationships.
-
-Add a "Testing" section covering test frameworks, test directory structure, coverage patterns, test helpers and fixtures, and integration or E2E setup. One subagent writes the whole document, because two writers to one file overwrite each other.
+Add a "Testing" section covering test frameworks, test directory structure, coverage patterns, test helpers and fixtures, and integration or E2E setup.
 
 Output: the `Architecture` document (default `OUTPUT_DIR/ARCHITECTURE.md`).
 
-Under `MODEL` or `MODEL_ONLY`, the same subagent emits the **Architecture Model** – the typed JSON `architecture-model.md` defines – as `architecture-model.json` under `Models` (default `docs/models/`).
+With `MODEL`, give the architecture writer both model files from Input to emit the Architecture Model.
 
-**Deterministic first.** Nodes and edges come from ecosystem dependency tooling or import scans plus git change-coupling (evidence `imports` / `git-coupling`). Where the ecosystem has no import graph, they come from structured declarations in project docs and manifests (evidence `declared`). Agent judgment is confined to clustering nodes into contexts, naming, summaries, and optional tours (evidence `inferred`).
-
-#### 2b. Conventions
+#### Conventions
 
 Document naming conventions, file organization patterns, error handling, logging, testing patterns, and code style (formatting, imports, exports).
 
 Append `## Conventions` to the root `CLAUDE.md` and `AGENTS.md` that exist, keeping both aligned.
 With neither, report the section for the `andthen:init` skill to insert.
 
-#### 2c. Key development commands
+#### Key development commands
 
 Discover commands from the `DEVELOPMENT.md` template's sources and fill its Testing tiers and run-one-test row.
 For a monorepo, group sub-project commands and identify the root orchestration commands.
 
 Output: `Key Dev Commands`, resolved per `project-document-templates.md` § Index entries before dispatch.
-Give one writer both sections when steps 2b and 2c share an instruction file.
 
 **Gate**: every analysis subagent has returned, and each output file exists with one writer.
 
-### 3. Requirements and decisions discovery
+### 2. Requirements and decisions discovery
 
-Spawn a high-judgment subagent, per Step 2, to reverse-engineer a discovered requirements document from:
+Spawn a generic subagent with the DECISIONS template and both output contracts below to reverse-engineer a discovered requirements document from:
 
 - **What the system does** – user-facing features and workflows (routes, UI, API), admin and operator features, background processes.
 - **Implicit requirements** – validation rules, business logic, access control, data integrity rules.
@@ -92,7 +76,7 @@ Output `OUTPUT_DIR/decisions-discovered.md` in the `DECISIONS.md` template shape
 
 **Gate**: both discovered documents are written in their shapes.
 
-### 4. Sub-project instruction files
+### 3. Sub-project instruction files
 
 In a monorepo, write a lightweight agent instruction file, matching the root choice (`CLAUDE.md`, `AGENTS.md`, or both), for each sub-project that lacks one: name and description, an inline table of key development commands, and sub-project-specific notes.
 
@@ -100,4 +84,4 @@ In a monorepo, write a lightweight agent instruction file, matching the root cho
 
 ## Output
 
-Print each output file's path relative to the project root, the Architecture Model JSON included when emitted; under `MODEL_ONLY`, print only the model's path.
+Print each output file's path relative to the project root, the Architecture Model JSON included when emitted.

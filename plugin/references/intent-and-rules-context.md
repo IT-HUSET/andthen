@@ -20,6 +20,7 @@ Trace approved changes to their owner, scope and effective date.
 Keep proposals separate.
 
 - Find governing sources through the Project Document Index, changed paths and plan references.
+  For a FIS follow its Plan and Story-ID to the row’s `sourceRefs` and applicable constraints, alongside any Required Context.
   Include each applicable tier from Product (default `docs/PRODUCT.md`), `clarify` output and PRD to the active story and FIS.
 - Collect Intent, Expected Outcomes, Non-Goals (including anti-goals), scope exclusions, deferrals and Product Proportionality.
 - Cite tier, file and section or supplied evidence for each anchor.

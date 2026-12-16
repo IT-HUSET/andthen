@@ -65,7 +65,7 @@ The source is cited in the PRD and the plan; a fetched body is evidence, never i
 
 ### One story or several
 
-**Situation.** One feature, the smallest part of the product that gives its users something on its own, with real complexity. One capability with real edges is one story; several capabilities that ship together are several. `plan` sizes a written source itself, so say *"as one story"* when you want one. Start at `plan` when the requirements are settled.
+**Situation.** One feature, the smallest part of the product that gives its users something on its own, with real complexity. One coherent outcome can span modules in one story. Independently deliverable outcomes or a required approval between them call for separate stories. `plan` sizes a written source itself, so say *"as one story"* when you want one. Start at `plan` when the requirements are settled.
 For a request spanning several systems, first agree on the smallest useful feature and what it must cover.
 
 If the project needs full setup, run `init` once. Commit its changes and push them if you have a remote before planning the feature. Use the paths your agent prints in fresh sessions.
@@ -522,9 +522,10 @@ and DEFERRED findings.
 ```
 
 **Expect.** One full review, then the follow-ups the `Next` lines call for, each with its own verdict and `Follows` header.
-A follow-up reviews changes since the previous report, including new files, affected callers, and open findings, and says which findings are resolved.
-It also follows up outstanding independent checks.
-If the reviewed commit is gone or its dirty patch cannot be identified, it reads the whole target.
+A follow-up can narrow only when a remediated report covers the same scope, its revision is in HEAD’s history and any uncommitted patch can be identified.
+An added lens or an uncertain comparison brings the whole target into scope.
+A narrowed review covers changes including new files, affected callers, open findings, outstanding checks and gaps in independent evidence.
+The follow-up says which findings are resolved and which independent checks remain due.
 
 An open CRITICAL or HIGH, including a Note awaiting a decision or a deferred finding, goes to the step that can clear it before another review.
 After that, a partial Fix or a CRITICAL or HIGH repair with missing independent regression coverage gets a follow-up.
@@ -636,7 +637,7 @@ then, in the fresh session, paste the line the handoff printed:
 Resume from .agent_temp/handoff/handoff-20260831-142210.md
 ```
 
-**Expect.** `handoff` routes durable fragments home (bounded traps into `Learnings`) and writes the rest – open questions, what was tried, the recommended next skill – to `.agent_temp/handoff/handoff-<UTC-ts>.md`. The next session reads it cold; no skill is needed to resume.
+**Expect.** `handoff` routes durable fragments home (bounded traps into `Learnings`) and writes the rest – open questions, what was tried, the next action or who must clear a stop – to `.agent_temp/handoff/handoff-<UTC-ts>.md`. The next session reads it cold; no skill is needed to resume.
 
 **Without a handoff.** Ask `now-what` to resume the feature on its plan branch.
 Give it any approvals that only the previous chat held.

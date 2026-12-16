@@ -98,7 +98,7 @@ Order checks between stories with `dependsOn` and gate the later story.
 At plan presentation and on discovery, name who owes what before which action.
 Before offering, launching or resuming, including before status, tests or edits:
 
-- Read Open Questions in the plan’s `prd` when present.
+- Read Open Questions in the plan’s `prd` and each governing PRD the story cites.
   Route even partial answers for a person or team named by `For:` through the `andthen:clarify` skill on that source.
   Block affected stories until their answers reach the source.
 - Check every applicable condition against current evidence for that person, action, plan, story and sample.

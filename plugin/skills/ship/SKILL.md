@@ -89,7 +89,7 @@ Lead with the change, proof, risks, next decision and its owner.
 Collapse per-story detail, including Acceptance Scenarios without Proof lines, where the host renders `<details>`, with a blank line after `</summary>` so the markdown inside renders.
 - **Intent and outcomes.**
   Use each FIS's Intent and Expected Outcomes.
-  Before cleanup, trace each outcome to its source and FR anchor through the plan’s `prd`, `sourceRefs` and Required Context.
+  Before cleanup, trace each outcome to its source and FR anchor through the plan’s `prd`, story `sourceRefs`, applicable constraints and any Required Context.
   Where IDs could collide, pair each with its source in the prose using a shared link or its name and the access gap.
   Attribute an FR only to the source that defines it.
   Without a plan, use the commits and request.
@@ -164,7 +164,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
     Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
 - On consent or under `--auto`, recheck the branch and tip before writes. If either moved, restart the preview. Send the previewed tracker inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
-  Under `Record: tracker`, put the parent URL on the `PRD:` line and in each Where cell naming the PRD.
+  Under `Record: tracker`, use the verified parent URL for its own PRD in the `PRD:` line and matching PRD and Where cells.
 - Before deletion, recheck step 1’s conditions after any tracker refresh and apply `verification-evidence.md` § Local evidence.
   Keep ineligible bundles even with consent or `--auto`.
 - Delete, stamp `> **Shipped**:` or mark `shipped` only when delivery goes ahead or neither push nor handoff applies.

@@ -12,13 +12,16 @@ Read the latest earlier report on this target, including `## Remediation Status`
 When a repair plan replaced the named report's target, take that report as the earlier review and keep its implemented surfaces and uncovered callers in scope.
 Read each governing FIS's open `## Implementation Observations`, including quick-review findings and `NOTICED BUT NOT TOUCHING`.
 
-Narrow the scope only when all three hold, and otherwise name the failed one on the scope line:
-- that report carries `**Remediated**:`;
-- this run resolves no lens that report did not run;
-- the commit in its Revision is in HEAD’s history and any `-dirty` patch can be identified for comparison.
+Narrow a follow-up only with all three, naming any failure on the scope line:
 
-Compare with the reviewed content and cover later changes (including untracked files), affected callers, open findings and outstanding independent checks.
-Step 2's fan-out trigger and the `security` escalation read that delta.
+- a `**Remediated**:` report covering the actual target, including the requested stories;
+- no new lens;
+- its Revision in HEAD’s history with any dirty patch identifiable.
+
+When narrowing, compare against the reviewed content, including untracked files.
+Cover changes, affected callers, open findings, outstanding checks and surfaces missing valid prior coverage.
+Review the whole target if a condition fails or comparison is uncertain.
+Use that scope for fan-out and security escalation.
 
 For each earlier finding or open FIS observation:
 
@@ -60,13 +63,8 @@ For each active lens, check these surfaces within the scope set in Step 1:
 - Changed implementation/config/test/doc artifacts and their obvious callers/consumers
 - Trust boundaries and security-trigger surfaces
 
-For each surface, capture:
-
-- `surface`
-- `evidence read`
-- `positive proof`
-- `falsifier attempted` – the negative/edge/path/state that would prove the artifact does not actually satisfy the claim
-- `result` – `covered`, `finding`, or `not reviewed`
+Plan the matrix in `report-template.md`.
+Assign each surface a falsifier that could disprove its positive proof.
 
 `not reviewed` on an in-scope primary surface becomes a finding unless a cited Intent/Non-Goal/deferral or a Review Policy exclusion removes it from scope.
 
@@ -78,8 +76,9 @@ Distinct defects can break the same invariant, so a shared symptom alone does no
 Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
 Otherwise give it one bounded inspection, then route it `Note`.
 
-On a narrowed follow-up, credit independent checks documented in remediation evidence where their lens, proof and falsifier still cover the current patch and callers.
-Attack the gaps, later changes, open findings and outstanding failures.
+On a narrowed follow-up, credit independent evidence only where the lens, requirements, surface and callers match and the revision, proof and attempted falsifier still apply.
+Cite it in applicable matrix rows and assign fresh attacks for gaps, changes, affected callers, open findings and outstanding checks.
+Always test integration at plan level.
 
 Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out trigger fires, because each partition costs about one full review:
 
@@ -99,14 +98,18 @@ The **lens pass** is the unit of work, and one pass carries every resolved lens.
 2. **Each lens** runs against the coverage plan, in the Critic posture.
 3. **`refactor-invariants.md`** runs its triggered checks when a deletion, rename, relocation, cache, codegen, schema, or parameter-threading trigger fires.
 
-Below Step 2's fan-out trigger the whole run is one pass, and a chain's pass is always a reviewer subagent carrying every lens: those rubrics and calibrations are the read-set that would crowd out the filtering, judgment, and report this session still owes. Above it, run one subagent per partition per `large-diff-fanout.md`, then its boundary pass, inline or as one final subagent on a very large diff.
+Below Step 2’s trigger a chain uses one fresh reviewer covering every lens.
+Above it, partition the review per `large-diff-fanout.md`, including the boundary pass (inline or one final subagent for a very large diff).
 
 **Gate**: the Guardrails check, every resolved lens with its Critic posture, the triggered refactor-invariant checks, and any partition and boundary pass completed, or explicitly marked unavailable with impact.
 
 
 ### 4. Filter, Classify, Route
 
-When lenses report the same gap, or distinct gaps sharing one pattern, link them: one defect is one finding naming each lens, and a shared pattern is stated once, with its consequence and the findings that show it. Every accepted finding carries the full field set plus `Class:` and `Routing:` per `review-calibration.md` § Structured Finding Contract, which owns the field names, the class meanings, and the Fix bar. Routing keys on **fix character, not defect severity**, because without that split every accepted finding flows into `--fix` and marginal observations become edits. Intent anchors route as `intent-and-rules-context.md` says, each decision citing its anchor.
+Merge reports of one defect, naming each lens.
+State a shared pattern once with its consequences and distinct findings.
+Classify and route by the Structured Finding Contract and cite each Intent anchor.
+Severity alone never authorizes repair.
 
 **Gate**: every finding has passed § Findings Filter, and every accepted one is structured, classed, routed, and scored.
 

@@ -13,6 +13,8 @@ Write the root agent instruction file(s) and the defaults the AndThen skills rel
 Infer a missing project name from the directory or package config.
 
 Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
+For a seed, take just the opening rules, applicable Index rules and row, the requested template with its note and any applicable Regeneration contract.
+Read the file if excerpts are unavailable.
 
 - `seed <Index entry>` is a first write, run by a subagent.
   When the document is missing and has a template there, create it from that template with any content the prompt carries.

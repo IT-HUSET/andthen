@@ -1,139 +1,40 @@
-# Architecture Model Schema (`architecture-model.json`)
+# Architecture Model
 
-Canonical schema for the typed architecture model, written by the `andthen:describe` skill: a description of the codebase as it stands – clusters (contexts), the modules inside them, and the dependencies between them, every entry anchored to a real path in the repository. Downstream tooling consumes it.
-
-**Machine form.** `architecture-model.schema.json` beside this file (JSON Schema draft 2020-12) is the shape contract; this reference carries the semantics no schema can state.
-
-## Contents
-
-- Document shape – `meta`, `contexts[]`, `nodes[]`, `edges[]`, `tours[]`
-- Identity and references – id uniqueness, reference resolution, the `ref` rule
-- Evidence semantics – what each `evidence` value claims and how it renders
-- Persistence and precedence – committed projections; who owns context identity
-- Altitude – how many nodes a useful model has
-- Formatting conventions
-- Validation
-
+`architecture-model.schema.json` defines the shape, required fields and allowed values.
+Write `architecture-model.json` under `Models` (default `docs/models/`).
 
 ## Document shape
 
-```jsonc
-{
-  "schemaVersion": "1",
-  "kind": "architecture-model",           // the only kind; consumers key on it
-  "meta": {
-    "project": "Acme Billing",
-    "generatedBy": "andthen:describe",
-    "date": "2026-08-12",                 // real date, YYYY-MM-DD
-    "revision": "a1b2c3d",                // source's last commit, suffixed -dirty when the tree differs
-    "summary": "One line on what the model covers."  // optional
-  },
-  "contexts": [
-    { "id": "billing", "name": "Billing", "kind": "bounded-context",
-      "summary": "Invoicing, dunning, and payment reconciliation.", "evidence": "declared" }
-  ],
-  "nodes": [
-    { "id": "invoice-engine", "name": "Invoice Engine", "contextId": "billing",
-      "kind": "module", "ref": "src/billing/invoice/",
-      "summary": "Builds invoices from usage records.",       // optional
-      "metrics": { "files": 12, "loc": 2400, "churn": 31, "fanIn": 4, "fanOut": 7 }  // optional
-    },
-    { "id": "payment-gateway", "name": "Payment Gateway", "contextId": "billing",
-      "kind": "external", "ref": "src/billing/gateway/" }
-  ],
-  "edges": [
-    { "from": "invoice-engine", "to": "payment-gateway", "kind": "calls",
-      "label": "charge",                  // optional
-      "weight": 3,                        // optional
-      "evidence": "imports" }
-  ],
-  "tours": [                              // optional guided walkthroughs
-    { "id": "money-in", "title": "How money moves in",
-      "steps": [ { "nodeId": "invoice-engine", "note": "Usage becomes an invoice here." } ] }
-  ]
-}
-```
-
-### Top-level fields
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `schemaVersion` | string | yes | Currently `"1"`. Consumers must reject unknown versions rather than best-effort rendering. |
-| `kind` | string | yes | `"architecture-model"`. The hard discriminator consumers key on before inspecting anything else. |
-| `meta` | object | yes | See below. |
-| `contexts` | array of objects | yes | Clusters. At least one; every node belongs to one. |
-| `nodes` | array of objects | yes | The things drawn. At least one. |
-| `edges` | array of objects | yes | Directed relationships between nodes. Present but `[]` when none. |
-| `tours` | array of objects | no | Guided walkthroughs. Omit or `[]` when none. |
-
-### `meta` object
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `project` | string | yes | Display name. |
-| `generatedBy` | string | yes | Producing skill – normally `"andthen:describe"`. |
-| `date` | string | yes | `YYYY-MM-DD`, a real date – never guessed. |
-| `revision` | string | yes | The source's last commit (git short SHA), suffixed `-dirty` when the working tree differs from it. Makes the model refutable: a reader diffs the source against it. |
-| `summary` | string | no | One line on what the model covers. |
-
-A consumer counting commits behind HEAD to show staleness reads the SHA before the `-dirty` suffix, and treats a suffixed revision as already stale.
-
-### `contexts[]` object
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `id` | string | yes | kebab-case, unique across `contexts`. |
-| `name` | string | yes | Display name. |
-| `kind` | string | yes | One of `bounded-context`, `layer`, `subsystem`, `external`. |
-| `summary` | string | yes | One sentence: what this cluster is responsible for. |
-| `evidence` | string | yes | `declared` or `inferred` – see **Evidence semantics**. |
-
-### `nodes[]` object
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `id` | string | yes | kebab-case, unique across `nodes`. |
-| `name` | string | yes | Display name. |
-| `contextId` | string | yes | Must resolve to a `contexts[].id`. |
-| `kind` | string | yes | `module`, `package`, `service`, `component`, `store`, `entrypoint`, `external`. |
-| `ref` | string | yes | Repo-relative path, optionally `path#anchor`. See **the `ref` rule**. |
-| `summary` | string | no | One sentence on the node's job. |
-| `metrics` | object | no | Only these five keys: `files`, `loc`, `churn`, `fanIn`, `fanOut`, each a non-negative integer. Omit metrics you did not measure – absent beats guessed. |
-
-Four kinds are what downstream tooling draws the system's runtime shape from, so they carry fixed meanings: a `service` runs or deploys as its own process; an `entrypoint` is where a process starts (a `main`, a CLI, a route table); a `store` is a datastore the code reads or writes at runtime; an `external` is a system outside the repository the code talks to at runtime, its `ref` the code or config that integrates it. A third-party library is not a node – importing one is not a runtime relationship.
-
-`metrics` cover the module the node represents (typically the `ref` directory), not just the file `ref` may point at.
-
-### `edges[]` object
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `from` | string | yes | Must resolve to a `nodes[].id`. |
-| `to` | string | yes | Must resolve to a `nodes[].id`. |
-| `kind` | string | yes | One of `depends`, `calls`, `publishes`, `consumes`, `reads`, `writes`. |
-| `label` | string | no | Short qualifier shown on the highlighted edge (e.g. the call or topic name). |
-| `weight` | integer | no | Positive; relative strength or call count. Consumers treat absent as `1`. |
-| `evidence` | string | yes | `imports`, `declared`, `git-coupling`, or `inferred`. |
-
-### `tours[]` object
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `id` | string | yes | kebab-case, unique across `tours`. |
-| `title` | string | yes | Tour name in the selector. |
-| `steps` | array of objects | yes | Ordered; at least one. |
-
-Each step carries a `note` (string, why this stop matters) and **exactly one** target – `nodeId` resolving to a `nodes[].id`, or `contextId` resolving to a `contexts[].id`. Two targets is ambiguous, zero is undrawable; both are validation errors.
-
+- `meta` names the project, generator (`andthen:describe`), real date and source revision.
+  Keep an optional coverage summary to one line.
+  Readers comparing commits strip the `-dirty` suffix and treat a dirty revision as stale.
+- Give contexts and nodes display names and one-sentence summaries of their responsibilities where present.
+- Use `service` for a separate process, `entrypoint` for a process start (CLI, main or route table), `store` for runtime storage and `external` for an outside system contacted at runtime.
+  Point an external node at its integration code or configuration.
+  Importing a third-party library alone creates no node.
+- Include only measured metrics for the whole module, even when its `ref` names a file.
+- Direct edges from source to target.
+  A short label qualifies the relationship and weight expresses strength or call count (default 1).
+- Each guided tour has a display title and ordered steps.
+  Give each step a reason to stop there and exactly one non-null target, `nodeId` or `contextId`.
 
 ## Identity and references
 
-Ids are unique **per collection**, not globally – a context and a node may share an id, and referring fields say which collection they resolve against. Every `contextId`, `from`, `to`, and tour-step target must resolve to an existing id in its collection; a dangling reference is an error, never a silently dropped node or edge.
+Use kebab-case IDs unique within each collection.
+Resolve every node’s `contextId` to a context, edge endpoints to nodes and tour targets to their named collection.
 
-**The `ref` rule.** `nodes[].ref` is mandatory and repo-relative: no leading `/`, no scheme (`://`), no `~`, and nothing that escapes the repository (a normalized path must not start with `..`). This is the provenance contract – a node without a real location is an assertion nobody can check, and the whole model exists to be checkable. Point at the directory or file the module lives in, with an optional `#anchor` for a symbol or heading. A coarser node produced by re-clustering is legitimate only when a real directory (or manifest entry) contains exactly that group – never invent an aggregate path. Consumers render `ref` as inert code text, never as a link.
+Point `nodes[].ref` at a real file or directory, optionally with a `#anchor`.
+Use a repo-relative path without a leading slash, scheme, tilde or directory escape.
+Group nodes only where a directory or manifest entry identifies exactly that group.
+Consumers render the path as inert text.
 
 
 ## Evidence semantics
+
+Derive nodes and edges from dependency tools or imports plus git change-coupling.
+Without an import graph, use structured declarations in project documents and manifests.
+Reserve judgment for clustering, naming, summaries and tours.
+Use the indexed `Architecture` and `Domain Map` (also indexed as `Context Map`) for clustering.
 
 Every context and edge states where its claim came from, so a reader can weigh it:
 
@@ -144,21 +45,25 @@ Every context and edge states where its claim came from, so a reader can weigh i
 | `declared` | contexts, edges | Stated in project documentation – a Domain Map, ADR, or architecture doc. |
 | `inferred` | contexts, edges | Agent judgment from reading the code. Honest guess, not a measurement. |
 
-`inferred` is legitimate – clustering and naming are judgment work by definition – but it must be *marked*, so a reader can tell the model's observations from its opinions. Mislabelling a guess as `imports` is the one failure this field exists to prevent.
-
-Summary prose is authorial under any evidence value – the evidence claim covers the grouping or relationship, not the wording – so regeneration may freely reword summaries.
-
+Evidence covers grouping and relationships.
+Summaries may be reworded on regeneration.
 
 ## Persistence and precedence
 
-The model is a **committed projection, not a record**. The codebase is the source of truth; a model that disagrees with it is stale, not authoritative – regenerate it. The emitter writes `architecture-model.json` under the `Models` location in the Project Document Index (default `docs/models/`), never hand-edited. `meta.revision` is what makes the commit honest: it names the source revision the model describes, so a reader can tell a stale model from a wrong one.
+The model is a committed projection of the code.
+Regenerate it when stale.
+Never hand-edit it.
 
-**Context identity.** When a `Domain Map` document with a Bounded Contexts section exists (Project Document Index), it owns bounded-context identity: a context with `kind: "bounded-context"` takes its `id`/`name` from that section – a model never invents a second name for a mapped context. `layer`, `subsystem`, and `external` contexts are exempt (they describe code shape, not strategic design). Absent that section, the model declares its own grouping, marked honestly by `evidence`.
+Take each `bounded-context` ID and name from the Domain Map’s Bounded Contexts section when present.
+Otherwise mark the grouping by its evidence.
+Layers, subsystems and external contexts describe code structure independently.
 
 
 ## Altitude
 
-**10–60 nodes is the useful range**, at module/package level. Below that the model says nothing the README doesn't; above it the picture stops being readable and starts being a file listing. Past ~120 nodes the altitude is simply wrong: re-cluster into coarser nodes rather than shipping a hairball. Edges follow the same discipline: collapse parallel relationships into one weighted edge, and model a high-fan-in shared component's dependencies once at the right altitude rather than enumerating every consumer.
+Aim for 10–60 nodes at module or package level.
+Past about 120 nodes, regroup at a higher level.
+Collapse parallel relationships into one weighted edge and model a shared component’s dependencies once.
 
 
 ## Formatting conventions
@@ -170,4 +75,5 @@ The model is a **committed projection, not a record**. The codebase is the sourc
 
 ## Validation
 
-No shipped verb validates a model: the producer checks its candidate against the schema and this reference before writing – shape, id uniqueness, reference resolution, the `ref` rule, and tour-step targets. A failing model is not written – print the itemized violations and direct the fix at the source or the projection.
+Before writing, check the candidate against the schema and these rules.
+On failure, list the violations and where to fix them without writing the model.

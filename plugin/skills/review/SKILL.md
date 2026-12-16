@@ -5,8 +5,6 @@ argument-hint: "[--mode code|gap|security|outcome[,...]] [--quick] [--fix] [--ou
 
 # Review
 
-Review a change or an implementation through the resolved lenses, prove coverage, and route each finding `Fix` or `Note`.
-
 ## Input
 
 `$ARGUMENTS` minus flags and accompanying context is the target.
@@ -44,7 +42,9 @@ Stop on invalid flags or a mismatch with the requested root, branch or revision.
 - Every run, before reviewing: [`intent-and-rules-context.md`](../../references/intent-and-rules-context.md) for the Project Rules Context and Intent Context, and [`review-calibration.md`](../../references/review-calibration.md) before judging severity.
 - A lens pass this session runs itself: [`lens-adversarial.md`](../../references/lens-adversarial.md), the Critic posture every lens runs in.
 - A PR target, `--quick` included: [`pr-target.md`](references/pr-target.md), its resolution, scope, and the trust its checks run on.
-- Each resolved lens: its row below. Read the whole row; under `--quick`, only the rubric and its calibration.
+- Each lens reviewer reads its row below, only the rubric and calibration under `--quick`.
+  When delegating, read just what scope, escalation, filtering and scoring require, including applicable calibrations and filter questions.
+  Use whole files if excerpts are unavailable.
 - For `--fix` (checks and commits) or a PR target (§ Local evidence): [`verification-evidence.md`](../../references/verification-evidence.md).
 - Without `--quick`: [`full-review.md`](references/full-review.md), with [`report-template.md`](references/report-template.md), [`review-verdict.md`](references/review-verdict.md), and [`fis-mutability.md`](../../references/fis-mutability.md).
 - Above the full review's fan-out trigger: [`large-diff-fanout.md`](references/large-diff-fanout.md).
@@ -69,9 +69,8 @@ Outside chains, review here only in fresh context untouched by work or reasoning
 Otherwise dispatch a fresh reviewer.
 If unavailable, identify your own checks, remaining gaps and any independence still required.
 
-Invoking this skill authorizes the review subagents the lens pass and a full review's find-passes dispatch.
-Each is the installed `reviewer` role agent when available, else a generic inherited subagent.
-Never pin model or effort in a prompt.
+This review authorizes the lens and find-passes.
+Use `reviewer` when available, else a generic inherited subagent, without pinning model or effort.
 The invoking session owns scope, collection, filtering, and reporting either way.
 
 Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
@@ -81,9 +80,10 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 - take over its writes only after confirming it stopped or never started;
 - as a subagent yourself, wait within your turn, because your final reply hands back the work.
 
-A spawned pass's prompt carries:
+Start each pass without inherited conversation where supported.
+Give it:
 
-- the read-set: the resolved lens rows (under `--quick`, rubric and calibration), `review-calibration.md`, and `lens-adversarial.md`;
+- paths to the resolved lens rows per Load, `review-calibration.md`, `lens-adversarial.md` and applicable invariant checks;
 - target, working root, revision and exact diff, including uncommitted changes;
 - accessible Project Rules Context and Intent Context sources or exact clauses, including handoff conditions and gaps;
 - the independent challenge above;
@@ -93,11 +93,13 @@ A spawned pass's prompt carries:
 - no authority to delegate further.
 
 **Gate**: collect every required pass or record the unavailable coverage and impact.
-Return structured findings or what the pass attacked.
+Return structured findings and the evidence and falsifiers for assigned surfaces.
 
 ### 3. Findings Filter
 
-Run `review-calibration.md` § Findings Filter yourself over the collected findings before routing, in its role (`Findings Filter reviewing {lens} findings`), with the lens's filter questions where its rubric lists them and the calibrations this run loaded. Under `--quick` it carries the note `Findings Filter inline (quick)`.
+Run `review-calibration.md` § Findings Filter yourself as `Findings Filter reviewing {lens} findings` with that lens’s questions and calibrations.
+Judge the returned evidence, reopening details only for gaps, contradictions or disputed claims.
+Keep the withdrawal floor and under `--quick` the note `Findings Filter inline (quick)`.
 
 Read the governing FIS's `#### DRIFT` Notes before flagging. Declared drift routes `Note` rather than being re-raised as a fresh blocker, and only `code-defect` feeds the verdict.
 
