@@ -8,6 +8,10 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ## [1.6.0]
 
+### Added
+- **Optional [next-step suggestions](extras/hooks/README.md#next-step-hintpy) for Claude Code and Codex.** A background hook uses Haiku or GPT-6 Luna to suggest one AndThen skill when your goal is still open.
+  Install it separately to receive desktop notifications or choose inline delivery.
+
 ### Changed
 - **Less repeated work.** A model refresh can run in one session, a targeted repair keeps other findings intact and simplification can reuse identical passing checks. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
 - **Start with a request in your own words.** `now-what` carries your request through setup, routes unexplained failures to diagnosis and starts small fixes independently of unrelated plans, with the same verification and local commit as a direct run.

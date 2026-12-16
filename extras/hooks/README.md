@@ -1,6 +1,7 @@
 # Hooks
 
-Standalone Claude Code hooks; `block-dangerous-commands.py` and `context-hint.py` also run on Codex. Pick the ones you need and add them to your settings individually.
+Pick the hooks you need and add them to your settings individually.
+The plugin installs none of these hooks.
 
 ## Available Hooks
 
@@ -10,12 +11,13 @@ Standalone Claude Code hooks; `block-dangerous-commands.py` and `context-hint.py
 | `notify.sh` | UserPromptSubmit, Stop, Notification | -- | Desktop notifications when Claude finishes or needs attention |
 | `notify-elevenlabs.sh` | UserPromptSubmit, Stop, Notification | -- | Voice notifications via ElevenLabs TTS API |
 | `context-hint.py` | Stop | -- | Shows you the session's context size past a threshold, so you can start a fresh session (Claude Code and Codex) |
+| [`next-step-hint.py`](#next-step-hintpy) | Stop | -- | Suggests one skill for an unfinished goal in Claude Code or Codex. Uses an extra model call. |
 
 Claude Code re-reads the project-root `CLAUDE.md` after compaction on its own, so no hook is needed to keep project rules in context.
 
 ## Prerequisites
 
-- **Python 3.8+** (for `block-dangerous-commands.py` and `context-hint.py`)
+- **Python 3.8+** for the Python hooks
 - **jq** (recommended; scripts have fallback to Python-based or grep/sed JSON parsing)
 - **curl** (for ElevenLabs voice notifications)
 
@@ -34,6 +36,7 @@ cp extras/hooks/scripts/block-dangerous-commands.py ~/.claude/hooks/scripts/
 cp extras/hooks/scripts/notify.sh                   ~/.claude/hooks/scripts/
 cp extras/hooks/scripts/notify-elevenlabs.sh        ~/.claude/hooks/scripts/
 cp extras/hooks/scripts/context-hint.py             ~/.claude/hooks/scripts/
+cp extras/hooks/scripts/next-step-hint.py           ~/.claude/hooks/scripts/
 
 # Copy config
 cp extras/hooks/configs/blocked-commands.json       ~/.claude/hooks/configs/
@@ -180,7 +183,10 @@ No config file. Python 3 standard library only. Set the threshold in your shell 
 }
 ```
 
-**Codex** – hooks are on by default (`[features] hooks = true` in `config.toml` turns them back on). Add the same entry to `~/.codex/hooks.json` or a repo's `.codex/hooks.json`, pointing at wherever you copied the script; Codex asks you to trust a new hook in `/hooks` before it runs it, and hands the model the hint as a new prompt.
+**Codex** – hooks are on by default (`[features] hooks = true` in `config.toml` turns them back on).
+Add the same entry to `~/.codex/hooks.json` or a repo's `.codex/hooks.json`, pointing at wherever you copied the script.
+Review and trust the new hook in `/hooks`.
+The synchronous `systemMessage` appears alongside the reply without starting another turn.
 
 ```json
 {
@@ -199,6 +205,54 @@ No config file. Python 3 standard library only. Set the threshold in your shell 
 In `config.toml` the same entry is a `[[hooks.Stop]]` table holding a `[[hooks.Stop.hooks]]` table with `type`, `command`, and `timeout`.
 
 ---
+
+### next-step-hint.py
+
+After an interactive reply, this hook can suggest one AndThen skill for a goal you still want to pursue.
+For example, an unexplained export failure might prompt “andthen:triage · Trace the failure to its cause.”
+The hook never starts the suggested skill.
+It skips explicit handoffs and asks the model to stay silent for completed work, pending approvals, discussion or an answer that already gives a next step.
+
+**Before enabling**, sign in to the corresponding CLI and make sure it is on the hook's `PATH`.
+Eligible turns use a separate `claude -p` call with Haiku or `codex exec` with GPT-6 Luna at low effort.
+This consumes usage under the CLI's authentication and sends up to three recent user messages (2,000 characters each) and the last 3,000 characters of the answer to that provider.
+These excerpts may contain sensitive text.
+Use project settings to limit where this runs.
+Only the skill name and a preset description can appear in the notification.
+Descriptions are available in English and Swedish. Other languages get the skill name alone.
+
+**Background desktop notification** on macOS (`osascript`) or Linux (`notify-send`) lets you keep typing while the model runs.
+Allow notifications for the sender.
+Use the following JSON in Claude Code's `.claude/settings.local.json` or Codex's `.codex/hooks.json`.
+If you already have Stop hooks, append the entry inside `Stop`.
+Replace the example path with the absolute path where you installed the script.
+Review and trust the entry in Codex's `/hooks`.
+
+```json
+{
+  "hooks": {
+    "Stop": [{
+      "hooks": [{
+        "type": "command",
+        "command": "python3 \"/absolute/path/to/next-step-hint.py\"",
+        "async": true,
+        "timeout": 25
+      }]
+    }]
+  }
+}
+```
+
+The hook discards a late suggestion if it sees a newer turn in the transcript.
+Missing transcript data, unsupported sessions, a missing notifier or a model timeout (15 seconds) leave the hook silent.
+Removing the entry disables it.
+
+- **Inline** – append ` --inline` to the command and remove `"async": true`.
+  This waits for the extra call and displays a `systemMessage` in the session.
+  Background hooks cannot reliably show an inline message while the session is idle.
+- **Silent trial** – keep `"async": true` and append ` --log` to the command.
+  Valid model decisions append the host, skill name or `null`, and elapsed seconds to `~/.andthen-next-step.jsonl` without notifying you.
+  Delete the log after the trial.
 
 ## Full Example
 
