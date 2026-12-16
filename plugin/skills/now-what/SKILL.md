@@ -37,13 +37,17 @@ Count as active:
 - the most recent architecture or domain report (`*-architecture-*.md`, `*-domain-*.md`)
 - ui-ux-design output (wireframes, Mockups, design system) that differs from the default branch's, until it is implemented and any wireframes or Mockups among it are visually validated on this branch, because merged or finished output is a standing document
 
-Exclude `superseded/` and shipped bundles from continuation, including their contents and linked requirements.
-A bundle is shipped when its plan carries `shipped` or, without a plan, its PRD header carries `**Shipped**`.
-Its applicable requirements still govern.
+Exclude `superseded/`, bundles marked `shipped` and standalone PRDs stamped `Shipped` from continuation.
+Their applicable requirements still govern.
+Check for later agreements even beside a retained plan.
+Distinguish approval, merge and customer deployment by their own evidence.
+Name missing evidence and where or from whom to get it.
 
 Take the first match.
 
 - For an explicit requirements interview, use the `andthen:clarify` skill with the request and its matching source even when requirements look complete.
+- For a changed promise, including a later agreement awaiting implementation, use Step 3 on its PRD or issue even after cleanup.
+- For a failure against settled behavior outside active work, use Step 2 with the reproduction, affected groups and what must stay unchanged.
 - For continuation, overlap or no named task with active work, use Step 3 on the matching work only.
 - For independent work use Step 2.
 - With nothing to resume and no request, offer the first local `Roadmap` entry or ask what the user wants to do.
@@ -68,7 +72,6 @@ For a known goal, lead with a concrete proposed behavior and its consequence, ev
 ### 3. Continue or reconcile
 
 Use the first applicable row for the affected outcome.
-If the request changes an agreed requirement rather than supplying an answer, take the delta to the `andthen:clarify` skill on its source before execution.
 The plan review is the latest report beside `plan.json` whose `**Target**:` is `plan <plan.json>`.
 For a matching plan read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites while stories remain, else § Shipping.
 
@@ -77,13 +80,15 @@ For a matching plan read [`plan-schema.md`](../../references/plan-schema.md) § 
   With a partial reply, name who still owes what after that amendment and leave planning out of the handoff.
   Without answers or a pointer, end on `Next: blocked –` with each question and who must answer it before resuming with the `andthen:clarify` skill.
   A recommendation is no answer, and a label like `For: technical decision` names no person.
-- **`prd.md` exists, no `plan.json`** – first match:
-  - A `superseded/plan.json` beside the PRD → the `andthen:plan` skill on the PRD directory, naming what changed and which completed work to exclude.
-  - The user explicitly asks in the request or the PRD to compare **still-open** options, or a `Decisions Log` row supersedes a recorded constraint or ADR → the `andthen:decide` skill with the full request, including any delegated choice.
-    Cite the request or reversal.
-    Leaving a technical choice for later, even in the log, requests no comparison.
+- **Changed promise missing approval or scope in its source** – use the `andthen:clarify` skill for a PRD, otherwise block on the issue owner.
+- **Approved change affects started work or the story list in an active, started plan** – block replacement until the plan owner preserves the plan and FIS files under `superseded/`.
+- **Approved change missing from an active plan’s pending work** – recommend the `andthen:plan` skill on the first affected story with the change and regression scope.
+- **Requirements without an active plan** – first match:
+  - A superseded plan awaiting replacement → the `andthen:plan` skill on its source, naming the vacated directory, change, completed work to exclude and highest prior ID.
+  - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
-  - Otherwise use Step 2 for the feature with its PRD.
+  - An approved amendment → the `andthen:plan` skill on its source for just the change with regression tests.
+  - Otherwise use Step 2 with the source.
 - **`plan.json` with a story neither `done` nor `skipped`** – check prerequisites for the affected story, or for general continuation the first dependency-ready story in source order.
   Offer the `andthen:exec-plan` skill on its FIS only when ready.
   Name unmet dependencies or sign-offs as blockers.

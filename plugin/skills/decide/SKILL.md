@@ -81,7 +81,9 @@ Register each ADR, and each one a `decisions-discovered.md` lists, in `Decisions
 A PRD or the `Product` document among the inputs: each line that parks a decision this run settled keeps its text and names the ADR or Still Current line that settles it.
 Nothing else in it changes.
 
-**Gate**: every decision written and registered, such an input's settled lines pointing at them, and each path printed relative to the project root.
+**Gate**: each decision registered and linked from the input where applicable.
+Link the accepted ADR sections and Still Current entries separately from proposals, using project-relative paths.
+For proposals, name who decides what and which work waits.
 
 ## Follow-up
 

@@ -138,14 +138,23 @@ Both modes stop before a story that needs your sign-off until you confirm it.
 
 ### Where you take part
 
-You answer when `clarify` and `decide` interview you and when `plan` asks its preflight questions. Between stories you read the report of the one that just ran and any FIS it changed for the stories ahead, and adjust the next story before it runs ([revising a spec](COOKBOOK.md#revising-a-spec-or-re-planning)). Three points need your sign-off, because what they hold outlives the branch:
+Use the [document guide](COOKBOOK.md#which-document-should-i-read) to find who can change a promise and what survives the branch.
+In the requirements interview, check the problem, scope and expected outcome.
+Answer the Preflight questions that need your judgment.
+After `plan`, check the proposed approaches and dependencies.
+Between stories, start with the result and open only the [FIS files affected by your decision](COOKBOOK.md#revising-a-spec-or-re-planning), even if the next story is ready.
+
+A reading suggestion leaves work free to proceed.
+You can request a pause, and a required sign-off always waits for the named person.
+In attended work, you or your project’s named owner make these decisions.
+The PRD checkpoint applies to stories based on that PRD (read it in its issue under `Record: tracker`).
+Only accepted ADRs count as settled.
 
 - **After `clarify`** – read `prd.md`. Every story is cut from it, and it is the one planning file that survives the merge, unless your requirements live in the tracker.
 - **After `decide`**, when it ran – read the ADRs. Every later skill treats them as settled.
-- **At the PR** – review it as you would any PR.
-  In an attended run, `ship` lands the observations worth keeping and prints its recommendations for the rest, so read those and settle the review's open `Note` findings before you say yes to its push-and-PR question.
-
-Two more reads pay off when you have the time: the review report, and after `plan` the FIS of any story you would build differently. `plan` states each story's approach above the next command, with what you decided and what the run assumed, so you can tell which FIS that is without opening them all.
+- **At the PR** – weigh the risks, proof and open work before merge.
+  In an attended run, settle the review’s open `Note` findings and check `ship`’s recommendations before authorizing publication.
+  The merge decision comes separately.
 
 ### Smaller work
 

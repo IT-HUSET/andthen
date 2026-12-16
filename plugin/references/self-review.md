@@ -45,8 +45,8 @@ With none it is a `blocks: requirements` Note, because every story needing it st
 A plan bundle is reviewed as one document set: apply § FIS to each FIS, then the three checks no single document shows.
 
 - **Inter-story coherence** – overlapping scope, contradictory ADR choices, inconsistent naming, and dependency gaps between `plan.json`'s `dependsOn` and FIS task order.
-- **Seams and chains** – an output one story needs that another's spec never produces. For each multi-step flow in the source, compose every scenario's title and GWT in flow order and check that each leg's output satisfies the next precondition, naming handoff artifacts and flagging orphan outputs or unsourced inputs. Inspect Proof only to verify an articulated leg, never to fill a semantic gap.
+- **Seams and chains** – an output one story needs that another's spec never produces. For each affected flow end to end (all source flows unless explicitly amending), compose every scenario's title and GWT in flow order and check that each leg's output satisfies the next precondition, naming handoff artifacts and flagging orphan outputs or unsourced inputs. Inspect Proof only to verify an articulated leg, never to fill a semantic gap.
   A leg existing code carries counts: read its input from that code and check it against each change the bundle makes upstream of it.
-- **Source → FIS traceability** – every story scope, Binding Constraint, and source acceptance criterion covered by ≥1 scenario or criterion.
+- **Source → FIS traceability** – cover every story scope and Binding Constraint with ≥1 scenario or criterion. Cover all source acceptance criteria, or for explicit amendments only changed and affected retained criteria.
 
 The return is the bundle's coverage proof. To the blocks above it adds a **per-FIS roster**: one line per FIS naming fixes applied, Notes open, and any `PHANTOM_SCOPE`. The cross-cutting `Notes:`, `Scope trades:`, and `Attacked:` each name the stories they hold.

@@ -80,7 +80,12 @@ A missing link in that chain is unfinished work.
 
 5. **Report**, leading with what lets the person answer for the story without reading its diff:
    - **How it works**: what can now be done, through which entry point, and which parts carry it, in the domain's terms.
-   - **Where to read closely**: the files where an error does the most harm, each choice no check can judge that `Decided without asking:` does not list, and each check or surface that was skipped or unavailable.
+   - **Where to read closely**:
+     - the highest-risk files and each choice no check can judge outside `Decided without asking:`
+     - skipped or unavailable checks and surfaces
+     - the FIS sections this result affects and why, including the next story only when relevant.
+       Distinguish reading advice from a requested pause, a question or required approval.
+       Name who must decide what before which step.
    - Then the labeled list `Decided without asking:`, never omitted, because a missing list reads as nothing decided.
      It quotes, one per line, each `ASSUMPTION:` line, and each Drift Note or Discovered Requirement Interpretation whose reading a run chose, recorded by this run or a subagent it dispatched.
      With none, it says `none`.

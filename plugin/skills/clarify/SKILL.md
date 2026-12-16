@@ -67,7 +67,7 @@ At product scope, read [`product-mode.md`](references/product-mode.md) and [`pro
 - inline text – `inline:sha256:<12-lowercase-hex>` of the exact input.
 
 At a destination holding another source's `prd.md`, take the first free numeric suffix.
-A local PRD matching `SOURCE_ID` or the requested parent issue is the amendment baseline.
+Use the PRD matching `SOURCE_ID` or parent issue, preferring the active working copy over shipped history.
 
 - **Directory holding `prd.md`, or that `prd.md` itself** – use it as the amendment baseline.
   `OUTPUT_DIR`: the PRD's directory.
@@ -76,7 +76,7 @@ A local PRD matching `SOURCE_ID` or the requested parent issue is the amendment 
 - **Other file path** – `OUTPUT_DIR`: root + lowercase kebab-case stem.
 - **Tracker item URL** – fetch it per the `andthen:tracker` skill's Rules and Tracker resolution, or use its GitHub fetch on an explicit GitHub URL.
   Offer its `setup` if the fetch fails.
-  Read the local PRD whose recorded source or parent matches the full issue URL, else read the projected PRD per that skill's Import a PRD rule.
+  Read the active local PRD whose recorded source or parent matches the full issue URL, else read the projected PRD per that skill's Import a PRD rule.
   With neither, take the issue text as requirements.
   `OUTPUT_DIR`: that working copy's directory, else root + `issue-{number}-<slug>/`.
 - **Other URL** – `OUTPUT_DIR`: root + the normalized final path segment without extension.
@@ -140,7 +140,7 @@ After confirmation, record the user's term and reason in the existing glossary, 
 Where the vocabulary warrants a missing glossary, offer the `andthen:domain` skill in `--mode glossary`.
 
 **Confirm before writing.**
-Play back the outcome, end state, decisions, assumptions and Open Questions in the user's words and ask for confirmation.
+Play back the problem, scope, outcome, end state, decisions, assumptions and Open Questions in the user’s words and ask for confirmation.
 For new screens or flows without wireframes or Mockups, ask separately in that turn whether design precedes planning and record the answer in the `Decisions Log`.
 Confirmation opens Step 3.
 A correction reopens the affected questions.
@@ -158,11 +158,13 @@ Structure every finding into `OUTPUT_DIR/prd.md` from [`prd-template.md`](refere
 An intent doc folds in whole: carry a section its author invented verbatim after `Open Questions`.
 
 For a new PRD, set `> **Source**:` to `SOURCE_ID`.
-When amending, edit only what changed and preserve `Source` and the working copy's location.
+Amend only what changed, preserving `Source` and location.
+Record who approved which change and its effective scope, flagging missing evidence.
+Keep proposals explicitly open in the PRD or link their separate issue there so publication preserves them.
 Fold each supplied answer into its requirement and retire just that question, keeping unanswered questions with their owners.
 Remove any `**Shipped**` line because the amendment is unshipped work.
 Save a fetched baseline here as the working copy, with its issue reference in the header.
-On an amendment skip Step 7 when the `andthen:plan` skill invoked this run or a FIS or `plan.json` sits beside the PRD, because the plan carries the next publish.
+On amendment, skip Step 7 for a planning call or an active plan using this PRD, since the plan owns publication.
 
 **Open Questions pass the sharpness test** – precision, not answerability. Phrase one as a question only where a later amendment, planning, or a decision can close it as written. Otherwise emit exactly `Area to revisit: <area> – <what would sharpen it>`.
 
@@ -209,22 +211,24 @@ With `Record: tracker` in the `Issue Tracker` document, invoke the `andthen:trac
 
 ## Follow-up
 
+Link the PRD or issue sections defining the problem, scope and outcome.
+For outstanding answers, name who decides what and which work waits.
 Close on one `Next (fresh session):` line when a command applies.
 Under a `Next` from the last two cases, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.
 A run another skill invoked returns the PRD path, anchored decisions and evidence, and any blocker or next action to its caller without printing `Next`.
 
-Reconcile the amendment with the plan beside the PRD even on a partial reply.
+Reconcile even partial answers with the active plan naming this PRD, excluding `shipped` and `superseded/` history.
 A plan has started once any story is past `pending`.
 
-- If a started plan gains or loses a story, or work past `pending` changes, move its `plan.json` and FIS files into `superseded/` beside the PRD (`git mv`, else `mv`).
+- If a started plan gains or loses a story, or work past `pending` changes, preserve its plan and FIS files under a free path in the plan’s `superseded/` (`git mv`, else `mv`).
 - For changes confined to existing pending stories, append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
 
 Choose the first matching handoff.
 
-- **Answers someone else holds** – an Open Question still awaiting a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
+- **Answers someone else holds** – a required answer still due from a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
 - **The FIS already states the amended decision**, as for a Preflight answer – apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
 - **A started plan with changed pending stories** – the `andthen:plan` skill on `"story <id> of <plan.json> – <what the amendment changed, and the FIS's Discovered Requirements>; revise its FIS"` for the first, because planning the PRD again overwrites completed rows.
-- **A superseded plan with no replacement** – the `andthen:plan` skill on `<prd-dir>`, naming the changes, the done stories to keep out and the highest superseded ID to number after.
-- **An open design fork** – the user asked to compare options for an open technical choice, here or in the PRD, or a `Decisions Log` row supersedes a constraint or ADR the `Decisions` document records (downstream skills read that document as settled, so a reversal needs an ADR, not a PRD row) – the `andthen:decide` skill on `<prd-dir>`, naming the fork and carrying the full request.
+- **A superseded plan with no replacement** – the `andthen:plan` skill on the PRD, naming the vacated output directory, changes, completed work to exclude and highest superseded ID.
+- **An open design fork** – an explicit request here or in the PRD to compare technical options, or a reversal of an accepted technical decision in `Decisions` – the `andthen:decide` skill on `<prd-dir>` with the fork and full request.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
-- **Otherwise** – the `andthen:plan` skill on `<prd-dir>`, whatever the size: the story count is `plan`'s call.
+- **Otherwise** – the `andthen:plan` skill on `<prd-dir>`, naming only the agreed change for an amendment.

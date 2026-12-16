@@ -57,6 +57,10 @@ With a request or report, `implement-fix` skips the mode question because its on
 
 Every skill works standalone. The cookbook covers [how the workflow fits together](../COOKBOOK.md#how-the-workflow-fits-together) and runnable sequences such as [one story or several](../COOKBOOK.md#one-story-or-several), [a small change](../COOKBOOK.md#a-small-change), and [unattended execution](../COOKBOOK.md#unattended-execution).
 
+**What to read.** Follow the [document guide](../COOKBOOK.md#which-document-should-i-read) even when you start with one skill.
+The handoff points to the problem, scope and outcome for requirements, accepted decisions for design, approaches and dependencies for planning, results and affected FIS sections after a story, and risks, proof and open work for merge.
+A reading suggestion gives no approval.
+
 **Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` wait for your answer.
 They recommend answers except when asking what you need to accomplish.
 `plan`'s Preflight reports defensible readings as assumptions and asks about the decisions that still need you.
@@ -143,7 +147,11 @@ If a PRD question names a person or team with `For:`, it tells you who still nee
 Give it even a partial reply or a pointer to the answers and it offers `clarify` on that PRD.
 Before planning a PRD that covers several independently useful features, it recommends one to deliver first, explains why and offers `clarify` to confirm the scope with you.
 A single feature with settled requirements goes to `plan` even with several stories or an open technical choice.
-An explicit request to compare options for that choice or a reversal of a recorded decision goes to `decide` first.
+An explicit comparison request or reversal of an accepted technical decision goes to `decide`.
+A changed promise goes back to its requirements source.
+Missing approval or scope goes to `clarify` for a PRD or waits on the issue owner.
+Plan only the approved change, with tests for what must still hold.
+Revise affected pending work before resuming. Replacement waits until the plan owner has preserved the old bundle.
 
 A finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
 Shipping readiness follows the canonical plan contract.
@@ -190,9 +198,10 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
 - **Next step**. A feature normally goes to `plan`.
   For new screens without wireframes or mockups, you can choose `ui-ux-design` first.
   The interview leaves technical choices open.
-  A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse a recorded decision.
+  A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse an accepted technical decision.
 - **Amendments**. A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
   In a started plan, `plan` revises the first of them.
+  An amendment follows the active plan that names the PRD, even when a shipped plan remains beside it.
   A change to work already started or to the story list moves the old plan and FIS files into `superseded/` for replanning with new story IDs.
   `ship` later lands that folder's Observations and deletes it.
 
@@ -239,6 +248,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   The walking skeleton is authored first when present, then the other stories' FIS are written in parallel.
   `dependsOn` orders execution.
   Output lands beside a PRD, intent doc, or plan story, else under `docs/specs/<feature>/`; for a tracker item, in the `issue-<number>-*` directory `clarify` wrote when one exists, so its `prd.md` is reused. No code changes.
+  A retained plan marked `shipped` stays intact. The new bundle goes in a free sibling directory and points back to the PRD.
   It commits the plan's outputs and uncommitted documents it depends on by individual file path, leaving gitignored files uncommitted.
   On a shared branch it asks whether to start a feature branch with its first questions.
   Each story's `sourceRefs` link the PRD's `#### FRn:` sections it covers, so the PR `ship` opens can name each outcome's FR IDs.
@@ -271,7 +281,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
 
 Implements one FIS in the current session, or runs a plan directory, giving each ready story to a fresh subagent. Each story needs executed evidence for its assertions and a fresh review.
 
-Run one story per fresh session to read each result and adjust the next FIS before starting it.
+Run one story per fresh session to read the result and check just the FIS sections it affects.
 On a plan directory, `exec-plan` schedules ready stories and runs the full tier once at the end.
 
 - **You get** committed code per story with `Story-ID:` and `Plan:` trailers, a `done` row in `plan.json` and a `verified` summary quoting executed proof.
@@ -338,6 +348,7 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
     A surfaced or deferred MEDIUM or LOW stays in the summary.
     With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers and open findings.
     An added lens or a Revision outside the current history brings the whole target into scope.
+  - A review checks the approval and scope of a changed requirement and distinguishes open proposals from agreed work.
   - A full review routes open CRITICAL or HIGH findings first, including Notes that still need a decision.
     An attended review can route to `clarify` for a PRD-side gap or `decide` for an unsettled design.
     An authorized repair still to attempt goes to `implement-fix`.
@@ -415,6 +426,9 @@ Closes out the current branch and opens its pull request (a merge request on Git
 - **You get**: the traps from each FIS's `Implementation Observations` written as `Learnings` bullets, recommendations for the rest, the branch's fixes committed with the bundle's deletion (or, if you keep it, its `shipped` marker), and a pull request that states the change's intent, outcomes, and proof: the PRD's why, each story's Intent and Expected Outcomes, its `verified.summary`, the story run's `Reviewed:` line, and the review's verdict.
 - **In the PR body**: where a reviewer should read closely, which is the files where an error does the most harm, choices no check can judge (such as a pattern others will copy), and what the proof left unchecked (skipped checks, surfaces no review read, work committed or fixed after the review). It also says whether the change is a one-way or two-way door, what breaks if it is wrong, and how to undo it where reverting the merge would not. A visible `## Decided without asking` table lists each choice a run made with nobody to ask (every `ASSUMPTION:` line, those a run wrote into the PRD or an ADR first, and each divergence or reading a run chose), with where it was recorded (the PRD's issue under `Record: tracker`) and what would change it, because the FIS files that hold them go with the bundle. The body ends on a fixed `## Ship summary` section, collapsed where the host renders `<details>`, that repeats those facts in tables a viewer can parse: each outcome with its story, plan, PRD `FRn` IDs, and proof, each review lens's PASS or FAIL verdict, reviewed commit, and whether fixes landed after that review, and each read-closely item with its reason.
 - **Good to know**:
+  - Where FR numbers overlap, the PR pairs each outcome with its own source and flags inaccessible records.
+    Open proposals stay outside the closing links.
+    `Shipped` can precede publication, merge and deployment.
   - An attended run shows the base branch, outgoing commits, title and full PR body in the message asking you to approve the push or handoff.
     On a shared branch it first asks whether to start a feature branch; under `--auto` it starts one before editing.
     Commits run unasked, because the branch history keeps them.
@@ -429,11 +443,12 @@ Closes out the current branch and opens its pull request (a merge request on Git
     The caller opens the PR from it and uploads the attachments; its schema is [`pull-request-handoff.md`](skills/ship/references/pull-request-handoff.md).
     A failed tracker refresh keeps its input, gives the retry command, and leaves its issues' closing links out of the handoff.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
-  - For a ready plan, the attended question before the push also asks whether to delete the bundle unless tracker resolution or a required preview failed.
-    It recommends deletion when offered.
+  - For a ready plan, the attended question before the push offers and recommends deleting the tracked bundle only if every open proposal survives the previewed changes in the PRD or a linked issue.
+    Failed tracker resolution or preview rules out deletion.
     Without a remote, only applicable cleanup and tracker operations need approval unless you specify `--no-push`, which still asks about the handoff.
     The same question names the feature folders under the wireframes and mockups locations that the branch added or the plan cites, recommending deletion unless the plan is unfinished or the branch holds only design and specs.
     Kept folders are listed in the report.
+  - Before deletion, `ship` checks the sources again after any tracker refresh, even under `--auto`. If an open proposal would lose its only copy, it keeps the bundle and names the missing record and its owner.
   - A delete removes `plan.json`, the FIS files, any `intent.md`, and any `superseded/` folder, and `prd.md` gains a `> **Shipped**:` header line so `now-what` reads it as a record; a later `clarify` amendment removes it. `prd.md` stays unless the `Issue Tracker` document sets `Record: tracker`. `prd.md` or the PRD's issue, and the PR body, then carry the stories' intent, so a squash merge loses none of it.
   - A ready plan whose bundle stays gets a top-level `shipped: {at, pr}` field in `plan.json`.
     A tracked one commits it before the push, and `pr` is the PR's URL once it opens, else null, which under `--no-push` the caller may set.
@@ -450,7 +465,7 @@ Closes out the current branch and opens its pull request (a merge request on Git
     - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue. Only a whole-plan refresh can supply story closing links.
       Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
-  - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. It is named and asked about once, recommending finishing first, in a question that also offers deleting the bundle, recommending keeping it; unattended, the run ends on `BLOCKED:` before any push. So a pull request with no open work asks nothing here, and a plan that is not ready keeps its bundle.
+  - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. The run asks once about open work, recommending finishing first and keeping the bundle. Unattended, open work ends the run on `BLOCKED:` before any push. A plan that is not ready keeps its bundle.
   - A pull request whose covered stories are all `pending` commits the bundle and the PRD it names; where git ignores them, there is nothing to open a PR from, and it says so.
   - A bundle file git does not track is left in place, because it has no copy in history. A committed link into a deleted file is repointed at the PRD or an ADR, never at a branch commit, which a squash merge leaves out of the base branch.
 

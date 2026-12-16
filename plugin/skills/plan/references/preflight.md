@@ -8,7 +8,7 @@ The calling skill names where each answer lands.
 - Do no detection pass of your own.
 - For a required manual check, ask when to stop if the source leaves it open.
   An agent cannot sign off for a person.
-  Report the stop and record it per `plan-schema.md` § Story prerequisites, outside the FIS.
+  Record it per `plan-schema.md` § Story prerequisites.
 - A mechanical defect, such as a broken anchor or a form-less proof, is fixed, never asked.
 
 **Cite, then ask** – a fork closes on evidence only where you cite, per item, the line in the code, the source or the `Decisions` document that settles it, a `blocks: empirical` item only on a test, a run or a code line on the path the claim describes, and a scope trade only on a line that weighed its floor and rejected it.
@@ -23,8 +23,8 @@ A reading you drew is your recommendation, never the source's: ask it, or state 
 
 **Ending** – the closing reply gives these blocks, then the skill's Follow-up:
 
-- `Approach:` – the ID and name of each story Preflight closes, then what its FIS's `**Approach**:` line and any `**Why this over the floor**:` line say.
-  Read both from the FIS as it now stands, and word them for a person deciding whether to open it.
+- `Approach:` – give each story Preflight closes by ID, name and dependencies in `plan.json`.
+  Point to its FIS’s Architecture Decision and explain the final `**Approach**:` and any `**Why this over the floor**:` in the reader’s terms.
 - `Decided:` and `Assumed:` – every item, each `Decided:` line naming what settled it (the user's answer, the line it cites, or your own reading), empty blocks omitted.
 
 Before asking, clear any `ASSUMPTION:` lines for the items you ask.

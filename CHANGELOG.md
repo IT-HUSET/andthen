@@ -10,6 +10,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 
 ### Changed
 - **Start with a request in your own words.** `now-what` keeps small changes independent of unrelated plans, routes unexplained failures to diagnosis and carries your request through setup. `clarify` asks what you need when the goal is unclear and proposes a concrete choice when it’s known.
+- **Read what affects the next decision.** Handoffs point to the relevant requirements, technical decisions, dependencies, story results or PR evidence. An approved change to an existing feature goes to its requirements source and only the difference goes into the next plan.
 
 ## [1.5.0] – 2026-12-15
 

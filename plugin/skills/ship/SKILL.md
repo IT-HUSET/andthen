@@ -56,15 +56,16 @@ Open work is:
 - on any branch, a CRITICAL or HIGH finding the latest review of its work leaves open.
 
 Name it and ask once whether to ship anyway, recommending finishing first, and unattended end on `BLOCKED:` naming it.
-A plan that is not ready keeps its bundle, because its remaining stories and reviews still read it.
-Where this step asks, the same question offers deleting it, recommending keeping it.
+A tracked bundle qualifies for deletion only when the plan is ready and every open proposal survives in the PRD or a linked issue.
+Name any missing source and owner.
+Where this step asks, recommend retention. Defer deletion offers to step 5.
 The commit rule's feature-branch ask joins that question, or is the question when nothing is open.
 
 **Gate**: nothing open and no feature-branch ask, or the user's answer.
 
 ### 2. Land the observations
 
-Only with a ready plan's bundle, or one step 1's answer deletes.
+Only with a ready plan's bundle.
 Read every FIS's `## Implementation Observations`, those in `superseded/` included.
 - Write each trap as one `Learnings` bullet under its fitting topic, admitted against its header note.
 - Recommend the rest worth keeping in the output, because decisions and upstream documents stay the user's.
@@ -80,12 +81,13 @@ A conflicting parent projection or unverifiable checklist fails lookup.
 On failure, skip tracker writes.
 
 Write for the merge decision using the project's PR template or process.
-The body preserves intent and proof after bundle deletion.
-Put what the reviewer needs first.
+Lead with the risks, proof and open work the approver needs to decide on merge.
 Collapse per-story detail, including Acceptance Scenarios without Proof lines, where the host renders `<details>`, with a blank line after `</summary>` so the markdown inside renders.
 - **Intent and outcomes.**
   Use each FIS's Intent and Expected Outcomes.
-  For the plan's source use its `prd` file, else what its stories' `sourceRefs` cite.
+  Before cleanup, trace each outcome to its source and FR anchor through the plan’s `prd`, `sourceRefs` and Required Context.
+  Where IDs could collide, pair each with its source in the prose using a shared link or its name and the access gap.
+  Attribute an FR only to the source that defines it.
   Without a plan, use the commits and request.
   A ready plan qualifies its open parent, or the parent the publish preview proposes creating, for closure.
   A whole-plan refresh also qualifies verified open children of covered `done` or `skipped` stories.
@@ -105,7 +107,8 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
     Say which of it the report's `**Remediated**:` line marks as fixes.
     A `-dirty` Revision cannot show which work the review read, so say so.
     With no report, say so.
-- **What stays open**: what the change knowingly leaves open, such as a finding or story the user shipped past.
+- **What stays open**: outstanding stories, findings and proposals with their sources, who decides and what waits.
+  Keep proposals outside closing directives.
 - **Decided without asking**: each `ASSUMPTION:` line, and each Drift Note or Discovered Requirement Interpretation whose reading a run chose, because the reviewer answers for them.
   Read them from the covered stories' FIS files, the branch's review reports, and the lines the branch's commits added.
   List first, once each, the ones a run wrote into a requirements file or an ADR, because that record outlives the branch.
@@ -146,14 +149,15 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   - For either delivery with visible UI changes and no capture request, offer screenshots, recommending them where the `Visual Validation` document exists.
     Recommend a recording too where its **Recording** section covers the change.
   - Without either delivery, ask only about applicable cleanup and tracker changes.
-  - Offer and recommend deleting a ready plan's tracked bundle unless tracker lookup or preview failed.
+  - Offer and recommend deletion only if the bundle qualifies after previewed changes and no tracker lookup or preview failed.
   - Name each feature folder under `Wireframes` or `Mockups` that the branch added or the plan cites (`assetRefs`, its FIS files) and offer to delete it, never the location itself.
     Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
 - On consent or under `--auto`, recheck the branch and tip before writes. If either moved, restart the preview. Send the previewed tracker inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, put the parent URL on the `PRD:` line and in each Where cell naming the PRD.
+- Before deletion, recheck step 1’s conditions against actual sources after any tracker refresh. Keep ineligible bundles even with consent or `--auto`.
 - Delete, stamp `> **Shipped**:` or mark `shipped` only when delivery goes ahead or neither push nor handoff applies.
-- On a delete, commit the deletion before the push: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
+- Commit approved deletions before pushing: `plan.json`, its FIS files, any `intent.md` beside them, and any `superseded/` folder go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
   Under `Record: tracker`, that file goes too once its issue carries the PRD, and until then it stays, because it is the PRD's only copy.
 - With either deletion, repoint each committed link into a deleted file at what survives it, such as the requirements file, its issue, or an ADR, because a dead link fails silently.
@@ -179,7 +183,7 @@ Report:
 - each `Learnings` bullet written, each recommendation, and each observation judged not worth keeping, with its reason;
 - the commits made, the bundle files and design folders deleted, and the bundle or each design folder kept, with the `ASSUMPTION:` line of an unattended run;
 - each change left uncommitted, each file left in the bundle's directory, and whether the plan was marked `shipped`;
-- the pull request's URL or the handoff's path, and each issue published;
+- the PR URL or handoff path, pointing to risks, proof and open work for the next decision, and each issue published;
 - without either, the base branch, the title, the body verbatim, and the push and pull request commands still to run;
 - each failed tracker read with the operation to retry and how to choose the publish after it succeeds;
 - each failed tracker preview or publish with the command to retry;

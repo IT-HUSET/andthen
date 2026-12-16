@@ -12,7 +12,7 @@ Ask every gap the cut or a story's intent turns on, at requirements altitude –
 
 ### 2. Cut the stories
 
-Cut the fewest stories that cover the source, none overlapping, each a vertical slice demoable through every layer.
+Cut the requested scope into the fewest non-overlapping stories, each a vertical slice demoable through every layer.
 A story with no user-facing behavior (infrastructure, a migration) is cut by module and proven by tests.
 
 - **Single-session rule**: a story fits one fresh-context exec run with headroom, the measure in the skill's step 3. An oversized story splits into thinner vertical slices, never into layers.
@@ -45,6 +45,7 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 ### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
+  Pass related proposals separately as open, with their sources.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
 - Dispatch every other author in one parallel batch.
 
@@ -56,9 +57,10 @@ A reported path is model output. With every return in hand, check each against t
 
 ### 5. Review the bundle
 
-Spawn one fresh reviewer subagent as in the skill's step 7. Its prompt names `self-review.md` § FIS and § Bundle, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, `plan.json`, every FIS path, and the source as Intent Context.
+Spawn one fresh reviewer subagent as in the skill's step 7.
+Its prompt names `self-review.md` § FIS and § Bundle, `fis-authoring-guidelines.md` and `fis-contract.md` by absolute path, `plan.json`, every FIS path, and the source with the requested scope as Intent Context.
 
-- Return an unowned chain leg the source requires to Steps 2 and 3 to assign it to a story or cut one.
+- Return an unowned chain leg required in scope to Steps 2 and 3 to assign it to a story or cut one.
 - Author the new or changed briefs through Step 4, then have one fresh reviewer check those FIS and their seams.
 - Send remaining Notes, `Scope trades:`, and cross-story contract changes to Step 6 with their story IDs.
 
