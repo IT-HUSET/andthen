@@ -91,10 +91,16 @@ An older plan runs as it stands: `spec-ready` and `blocked` read as `pending`, a
 
 ## Story revision
 
-Choose the `andthen:plan` skill's input for the active plan:
+Choose the `andthen:plan` skill's input:
 
 - Changes confined to existing pending stories – read the first FIS needing revision and use `"story <id> of <plan.json> – <change and retained obligations>. Revise its FIS."`
-- Stories added or removed before execution starts – read every retained story’s brief and FIS and pass the governing source, full revised scope, applicable shared decisions and active output directory.
+- Stories added or removed before execution starts – use the active plan’s directory.
+- Superseded plan awaiting replacement – use its vacated directory and name the highest prior ID.
+  Exclude unchanged completed work from implementation, keeping any changes and regression checks.
+
+For either new story list, read the plan and every retained story’s brief and FIS, including completed stories whose behavior must hold.
+Use the preserved bundle only as evidence for its replacement.
+Pass the current governing source, full revised scope, destination and applicable shared decisions and checks.
 
 Include in the request what the planner cannot recover from its inputs:
 

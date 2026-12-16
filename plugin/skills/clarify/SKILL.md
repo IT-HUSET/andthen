@@ -230,7 +230,7 @@ Choose the first matching handoff.
 - **Answers someone else holds** – a required answer still due from a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
 - **The active plan needs a different story list or revised pending stories** – follow § Story revision with the amendment.
 - **The active plan's affected FIS files already state the amended decision**, as for a Preflight answer – apply § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
-- **A superseded plan with no replacement** – the `andthen:plan` skill on the PRD, naming the vacated output directory, changes, completed work to exclude and highest superseded ID.
+- **A superseded plan with no replacement** – read and follow `plan-schema.md` § Story revision with the preserved plan and amendment.
 - **An open design fork** – an explicit request here or in the PRD to compare technical options, or a reversal of an accepted technical decision in `Decisions` – the `andthen:decide` skill on `<prd-dir>` with the fork and full request.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **Otherwise** – the `andthen:plan` skill on `<prd-dir>`, naming only the agreed change for an amendment.

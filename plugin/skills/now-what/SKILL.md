@@ -96,7 +96,7 @@ An unanswered requirement blocks only work depending on it.
 - **Approved change affects an active plan’s pending work or story list** – read `plan-schema.md` § Story revision and the affected FIS files.
   Follow that section for any revision, else continue below.
 - **Requirements without an active plan** – first match:
-  - A superseded plan awaiting replacement → the `andthen:plan` skill on its source, naming the vacated directory, change, completed work to exclude and highest prior ID.
+  - A superseded plan awaiting replacement → read and follow `plan-schema.md` § Story revision with the preserved plan and change.
   - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
   - An approved amendment → the `andthen:plan` skill on its source for just the change with regression tests.

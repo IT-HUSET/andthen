@@ -211,6 +211,7 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
   If the story list itself changes before execution, the planner gets the full revised scope and the requirements and proofs to keep.
   An amendment follows the active plan that names the PRD, even when a shipped plan remains beside it.
   Changing work already started or adding or removing a story in a started plan moves the old plan and FIS files into `superseded/` for replanning with new story IDs.
+  The replacement keeps applicable discoveries, checks and proofs, including those for completed behavior that must still hold.
   `ship` later lands that folder's Observations and deletes it.
 
 ```bash
@@ -317,7 +318,8 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   - A required manual check or missing PRD answer from a named person stops the affected story before its status changes, even with `--auto` or `--worktree`.
     Supply the requested confirmation or amend the PRD with the answer, then resume.
     A recommendation to read a result imposes no stop.
-  - A direct story run asks before building on dependency stories that are not `done`. An unattended run stops.
+  - A direct run stops for skipped dependencies or unmet prerequisites anywhere in the unfinished dependency chain.
+    If only implementation is missing, it asks before continuing. An unattended run stops.
   - A FIS that no `plan.json` holds, such as one copied from an issue, stops before any edit and names `plan` on that issue, else on the FIS, to write the plan. The run never writes one itself.
   - A discovery that affects a story still to run is appended to that story's FIS under `## Discovered Requirements` and committed before the next story starts. The later story proves it, and it outranks any FIS text it contradicts. A contradiction, or a scope change (never written into a FIS), is asked about first: on yes, the `Next (fresh session):` line names the `plan` revision of that FIS or the `clarify` PRD amendment, and an attended plan run stops there. `--auto` decides and records its reading in the appended requirement, and so does your answer to continue without a revision. The report names each FIS it changed.
   - A missing or disputed binding requirement blocks the affected story and its dependents before any status change.

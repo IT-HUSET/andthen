@@ -78,6 +78,8 @@ Open code only where a decision, a `Proof` binding or a rename's inventory needs
 ### 3. One story or several
 
 Identify required external stops and what they gate before sizing.
+For a revised story list or replacement, assign retained decisions, checks, discoveries and proofs by affected scope to the resulting story IDs, even when stories merge or split.
+Recheck approvals against the new scope.
 A description, a plan story or an explicit one-story request stays one story, subject to step 6.
 Resolve any required mid-story sign-off before authoring.
 A person’s check belongs before a story.

@@ -274,7 +274,8 @@ If the story list changes before any story starts, give `plan` the full revised 
 
 If started work changes or a started plan gains or loses a story, preserve the old plan and FIS files under `superseded/` before re-planning.
 `clarify` does this on amendment.
-For a direct re-plan, move them first and name the change, completed work to exclude and highest old ID in the request.
+For a direct re-plan, move them first and name the change, unchanged completed work to exclude and highest old ID in the request.
+Carry over discoveries, checks and proofs for behavior that must still hold, even from completed stories.
 Number replacement stories above it.
 Keep that folder until `ship` has read the observations.
 
