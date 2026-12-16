@@ -108,7 +108,7 @@ One story:
 **Elsewhere.**
 
 - Planning choices left to the agent appear as `ASSUMPTION:` lines in the FIS or shared decisions.
-  To overturn a story’s choice before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
+  To overturn a story’s choice before execution, [revise the pending story](#revising-a-spec-or-re-planning) with your answer.
   For a shared choice, give `plan` your correction and name all affected stories so it updates the shared decision and their FIS files.
 - `OVERSIZE:` means a story does not fit one run: `plan` offers to slice it, in the same run for a written source and through `clarify` for a description, or to proceed as one.
 - A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan` ([re-planning](#revising-a-spec-or-re-planning)).
@@ -260,7 +260,7 @@ Start with [who owns the decision](#which-document-should-i-read).
   Use [technical decisions](#technical-decisions-or-an-architecture-question) for choices about how to build it.
 
 ```
-/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json – use our existing transaction helper for acceptance. Keep the agreed behavior and proofs."
+/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json – use our existing transaction helper for acceptance. Read S02’s current FIS first. Keep each applicable Discovered Requirement, its Interpretation, the assertions and their test selectors."
 /andthen:clarify "docs/specs/workspace-invitations/prd.md – record Mira Lind’s approved 72-hour exception for guest invitations created from 2026-12-01 00:00 UTC. Keep seven days for all others."
 /andthen:plan "docs/specs/workspace-invitations/prd.md – plan just the approved guest exception. Test existing links and member invitations too."
 ```
