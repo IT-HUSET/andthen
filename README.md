@@ -10,6 +10,7 @@
   <a href="https://it-huset.github.io/andthen/">Project guide</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-workflow">Workflow</a> ·
+  <a href="#which-document-should-i-read">Documents</a> ·
   <a href="#core-skills">Skills</a> ·
   <a href="COOKBOOK.md">Cookbook</a> ·
   <a href="plugin/README.md">Skill reference</a>
@@ -94,17 +95,28 @@ Where a piece of work starts depends on what you have. Work that gets a spec tak
 [clarify] → [decide] → [ui-ux-design] → plan → exec-plan → review --fix → ship
 ```
 
-Steps in brackets are optional. Five terms you will see throughout:
+Steps in brackets are optional.
+A **story** is one slice of work small enough to build and verify in a **fresh session** (a new conversation).
+Each session picks up the work from the project files.
 
-- **PRD** (`prd.md`) – the requirements document `clarify` writes: the problem, who has it, and what counts as solved.
-- **Story** – one slice of the work, small enough for one agent session to build and prove.
-- **FIS** (Feature Implementation Specification) – the spec for one story: what to build, the tests that prove it, and the tasks. `plan` writes one per story.
-- **Plan** (`plan.json`) – the list of stories, their order, and each one's status, kept beside the FIS files.
-- **Fresh session** – a new conversation (`/clear` in Claude Code). Each step reads the files the previous step wrote, so it starts on a clean context.
+### Which document should I read?
 
-How we recommend organizing features, issues, and epics is a [Cookbook recipe](COOKBOOK.md#github-projects-as-your-roadmap).
+| Scope | Where to look | What it tells you | How long it applies |
+|---|---|---|---|
+| Product | `PRODUCT.md` | Who the product serves, its goals, constraints and non-goals | Across releases |
+| Feature | Product Requirements Document (PRD, `prd.md`), issue or other requirements source | What users need and what counts as success | Each agreed requirement applies until changed or retired |
+| Technical decision | `DECISIONS.md` and architecture decision records (ADRs) | Which approach the team chose and why | Until superseded or retired |
+| Story | Feature Implementation Specification (FIS) | What to build, the tasks and how to prove the result | While building and reviewing that story |
+| Plan | `plan.json` | Story order, dependencies, progress and remaining work | While the plan is active |
+| Behavior | Tests and evals | Which examples would catch a regression | While the behavior needs protection |
+| Change | Pull request (PR) and Git history | What changed, why and what was checked | A record of that revision |
 
-What each step does:
+`Shipped` marks the work as finished. Its requirements may still apply.
+For example, a later decision might shorten the lifetime of new guest invitations to 72 hours while all other invitations still last seven days.
+Check which invitations the change covers and which version you are testing.
+The [Cookbook](COOKBOOK.md#what-a-feature-leaves-behind) shows where to find the requirements after merge, even when the plan and FIS files are gone.
+
+### How the work moves forward
 
 1. **`clarify`** (optional) interviews you and writes the PRD for one feature, the smallest part of the product that gives its users something on its own. Skip it when the requirements already exist, in your head, an issue, or a document.
 2. **`decide`** (optional) compares the options for a technical choice that reaches beyond this work or is costly to reverse, and records it as an architecture decision record (ADR). `clarify` offers it when the PRD leaves such a choice open; otherwise `plan` asks it. **`ui-ux-design`** (optional) designs new screens first when you choose that.
@@ -118,6 +130,7 @@ What each step does:
    On a team, the feature is still one branch and one PR: [Working in a team](COOKBOOK.md#working-in-a-team).
 
 The [Cookbook example](COOKBOOK.md#one-story-or-several) shows how `plan` treats an inline request as one story.
+See the [Cookbook](COOKBOOK.md#github-projects-as-your-roadmap) for organizing features, issues and epics.
 
 ### From a PRD
 
@@ -157,8 +170,8 @@ In attended work, you or your project’s named owner make these decisions.
 The PRD checkpoint applies to stories based on that PRD (read it in its issue under `Record: tracker`).
 Only accepted ADRs count as settled.
 
-- **After `clarify`** – read `prd.md`. Every story is cut from it, and it is the one planning file that survives the merge, unless your requirements live in the tracker.
-- **After `decide`**, when it ran – read the ADRs. Every later skill treats them as settled.
+- **After `clarify`** – read the PRD. Check that the problem, scope and success criteria match what you agreed.
+- **After `decide`**, when it ran – read the ADRs. Check which decisions you accepted and which are still proposals.
 - **At the PR** – weigh the risks, proof and open work before merge.
   In an attended run, settle the review’s open `Note` findings and check `ship`’s recommendations before authorizing publication.
   The merge decision comes separately.
