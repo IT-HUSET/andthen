@@ -63,17 +63,15 @@ Commit a repair per `verification-evidence.md` § The commit rule, under the own
 
 ## Step 4: Aggregate report
 
-Lead with the following, identifying unavailable earlier reports on resume.
+Open with the integrated result per `verification-evidence.md`, including `Scope:` and `Verification:`.
+Group story details by ID:
 
-- the `Scope:` and `Verification:` lines;
-- each completed story's **How it works** and `Reviewed:` blocks, verbatim;
-- **Where to read closely**: one list of the lines the stories' reports carry under that name, copied under their story IDs, without the checks Step 3 has since run;
-- **Decided without asking**: one list, never omitted, holding:
-  - every line a story's report carries under that label, copied under its story ID;
-  - each `ASSUMPTION:` line or triage resolution this run or a subagent it dispatched recorded;
-  - `none`, when there is neither.
+- Each completed story’s **How it works** and `Reviewed:` verbatim.
+  On resume, name missing reports and label reconstructions from surviving evidence.
+- **Where to read closely** – collect the stories’ lines except checks Step 3 has since run.
+- **Decided without asking** – collect current entries from story reports, this run and its subagents, including triage resolutions, or `none`.
 
-Below them, as reference: the batches executed, tree state and commands run, changes pending the user's commit, and `PLAN_PATH`.
+Include batches, tree state, commands, changes pending the user's commit and `PLAN_PATH`.
 Success needs green verification from this invocation on the final tree; a gate skipped, unavailable, or run on an earlier tree cannot produce it.
 
 Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and `Blocked by` sections: story ids, FIS paths, failure evidence, report paths, preserved worktrees. Each failed story gets its route out.

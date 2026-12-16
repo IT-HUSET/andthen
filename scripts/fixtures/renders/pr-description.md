@@ -1,9 +1,11 @@
-Sign-in now issues the session cookie out of reach of page scripts and records every attempt, so a script injection cannot lift a session and an incident can be reconstructed ([PRD](scripts/fixtures/renders/prd.md)).
+Sign-in protects the session cookie from page scripts and buffers audit events during outages.
+Five tests passed, but the queue can drop events and its fix came after review.
+The merge reviewer needs to check that trade-off against [FR2](prd.md#fr2-sign-in-audit-trail).
 
 ## Outcomes and proof
 
 - **S01** A page script cannot read the session cookie. Proof: `python3 -m unittest tests.auth.test_session`, 2 tests, OK.
-- **S02** Every sign-in attempt leaves one audit row, and a degraded audit store never fails a sign-in. Proof: `python3 -m unittest tests.audit.test_signin_log`, 3 tests, OK.
+- **S02** Tests cover audit writes and sign-in during outages. The one-row-per-attempt outcome below remains unmet when the queue drops rows. Proof: `python3 -m unittest tests.audit.test_signin_log`, 3 tests, OK.
 
 Review: code FAIL and gap PASS at `9c4e2a7`. Both verdicts predate the fix for the review's one HIGH finding, the unbounded audit queue, and no review re-ran them. Security and outcome were not reviewed.
 
@@ -20,16 +22,17 @@ Two-way door. A wrong cookie flag signs every user out on their next request, an
 
 ## What stays open
 
-The refresh path shares the sign-in audit event kind until the PRD's open question is settled.
+The product owner still needs to settle the [refresh event question](prd.md#open-questions).
+After bundle deletion, the story IDs below are the remaining references to those stories.
 
 ## Decided without asking
 
 | Choice | Where | Would change it |
 |---|---|---|
-| The audit queue holds 1,000 rows, written into FR2 for the review's HIGH finding on the unbounded queue. | scripts/fixtures/renders/prd.md | A PRD latency or memory budget that sizes the queue. |
-| The session cookie is `SameSite=Lax`, because the PRD names only `HttpOnly` and `Secure`. | S01 | A PRD line naming the cross-site policy. |
-| The refresh path writes the `signin` event kind, keeping `kind` to `signin \| signout`. | S02 | The PRD's open question on refresh events being settled. |
-| The audit row is written after the response is sent, not before as the FIS's flow says, so a slow store never delays sign-in (a spec-stale Drift Note). | S02 | - |
+| The fixer bounded the queue at 1,000 rows to cap memory growth during retries. Older events can be lost during an outage. | scripts/fixtures/renders/prd.md | A PRD latency or memory budget that sizes the queue. |
+| S01 checks cookie flags in the sign-in header, leaving cross-site embeds untested. The example records no author or reason for this proof scope. | S01 | A PRD line naming the cross-site policy. |
+| The author of the refresh fallback kept `signin` to preserve `signin \| signout`, so counts include refreshes. The author’s role is unknown. | S02 | The PRD's open question on refresh events being settled. |
+| A reported drift moves audit writes after the response, so sign-in can finish before the row exists. Attribution and rationale are missing. | S02 | - |
 
 <details>
 <summary>Per-story detail</summary>

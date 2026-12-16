@@ -24,7 +24,8 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 - A story's `sourceRefs` cite each `#### FRn:` Feature Specification of a PRD it covers as its own entry at that heading's GitHub anchor (`#### FR2: Requirements tab` → `docs/specs/x/prd.md#fr2-requirements-tab`), because the `andthen:ship` skill traces each outcome's FR IDs through them.
   Other spans keep their own anchors, and a tracker item the PRD came from stays a URL entry beside them.
 - `Product`, `Decisions`, `Wireframes`, `Mockups`, `Design System`, `Issue Tracker` and `Specs & Plans` are Project Document Index entries.
-- Commit at step 10 per [`verification-evidence.md`](../../references/verification-evidence.md) § The commit rule.
+- Read [`verification-evidence.md`](../../references/verification-evidence.md) from What the report names through The commit rule.
+  Under `--batch`, still report and skip the step 10 commit.
   Its feature-branch ask joins the requirement round, or precedes the first write when there is none.
 - After any requirement round and branch decision, save an imported PRD at `OUTPUT_DIR/prd.md` before amending it or writing either bundle.
   Reuse the issue’s active working copy and skip import under `--batch`.
@@ -91,6 +92,9 @@ A source too thin to draft them is requirements work: the run stops and closes o
 
 ### 5. Write the FIS
 
+For material readings delegated to you (`blocks: no`), save `ASSUMPTION:` in the FIS or through the plan writer in `sharedDecisions`.
+Return them at first handoff, keeping unresolved forks and scope trades open for Preflight.
+
 With no existing test to bind, leave the scenario unbound with complete Given/When/Then, and give its implementing task a Verify in one of `fis-contract.md`'s Runnable Proof Forms. Write the FIS from `fis-template.md` to the destination in Output, held to `fis-authoring-guidelines.md`.
 
 ### 6. Check its size
@@ -144,7 +148,8 @@ For new work at a destination holding a `shipped` plan, use a free sibling direc
   For a tracker item, take the first free numeric suffix if the destination holds another source's PRD.
   A first write to `Specs & Plans` at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 
-Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative `ASSUMPTION:` line in the FIS.
+Under `--batch`, return the FIS path, any `PHANTOM_SCOPE` entries, any `OVERSIZE:` line, and each open item with its conservative recommendation.
+Only `blocks: no` carries a settled `ASSUMPTION:`.
 Return a person's sign-off or manual check only in that report for the caller's Preflight.
 
 Each `--batch` open item carries a `blocks: requirements | architecture | empirical | no` value.

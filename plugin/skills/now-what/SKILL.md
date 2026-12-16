@@ -40,8 +40,12 @@ Count as active:
 Exclude `superseded/`, bundles marked `shipped` and standalone PRDs stamped `Shipped` from continuation.
 Their applicable requirements still govern.
 Check for later agreements even beside a retained plan.
-Distinguish approval, merge and customer deployment by their own evidence.
-Name missing evidence and where or from whom to get it.
+For delivery, distinguish local edits, commit, preparation, local PR draft, push, hosted PR (including draft), merge and deployment.
+Report the last confirmed stage and next action.
+Check host evidence before suggesting a retry.
+Name actual branches, reviewed, prepared and current revisions, changes since review, missing evidence, where to find it and who owes which check.
+Name actual approvals by action and revision.
+A role alone grants none.
 
 Take the first match.
 
@@ -138,7 +142,7 @@ Supply the absolute working copy and branch with instructions to verify both and
 When publication must wait, omit shipping entirely, even for a prepared PR.
 For shipping offers prefix the invocation with `Next (fresh session):` and distinguish source branch from PR base.
 Stop there.
-For blocked work replace its command with `Next: blocked –` naming what is missing and who or what clears it.
+Replace a blocked command with `Next: blocked –` naming missing input, owner, evidence and what waits.
 Continue routing independent authorized work.
 
 ## Follow-up

@@ -107,7 +107,9 @@ One story:
 
 **Elsewhere.**
 
-- A planning decision left to the agent becomes an `ASSUMPTION:` line in the FIS. To overturn one before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
+- Planning choices left to the agent appear as `ASSUMPTION:` lines in the FIS or shared decisions.
+  To overturn a story’s choice before execution, re-run `/andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json"` with your answer.
+  For a shared choice, give `plan` your correction and name all affected stories so it updates the shared decision and their FIS files.
 - `OVERSIZE:` means a story does not fit one run: `plan` offers to slice it, in the same run for a written source and through `clarify` for a description, or to proceed as one.
 - A feature that turns out too big is narrowed by a `clarify` amendment on its PRD, not by `plan` ([re-planning](#revising-a-spec-or-re-planning)).
 - Give `exec-plan` the plan directory to run the whole plan with one fresh subagent per ready story.
@@ -131,6 +133,7 @@ Contracts: [`plan`](plugin/README.md#plan), [`exec-plan`](plugin/README.md#exec-
 The agent writes tests first where the change adds a branch, makes the change, runs the project's checks and reviews the diff.
 The agent commits the verified change by path, including only its own hunks in a shared file.
 If the hunks cannot be separated, it leaves the file uncommitted and names it.
+The result names passing cases, remaining uncertainty and who acts next.
 Outside the request, the agent makes and names only Boy Scout tidies, including behavior-preserving fixes in edited functions or doc sections and minor fixes elsewhere.
 A larger issue outside your request comes back under `NOTICED BUT NOT TOUCHING:`.
 
@@ -487,7 +490,8 @@ curl -fsSL https://raw.githubusercontent.com/IT-HUSET/andthen/main/scripts/andth
 
 - In an attended run, `Note` findings are not edited without your direction, whatever their severity. They come back to you in the `## Remediation Status` the pass writes into the report. Under `--auto`, eligible Notes can be promoted to Fix as [unattended execution](#unattended-execution) describes.
 - A Fix whose repair would settle a decision the project leaves open is `DEFERRED`: offered to you, or written to the Tech Debt Backlog in an unattended run.
-- The verified round is committed by path, so each fix round is its own commit. Push and PR stay with `ship`.
+- A delegated fixer returns choices affecting behavior, risk or review with the proof. The report keeps them for the PR.
+- Each verified fix round gets its own commit by path. Push and PR stay with `ship`.
 
 **Elsewhere.** "This should be cleaned up" is not authorization: the review stays read-only and names `--fix`. `--fix` on a PR target is rejected – the scratch tree is discarded, so there is nothing to remediate. More than one round is [the loop below](#review-and-fix-until-clean-from-a-coordinating-session). Contract: [`implement-fix`](plugin/README.md#implement-fix).
 
@@ -597,8 +601,10 @@ Each child issue is titled `workspace-invitations S02 - Accept an invitation`, b
 
 If deletion would lose an open proposal, `ship` keeps the bundle and names who can record it in the PRD or a linked issue.
 See [which deadline applies](#which-deadline-applies) for an example in both records.
-A `Shipped` stamp can precede the push and PR.
-Check merge history for what landed and deployment records for what a customer runs.
+A `Shipped` stamp or local PR draft can precede the push.
+Check the host for the PR, its actual target and the revision that landed.
+A merge into the plan branch leaves delivery to the shared branch open.
+Check deployment records for the customer’s revision.
 
 ### Seeing the story cut first
 
@@ -970,6 +976,10 @@ The plan bundle already authored this story's FIS, so one step remains:
 The run resolved the plan from the FIS header, wrote the four tests and confirmed each red for its intended behavior (its Testing Strategy requires test-first), implemented `TI01`–`TI04` in `src/invitations/`, each passing its `Verify` before the next, then ran the full tier, the new scenario proofs, and every `Verify` itself. Its illustrative completion report shows the result each command returned:
 
 ```
+Owners can send invitations and the temporary acceptance path adds members.
+All four tests passed on local commit 4f2c9a1. Mail delivery errors can still go unnoticed.
+You can start S02 and decide whether to track the mailer issue separately.
+
 How it works: an Owner posts an email address to POST /workspaces/{id}/invitations. The route stores one
 pending Invitation with a single-use token that expires in 7 days and enqueues the email on the existing
 background queue, so the response never waits on the mailer. A Member who is not an Owner gets 403.
@@ -999,11 +1009,6 @@ TI03 Verify – pytest -q tests/invitations/test_send.py::test_send_is_enqueued_
 TI04 Verify – pytest -q tests/invitations/test_accept.py::test_skeleton_accept_adds_member -> exit=0, 1 passed in 0.05s
 
 Observations: docs/specs/workspace-invitations/s01-send-and-accept-an-invitation.md#implementation-observations
-NOTICED BUT NOT TOUCHING: Mailer.send swallows SMTP errors
-
-S01 record: fis s01-send-and-accept-an-invitation.md · completedTaskIds TI01, TI02, TI03, TI04
-            verified 2026-08-31T14:22Z "pytest -q -> exit=0, 4 passed in 0.14s" · status done
-
 Next (fresh session): /andthen:exec-plan docs/specs/workspace-invitations/s02-accept-an-invitation.md
 ```
 

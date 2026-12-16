@@ -190,19 +190,17 @@ Adopted 2026-11-19. The need rests on analysis under the Decision Rule, not on a
 
 - **Two forms, both existing.** An `ASSUMPTION:` line, and a Drift Note or Discovered Requirement Interpretation whose reading the run chose. A Drift Note that a `sharedDecision`, a person's declined revision, or a `decide` pivot mandates is not the run's choice. `story.md` records a best reading as an `ASSUMPTION:` line, as the Resolution Ladder's fourth rung already did, because unmarked gap notes among findings and `NOTICED BUT NOT TOUCHING` items could only be gathered by judgment.
 - **The pull request section is a second parsed contract.** `## Decided without asking` sits visible, outside any `<details>` block and above the Ship summary, and is its heading plus one table directly under it, `Choice | Where | Would change it`. andthen-studio 0.2.2's parser, run unmodified over variants of the corpus body on 2026-11-19, fails the whole Ship summary on a fourth table, and returns the same values with a section outside it; an unknown read-closely token fails it too. The Ship summary is also collapsed, where a reviewer does not read. The shape is fixed ahead of its reader because a viewer's decision inbox is the planned next step. A kind column was cut, since how a choice was recorded does not change what the reviewer does.
-- **`ship` gathers by reading**, from the covered stories' FIS files, the branch's review reports, and lines the branch's commits added, so a story's pull request lists neither another story's assumptions nor old ones in durable documents. A choice listed there is not repeated as a `no-check` read-closely item.
+- **`ship` gathers by reading** the covered stories’ FIS files and shared decisions, branch review reports, commit messages and added lines.
+  Current sourced decisions supersede history.
+  A choice listed there is not repeated as a `no-check` read-closely item.
 
 Rejected: rows in the Read closely table, which conflates where it could be wrong with what was chosen; a section inside the tooling `<details>`, which needs a visible duplicate; a clause in `unattended-runs.md`, which misses attended best readings and doubles the story rule on the dispatched path; a `plan.json` field or a new artifact, a second record deleted with the bundle; a kind for answers a person gave, which has every asking site write a marker.
 
-Known limits:
-
-- A `plan` `Decided:` line settled by the agent's own reading exists only in `plan`'s reply.
-  A plan's `blocks: no` readings appear under `Assumed:` and stay visible to ship wherever the FIS records them.
-- Completeness rests on the run having recorded the choice.
-- An assumption that a dispatched quick review, simplify pass, or triage repair only returned in its reply reaches the story or plan report, and reaches the pull request only where the story recorded it in its FIS.
-- Other unattended skills' closing reports are unchanged.
-
-Reopens on a shipped pull request that missed a choice a report listed, or when a viewer needs a column the table lacks.
+Amended 2026-12-16.
+In Relay, one PR writer missed a delegated fixer’s reconsideration condition until it was copied by hand into the FIS. Another listed an overturned assumption from git.
+Record material choices at the first handoff and source corrections in the owning prose.
+Use a standalone fix commit only when no writable artifact carries the choice. Keep story commits bodyless with their trailers.
+Flag missing sources.
 
 ## A story report leads with what the person reads in place of the diff
 

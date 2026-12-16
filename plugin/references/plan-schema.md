@@ -99,7 +99,7 @@ Before offering, launching or resuming, including before status, tests or edits:
   Accept explicit confirmation where no source is prescribed.
   A recorded condition, scheduling, a run request and `--auto` grant no sign-off.
 - For missing evidence withhold the affected command and work, including dependents.
-  Report `Next: blocked –` (unattended `BLOCKED:`) with the missing input and owner.
+  Report `Next: blocked –` (unattended `BLOCKED:`) with missing input, owner, evidence to inspect and what waits.
   Continue independent authorized work.
 
 On interruption, before routing or writing, match the active plan path, `prd` and FIS headers against `git worktree list`, branch history and surviving edits.

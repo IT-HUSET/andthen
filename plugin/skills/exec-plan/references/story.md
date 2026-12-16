@@ -66,6 +66,7 @@ A missing link in that chain is unfinished work.
      - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
    - The fixes the review applied are the story's one repair round, because subjective findings thrash: re-run what they invalidated. A further review is a separate request.
    - Record everything else under `## Implementation Observations`, its location and `Routing:` kept, and report it without gating on it.
+   - Save any unrecorded material choices from subagents there with original attribution.
    - Append the labeled line `Reviewed:` there too: what reviewed the change and what it found, which findings the repair round fixed, and what stays open. The `andthen:ship` skill quotes it in the pull request, because the review's return ends with this session.
 
 ## Step 4: Complete
@@ -82,20 +83,16 @@ A missing link in that chain is unfinished work.
    Plan: {PLAN_FILE_PATH}
    ```
 
-5. **Report**, leading with what lets the person answer for the story without reading its diff:
-   - **How it works**: what can now be done, through which entry point, and which parts carry it, in the domain's terms.
-   - **Where to read closely**:
-     - the highest-risk files and each choice no check can judge outside `Decided without asking:`
-     - skipped or unavailable checks and surfaces
-     - the FIS sections this result affects and why, including the next story only when relevant.
-       Distinguish reading advice from a requested pause, a question or required approval.
-       Name who must decide what before which step.
-   - Then the labeled list `Decided without asking:`, never omitted, because a missing list reads as nothing decided.
-     It quotes, one per line, each `ASSUMPTION:` line, and each Drift Note or Discovered Requirement Interpretation whose reading a run chose, recorded by this run or a subagent it dispatched.
-     With none, it says `none`.
-   - Then Step 3's `Reviewed:` line, never omitted.
-   - Below them, as reference: each commit, each tidy and simplification with its file, Step 3's proof lines with the tier result, the visual results where they apply, and a pointer to `## Implementation Observations`.
-   - A dispatched story run names each discovery that affects an unstarted story, and that story, for its plan run to triage.
+5. **Report** per `verification-evidence.md`:
+   - **How it works** – capability, entry point and parts in domain terms.
+   - **Where to read closely** – highest-risk files, untestable choices outside the list below and skipped or unavailable checks and surfaces.
+     Name affected FIS sections and why they matter, including the next story when relevant.
+     Distinguish reading advice, requested pauses, questions and required approvals.
+   - `Decided without asking:` – quote each current `ASSUMPTION:` and each Drift Note or Discovered Requirement Interpretation you or your subagents chose, one per line, or `none`.
+   - Step 3’s `Reviewed:` line.
+     Mark missing evidence on resume.
+   - For reference, commits, tidies and simplifications by file, proof lines and tier, applicable visual results and a pointer to `## Implementation Observations`.
+   - On dispatch, map discoveries to affected unstarted stories for triage.
    - Close per Follow-up.
 
 ## Failure handling

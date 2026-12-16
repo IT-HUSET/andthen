@@ -33,7 +33,7 @@ Route the session's durable fragments to their homes, then write the document a 
 
 **2. Apply durable mutations.** Write the `Learnings` bullets Step 1 admitted, creating the document per the Index preamble when it does not exist. Ends with every admitted entry a written bullet.
 
-**3. Write the handoff doc** to the Output path. Ends with the document at the stamped path holding every template heading.
+**3. Write the handoff doc** at the Output path with required headings.
 
 ## Output
 
@@ -45,10 +45,12 @@ Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u 
 # Handoff – <UTC-ts>
 
 ## Next session focus
-<FOCUS, or "Resume current mid-flow work" if empty>
+<what changed, check results with evidence, uncertainty and next action with owner or none>
+<optional FOCUS as a topic, omitting any blocked command>
 
 ## Where we are
-<active feature, artifact, and phase, by path; each uncommitted path this session changed, with the change in a few words>
+<active feature, artifact and phase by path, uncommitted changes by file, current choices and sourced corrections separately>
+<for delivery, confirmed stage, branches, reviewed and current revisions, changes since review, missing checks and approval scope>
 
 ## Open questions
 - <each tied to a concrete next action where possible>
@@ -57,10 +59,10 @@ Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u 
 - <item>
 
 ## Pending durable writes
-<omit when empty; Step 1's recommendations>
+<Step 1’s recommendations, omit this section when empty>
 
 ## Recommended next skill
-<workflow skill to run after resuming context; usually the `andthen:now-what` skill, or a specific skill when one obvious next step exists>
+<next skill, or at a required stop, what waits, owner and evidence, with no start command>
 
 ## Index
 - PRD: <path or omit>
@@ -71,7 +73,7 @@ Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u 
 - Ubiquitous Language: <path or omit>
 ````
 
-Print one line per applied mutation (e.g. `Learnings: + **Fixture reset**`).
+Lead with the focus block and list applied mutations.
 
 ## Follow-up
 

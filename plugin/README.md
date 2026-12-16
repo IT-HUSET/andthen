@@ -163,6 +163,7 @@ A finished plan without a plan-level review goes to `review`, and a failing load
 Shipping readiness follows the canonical plan contract.
 A plan bundle counts as shipped when its `plan.json` carries `shipped` or its `prd.md` carries the `Shipped` line added when `ship` deletes the plan.
 A review report whose `plan.json` is gone also counts as a record.
+Check the host for actual delivery and target before retrying.
 Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
 
 - **Starting work**. A direct order starts the selected skill with its usual approvals, checks and commit rules.
@@ -263,6 +264,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
 - **Before planning**, incorporate any PRD answers the work needs from someone else, even under `--auto`.
 - **Preflight**. `plan` asks about requirements and technical choices every story builds on, runs self-review, then brings the remaining decisions to Preflight with recommendations.
   The report explains each story's approach, any simpler option it beat and what settled each open item.
+  Before handoff, the planner records choices affecting behavior, risk or review in the FIS or a shared decision.
   Preflight reports any required sign-off and records it in the plan's `sharedDecisions` for the affected stories, outside the FIS.
   A UI story points to its design states in Required Context, and execution captures and reviews them.
   For several stories, the `oracle` role gives one second opinion before Preflight on outstanding choices and gaps.
@@ -294,12 +296,13 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
 
 - **You get** committed code per story with `Story-ID:` and `Plan:` trailers, a `done` row in `plan.json` and a `verified` summary quoting executed proof.
   Each story gets one `simplify-code` pass before proof and review, in the same commit.
-  The report explains how the change works and where to read closely.
+  The report opens with the result, checks, uncertainty and who acts next, then explains how the change works and where to read closely.
   `Decided without asking:` lists assumptions, divergences and readings chosen without you.
   `Reviewed:` names the review, findings and remaining work, also recorded in the FIS.
   Commits, tidies, simplifications and proof lines follow.
   Open findings go under `## Implementation Observations`.
-  A plan report combines the stories' explanations and reviews with one reading list and one list of decisions.
+  Plan reports lead with the integrated result, then give story explanations, reviews, one reading list and one decision list.
+  On resume they identify missing reports and reconstructions.
   A requested reading pause waits for a new instruction.
   Otherwise the next ready story or plan review is offered when prerequisites hold.
 - **Options**: `--worktree` runs a plan's independent stories in parallel, each on its own branch in its own git worktree, merged back after each batch. `--no-full-tier` runs the fast check tier where the full one would run, for a caller that runs the full tier itself.
@@ -366,7 +369,8 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
     A surfaced or deferred MEDIUM or LOW stays in the summary.
     With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers and open findings.
     An added lens or a Revision outside the current history brings the whole target into scope.
-  - A review checks the approval and scope of a changed requirement and distinguishes open proposals from agreed work.
+  - The reply distinguishes the review verdict from finding status after fixes.
+    A review checks approval and scope for changed requirements and identifies open proposals separately.
   - A full review routes open CRITICAL or HIGH findings first, including Notes that still need a decision.
     An attended review can route to `clarify` for a PRD-side gap or `decide` for an unsettled design.
     An authorized repair still to attempt goes to `implement-fix`.
@@ -419,7 +423,12 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
 A conflict with binding policy needs a decision before the change.
 A request to write a plan, PRD or FIS goes to planning or requirements discovery.
 
-- **You get**: a verified change committed by path (on a shared branch it first asks whether to start a feature branch), only its own hunks of a file that also holds another session's edit (the file left uncommitted and named where they cannot be separated), a table with each finding resolved, deferred, or surfaced, the `Reviewed:` line, and `Decided without asking:` (each `ASSUMPTION:` line it or a skill it invoked recorded). A writable report gets a `## Remediation Status` section written back.
+- **You get** a verified commit by path.
+  On a shared branch the agent first asks about starting a feature branch.
+  It commits only its own hunks and names inseparable edits left uncommitted.
+  The results table gives each finding’s status and evidence.
+  `Reviewed:` names the review and `Decided without asking:` includes choices made by delegated fixers.
+  A writable report keeps them under `## Remediation Status`.
 - **Good to know**:
   - A request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
@@ -442,11 +451,21 @@ A request to write a plan, PRD or FIS goes to planning or requirements discovery
 Closes out the current branch and opens its pull request (a merge request on GitLab). On a branch with a plan bundle it first lands what the FIS files learned, `superseded/` ones included, then deletes the bundle if you agree, because a plan's specs govern one branch and go stale once it merges. On any other branch it commits and opens the request.
 
 - **You get**: the traps from each FIS's `Implementation Observations` written as `Learnings` bullets, recommendations for the rest, the branch's fixes committed with the bundle's deletion (or, if you keep it, its `shipped` marker), and a pull request that states the change's intent, outcomes, and proof: the PRD's why, each story's Intent and Expected Outcomes, its `verified.summary`, the story run's `Reviewed:` line, and the review's verdict.
-- **In the PR body**: where a reviewer should read closely, which is the files where an error does the most harm, choices no check can judge (such as a pattern others will copy), and what the proof left unchecked (skipped checks, surfaces no review read, work committed or fixed after the review). It also says whether the change is a one-way or two-way door, what breaks if it is wrong, and how to undo it where reverting the merge would not. A visible `## Decided without asking` table lists each choice a run made with nobody to ask (every `ASSUMPTION:` line, those a run wrote into the PRD or an ADR first, and each divergence or reading a run chose), with where it was recorded (the PRD's issue under `Record: tracker`) and what would change it, because the FIS files that hold them go with the bundle. The body ends on a fixed `## Ship summary` section, collapsed where the host renders `<details>`, that repeats those facts in tables a viewer can parse: each outcome with its story, plan, PRD `FRn` IDs, and proof, each review lens's PASS or FAIL verdict, reviewed commit, and whether fixes landed after that review, and each read-closely item with its reason.
+- **In the PR body** you see the change, proof, risks and next decision first.
+  Read closely where errors cost most, choices need judgment or checks left gaps, including work after review.
+  The body explains reversibility, impact and what a revert cannot undo.
+  The visible `## Decided without asking` table lists each current choice once, PRD and ADR choices first.
+  It gives the role, source, reason, effect and what would change the choice, marking missing evidence and inaccessible sources.
+  Your sourced corrections appear separately and supersede older assumptions even when those survive in git.
+  The closing `## Ship summary` tables link outcomes to stories, plans, PRD requirements and proof, and give each lens’s verdict, reviewed commit and remediation, and the reasons to read closely.
 - **Good to know**:
   - Where FR numbers overlap, the PR pairs each outcome with its own source and flags inaccessible records.
     Open proposals stay outside the closing links.
-    `Shipped` can precede publication, merge and deployment.
+    `Shipped` and a local PR draft can precede a push.
+    The reply identifies the confirmed branch pair and revision, what changed since review and which approvals apply.
+    Hosted drafts count as PRs.
+    Merge into a plan branch leaves delivery to the shared branch open.
+    Deployment needs separate evidence.
   - An attended run shows the base branch, outgoing commits, title and full PR body in the message asking you to approve the push or handoff.
     On a shared branch it first asks whether to start a feature branch; under `--auto` it starts one before editing.
     Commits run unasked, because the branch history keeps them.
@@ -469,7 +488,10 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - Before deletion, `ship` checks the sources again after any tracker refresh, even under `--auto`. If an open proposal would lose its only copy, it keeps the bundle and names the missing record and its owner.
   - A delete removes `plan.json`, the FIS files, any `intent.md`, and any `superseded/` folder, and `prd.md` gains a `> **Shipped**:` header line so `now-what` reads it as a record; a later `clarify` amendment removes it. `prd.md` stays unless the `Issue Tracker` document sets `Record: tracker`. `prd.md` or the PRD's issue, and the PR body, then carry the stories' intent, so a squash merge loses none of it.
   - A ready plan whose bundle stays gets a top-level `shipped: {at, pr}` field in `plan.json`.
-    A tracked one commits it before the push, and `pr` is the PR's URL once it opens, else null, which under `--no-push` the caller may set.
+    A tracked plan records `pr: null` before the push.
+    The push approval question includes a second push adding just the PR URL after opening.
+    Without approval for that push the update stays local.
+    `--auto` covers both pushes unless you use `--no-push`, which leaves delivery and the URL to the caller.
   - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
     With neither a remote nor `--no-push`, cleanup proceeds without delivery.
   - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.
@@ -538,7 +560,7 @@ Test strategy, coverage, and test authoring. With no mode it writes tests for th
 
 Compacts the conversation into a document a fresh session can resume from cold.
 
-- **You get**: `.agent_temp/handoff/handoff-<UTC-ts>.md` with open questions, what was tried, and next-session priming. Resume with `Resume from <doc-path>` in a fresh session.
+- **You get**: `.agent_temp/handoff/handoff-<UTC-ts>.md` with the result, checks, uncertainty, next action, open questions and what was tried. Resume with `Resume from <doc-path>` in a fresh session.
 - **Good to know**: clearly bounded gotchas are appended to `Learnings`. Structural decisions are recommended to `decide`, never written as ADRs. Secrets are redacted, but the file sits under `.agent_temp/`, so treat it as not private.
 
 ```bash

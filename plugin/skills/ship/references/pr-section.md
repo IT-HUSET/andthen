@@ -10,8 +10,13 @@
 
 | Choice | Where | Would change it |
 |---|---|---|
-| {{the choice as recorded, in one sentence}} | {{the story ID of the FIS that records it, else the `PRD:` value for the PRD, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
+| {{role, choice, reason and concrete effect}} | {{FIS story ID, PRD’s `PRD:` value or other file’s path}} | {{recorded reconsideration condition or -}} |
 
+> Explain choices for a reader with only the PR after cleanup and squash.
+> Link surviving accessible sources in prose.
+> In Choice, give the origin and access limits of local or deleted evidence.
+> Flag missing attribution or grounds without guessing.
+> In Where, keep story IDs after deletion and use `-` for missing or private paths.
 > The section is its heading and, directly under it, the table with one row per choice.
 > With none, the line `None recorded.` replaces the table.
 

@@ -30,15 +30,27 @@ A green suite proves the checks ran, not that the code behind them is real.
 
 ## What the report names
 
-Completion reports name each check and its numbers:
+Lead with the change, checks, uncertainty and next action with owner, if any.
+Say when no action remains.
+Omit empty optional categories and repeated detail outside required formats.
+Keep proposals open with source and decision owner.
+Reconcile choices against current requirements and decisions before summarizing.
+List only current choices and report human corrections separately with sources.
 
-- **Build** – exit code or status.
-- **Tests** – pass and fail counts.
-- **Linting/types** – error and warning counts.
-- **Visual validation** – when UI changed.
-- **Runtime** – when the app was started or a flow exercised.
+For independent choices affecting behavior, risk or review, include role, source, reason and concrete effect in the first half of `ASSUMPTION: <choice> – <what would change it>`.
+Return them at the first handoff, including from subagents.
+Save them in the owning artifact or, for standalone fixes without one, the permitted commit message.
+Flag missing records.
 
-Name the tier that ran, and any applicable check skipped and why. Skills may add fields, never drop an applicable one.
+Name the actual branches and revision at each confirmed delivery stage.
+Distinguish local edits, commit, prepared work, local PR draft, push, hosted PR (including draft) and merge into its actual target.
+Deployment needs separate evidence.
+Name decision authority and any approval by action and revision.
+If review, handoff, tip or host revisions differ or are unknown, report changes, missing checks and review still due.
+Use proof and approval only within their verified scope.
+
+Name each check, tier and skip reason.
+Include build status, test pass/fail counts, lint/type errors and warnings, visual results for UI and any runtime checks.
 
 ## The commit rule
 

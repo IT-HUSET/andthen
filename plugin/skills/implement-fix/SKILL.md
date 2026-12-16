@@ -21,6 +21,7 @@ Carry the authorized findings, working copy, revision and any publication hold i
 
 ## Rules
 
+- Read [`verification-evidence.md`](../../references/verification-evidence.md) for checks, reporting and commits.
 - Before writing, verify the target, actual working copy and branch against project rules and any handoff.
   Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
@@ -117,11 +118,10 @@ Acknowledge an observational finding, where the reviewer confirmed something pas
 
 ### Phase 4: Implement and Re-Check
 
-Read [`verification-evidence.md`](../../references/verification-evidence.md) for a Fix set.
-
 **Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to a fresh subagent in this tree that applies them per steps 2 and 3 and verifies its group.
 It is the installed `implementer` role agent when available, else a generic inherited subagent, and never invokes this skill, which would re-dispatch and overwrite the report's `## Remediation Status`.
-It returns its changed paths and check evidence.
+At dispatch, require paths, checks and each material `ASSUMPTION:` in the group’s return per `verification-evidence.md`.
+Preserve new choices and their attribution in the finding’s evidence for annotation and return.
 
 Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
 
@@ -169,21 +169,20 @@ A recurring trap becomes a lint or test only when a Fix row includes that preven
 
 ## Output
 
-Commit the verified change and its Phase 5 writes per `verification-evidence.md` § The commit rule before the closing question.
-What it approves gets its own commit.
-Report:
+Commit verified changes and Phase 5 writes before the closing question.
+Commit approved writes separately.
+Report per `verification-evidence.md`.
+For small requests, put result, proof and next action in the re-check table and group other metadata.
 
-- the commit;
-- the findings re-check table, each finding with its Phase 4 status and evidence or justification, and what stays open and why;
-- each tidy with its file;
-- verification results (tests, lints, builds). A change touching UI reports visual validation as not run, since this skill does not dispatch it, and names the `andthen:visual-validation` skill as the follow-up;
+- commit, each tidy by file and updated artifacts;
+- findings re-check table with each Phase 4 status, evidence or justification and why anything remains open;
+- for UI, mark visual validation unrun and name the `andthen:visual-validation` skill as follow-up;
 - **`Reviewed:`** names the reviewer or your own diff pass.
   For a CRITICAL or HIGH repaired since the review's Revision, identify the exact diff or revision independently reviewed.
   Name the possible regressions checked in that patch and its callers under each applicable original lens, and any gaps;
-- workflow artifacts updated;
-- **Tech-debt entries written**: count, target path, per-severity breakdown (`2 new entries → docs/TECH-DEBT-BACKLOG.md (High: 1, Medium: 1, Low: 0)`; `0 entries` when nothing was written);
-- **Report annotation status**: `written`, `replaced`, or `skipped: <reason>`, naming the report path when written or replaced;
-- **`Decided without asking:`** each `ASSUMPTION:` line this run or a skill it invoked recorded, with the file holding it, or `none`.
+- **Tech-debt entries written** – count (`0 entries` if none), destination and counts by severity when written;
+- **Report annotation status** – `written` or `replaced` with path, else `skipped: <reason>`;
+- **`Decided without asking:`** – each `ASSUMPTION:` this run, its subagents or invoked skills recorded, with its source, or `none`.
 
 Take the first route below that applies.
 Invoked by another skill, return it to the caller with the `Decided without asking:` lines; standalone, print it as the `Next` line:

@@ -14,18 +14,22 @@ The calling skill names where each answer lands.
 **Cite, then ask** – a fork closes on evidence only where you cite, per item, the line in the code, the source or the `Decisions` document that settles it, a `blocks: empirical` item only on a test, a run or a code line on the path the claim describes, and a scope trade only on a line that weighed its floor and rejected it.
 A reading you drew is your recommendation, never the source's: ask it, or state it as yours. Ask what survives once, in one sitting, one item per question: where it bites, the recommendation first as the preselected choice with its reason, then the real alternatives with their observable consequence. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. Never offer a defer, skip or later option, nor say what happens without an answer. Offer a deeper skill to a user who wants its record, per the Note's `blocks:` value: an ADR (the `andthen:decide` skill, recommended when the choice binds beyond this work or is costly to reverse), a spike (the `andthen:spike` skill), or a PRD amendment (the `andthen:clarify` skill); an accepted one goes under `Decided:` with its command, which quotes the answer it records. It is a record, not the next step: the run does not stop for it. An accepted scope trade is a requirements answer; otherwise it writes nothing.
 
-**Integrate once** – each answer into the prose that owns it, as the decision, replacing any `ASSUMPTION:` line it answers, with no patch transcript, decision-history section or re-review: a second copy drifts.
+**Integrate once** in the owning prose, without a transcript or re-review.
 
-- A ratified recommendation ("take your recommendations") is an answer too.
-- Use an `ASSUMPTION: <what was assumed> – <what would change it>` line for a recommendation left unanswered after the run stopped to ask – one it continued past was not asked, however the question was sent.
+- Replace answered `ASSUMPTION:` lines with the decision, its source and what it corrects.
+  Ratification counts as an answer.
+- Use `ASSUMPTION:` for an unanswered question the run stopped on – one it continued past was not asked, however the question was sent.
 - An item never put to the user has no assumption without `--auto` or a route the caller names.
-- Scope trades are never assumed, and a narrower reading is assumed at the source's.
+- Never assume scope trades.
+  Keep the source’s scope unless a narrower reading is approved.
 
-**Ending** – the closing reply gives these blocks, then the skill's Follow-up:
+**Ending** – after the result, give these blocks before Follow-up:
 
-- `Approach:` – give each story Preflight closes by ID, name and dependencies in `plan.json`.
+- `Approach:` – each story’s ID, name and dependencies.
   Point to its FIS’s Architecture Decision and explain the final `**Approach**:` and any `**Why this over the floor**:` in the reader’s terms.
-- `Decided:` and `Assumed:` – every item, each `Decided:` line naming what settled it (the user's answer, the line it cites, or your own reading), empty blocks omitted.
+- `Decided:` – each settlement with its answer or cited evidence, including sourced corrections.
+- `Assumed:` – every reading left to the run, including story authors’ own choices.
+  Omit empty decision blocks.
 
 Before asking, clear any `ASSUMPTION:` lines for the items you ask.
 The reply that asks ends on its last question and answers none of it, because a question behind its own recorded answer reads as settled.
