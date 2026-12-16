@@ -4,8 +4,11 @@ The merge reviewer needs to check that trade-off against [FR2](prd.md#fr2-sign-i
 
 ## Outcomes and proof
 
-- **S01** A page script cannot read the session cookie. Proof: `python3 -m unittest tests.auth.test_session`, 2 tests, OK.
-- **S02** Tests cover audit writes and sign-in during outages. The one-row-per-attempt outcome below remains unmet when the queue drops rows. Proof: `python3 -m unittest tests.audit.test_signin_log`, 3 tests, OK.
+- **S01** A page script cannot read the session cookie. At `9c4e2a7`, tests.auth.test_session passed both tests.
+- **S02** One audit row per attempt remains unmet with the queue full after review. The bound drops the oldest row.
+- **S02** Sign-in during an outage passed at `9c4e2a7` in tests.audit.test_signin_log (3 tests). No rerun after the queue change is documented.
+
+The run logs are local.
 
 Review: code FAIL and gap PASS at `9c4e2a7`. Both verdicts predate the fix for the review's one HIGH finding, the unbounded audit queue, and no review re-ran them. Security and outcome were not reviewed.
 
@@ -50,9 +53,9 @@ PRD: scripts/fixtures/renders/prd.md
 
 | Story | Plan | Outcome | Requirements | Outcome proof |
 |---|---|---|---|---|
-| S01 | scripts/fixtures/renders/plan.json | [OC01] A page script cannot read the session cookie. | FR1 | python3 -m unittest tests.auth.test_session -> exit=0, Ran 2 tests, OK |
-| S02 | scripts/fixtures/renders/plan.json | [OC01] Every sign-in attempt leaves one audit row. | FR2 | python3 -m unittest tests.audit.test_signin_log -> exit=0, Ran 3 tests, OK |
-| S02 | scripts/fixtures/renders/plan.json | [OC02] A degraded audit store never fails a sign-in. | FR2 | python3 -m unittest tests.audit.test_signin_log -> exit=0, Ran 3 tests, OK |
+| S01 | scripts/fixtures/renders/plan.json | [OC01] A page script cannot read the session cookie. | FR1 | tests.auth.test_session, 2 passed at 9c4e2a7 (local log) |
+| S02 | scripts/fixtures/renders/plan.json | [OC01] Every sign-in attempt leaves one audit row. | FR2 | unmet with the queue full after review, no rerun recorded |
+| S02 | scripts/fixtures/renders/plan.json | [OC02] A degraded audit store never fails a sign-in. | FR2 | tests.audit.test_signin_log, 3 passed at 9c4e2a7 (local log), no rerun recorded |
 
 | Lens | Verdict | Reviewed commit | Remediated |
 |---|---|---|---|

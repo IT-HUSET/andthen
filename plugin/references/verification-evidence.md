@@ -1,7 +1,5 @@
 # Verification Evidence
 
-The project's checks contract: where a skill's check commands come from, how the results are reported, and how green work is committed.
-
 ## Where the commands come from
 
 Resolve `Key Dev Commands` by its **Project Document Index** entry, else commands under the instruction file's § Key Development Commands, else existing `docs/KEY_DEVELOPMENT_COMMANDS.md`, else `DEVELOPMENT.md`.
@@ -21,8 +19,6 @@ A writing run creates a missing `Key Dev Commands` at the resolved location from
 A read-only run writes nothing.
 
 ## Substance and wiring scans
-
-A green suite proves the checks ran, not that the code behind them is real.
 
 **Substance**: TODOs and placeholders, empty bodies and trivial returns, canned success responses, skipped or empty tests, config at placeholder defaults.
 
@@ -51,6 +47,23 @@ Use proof and approval only within their verified scope.
 
 Name each check, tier and skip reason.
 Include build status, test pass/fail counts, lint/type errors and warnings, visual results for UI and any runtime checks.
+
+For each outcome give the actual check, result and checked revision (identify uncommitted changes), or the gap.
+Separate logged but uncited runs, explicit skips and unconfirmed history without logs.
+Flag access and rerun limits separately.
+A rerun proves only its own revision, never past execution or test order.
+
+## Local evidence
+
+When citing a file at risk from cleanup, record its content hash and mark it local.
+Preservation grants no sharing rights.
+
+Before authorized removal, protect only threatened citations, including ignored files:
+
+- Verify origin, content and project permissions before copying to fresh, collision-free local paths outside the deletion scope.
+- Update surviving references and reopen each against the original hash independently of the source.
+  Append superseding references where records are append-only.
+- On any uncertainty, keep the affected source protected under project rules and report what blocks cleanup and how to resume.
 
 ## The commit rule
 

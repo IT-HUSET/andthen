@@ -10,7 +10,7 @@ Turn a review report's findings, or a small request, into the smallest verified 
 ## Input
 
 `INPUT` is `$ARGUMENTS` minus flags and accompanying context: a review report, as a path or a link; a tracker item URL; else an inline request.
-Apply directions to the named findings.
+For a review-only request, stop without edits and return open findings and outstanding checks.
 Limit every phase to authorized repairs, even under `--auto`.
 Leave other findings open.
 Carry the authorized findings, working copy, revision and any publication hold inside every handoff.
@@ -36,13 +36,15 @@ Carry the authorized findings, working copy, revision and any publication hold i
 
 For a small request, check applicable policy and planned outcomes before any change, including tests.
 Keep accompanying constraints in the proof, outside the list of edits.
-A binding conflict needs a decision first.
 For work already covered by an active plan, return to the `andthen:now-what` skill for that outcome and its prerequisites.
 Sharing a module alone leaves the request independent.
 
 For a report, read [`review-calibration.md`](../../references/review-calibration.md).
 
 From the report, take its `Intent Context:` line, the targets it names, and each finding with the fields of `review-calibration.md` § Structured Finding Contract.
+
+For both inputs, hold affected work on missing or conflicting binding conditions.
+Request the source or authorized decision even when a report recommends fixing.
 
 **Scope guard.** A request describing a plan, a PRD, a FIS, or anything plainly beyond a small change stops here. Route it to the `andthen:plan` skill then the `andthen:exec-plan` skill, with the `andthen:clarify` skill first when its requirements are still open.
 Unattended, start at the `andthen:plan` skill if there is no existing PRD to amend.
@@ -137,7 +139,10 @@ Then run steps 1 and 3–6 yourself over the combined diff.
 2. **Test first where a fix adds a branch**, through the `andthen:testing` skill: a failing test that proves what the finding asks for precedes the change, Prove-It for a defect. Tests alongside are for structural changes only, such as renames, reorganization, and declarations. Test-after is forbidden, because it proves what the code does, not what the finding asked for.
 3. **Verify once** over the union of the round's touched areas, per `verification-evidence.md`. Check a document or workflow-artifact fix against its source of truth and cross-references.
 4. **Review** your diff against the input.
-   Only when the diff could hide a defect, have a fresh `reviewer` subagent (else a generic inherited subagent) invoke the `andthen:review` skill for correctness on the final patch and affected callers, without pinning model or effort.
+   When the diff could hide a defect, have a fresh `reviewer` subagent (else a generic inherited subagent) invoke the `andthen:review` skill for correctness without pinning model or effort.
+   Pass original requirements, binding conditions and approvals with accessible sources, including changes and handoff-only evidence.
+   Include the final patch, revision, affected callers, open findings and outstanding checks.
+   Without a fresh reviewer, report your own checks and leave independent coverage outstanding.
 5. **Re-check every finding** of the input against the workspace and state one of:
    - `RESOLVED` – with evidence, naming any fix that predated this round;
    - `PARTIALLY RESOLVED` – what remains of the attempted Fix;
@@ -169,8 +174,9 @@ A recurring trap becomes a lint or test only when a Fix row includes that preven
 
 ## Output
 
-Commit verified changes and Phase 5 writes before the closing question.
-Commit approved writes separately.
+Apply `verification-evidence.md` § The commit rule to verified changes and Phase 5 writes before the closing question.
+Leave commits to the invoking skill, including for later approved writes.
+Standalone, commit later approvals separately.
 Report per `verification-evidence.md`.
 For small requests, put result, proof and next action in the re-check table and group other metadata.
 
@@ -178,7 +184,7 @@ For small requests, put result, proof and next action in the re-check table and 
 - findings re-check table with each Phase 4 status, evidence or justification and why anything remains open;
 - for UI, mark visual validation unrun and name the `andthen:visual-validation` skill as follow-up;
 - **`Reviewed:`** names the reviewer or your own diff pass.
-  For a CRITICAL or HIGH repaired since the review's Revision, identify the exact diff or revision independently reviewed.
+  Identify the exact diff or revision independently reviewed, if any.
   Name the possible regressions checked in that patch and its callers under each applicable original lens, and any gaps;
 - **Tech-debt entries written** – count (`0 entries` if none), destination and counts by severity when written;
 - **Report annotation status** – `written` or `replaced` with path, else `skipped: <reason>`;
@@ -196,6 +202,7 @@ Invoked by another skill, return it to the caller with the `Decided without aski
   For limited repairs without another authorized round, omit `--fix` and specify a report-only stop.
   Add `--auto` when unattended.
   Keep the original `Target` and lens or comma-separated `Resolved chain`, since adding a lens reopens the whole target.
+- **Required verification still outstanding** – `Next: blocked –` with the check, owner and affected revision.
 - **Publication on hold** – no shipping step.
 - **A `plan <plan.json>` target ready under [`plan-schema.md`](../../references/plan-schema.md) § Shipping** – `Next (fresh session):` the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.

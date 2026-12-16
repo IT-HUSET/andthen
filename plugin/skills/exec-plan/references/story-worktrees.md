@@ -33,13 +33,19 @@ From the main checkout on `BASE_BRANCH`, check each successful return in order:
 - Match reported root and HEAD to the assigned worktree and current story tip.
 - Require a completion commit on that branch introducing the verified `done` row with both exact trailers, `Story-ID:` and project-relative `Plan:`.
   Account for every change through the tip.
-- Skip a completion already in base history.
-  Otherwise require commits ahead of base and merge only the verified tip with `git merge --no-ff`.
+- Require commits ahead of base and merge only the verified tip with `git merge --no-ff` unless already integrated.
 
 On mismatch keep the copy unmerged and report the gap.
 For conflicts solely appending to the changelog or `Learnings`, keep both additions.
 Otherwise `git merge --abort`, preserve the failed copy and report conflicting paths and both FIS paths.
 
-Keep copies containing foreign or needed local files, including ignored ones.
-Otherwise after integration use `git worktree remove {path}` and `git branch -d story/{id}`.
 Run fast on each merged batch before branching again and repair failures per plan-run Step 3.
+
+## Cleanup
+
+After integration, and on resume before scheduling even with no stories left, verify ownership and the same merged tip.
+Retry only cleanup for integrated copies.
+Apply `verification-evidence.md` § Local evidence to story returns and observations.
+Commit updated local references in the integrated FIS before removal.
+Keep copies with foreign or still needed files, including ignored ones.
+Otherwise use `git worktree remove {path}` then `git branch -d story/{id}`.

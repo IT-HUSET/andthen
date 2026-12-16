@@ -481,17 +481,22 @@ curl -fsSL https://raw.githubusercontent.com/IT-HUSET/andthen/main/scripts/andth
 **Situation.** You want the findings applied, not only written – or you have a report from an earlier pass and want it worked off.
 
 ```
+/andthen:review --quick --fix src/export/                           # fix directly, findings inline
 /andthen:review --fix src/export/                                   # report, then the Fix set applied
 /andthen:review "review src/export/ and fix what you find"          # the imperative is the flag
 /andthen:implement-fix docs/specs/workspace-invitations/workspace-invitations-andthen-mixed-review-claude-2026-09-15.md
 ```
 
-**Expect.** `--fix` hands the written report to `implement-fix` for one round: re-validate, apply the `Routing: Fix` findings, verify once, re-check every finding.
+**Expect.** With `--quick --fix` the reviewer applies authorized fixes directly, runs affected checks and returns findings inline without a report file.
+Full `--fix` hands the report to `implement-fix` for one round of re-validation, fixes, verification and re-checking.
+Without a repair order the target stays untouched and you get open findings and outstanding checks.
 
 - In an attended run, `Note` findings are not edited without your direction, whatever their severity. They come back to you in the `## Remediation Status` the pass writes into the report. Under `--auto`, eligible Notes can be promoted to Fix as [unattended execution](#unattended-execution) describes.
 - A Fix whose repair would settle a decision the project leaves open is `DEFERRED`: offered to you, or written to the Tech Debt Backlog in an unattended run.
 - A delegated fixer returns choices affecting behavior, risk or review with the proof. The report keeps them for the PR.
-- Each verified fix round gets its own commit by path. Push and PR stay with `ship`.
+- Standalone review commits verified fixes on either path.
+  Inside a story, the story commits them.
+  Push and PR stay with `ship`.
 
 **Elsewhere.** "This should be cleaned up" is not authorization: the review stays read-only and names `--fix`. `--fix` on a PR target is rejected – the scratch tree is discarded, so there is nothing to remediate. More than one round is [the loop below](#review-and-fix-until-clean-from-a-coordinating-session). Contract: [`implement-fix`](plugin/README.md#implement-fix).
 
@@ -518,7 +523,8 @@ and DEFERRED findings.
 
 **Expect.** One full review, then the follow-ups the `Next` lines call for, each with its own verdict and `Follows` header.
 A follow-up reviews changes since the previous report, including new files, affected callers, and open findings, and says which findings are resolved.
-If the reviewed commit is gone, it reads the whole target.
+It also follows up outstanding independent checks.
+If the reviewed commit is gone or its dirty patch cannot be identified, it reads the whole target.
 
 An open CRITICAL or HIGH, including a Note awaiting a decision or a deferred finding, goes to the step that can clear it before another review.
 After that, a partial Fix or a CRITICAL or HIGH repair with missing independent regression coverage gets a follow-up.
@@ -637,7 +643,9 @@ Give it any approvals that only the previous chat held.
 It checks the active plan, Git history and surviving worktrees before continuing.
 A stopped story resumes in its original copy with the missing and affected checks.
 The plan run integrates the verified story once and checks the combined revision.
-Leave a copy with local files in place until their owner has recovered them.
+Cleanup protects cited local files before removing a story or PR worktree.
+Resolve a reported storage or access problem before retrying cleanup.
+A completed merge stands.
 
 ### A recipe you run every week
 
@@ -1063,7 +1071,10 @@ It ends on a `Next (fresh session):` line for `ship`, the close-out and the feat
 /andthen:ship docs/specs/workspace-invitations/plan.json
 ```
 
-It lands what belongs in `Learnings` from each FIS's `## Implementation Observations` and recommends the rest, including the PRD edit S02's Drift Note names, because the Drift Notes and cited ADRs go with the files. It then commits, shows the PR into `main`, and asks once before it pushes, in the same question asking whether to delete `plan.json` and the FIS files, recommending deletion. The body takes each story's intent and outcomes from its FIS and its proof from the `verified` line and the review, so the *why* survives the FIS files' deletion however the PR merges. With the breakdown published, the body links the parent and every story's child, so the merge closes them, and the same question previews the publish that refreshes them.
+It lands traps in `Learnings` and recommends the PRD edit from S02’s Drift Note.
+The approval question shows the PR into `main`, offers bundle deletion and previews the issue refresh.
+The PR preserves each outcome’s specific test, result and revision or the remaining gap after the FIS files go.
+The merge closes the published parent and story issues.
 
 **What survives.** The tests and the `Record: repo` column of [what a feature leaves behind](#what-a-feature-leaves-behind).
 

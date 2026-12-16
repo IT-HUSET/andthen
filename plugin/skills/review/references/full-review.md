@@ -15,9 +15,9 @@ Read each governing FIS's open `## Implementation Observations`, including quick
 Narrow the scope only when all three hold, and otherwise name the failed one on the scope line:
 - that report carries `**Remediated**:`;
 - this run resolves no lens that report did not run;
-- its Revision, minus any `-dirty` suffix, is in HEAD's history.
+- the commit in its Revision is in HEAD’s history and any `-dirty` patch can be identified for comparison.
 
-The narrowed scope is the work since that Revision, untracked files included, the callers of the code that work changes, and the findings the report left open.
+Compare with the reviewed content and cover later changes (including untracked files), affected callers, open findings and outstanding independent checks.
 Step 2's fan-out trigger and the `security` escalation read that delta.
 
 For each earlier finding or open FIS observation:
@@ -43,14 +43,14 @@ Only the `--mode` flag is explicit. A concern- or signal-derived lens set still 
 
 A requirements document is reviewed where it is written – the `andthen:clarify` and `andthen:plan` skills each close on a self-review – and here only as the baseline `gap` and `outcome` read. A bare PRD, plan, or FIS with nothing implemented against it is routed there.
 
-Stop only when no declared lens can resolve a required target or baseline, an unsafe external action is required, or publication cannot proceed.
+Stop if no lens can resolve its target or baseline, an unsafe external action is required, or publication cannot proceed.
 
 **Gate**: target map, lens set, rules/intent context, and recorded drift are explicit.
 
 
 ### 2. Plan Coverage
 
-On a narrowed follow-up, the Coverage Matrix has rows only for changed behavior or artifacts, affected callers and open findings.
+On a narrowed follow-up, limit Coverage Matrix rows to Step 1’s scope.
 Give each its own row, grouping equivalent callers.
 Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
 
@@ -141,7 +141,11 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-**`--fix`** invokes the `andthen:implement-fix` skill on `<report-path>` with the requested scope and stops, adding `--auto` when unattended.
+Before remediation or any handoff, exclude work blocked by missing or disputed binding terms.
+Name the evidence and owner needed to resume.
+Route only independent authorized work below, or end on `Next: blocked –` if none remains.
+
+**`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with repair limits and applicable binding conditions, adding `--auto` when unattended.
 Skip and say why if there are no findings or, attended, only Notes.
 Commit verified changes per `verification-evidence.md` § The commit rule.
 Attended, ask the returned questions after `Next` unless the handoff covers them.
@@ -163,6 +167,7 @@ Carry the authorized findings, working copy, revision and any publication hold i
   Supply the same review command for triage to print after a verified repair.
 - **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.
 - **Another open finding matches a finding route below** – take that route.
+- **A required check remains outstanding** – `Next: blocked –` with the missing evidence, owner and scope.
 - **Publication on hold** – no shipping step.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.

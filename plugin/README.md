@@ -300,7 +300,7 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   `Decided without asking:` lists assumptions, divergences and readings chosen without you.
   `Reviewed:` names the review, findings and remaining work, also recorded in the FIS.
   Commits, tidies, simplifications and proof lines follow.
-  Open findings go under `## Implementation Observations`.
+  `## Implementation Observations` keeps open findings and the specific check, result and revision or gap for each outcome.
   Plan reports lead with the integrated result, then give story explanations, reviews, one reading list and one decision list.
   On resume they identify missing reports and reconstructions.
   A requested reading pause waits for a new instruction.
@@ -333,7 +333,9 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   - A red gate is work to finish until a `triage` repair turns nothing green. A failed story ends with a route out: `review --fix` over the story's changed paths, for correctness and against its FIS, then `exec-plan` again on the same input.
   - On interruption, `now-what` and `exec-plan` match the active plan and surviving worktrees.
     Integration needs a successful return on the assigned root and tip and a verified completion commit with both trailers.
-    Local files can keep a worktree in place after integration.
+    Before removing a story or PR worktree, AndThen preserves threatened citations locally and verifies their contents outside the copy.
+    If storage, content or permissions prevent this, it keeps the source and names the blocker.
+    Resuming cleanup leaves a completed merge intact.
   - A delegated build stops after integrated verification.
     A requested review follows complete, passing verification and returns findings.
     The usual `review --fix` recommendation is an offer.
@@ -353,22 +355,28 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
 
 - **You get**: a report with an executive summary, coverage matrix, findings, verdict, and next steps. It lands beside the reviewed spec, else under `reviews/` in the Agent Temp location, named `<feature>-andthen-<suffix>-<agent>-<YYYY-MM-DD>.md`. Each finding is routed `Fix` (mechanical, safe to auto-apply) or `Note` (surfaced for you).
 - **Options**:
-  - `--fix` applies Fix-routed findings through `implement-fix` after the report, in one round, and commits the verified change (under `--quick` too, unless `exec-plan` runs it, which commits the fixes with its story).
+  - With `--quick --fix`, the reviewer fixes and verifies directly without writing a report.
+    Full `--fix` sends the report to `implement-fix` for one round of fixes and verification.
+    Standalone review commits verified fixes.
+    Within a story, the story commits them.
     On a shared branch it first asks whether to start a feature branch.
     A direct request such as "review this and fix what you find" counts as the flag.
-    Review alone leaves the target unchanged.
+    Review alone leaves the target unchanged and lists open findings and outstanding checks.
     A later repair order can limit fixes to named findings.
     A PR hold excludes shipping, including cleanup and tracker updates.
   - `--quick` returns one pass's findings inline: no report file, coverage matrix, or verdict. `exec-plan` uses it for the per-story review.
   - `--output-dir <path>` overrides the report directory.
 - **Good to know**:
-  - The review pass runs in a fresh reviewer subagent unless this session neither wrote nor reasoned about the target. A chained review always uses one.
+  - Reviews test the original request and approved changes, including behavior that must still work.
+    Missing or conflicting binding terms hold affected approval and work for the source or its owner’s decision.
+    A fresh reviewer handles chains and changes this session worked on.
+    When unavailable, the reviewer identifies the substitute checks and remaining gaps.
   - Very large diffs (20+ files, 1000+ changed lines, or 3+ top-level modules) are split across several passes.
   - A follow-up reads the latest report on the same target beside the report you name, or in the usual output directory.
     It cites evidence for each earlier finding's status against the original failure.
     A surfaced or deferred MEDIUM or LOW stays in the summary.
-    With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers and open findings.
-    An added lens or a Revision outside the current history brings the whole target into scope.
+    With a `**Remediated**:` report, it reviews changes since that Revision, new files included, affected callers, open findings and outstanding independent checks.
+    An added lens, a Revision outside the current history or an unidentified dirty patch brings the whole target into scope.
   - The reply distinguishes the review verdict from finding status after fixes.
     A review checks approval and scope for changed requirements and identifies open proposals separately.
   - A full review routes open CRITICAL or HIGH findings first, including Notes that still need a decision.
@@ -381,7 +389,8 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
   - The report's `Reviewed:` line carries applicable independent regression coverage and what remains due across fix rounds.
     Once the blockers are cleared, a partial Fix or missing coverage for a CRITICAL or HIGH repair gets a follow-up on the same target and lenses.
     The follow-up checks the final patch and affected callers under the applicable original lenses.
-  - A plan is ready for the `Next (fresh session):` line for `ship` when its stories are all `done` or `skipped` (cut from scope), its review leaves no CRITICAL or HIGH open, and its load-bearing checks pass.
+  - Shipping readiness needs finished stories, no open CRITICAL or HIGH in plan review, passing integrated checks and required independent coverage through the final patch.
+    Later changes bring affected callers, open findings and outstanding checks back into scope.
     A failing load-bearing check routes to `triage`.
     A caller authorized to publish supplies `--auto` to `ship` separately.
   - The `gap` lens also checks the code against each accepted ADR and Still Current decision that binds the change: those the plan's `assetRefs` or the FIS cite, and any other whose scope covers a changed file. Each gets a coverage-matrix row. A FIS line overrides a decision only when it names that decision or states the FIS Intent or an Expected Outcome, and a departure no ADR records adds a finding for `decide`.
@@ -423,14 +432,15 @@ Implements a small change, or a review report's Fix-routed findings, with the sm
 A conflict with binding policy needs a decision before the change.
 A request to write a plan, PRD or FIS goes to planning or requirements discovery.
 
-- **You get** a verified commit by path.
+- **You get** a verified commit by path when run standalone.
   On a shared branch the agent first asks about starting a feature branch.
   It commits only its own hunks and names inseparable edits left uncommitted.
   The results table gives each finding’s status and evidence.
   `Reviewed:` names the review and `Decided without asking:` includes choices made by delegated fixers.
   A writable report keeps them under `## Remediation Status`.
 - **Good to know**:
-  - A request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
+  - A review-only request leaves the target untouched and returns open findings and checks.
+  - A repair request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
   - It is one round: re-validate, fix, verify once, re-check each finding. What stays open is escalated with evidence.
   - Run on a report, it applies the [same blocker priority and review coverage requirements as `review --fix`](#review).
@@ -450,7 +460,10 @@ A request to write a plan, PRD or FIS goes to planning or requirements discovery
 
 Closes out the current branch and opens its pull request (a merge request on GitLab). On a branch with a plan bundle it first lands what the FIS files learned, `superseded/` ones included, then deletes the bundle if you agree, because a plan's specs govern one branch and go stale once it merges. On any other branch it commits and opens the request.
 
-- **You get**: the traps from each FIS's `Implementation Observations` written as `Learnings` bullets, recommendations for the rest, the branch's fixes committed with the bundle's deletion (or, if you keep it, its `shipped` marker), and a pull request that states the change's intent, outcomes, and proof: the PRD's why, each story's Intent and Expected Outcomes, its `verified.summary`, the story run's `Reviewed:` line, and the review's verdict.
+- **You get** a commit and PR with the PRD’s purpose, each story’s intent, outcomes and `Reviewed:` line, and the review verdict.
+  For each outcome the prose and tables give the specific check, result and revision or evidence gap.
+  A story’s `verified.summary` may cover only one outcome.
+  Local evidence stays local unless separately authorized for sharing.
 - **In the PR body** you see the change, proof, risks and next decision first.
   Read closely where errors cost most, choices need judgment or checks left gaps, including work after review.
   The body explains reversibility, impact and what a revert cannot undo.
@@ -505,7 +518,13 @@ Closes out the current branch and opens its pull request (a merge request on Git
     - An unpublished plan with a PRD under `Record: tracker`: the same question and publish write the PRD into its issue. Only a whole-plan refresh can supply story closing links.
       Story issues exist only once you run `tracker publish` on the plan yourself.
     - Under `Record: tracker`, `prd.md` is deleted once its issue carries the PRD, so if nothing is published it stays for the next run.
-  - Open work is a covered story neither `done` nor `skipped` (unless none has started), what keeps the plan from ready once every story is finished and the base is the default branch or holds no `plan.json`, and an open CRITICAL or HIGH finding. The run asks once about open work, recommending finishing first and keeping the bundle. Unattended, open work ends the run on `BLOCKED:` before any push. A plan that is not ready keeps its bundle.
+  - A publication hold blocks delivery, tracker writes and cleanup even on direct invocation or retry.
+    Neither `--auto` nor consent to ship unfinished work supplies a missing approval.
+  - Open work includes unfinished covered stories unless all are pending, open CRITICAL or HIGH findings, unresolved binding terms and missing required checks for the covered change.
+    Once all stories finish, plan readiness also counts for the default branch or a base without `plan.json`.
+    The run asks once about permitted delivery with open work, recommending finishing first and keeping the bundle.
+    Unattended, open work ends on `BLOCKED:` before any push.
+    An unready plan keeps its bundle.
   - A pull request whose covered stories are all `pending` commits the bundle and the PRD it names; where git ignores them, there is nothing to open a PR from, and it says so.
   - A bundle file git does not track is left in place, because it has no copy in history. A committed link into a deleted file is repointed at the PRD or an ADR, never at a branch commit, which a squash merge leaves out of the base branch.
 

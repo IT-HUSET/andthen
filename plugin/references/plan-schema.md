@@ -2,7 +2,13 @@
 
 `plan.json` is authoritative plan-bundle state: durable intent, dependency edges, and minimal resumable execution state. It and its FIS files are scoped to the plan's branch.
 
-**Shipping.** The plan's branch is ready once every story is `done` or `skipped` (cut from scope), and its plan-level review over the `done` stories leaves no CRITICAL or HIGH finding open and no load-bearing check failing. A `DEFERRED` finding is still open: a deferral names a blocker, it does not accept the risk.
+**Shipping.** The plan’s branch is ready only when all hold:
+
+- Every story is `done` or `skipped` (cut from scope).
+- Binding conditions for completion are satisfied.
+- Plan-level review of completed work leaves no CRITICAL or HIGH open, including `DEFERRED`.
+- The integrated revision has no load-bearing check failing or lacking evidence of a pass.
+- Required independent coverage holds through the final patch, including affected callers, open findings and outstanding probes.
 
 **Machine form.** `plan.schema.json` (JSON Schema draft 2020-12) owns the shape invariants. The skill that authors a plan checks its candidate by reading it against the schema before writing.
 

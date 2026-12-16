@@ -54,8 +54,24 @@ A missing link in that chain is unfinished work.
 
 ## Step 3: Verify and review
 
-1. **Run the proofs yourself**: the full tier once, or the fast tier under `--no-full-tier`, then every `Proof` and `Verify` target per `fis-contract.md` § Runnable Proof Forms, and every Final Validation Checklist item, scoped as Step 2 says on dispatch. Keep one line per proof id and checklist item – what ran, its exit code, and the runner's own result line, or what it saw – plus the tier result. Those lines are the story's evidence; recalling what a task did is not.
-2. **One fresh reviewer, always.** You wrote this code, so the independent pass is not yours to give. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill with `--quick --fix`, plus `--auto` in an unattended run, over the story's changed paths against its FIS, `<absolute FIS_FILE_PATH>`, carrying the Chain Attestation as the claims to falsify, one line per tidy and simplification as intended scope, and that it leaves its fixes uncommitted. It applies the Fix-routed findings and returns every finding. Where no subagent can be spawned, your own diff pass against the FIS is the review, you apply its fixes, and the `Reviewed:` line says so.
+Before any repair, including during self-review, recheck § Story prerequisites against what the review uncovered.
+Missing or conflicting binding input stops affected work immediately.
+
+1. **Run the proofs yourself** per Step 2 and `fis-contract.md` § Runnable Proof Forms.
+   Run full once (fast under `--no-full-tier`), then every `Proof`, `Verify` and Final Validation Checklist item.
+   In `## Implementation Observations` link each outcome to its proof lines per `verification-evidence.md`.
+   Keep the tier result and one line per ID and checklist item with command, exit and runner result or observation.
+2. **One fresh reviewer.** Spawn a reviewer subagent invoking the `andthen:review` skill with `--quick --fix` (add `--auto` unattended).
+   Respect narrower repair orders and omit `--fix` for read-only review.
+   Pass:
+   - the story diff, root, revision and absolute FIS path;
+   - original requirements, binding conditions and approvals with accessible sources, including changes and handoff-only evidence;
+   - the Chain Attestation to falsify and each intended tidy and simplification;
+   - instructions to return every finding and leave fixes uncommitted.
+
+   Without a subagent, review the diff yourself.
+   After the prerequisite check, apply only authorized Fix findings in the same round.
+   Report your checks and remaining independent coverage.
 3. **UI work** spawns a fresh reviewer subagent that invokes the `andthen:visual-validation` skill with the screens and states this story touched, the project's `Visual Validation` document, and the design contract.
    It captures for itself because your measurements, summaries, and earlier verdicts frame it toward a pass.
    Scope re-validation to the affected views and add only the finding or coverage gap to that handoff.
@@ -64,15 +80,18 @@ A missing link in that chain is unfinished work.
    - For UI work, every required view needs a passing visual verdict before Step 4:
      - fix each P1 Critical and P2 Major finding and re-validate;
      - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
-   - The fixes the review applied are the story's one repair round, because subjective findings thrash: re-run what they invalidated. A further review is a separate request.
+   - After the single repair round, rerun every invalidated check, including after self-review.
+     A further review needs a separate request.
    - Record everything else under `## Implementation Observations`, its location and `Routing:` kept, and report it without gating on it.
    - Save any unrecorded material choices from subagents there with original attribution.
-   - Append the labeled line `Reviewed:` there too: what reviewed the change and what it found, which findings the repair round fixed, and what stays open. The `andthen:ship` skill quotes it in the pull request, because the review's return ends with this session.
+   - Append `Reviewed:` with reviewer, revision or patch, coverage, findings, fixes and gaps for shipping.
 
 ## Step 4: Complete
 
 1. **Triage**, in a direct story run, per `between-stories.md` § Discovery triage, before the row, so a question waiting on the person leaves no `done` row uncommitted.
-2. **Write the story's row** in `PLAN_FILE_PATH`: every verified task id in `completedTaskIds`, `verified: {at, summary}` after it, and only then `status: done`. `at` is a UTC ISO-8601 minute. `summary` is one line quoted from Step 3's output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`).
+2. **Write the story's row** in `PLAN_FILE_PATH`.
+   Record every verified task in `completedTaskIds`, then `verified: {at, summary}`, then `status: done`.
+   Use the UTC ISO-8601 minute and one Step 3 output line quoting command, exit and runner result.
 3. **Write what the project keeps**: a changelog entry for a user-facing change where the project keeps a changelog, and each story-level trap as one `Learnings` bullet under its fitting topic, admitted against its header note.
 4. **Commit** the change set, the review's applied fixes, the FIS, `plan.json`, and the writes of Steps 4.1 and 4.3, per `verification-evidence.md` § The commit rule. The message is a subject and two trailers with no body, because a squash merge can list every commit's message:
 

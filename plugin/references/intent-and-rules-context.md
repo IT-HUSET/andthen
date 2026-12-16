@@ -15,13 +15,19 @@ Before any finding pass, routing decision, or mutation:
 
 ### Intent Context
 
-- The governing artifact(s) for the change set, or for what is about to be authored: the Product document (project-level vision; default `docs/PRODUCT.md` via the Project Document Index `Product` row when present), PRD, FIS, `clarify` output, or active plan story. Any tier present contributes its falsifiers – higher tiers (Product, PRD) anchor strategic intent; lower tiers (FIS, plan story) anchor feature- and story-level intent.
-- Extract: **Intent**, **Expected Outcomes**, **Non-Goals / anti-goals / Out-of-Scope**, any explicit **deferrals** to later stories, and the Product document's **Proportionality** facts – stage, scale, standing technical non-goals. Anti-goals is the Product-tier naming for the same semantic role as Non-Goals at the FIS tier – treat them identically for routing.
-- Locate by walking up from changed paths; when present, consult the **Project Document Index** in the project instructions the host loaded. Do not invent intent the artifact does not state.
-- Record source paths (with tier) so any routing decision against the bundle can cite the anchor – e.g. `dismissed: anti-goal in docs/PRODUCT.md`, `demoted: Non-Goal in <FIS path>`.
+Use the original request, binding conditions and applicable approvals, including those supplied only at handoff.
+Trace approved changes to their owner, scope and effective date.
+Keep proposals separate.
 
-If no governing artifact is discoverable, omit the Intent Context bundle entirely – routing then operates on severity, confidence, and scope alone. Do not synthesize intent from the code itself.
+- Find governing sources through the Project Document Index, changed paths and plan references.
+  Include each applicable tier from Product (default `docs/PRODUCT.md`), `clarify` output and PRD to the active story and FIS.
+- Collect Intent, Expected Outcomes, Non-Goals (including anti-goals), scope exclusions, deferrals and Product Proportionality.
+- Cite tier, file and section or supplied evidence for each anchor.
 
+Without discoverable intent use severity, confidence and scope alone.
+Never infer intent from implementation.
+If a binding premise is missing or disputed, withhold affected approval, build and fixes until the owner supplies the source or resolves the conflict.
+Name the gap and request that source or decision.
 
 ## How to use the bundles
 
@@ -38,13 +44,10 @@ Boy Scout cleanup, where permitted, is bound by these anchors: a cleanup that wo
 
 ## Output contract
 
-Findings, reports, and fix proposals cite the source (file + section) of any rule they trace to, and – when Intent Context was loaded – name the anchor on each routing decision in one clause: `dismissed: Non-Goal in <FIS path>`, `demoted to note: deferred to story 03`, `promoted: contradicts OC02`. When no governing artifact was discoverable, say so, so downstream consumers know the upstream routing had no Intent anchor and may need to re-anchor.
-
-Citation is what makes this trace-based rather than assertion-based: a `Guardrails Coverage: N checked, M findings` line records that the rules pass ran; per-finding citations record what it actually checked.
-
+Cite each applied rule by file and section.
+Name the Intent anchor on each routing decision in one clause, or report none discoverable.
 
 ## When to skip
 
-Only two shapes: pure read/analysis with no proposed mutation (the `andthen:describe` skill), and a trivially scoped fix where lookup cost outweighs drift risk – your call, no fixed threshold here.
-
-Skipping in any *other* shape – "the FIS is probably fine", "I already read it once" – is the named failure mode this reference exists to prevent.
+Only pure analysis outside review or trivial fixes where lookup costs outweigh drift risk may omit optional context.
+Binding conditions always apply.

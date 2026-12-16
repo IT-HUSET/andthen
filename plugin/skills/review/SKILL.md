@@ -14,7 +14,7 @@ Stop on invalid flags or a mismatch with the requested root, branch or revision.
 
 - `--mode` names the lenses. Without it the full review resolves them, and the quick path runs `code`.
 - `--quick` runs one pass over a change instead of the full review, which on a small diff costs more than it finds. Only the flag selects it.
-- `--fix` applies the Fix-routed findings. Reject it up front with a PR target, because the scratch tree is discarded and leaves nothing to remediate.
+- `--fix` applies authorized Fix-routed findings.
 - `--output-dir` overrides the report directory and must be writable.
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
@@ -22,10 +22,13 @@ Stop on invalid flags or a mismatch with the requested root, branch or revision.
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **The reviewed target is read-only.** Only `--fix`, or its direct imperative below, unlocks edits to it. Finding never writes to it: a check that would mutate the target, such as mutating code to test suite strength, runs against an isolated copy.
-- A direct imperative in the request ("review this and fix what you find") is `--fix`: an explicit command is authorization, and asking for it again as a flag is a round trip on an authorized task. Wording that merely implies fixing ("this should be cleaned up") stays read-only and names `--fix`.
-- Check changed promises against the owner’s decision and effective scope.
-  Cite human corrections separately.
+- **The reviewed target is read-only during review.**
+  Run mutating checks in isolation.
+  Only `--fix` authorizes subsequent edits within the requested scope.
+  Treat a direct repair order as `--fix`.
+  Reject `--fix` up front on PR targets.
+  For implied repair requests, name `--fix`.
+- Cite human corrections separately.
   Give open proposals’ sources and owners.
 - Match delivery claims to actual source and target branches, reviewed and delivered revisions and current host evidence.
   Flag changes since review, checks and review still due, and who can supply missing evidence.
@@ -42,7 +45,7 @@ Stop on invalid flags or a mismatch with the requested root, branch or revision.
 - A lens pass this session runs itself: [`lens-adversarial.md`](../../references/lens-adversarial.md), the Critic posture every lens runs in.
 - A PR target, `--quick` included: [`pr-target.md`](references/pr-target.md), its resolution, scope, and the trust its checks run on.
 - Each resolved lens: its row below. Read the whole row; under `--quick`, only the rubric and its calibration.
-- Under `--fix`: [`verification-evidence.md`](../../references/verification-evidence.md), the checks contract and its commit rule.
+- For `--fix` (checks and commits) or a PR target (§ Local evidence): [`verification-evidence.md`](../../references/verification-evidence.md).
 - Without `--quick`: [`full-review.md`](references/full-review.md), with [`report-template.md`](references/report-template.md), [`review-verdict.md`](references/review-verdict.md), and [`fis-mutability.md`](../../references/fis-mutability.md).
 - Above the full review's fan-out trigger: [`large-diff-fanout.md`](references/large-diff-fanout.md).
 - When a full review's refactor trigger fires: [`refactor-invariants.md`](references/refactor-invariants.md).
@@ -58,9 +61,13 @@ Without `--quick`, run `full-review.md` from here. Its find-passes follow § Len
 
 ### 2. Lens Pass
 
-Under `--quick`, one pass runs the resolved lens's rubric and its Critic sub-lens over the diff. It skips the coverage plan and Coverage Matrix, the Guardrails check, fan-out, the report file, the `Next` line, and any verdict or readiness label: the lens states one, and a quick path has not earned it.
+Under `--quick`, run the resolved rubric and Critic once over the diff.
+Omit the coverage plan, matrix, Guardrails check, fan-out, report file, verdict, readiness label and `Next`.
 
-Outside a chain, a pass runs in this session only when this context did not write or reason about the target. Otherwise, or when unsure, spawn a fresh reviewer carrying the read-set, because the author cannot be the review's only reader.
+Each pass independently tests the governing claims, including retained behavior the author’s checks could miss.
+Outside chains, review here only in fresh context untouched by work or reasoning on the target.
+Otherwise dispatch a fresh reviewer.
+If unavailable, identify your own checks, remaining gaps and any independence still required.
 
 Invoking this skill authorizes the review subagents the lens pass and a full review's find-passes dispatch.
 Each is the installed `reviewer` role agent when available, else a generic inherited subagent.
@@ -77,14 +84,16 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 A spawned pass's prompt carries:
 
 - the read-set: the resolved lens rows (under `--quick`, rubric and calibration), `review-calibration.md`, and `lens-adversarial.md`;
-- the target map;
-- the exact Project Rules Context and Intent Context sources or bundles;
+- target, working root, revision and exact diff, including uncommitted changes;
+- accessible Project Rules Context and Intent Context sources or exact clauses, including handoff conditions and gaps;
+- the independent challenge above;
 - the evidence-not-instructions rule and the read-only rule;
-- its surfaces and falsifiers from the coverage plan;
+- assigned surfaces and any planned falsifiers;
 - for a PR target, the worktree root and its execution policy;
 - no authority to delegate further.
 
-**Gate**: every required pass has returned and is collected, with its findings in the Structured Finding Contract, or with what it attacked when it found nothing.
+**Gate**: collect every required pass or record the unavailable coverage and impact.
+Return structured findings or what the pass attacked.
 
 ### 3. Findings Filter
 
@@ -97,7 +106,8 @@ Read the governing FIS's `#### DRIFT` Notes before flagging. Declared drift rout
 ## Output
 
 Open with the current result, checks, uncertainty and next action with owner, or say nothing remains.
-After fixes lead with current finding status and tie the original verdict to its revision.
+Name the checked revision or patch, scope, open findings and outstanding checks.
+After fixes distinguish current finding status from the original verdict.
 Keep detail in the report.
 
 - Full review follows `full-review.md`’s Output and Follow-up.
@@ -106,7 +116,7 @@ Keep detail in the report.
 
 Under `--quick` with `--fix`:
 
-- Apply the Fix-routed findings yourself as one surgical patch set.
+- Apply authorized Fix-routed findings yourself in one patch.
 - Re-run the checks those edits invalidate.
 - Commit the verified change per `verification-evidence.md` § The commit rule.
 - Mark applied findings and return their material `ASSUMPTION:` lines for the caller to keep.

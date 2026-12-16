@@ -227,6 +227,30 @@ class ShipSectionTest(unittest.TestCase):
         prose = self.body.split(section_spec()["heading"])[0]
         self.assertIn("## Where to read closely", prose)
 
+    def test_outage_proof_does_not_certify_lost_audit_rows(self):
+        """ADR-026: the viewer needs the same proof limits as the merge reviewer."""
+        prose, summary = self.body.split(section_spec()["heading"])
+        _, *outcome_rows = tables(summary.splitlines())[0]
+        audit = {
+            row[2].partition(" ")[0]: row[-1]
+            for row in outcome_rows
+            if row[0] == "S02"
+        }
+        s02_prose = [
+            line for line in prose.splitlines() if line.startswith("- **S02** ")
+        ]
+        queue_line = next((line for line in s02_prose if "One audit row" in line), "")
+        outage_line = next((line for line in s02_prose if "during an outage" in line), "")
+        for gap in (queue_line, audit["[OC01]"]):
+            self.assertIn("queue full", gap)
+            self.assertIn("unmet", gap)
+            self.assertNotIn("test_signin_log", gap)
+        for proof in (outage_line, audit["[OC02]"]):
+            self.assertIn("test_signin_log", proof)
+            self.assertIn("passed at", proof)
+            self.assertIn("9c4e2a7", proof)
+            self.assertIn("no rerun", proof.lower())
+
     def test_the_section_still_conforms_without_its_details_block(self):
         bare = re.sub(r"^(</?details>|<summary>.*</summary>)\n", "", self.body, flags=re.M)
         self.assertNotEqual(bare, self.body)

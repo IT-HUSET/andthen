@@ -48,6 +48,8 @@ Verify the combined revision whenever any story is `done`, because each story ra
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations.
    Name the story for each missing or unreadable `done` FIS and leave its obligations outstanding.
 2. Run each available check once from the integrated project root, including checklist comparisons against locally supplied inputs.
+   After changes, revisit affected callers and open findings.
+   Carry outstanding independent probes to the responsible reviewer with the actual diff and revision.
    Bring authorized local inputs to that root unchanged and report missing ones.
    Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
 3. Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
@@ -66,13 +68,14 @@ Commit a repair per `verification-evidence.md` § The commit rule, under the own
 Open with the integrated result per `verification-evidence.md`, including `Scope:` and `Verification:`.
 Group story details by ID:
 
-- Each completed story’s **How it works** and `Reviewed:` verbatim.
+- Each completed story’s **How it works** and `Reviewed:` verbatim, with outcome evidence from its observations distinguished from integrated results.
   On resume, name missing reports and label reconstructions from surviving evidence.
 - **Where to read closely** – collect the stories’ lines except checks Step 3 has since run.
 - **Decided without asking** – collect current entries from story reports, this run and its subagents, including triage resolutions, or `none`.
 
 Include batches, tree state, commands, changes pending the user's commit and `PLAN_PATH`.
-Success needs green verification from this invocation on the final tree; a gate skipped, unavailable, or run on an earlier tree cannot produce it.
+Build success requires this run’s green checks on the final tree.
+Report later review obligations separately.
 
 Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and `Blocked by` sections: story ids, FIS paths, failure evidence, report paths, preserved worktrees. Each failed story gets its route out.
 
