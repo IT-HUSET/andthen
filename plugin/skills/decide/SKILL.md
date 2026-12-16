@@ -89,12 +89,15 @@ For proposals, name who decides what and which work waits.
 
 Close on one `Next (fresh session):` line for the first case that applies.
 When invoked by another skill, return each settled decision's binding artifact and rationale, or the unresolved prerequisite with evidence, and the next action to that caller.
+For a plan or FIS read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
 
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.
 - **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **An accepted review decision leaves a re-check or a repair within `implement-fix` scope** – the `andthen:implement-fix` skill on the report with the finding and decision.
-- **Every decision recorded is one the FIS already states** – apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before offering the `andthen:exec-plan` skill on that FIS.
-- **The run served a plan or FIS** – the `andthen:plan` skill on the FIS, or on `story <id> of <plan.json>` for a story the decisions change (never the plan directory, which re-plans whole), with the recorded decisions as what changed.
+- **Every decision recorded is one the FIS already states** – apply § Story prerequisites before offering the `andthen:exec-plan` skill on that FIS.
+- **The run served a plan or FIS** – follow § Story revision with the recorded decisions.
+  Return changes to started work to the plan owner for replacement.
+  For a FIS without a plan, use the `andthen:plan` skill on that file with the decisions.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.
 - **`INPUT` names the `Product` document** – the `andthen:clarify` skill in `--mode feature` on the named feature, first local `Roadmap` entry or selected issue URL, if known. For an unselected tracker item, tell the user where to pick one.

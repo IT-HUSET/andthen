@@ -218,16 +218,18 @@ Under a `Next` from the last two cases, when the PRD leaves open a technical cho
 A run another skill invoked returns the PRD path, anchored decisions and evidence, and any blocker or next action to its caller without printing `Next`.
 
 Reconcile even partial answers with the active plan naming this PRD, excluding `shipped` and `superseded/` history.
+For an active plan read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
 A plan has started once any story is past `pending`.
 
 - If a started plan gains or loses a story, or work past `pending` changes, preserve its plan and FIS files under a free path in the plan’s `superseded/` (`git mv`, else `mv`).
-- For changes confined to existing pending stories, append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
+- For changes confined to existing pending stories, first identify which FIS files need revision.
+  Append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
 
 Choose the first matching handoff.
 
 - **Answers someone else holds** – a required answer still due from a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
-- **The FIS already states the amended decision**, as for a Preflight answer – apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
-- **A started plan with changed pending stories** – the `andthen:plan` skill on `"story <id> of <plan.json> – <what the amendment changed, and the FIS's Discovered Requirements>; revise its FIS"` for the first, because planning the PRD again overwrites completed rows.
+- **The active plan needs a different story list or revised pending stories** – follow § Story revision with the amendment.
+- **The active plan's affected FIS files already state the amended decision**, as for a Preflight answer – apply § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
 - **A superseded plan with no replacement** – the `andthen:plan` skill on the PRD, naming the vacated output directory, changes, completed work to exclude and highest superseded ID.
 - **An open design fork** – an explicit request here or in the PRD to compare technical options, or a reversal of an accepted technical decision in `Decisions` – the `andthen:decide` skill on `<prd-dir>` with the fork and full request.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.

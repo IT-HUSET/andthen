@@ -47,7 +47,8 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 ### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
-  Pass related proposals separately as open, with their sources.
+  Pass each story's retained discoveries and proof obligations with its brief.
+  Keep related proposals separate as open, with their sources.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
 - Dispatch every other author in one parallel batch.
 

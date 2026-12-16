@@ -89,6 +89,19 @@ An older plan runs as it stands: `spec-ready` and `blocked` read as `pending`, a
 
 `verified.summary` is one line quoted from executed output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`). An exit code alone records that something ran, not what it found, and "looks right" is never a verification.
 
+## Story revision
+
+Choose the `andthen:plan` skill's input for the active plan:
+
+- Changes confined to existing pending stories – read the first FIS needing revision and use `"story <id> of <plan.json> – <change and retained obligations>. Revise its FIS."`
+- Stories added or removed before execution starts – read every retained story’s brief and FIS and pass the governing source, full revised scope, applicable shared decisions and active output directory.
+
+Include in the request what the planner cannot recover from its inputs:
+
+- the Description and Interpretation of each applicable Discovered Requirement, in full
+- retained requirements and proof obligations, including the assertions and any bound test selectors
+- what to test again.
+
 ## Story prerequisites
 
 During planning record mandatory checks and requested stops in `sharedDecisions`, even for one story.
@@ -98,13 +111,16 @@ Order checks between stories with `dependsOn` and gate the later story.
 At plan presentation and on discovery, name who owes what before which action.
 Before offering, launching or resuming, including before status, tests or edits:
 
+- Resolve the story's applicable binding inputs from the plan and FIS, including `bindingConstraints`.
+  Look for the same governing clause at its current path or anchor before treating it as missing.
+  Under `--worktree`, check availability to the executor before batch writes, using the committed snapshot for a new copy or the preserved copy on resume.
 - Read Open Questions in the plan’s `prd` and each governing PRD the story cites.
   Route even partial answers for a person or team named by `For:` through the `andthen:clarify` skill on that source.
   Block affected stories until their answers reach the source.
 - Check every applicable condition against current evidence for that person, action, plan, story and sample.
   Accept explicit confirmation where no source is prescribed.
   A recorded condition, scheduling, a run request and `--auto` grant no sign-off.
-- For missing evidence withhold the affected command and work, including dependents.
+- If evidence is missing or a binding premise is missing or disputed, withhold the affected command and work, including dependents.
   Report `Next: blocked –` (unattended `BLOCKED:`) with missing input, owner, evidence to inspect and what waits.
   Continue independent authorized work.
 

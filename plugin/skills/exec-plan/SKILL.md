@@ -81,7 +81,7 @@ Never run it or offer a menu or question.
 
 - **No `plan.json` holds the story** – the `andthen:plan` skill on the tracker item the request named, else on this FIS.
 - **The story failed** – its route out.
-- **The person chose a revision at triage** – the `andthen:clarify` skill's amendment on the PRD for a scope change, else the `andthen:plan` skill on `"story <id> of <plan.json> – <the discovery, and the FIS's other Discovered Requirements>; revise its FIS"` for the first story whose FIS needs it, since `plan` writes from its request and never reads the old FIS.
+- **The person chose a revision at triage** – the `andthen:clarify` skill's amendment on the PRD for a scope change, else read and follow `plan-schema.md` § Story revision with the discovery.
 - **A dependency-ready story is left** – this skill on the first such story's FIS.
 - **Every story is `done` or `skipped`** – the plan-level review.
 - **Otherwise** – this skill on the plan directory.

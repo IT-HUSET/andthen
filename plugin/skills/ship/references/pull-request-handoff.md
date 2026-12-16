@@ -19,12 +19,19 @@ Check current host evidence before retrying.
 Name the actual branch pair and revision for push, hosted draft, open PR or merge.
 Leave unconfirmed stages and deployment unknown.
 
-1. Require version `"2"`.
-   For initial publication, require the publishing tip to match `headSha` and pending changes to preserve its tree before any commit or push.
-   On mismatch require a fresh handoff.
-   Push `headSha` directly to the approved head.
-   Use `head` and `base` unless the host supplies the branches.
-2. Use the supplied title and body. For `gh`, write the body beside the attachments so its relative paths resolve.
+Before any initial commit, push or PR creation, require all of the following:
+
+- Version `"2"`.
+- The actual branches, including any host overrides, match `head` and `base`.
+- The publishing tip matches `headSha` and pending changes preserve its tree.
+- Current authorization covers the action on that branch pair and revision.
+  Handoff consent covers preparation only.
+
+If either branch, the tip or the tree differs, require a fresh preview and handoff.
+
+1. Push `headSha` directly to the approved head.
+2. Use the supplied title and body.
+   For `gh`, write the body beside the attachments so its relative paths resolve.
 3. Upload the attachments, such as with `gh pr edit <number> --body-file <that file> --attach <path>#<alt>`, or `--attach <path>` for a recording.
 4. Remove from the body the reference to each file it could not upload.
 5. With a retained `shipped` plan and null `pr`, the host may commit the PR URL.

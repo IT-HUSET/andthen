@@ -249,7 +249,8 @@ Without a reply, `now-what` lists who still owes what.
 Start with [who owns the decision](#which-document-should-i-read).
 
 - **Same promise, different implementation.** Name the pending story and the correction.
-  Include its Discovered Requirements because `plan` writes from the request and story brief.
+  Include what each Discovered Requirement means and any requirements, assertions or test selectors found only in the old FIS.
+  `plan` writes from your request, the story brief and its sources.
 - **Changed promise.** Amend the feature’s PRD or its issue first.
   During a plan, use the working PRD.
   For an issue without a PRD, follow the project’s issue process.
@@ -265,9 +266,11 @@ Start with [who owns the decision](#which-document-should-i-read).
 ```
 
 **Expect.** These are separate examples.
-With a PRD amendment, `clarify` adds a Discovered Requirement to each affected pending FIS.
-In a started plan, follow its command to revise the first affected pending story, then revise the others before they run.
-Keep unaffected rows.
+For a change confined to pending stories, `clarify` adds a Discovered Requirement to each affected FIS.
+Follow its command to revise the first story that needs it, then revise the others before they run.
+Even if every story is pending, target the story so the other rows and dependencies stay intact.
+Use the last example only when there is no active plan.
+If the story list changes before any story starts, give `plan` the full revised scope, the active plan’s directory and any requirements or proofs found only in retained stories.
 
 If started work changes or a started plan gains or loses a story, preserve the old plan and FIS files under `superseded/` before re-planning.
 `clarify` does this on amendment.
@@ -399,7 +402,9 @@ An unusable call ends on `BLOCKED: <what is needed>`.
   Local repair, planning, and independent review handoffs keep `--auto`. Follow those handoffs until the review is clear or an attempted repair fails for a technical reason.
 - `ship --auto` authorizes the push, PR creation, a published plan's issue refresh, and the PRD's publication under `Record: tracker`, taking the bundle and design-folder cleanup recommendations. Open work ends it on `BLOCKED:` before any push.
   The runner still needs credentials and permission to publish.
-  A runner that pushes and opens the PR itself adds `--no-push`: `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir` for the runner to push the prepared commit and open the PR.
+  A runner that handles delivery adds `--no-push`.
+  `ship` still refreshes the tracker and captures, then leaves `pull-request.json` and its attachments in `--output-dir`.
+  Before publishing, the runner checks that the head, base and commit match the handoff and that its approval covers all three.
 
 **Chaining the stages.** When CI owns the starts, give each stage its own fresh context and only that stage's order.
 

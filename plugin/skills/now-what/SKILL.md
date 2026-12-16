@@ -93,7 +93,8 @@ An unanswered requirement blocks only work depending on it.
   A recommendation is no answer and `For: technical decision` names no person.
 - **Changed promise missing approval or scope in its source** – use the `andthen:clarify` skill for a PRD, otherwise block on the issue owner.
 - **Approved change affects started work or the story list in an active, started plan** – block replacement until the plan owner preserves the plan and FIS files under `superseded/`.
-- **Approved change missing from an active plan’s pending work** – recommend the `andthen:plan` skill on the first affected story with the change and regression scope.
+- **Approved change affects an active plan’s pending work or story list** – read `plan-schema.md` § Story revision and the affected FIS files.
+  Follow that section for any revision, else continue below.
 - **Requirements without an active plan** – first match:
   - A superseded plan awaiting replacement → the `andthen:plan` skill on its source, naming the vacated directory, change, completed work to exclude and highest prior ID.
   - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
@@ -150,4 +151,5 @@ Continue routing independent authorized work.
 For advice or a declined start, stop without writes.
 For setup, request approval for the gaps and name what will resume.
 For other proposed starts within the requested stopping point, ask `Run it? (Y/n)`.
-On acceptance or an explicit order, start only the authorized action with its usual approvals and commit rules.
+For ordinary starts the user accepts or orders, launch only the authorized action as a standalone run with its usual approvals and commit rules.
+Delegated plan steps follow § Story prerequisites.

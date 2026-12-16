@@ -27,7 +27,11 @@ Return `BLOCKED:` if a failed or unavailable check or decision leaves a named ga
 
 **Steps 6–7 do not run** – use Steps 3–5 to save and review the local PRD, then go to Follow-up.
 
-**Follow-up** – for a review-backed amendment, reconcile the plan as in the body and return the original report path, finding IDs and any change to story intent.
-For changed story intent, prefer the body's outstanding-answer route, then its started or superseded plan routes, then the `andthen:plan` skill on the amended PRD's directory.
-Standalone, with no such change, the next action is the `andthen:implement-fix` skill on the original report with the decisions.
+**Follow-up** – reconcile the plan as in the body.
 No `Or:` line prints.
+For a review-backed amendment only, return the original report path, finding IDs and any change to story intent with the first match:
+
+- Outstanding answers, a revision or a superseded plan – return the body's handoff or blocker.
+- Changed story intent without a matching plan – the `andthen:plan` skill on the amended PRD's directory.
+- Otherwise return to the review, reporting any unmet story prerequisites when the FIS already states the answer.
+  Standalone, use the `andthen:implement-fix` skill on the original report with the decisions.

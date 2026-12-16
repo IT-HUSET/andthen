@@ -157,7 +157,8 @@ An explicit comparison request or reversal of an accepted technical decision goe
 A changed promise goes back to its requirements source.
 Missing approval or scope goes to `clarify` for a PRD or waits on the issue owner.
 Plan only the approved change, with tests for what must still hold.
-Revise affected pending work before resuming. Replacement waits until the plan owner has preserved the old bundle.
+For a pending story, the revision request carries its Discovered Requirements and what to test again.
+Replacement waits until the plan owner has preserved the old bundle.
 
 A finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
 Shipping readiness follows the canonical plan contract.
@@ -166,8 +167,7 @@ A review report whose `plan.json` is gone also counts as a record.
 Check the host for actual delivery and target before retrying.
 Wireframes, mockups, and a design system count as work in progress only until they are implemented and visually validated, or merged into the default branch.
 
-- **Starting work**. A direct order starts the selected skill with its usual approvals, checks and commit rules.
-  A proposed start waits for your yes.
+- **Starting work**. A direct order or a yes to a proposed start runs the selected skill with the same approvals, checks and commits as a direct invocation.
   Discussion, advice and a declined start leave the project and external systems untouched.
   A handoff carries the request, source, constraints, answers, working copy, branch and any required approval evidence.
   Missing prerequisites block the step without a start command.
@@ -207,9 +207,10 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
   The interview leaves technical choices open.
   A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse an accepted technical decision.
 - **Amendments**. A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
-  In a started plan, `plan` revises the first of them.
+  The handoff targets the first story needing revision even when all stories are pending.
+  If the story list itself changes before execution, the planner gets the full revised scope and the requirements and proofs to keep.
   An amendment follows the active plan that names the PRD, even when a shipped plan remains beside it.
-  A change to work already started or to the story list moves the old plan and FIS files into `superseded/` for replanning with new story IDs.
+  Changing work already started or adding or removing a story in a started plan moves the old plan and FIS files into `superseded/` for replanning with new story IDs.
   `ship` later lands that folder's Observations and deletes it.
 
 ```bash
@@ -236,7 +237,8 @@ Makes the technical decisions a solution needs and records them. It sits between
 - **Next step**. A PRD goes to `plan` or, if specified, `ui-ux-design` first.
   From `PRODUCT.md`, the selected feature and any new requirements go to its feature interview.
   For `decisions-discovered.md`, the run reports what it recorded and stops.
-  From Preflight, it records your answer and offers `exec-plan` when the story prerequisites hold.
+  From Preflight, it records your answer and offers `exec-plan` when the FIS already reflects it and the story prerequisites hold.
+  If the decision changes a story, the revision request includes its Discovered Requirements.
 
 ```bash
 /andthen:decide docs/specs/export/                                         # the PRD's open technical forks
@@ -274,7 +276,8 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
 - **Scope**. For an `OVERSIZE:` FIS you choose whether to split it.
   Scenarios use domain terms and name an API, flag, file format or UI control only when something outside the change depends on it.
   A narrower reading of a PRD clause needs your decision.
-  `plan` always authors from source, so [request revisions explicitly](../COOKBOOK.md#revising-a-spec-or-re-planning).
+  `plan` authors from source, so [request revisions explicitly](../COOKBOOK.md#revising-a-spec-or-re-planning) and include the story’s Discovered Requirements and any proofs found only in its FIS.
+  Target a pending story in an active plan to keep its ID, FIS path, dependencies and the other stories intact.
 - **Next step**. `plan` names who must approve what before each affected story.
   It normally offers the first ready FIS.
   You can [choose where to stop](../COOKBOOK.md#how-a-plan-runs-and-ships), including a pause after each result, a whole build after plan approval or a build and independent review.
@@ -317,7 +320,8 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   - A direct story run asks before building on dependency stories that are not `done`. An unattended run stops.
   - A FIS that no `plan.json` holds, such as one copied from an issue, stops before any edit and names `plan` on that issue, else on the FIS, to write the plan. The run never writes one itself.
   - A discovery that affects a story still to run is appended to that story's FIS under `## Discovered Requirements` and committed before the next story starts. The later story proves it, and it outranks any FIS text it contradicts. A contradiction, or a scope change (never written into a FIS), is asked about first: on yes, the `Next (fresh session):` line names the `plan` revision of that FIS or the `clarify` PRD amendment, and an attended plan run stops there. `--auto` decides and records its reading in the appended requirement, and so does your answer to continue without a revision. The report names each FIS it changed.
-  - A gap in a FIS (a broken anchor, an unbound proof) never stops the run: it takes the best reading and records it as an `ASSUMPTION:` line.
+  - A missing or disputed binding requirement blocks the affected story and its dependents before any status change.
+    For gaps in nonbinding detail, the executor records its best reading as an `ASSUMPTION:`.
   - `exec-plan` keeps references to a FIS and its local IDs out of code, tests, and lasting docs.
     Where a durable ADR or requirement explains a non-obvious implementation choice, its reason and source belong beside the choice.
   - Plan run: stories run one at a time in the shared tree.
@@ -331,7 +335,11 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
     Missing approvals or setup block only affected work and dependents.
     Under `--worktree` each story uses its own copy and a separate server port or defers a fixed-port check to integrated verification.
   - A plan run says before its first story, and again in its report, when it cannot tell that the permission mode lets its subagents run git and your checks without a prompt, because a prompt nobody answers stalls the run.
-  - `--worktree` needs a clean tracked tree and a committed bundle (a gitignored specs directory fails this). The fast tier runs on each merged batch before the next one branches, and a failure there is repaired first. A failed story keeps its branch and worktree, and a rerun resumes there. A merge conflict fails the story, except lines both sides appended to the changelog or `Learnings`.
+  - `--worktree` needs a clean tracked tree and a committed bundle.
+    Before the batch starts, binding inputs must be available to each executor in its new or resumed copy.
+    The fast tier runs on each merged batch before the next one branches, and a failure there is repaired first.
+    A failed story keeps its branch and worktree, and a rerun resumes there.
+    A merge conflict fails the story, except lines both sides appended to the changelog or `Learnings`.
   - Another session's uncommitted changes are never staged, stashed, or reverted.
   - A red gate is work to finish until a `triage` repair turns nothing green. A failed story ends with a route out: `review --fix` over the story's changed paths, for correctness and against its FIS, then `exec-plan` again on the same input.
   - On interruption, `now-what` and `exec-plan` match the active plan and surviving worktrees.
@@ -485,7 +493,7 @@ Closes out the current branch and opens its pull request (a merge request on Git
     Hosted drafts count as PRs.
     Merge into a plan branch leaves delivery to the shared branch open.
     Deployment needs separate evidence.
-  - An attended run shows the base branch, outgoing commits, title and full PR body in the message asking you to approve the push or handoff.
+  - An attended run shows the head and base branches, outgoing commits, title and full PR body in the message asking you to approve the push or handoff.
     On a shared branch it first asks whether to start a feature branch; under `--auto` it starts one before editing.
     Commits run unasked, because the branch history keeps them.
     Commit messages and the PR title and body carry no secret, no path into a home folder, and no `@name` outside a code span.
@@ -496,7 +504,8 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - `--no-push`, with or without `--auto`, is for a caller that pushes and opens the PR itself, such as a workflow host.
     It does everything else: the tracker writes, the captures, and the deletion, stamp, and marker, committed as if the push goes ahead.
     It then writes a v2 `pull-request.json` (base, head, headSha, title, body, attachments) with the captures and SVGs beside it into `--output-dir`, by default `ship/` under the agent temp location, and prints that path.
-    The caller opens the PR from it and uploads the attachments; its schema is [`pull-request-handoff.md`](skills/ship/references/pull-request-handoff.md).
+    The caller needs publication approval covering the prepared head, base and commit.
+    A change to any of them requires a fresh preview and [handoff](skills/ship/references/pull-request-handoff.md).
     A failed tracker refresh keeps its input, gives the retry command, and leaves its issues' closing links out of the handoff.
   - It writes only `Learnings` bullets and recommends the rest: a `Decisions` line or a `decide` run for a design change no record holds, and any upstream document edit.
   - For a ready plan, the attended question before the push offers and recommends deleting the tracked bundle only if every open proposal survives the previewed changes in the PRD or a linked issue.

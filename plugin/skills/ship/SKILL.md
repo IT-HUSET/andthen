@@ -25,7 +25,8 @@ Prepare the pull or merge request before approved cleanup, so the record survive
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **Get the user’s approval for each external publish or update.**
-  `--auto` supplies it for the branch push and its URL-only follow-up, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and opening the pull request with its images.
+  `--auto` supplies it for refreshing a published plan's issues and publishing the PRD under `Record: tracker`.
+  Without `--no-push`, it also supplies approval for this run's branch push, URL-only follow-up and opening the pull request with its images.
 - **What the run publishes holds nothing private.**
   Its commit messages and pull request carry no secret, no absolute home-folder path and no `@name` outside a code span, because the host notifies whoever owns a mentioned name.
 - **Read [`verification-evidence.md`](../../references/verification-evidence.md) from What the report names through The commit rule.**
@@ -149,20 +150,23 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 - A failed lookup, preview or publish keeps the bundle despite earlier delete consent and withholds affected closing links.
   If a required preview or publish fails during ordinary remote delivery, stop before push and report the retry command (`BLOCKED:` under `--auto`).
   Under `--no-push` still deliver the handoff.
-- Record the branch and tip at preview time.
-  If publishing issues, show the tracker changes and closing links, naming any new parent to be closed by title.
+- Record the branch and tip at preview time, plus the PR base for push or handoff.
+  A changed branch pair requires a new readiness check and draft before preview.
+- If publishing issues, show the tracker changes and closing links, naming any new parent to be closed by title.
 - Outside `--auto`, if any choice applies, end the turn with one approval question:
   - Under `--no-push`, ask whether to hand off the PR, even without a remote.
     Otherwise, with a remote, ask whether to push and open the PR.
     Include the follow-up push recording the PR URL only when pushing a retained tracked plan.
-  - Show the base, outgoing commits, title and full draft PR body verbatim in the reply asking for push or handoff approval.
+  - Show the head and base, outgoing commits, title and full draft PR body verbatim in the reply asking for push or handoff approval.
   - For either delivery with visible UI changes and no capture request, offer screenshots, recommending them where the `Visual Validation` document exists.
     Recommend a recording too where its **Recording** section covers the change.
   - Without either delivery, ask only about applicable cleanup and tracker changes.
   - Offer and recommend deletion only if the bundle qualifies after previewed changes and no tracker lookup or preview failed.
   - Name each feature folder under `Wireframes` or `Mockups` that the branch added or the plan cites (`assetRefs`, its FIS files) and offer to delete it, never the location itself.
     Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
-- On consent or under `--auto`, recheck the branch and tip before writes. If either moved, restart the preview. Send the previewed tracker inputs, mapping and changes without `--dry-run`.
+- On consent or under `--auto`, recheck the previewed branch, base for delivery and tip before writes.
+  On mismatch, restart the preview.
+- For approved tracker writes, send the previewed inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, use the verified parent URL for its own PRD in the `PRD:` line and matching PRD and Where cells.
 - Before deletion, recheck step 1’s conditions after any tracker refresh and apply `verification-evidence.md` § Local evidence.
@@ -180,8 +184,12 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   - Untracked – write once the PR opens, else at run’s end with `pr` null.
     Leave uncommitted.
   - Under `--no-push`, `pr` stays null for the caller to set.
-- Use the reviewed tip for delivery, advanced only through this run’s approved cleanup commits, each directly following the last. If the branch diverges, restart the preview.
-  Take requested or accepted captures at that revision per `Visual Validation`. Keep captures that show the named flow; inspect recording frames. Reference each above the Ship summary as `![<alt text>](<relative path>)` for upload. Use a recording’s flow as its filename and describe it above the reference.
+- Deliver only to the previewed branch pair at the reviewed tip plus this run’s approved cleanup commits, each directly following the last.
+  On divergence, restart the preview.
+- Take requested or accepted captures at that revision per `Visual Validation`.
+  - Keep captures that show the named flow, inspecting recording frames.
+  - Reference each above the Ship summary as `![<alt text>](<relative path>)` for upload.
+  - Use a recording’s flow as its filename and describe it above the reference.
 - With consent and a remote, unless `--no-push`, push the prepared commit to the branch and open the pull request, attaching every kept capture and step 3's SVGs through the host's upload, such as `gh pr create --attach <file>` (gh 2.99 or later).
   A create that exits non-zero after printing its URL opened the pull request, and the publication is complete.
   Remove the body's reference to each file not uploaded, and list it for the user.
