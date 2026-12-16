@@ -75,6 +75,13 @@ The Cookbook shows [how to choose a path](COOKBOOK.md#choosing-a-path) and [ever
 > AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
 
 
+## Optional extras
+
+- [Install hooks with your agent](extras/hooks/README.md#install-with-your-coding-agent) to guard shell commands, get notifications or see suggestions for the next step.
+- [Permissions and sandboxing](extras/permissions/README.md) shows how to limit file and network access in Claude Code and Codex.
+- [Lean context](extras/lean-context/README.md) offers three Claude Code settings files that remove rarely used tools from each request.
+
+
 ## The workflow
 
 <p align="center">
@@ -179,7 +186,7 @@ The nine skills most work starts from:
 
 | Skill | What it does |
 |---|---|
-| `init` | Sets up a project: the document index in `CLAUDE.md` / `AGENTS.md`, the project's test commands, and offers for the optional extras |
+| `init` | Sets up the document index in `CLAUDE.md` / `AGENTS.md` and the project's test commands, then offers role agents and project rules |
 | `now-what` | Reads your project state and routes you to the right skill |
 | `clarify` | Interviews you about an idea and writes the PRD, or `PRODUCT.md` for a whole product; `--brief` stops at a shorter `intent.md` you can share first |
 | `domain` | Models the domain with you as the expert: subdomains and bounded contexts in a Domain Map, the glossary of shared terms, and event storming |
@@ -202,7 +209,9 @@ To try a feature end to end before committing to it, use [`spike`](plugin/README
 - `PRODUCT.md`, `DECISIONS.md` and `LEARNINGS.md` from their templates, which `clarify`, `decide` and later work fill;
 - two `.gitignore` entries.
 
-Every other document is created by the first skill that needs it. The closing summary offers the optional extras one line each: role agents that pin a model per kind of work, a critical-rules starter to adapt for your instruction file, a map of an existing codebase (`describe`), and a testing strategy. The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.
+Every other document is created by the first skill that needs it.
+The closing summary offers role agents that pin a model per kind of work, a critical-rules starter to adapt for your instruction file, a map of an existing codebase (`describe`), and a testing strategy.
+The [skill reference](plugin/README.md#foundational-rules-and-conversation-style) covers the rules and the optional `concise-critical` conversation style.
 
 To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/templates/CLAUDE.template.md).
 

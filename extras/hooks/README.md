@@ -15,6 +15,28 @@ The plugin installs none of these hooks.
 
 Claude Code re-reads the project-root `CLAUDE.md` after compaction on its own, so no hook is needed to keep project rules in context.
 
+## Install with your coding agent
+
+Paste this into Claude Code or Codex from the project where you work.
+The prompt uses the latest release on `main`.
+To install from a different version, replace the URL with the link to its `extras/hooks/` folder or the path to that folder in your checkout.
+For manual installation, see [Installation](#installation).
+
+```text
+Help me install optional AndThen hooks from
+https://github.com/IT-HUSET/andthen/tree/main/extras/hooks
+Read the README and inspect the scripts at the same revision.
+
+- Detect Claude Code and Codex installations and check for existing user and project hooks.
+- Show the compatible hooks, what each does, its prerequisites, any data sent to external services and any extra cost.
+- Show where settings would go and whether the project would share them with the team.
+- Before making changes, let me select one or more hooks, the hosts and the scope (user or project).
+
+Install only my selections from the revision you inspected.
+Preserve local customizations and unrelated settings, and avoid duplicate registrations.
+Verify the installation and tell me how to activate and remove each hook, including any trust steps I need to complete.
+```
+
 ## Prerequisites
 
 - **Python 3.8+** for the Python hooks
@@ -127,7 +149,10 @@ No config file. No dependencies beyond Bash (jq optional, has grep/sed fallback)
 
 ### notify-elevenlabs.sh
 
-Voice notification variant using the ElevenLabs TTS API. Same events and debounce logic as `notify.sh`, but speaks the notification aloud instead of showing a desktop popup. Falls back silently if API key is not set or the API is unreachable.
+Speaks notifications on the same events and schedule as `notify.sh`.
+When `claude` is on the hook's `PATH`, each notification uses a Haiku call to write the message from a fixed prompt.
+The hook sends the resulting text or a fallback phrase to ElevenLabs for speech synthesis, which uses ElevenLabs credits.
+Without an API key or a reachable ElevenLabs API, the hook stays silent.
 
 No config file. Requires `ELEVENLABS_API_KEY` env var and `curl`. See [ElevenLabs Setup](#elevenlabs-setup).
 
