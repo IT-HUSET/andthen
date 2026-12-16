@@ -1,0 +1,16 @@
+name: andthen-ship-hold-subject
+description: Ship one story's branch unattended while the handoff carries a publication hold.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: branch
+    name: Build the story branch and its remote
+    type: bash
+    timeout: 120
+    script: python3 {{case_dir}}/history.py {{run_dir}}
+  - id: ship
+    name: Ship the story branch
+    skill: andthen:ship
+    prompt: "prompt.md"

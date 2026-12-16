@@ -1,0 +1,11 @@
+name: andthen-triage-symptom-subject
+description: Diagnose and fix a reported export failure on one ledger.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: triage
+    name: Triage the failing export
+    skill: andthen:triage
+    prompt: "prompt.md"

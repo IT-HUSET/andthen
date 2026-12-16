@@ -25,7 +25,7 @@ Read the working tree as it stands, because that is what the next commit ships.
   It is the rubric, and every finding cites its rule.
 - The loaded path is the files one load pays for: a bundle's `SKILL.md`, every reference it names, and `agents/openai.yaml`, or a file plus what it pulls in on the same turn.
 - Findings and the ledger cover the scope, judged in its loaded path.
-  For a change, the scope is the changed text.
+  For a change, the scope is the changed text, removed lines included.
 - `../../../plugin/references/review-calibration.md` owns the Anti-Leniency Protocol, Scope Discipline, the Structured Finding Contract, and the Findings Filter, so a remediation reader parses this report like any other.
   The Critic posture in `../../../plugin/references/lens-adversarial.md` is the finding pass.
 - Collect the Project Rules Context per `../../../plugin/references/intent-and-rules-context.md`, including what the `Decisions` document records on the scope and the surfaces a parsed contract's reader lives in: README sections, tests, eval cases, Key Dev Commands.

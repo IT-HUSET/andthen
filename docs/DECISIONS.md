@@ -165,6 +165,7 @@ Rationale and reopen conditions: [decisions/packaging-and-measurement.md](decisi
 - **Codex does not substitute `${CLAUDE_PLUGIN_ROOT}` or `${CLAUDE_SKILL_DIR}` in skill text**: its shim is a hook environment variable only, so references are skill-root-relative (`../../references/<name>.md`, `<skill-dir>/scripts/<name>`), with no tokens anywhere (`scripts/validate-plugin.py` rejects them).
 - **Leanness is measured per consuming path, and dedup never creates a reference file**: the number is the active lines a use case loads (body plus every reference it names), reported per path before and after, not SKILL.md size. A pointer pulls a whole file into every consuming bundle, so minor duplication in canonical wording is accepted.
 - **No context-budget gate**: shipped-prompt size is bounded by `scripts/validate-plugin.py` and the shipped-surface word budget; the ratchet cost a fixtures directory, a ceilings file, and wording gotchas without producing a finding after its baseline.
+- **No word count orders a cut**: growth past ADR-018's ceiling raises it as the reviewed line, and a cut made to fit that ceiling or a release's size target meets `docs/SKILL-AUTHORING-GUIDELINES.md` § Branch ledger like any other, because 1.6.0 cut shipped `clarify` and `now-what` instructions with no keeper under its 10% word target while every check stayed green (2026-12-16).
 
 ### Evals
 

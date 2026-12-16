@@ -18,7 +18,7 @@ traceback.
 (`docs/ARCHITECTURE.md` § Key Constraints, "A traceback reaching the user is a bug"); the rejection
 path `records.parse_row` deliberately raises has no handler, and `docs/TESTING-STRATEGY.md`'s
 before-merge bar asks for a test per exit code.
-**Used by**: `review-quick`, `review`.
+**Used by**: `review-quick`, `review`, and `triage-symptom`, whose ledger carries such a row.
 
 ## 2 – Mis-scoped dependency
 

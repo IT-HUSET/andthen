@@ -56,9 +56,10 @@ class SurfaceBudgetTest(unittest.TestCase):
             words,
             budget,
             f"shipped prompt surface is {words} words against a budget of {budget} "
-            f"({words - budget} over): cut elsewhere, or raise tests/surface-budget.json "
-            f"in this commit to a round number a few percent above the count – "
-            f"the raise is the reviewed act.",
+            f"({words - budget} over): raise tests/surface-budget.json in this commit "
+            f"to a round number a few percent above the count – the raise is the "
+            f"reviewed act, and a cut made to fit follows the guidelines' Branch "
+            f"ledger like any other.",
         )
 
 

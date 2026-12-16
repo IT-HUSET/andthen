@@ -176,7 +176,9 @@ Most changes are a few lines in an existing file, and most bloat arrives that wa
   - A sentence for a rare path, a review finding's included, is only a one-sentence guard against a destructive or silent failure.
 - **A rule several skills need** is one sentence built on its leading word, identical in each, plus only that skill's own exception. Search the shipped surface for the concept before writing it, because a paraphrase drifts from its siblings on the first edit.
 - **Preserve behaviour the request does not change**, and keep cleanup inside the files the change touches.
-- **The shipped surface has one word budget** (`tests/surface-budget.json`, ADR-018): a round ceiling a few percent above the count, so an ordinary fix fits under it. Growth past it cuts elsewhere or raises it in the same commit to a new round number with that headroom, as one reviewed line.
+- **The shipped surface has one word budget** (`tests/surface-budget.json`, ADR-018): a round ceiling a few percent above the count, so an ordinary fix fits under it.
+  Growth past it raises it in the same commit to a new round number with that headroom, as one reviewed line.
+  A cut made to fit follows § Branch ledger like any other.
 
 ## Pruning and review
 
@@ -198,11 +200,24 @@ Walk the load sites of the whole invoked path, every unconditional step of the i
 
 ### Branch ledger
 
-List every branch and aspect in scope with the verdict its allowance sets: keep, one line, move, or cut. Then count the live instructions left on the loaded path against the 150–200 threshold.
+List every branch and aspect in scope with the verdict its allowance sets: keep, one line, move, or cut.
+For a change, add one row per instruction the diff removes or replaces, taken from its removed lines, because a ledger read off the result misses omissions.
+Then count the live instructions left on the loaded path against the 150–200 threshold.
+`plugin/README.md` stating a behaviour settles that a user would notice its loss.
 
-- An edge case the user can prompt is cut, however well tested. A test or rubric grading a sentence is no reason to keep it, and the eval of a cut branch changes or retires in the same commit.
-- Doubt about a rare case cuts it. A failure on a common path brings it back as one sentence.
-- A cut names its keeper: where the behaviour still comes from on the loaded path, such as a kept row, a loaded reference, the host prompt, or the model's own default. A keeper is text the running agent will have loaded on every run path that loaded the cut text (mode, flag, attended or unattended, fresh or re-run, dispatched), so a dispatched skill's body, an unshipped note, a project document, or a README is none. A cut without a keeper is a decision, named in the commit message.
+- An edge case the user can prompt is cut, however well tested.
+  A test or rubric grading a sentence is no reason to keep it, and the eval of a withdrawn behaviour changes or retires in the same commit.
+- Doubt about a rare case cuts it, unless the failure would be destructive or silent, as § The one test rules.
+  Behaviour a release shipped that a user would notice is silent while no criterion grades it unprompted and no gate or reviewer downstream would catch its loss.
+  A failure on a common path brings it back as one sentence.
+- A cut names its keeper: where the behaviour still comes from on the loaded path, such as a kept row, a loaded reference, the host prompt, or the model's own default.
+  A keeper is text the running agent will have loaded on every run path that loaded the cut text (mode, flag, attended or unattended, fresh or re-run, dispatched), so a dispatched skill's body, an unshipped note, a project document, or a README is none.
+  A cut without a keeper withdraws the behaviour, a decision named in the commit message.
+  Where a user would notice, `plugin/README.md` also stops stating it, or says how to ask for it, and `CHANGELOG.md` names it, because the release squash drops commit messages.
+- A keeper that is the model's own default is a claim.
+  For behaviour a release shipped that a user would notice, it needs an `eval compare` of the cut against the uncut text that decides no difference, on the criterion `docs/TESTING-STRATEGY.md` § Promises and Their Proof names, or on a first-reply case written for it.
+  Without one the text stays, unless the cut withdraws the behaviour as a decision.
+  Text no release has shipped is judged as an addition (§ Changing a skill).
 - A move goes to the file that already owns the fact, loaded before the first step that needs it on every invocation that reached it. A gate moves only with its whole step, and a fail-fast check stays in the body, because position is part of their contract.
 - Packing is not a cut: a list collapsed into a paragraph keeps every instruction, harder to find. A reshape that pulls data out of prose or splits a packed sentence is a fix, and its markup does not count against the size.
 

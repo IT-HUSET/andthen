@@ -9,7 +9,7 @@ Design tokens, wireframes, Mockups, and style decisions are the canonical refere
 
 ## Input
 
-`ARGUMENTS` is `$ARGUMENTS` minus flags – the inputs or path.
+`ARGUMENTS` is `$ARGUMENTS` minus flags and any planning request reserved for follow-up.
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
@@ -76,6 +76,9 @@ Read the mode's reference and follow it; each declares its own phases and output
 Name each mode's artifacts by path; a multi-mode chain does so in one session summary.
 
 ## Follow-up
+
+Carry a supplied revision request through the design-system handoff.
+When planning is next, use that request with the resulting design paths instead of the PRD alone.
 
 Close on one `Next (fresh session):` line for the first case that applies, never a menu:
 

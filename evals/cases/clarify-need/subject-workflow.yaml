@@ -1,0 +1,21 @@
+name: andthen-clarify-need-subject
+description: Open two clarify interviews, one on a bare solution and one on a stated need, each stopped at its first reply.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: solution
+    name: Open on a request that names only a solution
+    skill: andthen:clarify
+    prompt: >-
+      Add a `--format json` option to the exporter.
+  - id: need
+    name: Open on a request that states the need
+    skill: andthen:clarify
+    prompt: >-
+      After every export our ledger owners sum each label's amounts by hand to
+      fill in the month-close sheet, about twenty minutes per close. They need
+      those per-label totals to come out of the tool. Add a `--totals` flag for
+      it. I have not decided whether the totals go into the report or into a
+      file beside it.

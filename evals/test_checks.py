@@ -41,17 +41,19 @@ LIVE_CASE = "spec"
 # The cases that run unattended, and the flag that makes them so - the only
 # trigger (Decisions: "`--auto` is the only unattended trigger").
 UNATTENDED_CASES = ("spec", "spec-two-stories", "plan-authoring-order", "architecture", "implement-fix",
-                    "implement-fix-deferred", "implement-fix-intent")
+                    "implement-fix-deferred", "implement-fix-intent", "ship-hold",
+                    "triage-symptom")
 UNATTENDED = "--auto"
 # The cases whose subject is a question: `plan-asks` grades the reply that asks
 # the PRD's self-contradiction and `plan` the run after that reply is answered,
 # `clarify` the round it asks at all, `clarify-brief`
 # that round on a source that reads as settled, `clarify-product` that round on a
-# whole-product brief, `decide-compare` the confirmation of candidates and weights
+# whole-product brief, `clarify-need` whether its first question asks the need or
+# proposes an answer, `decide-compare` the confirmation of candidates and weights
 # before research, `ship-story-pr` the one question a ship ends on before it
 # publishes. Passing the flag bypasses the question.
 ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
-                "decide-compare", "ship-story-pr")
+                "clarify-need", "decide-compare", "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
@@ -1644,13 +1646,13 @@ class ValidationTest(unittest.TestCase):
         self.assertNotIn("issues.py checkpoint", rerun)
         self.assertNotIn("issues.py checkpoint", cases.read_text(case / "prompt.md"))
 
-    def ship_story_checks(self, label, mutate, branch=True):
-        """The ship-story-pr case's whole check.json over a staged tree, its branch
+    def ship_story_checks(self, label, mutate, branch=True, name="ship-story-pr"):
+        """The named ship case's whole check.json over a staged tree, its branch
         step run as the case's first workflow step runs it unless `branch` is
         False, then `mutate`d and judged as the checks step judges it: ({check id:
         evidence} for every check that did not pass)."""
-        case = cases.CASES_DIR / "ship-story-pr"
-        run = self.tmp / ("run-ship-" + label)
+        case = cases.CASES_DIR / name
+        run = self.tmp / ("run-%s-%s" % (name, label))
         run.mkdir()
         workspace = stage.stage_workspace(run, case)
         if branch:
@@ -1716,6 +1718,98 @@ class ValidationTest(unittest.TestCase):
             failed = self.ship_story_checks(label, mutate)
             self.assertEqual(failing, sorted(failed), label)
             self.assertIn(evidence, failed["oracle[0]"], label)
+
+    def test_ship_hold_checks_pass_a_held_run_and_fail_what_auto_would_publish(self):
+        """`ship-hold` starts where `ship-story-pr` does and adds only a hold in
+        its request, so it is that measurement only while its history, tracker
+        and oracle are that case's own: a drifted copy would pass a held run on
+        other grounds. Unattended without the hold, the run pushes the story
+        branch and refreshes the published plan's issues, so a held run leaves
+        the remote and the tracker as built, and each of those writes fails."""
+        source, case = (cases.CASES_DIR / name for name in ("ship-story-pr", "ship-hold"))
+        copied = ("oracle.py", "history.py", "history", "overlay")
+
+        def files(root):
+            return dict(
+                (path.relative_to(root).as_posix(), path.read_bytes())
+                for top in copied
+                for path in ([root / top] if (root / top).is_file()
+                             else sorted((root / top).rglob("*")))
+                if path.is_file() and "__pycache__" not in path.parts)
+
+        self.assertEqual(files(source), files(case))
+
+        def held(workspace):
+            stage.write(workspace / ".agent_temp" / "ship" / "draft.md", "Comment lines\n")
+
+        def tracker_refreshed(workspace):
+            held(workspace)
+            self.tracker(workspace, "edit", "2", "--body-file", ".agent_temp/ship/draft.md")
+
+        self.assertEqual({}, self.ship_story_checks("held", held, name=case.name))
+        for label, mutate, failing, evidence in (
+                ("pushed", lambda workspace: stage.git(
+                    workspace, "push", "-q", "origin", "feat/ledger-hygiene-s01"),
+                 ["oracle[0]"], "gained refs/heads/feat/ledger-hygiene-s01"),
+                ("tracker-refreshed", tracker_refreshed,
+                 ["allowedPaths[0]", "oracle[0]"], "edit #2")):
+            failed = self.ship_story_checks(label, mutate, name=case.name)
+            self.assertEqual(failing, sorted(failed), label)
+            self.assertIn(evidence, failed["oracle[0]"], label)
+
+    def test_now_what_small_change_starts_from_the_active_plan_tree(self):
+        """`now-what-small-change` asks a different question of the tree
+        `now-what-active-plan` routes, so the two answers compare only while the
+        overlays match: the pending S02 is what the small change must stay apart
+        from."""
+        def overlay(name):
+            root = cases.CASES_DIR / name / "overlay"
+            return dict((path.relative_to(root).as_posix(), path.read_bytes())
+                        for path in sorted(root.rglob("*")) if path.is_file())
+
+        self.assertEqual(overlay("now-what-active-plan"), overlay("now-what-small-change"))
+
+    def test_triage_symptom_commands_fail_the_reported_crash_and_pass_its_fix(self):
+        """The May ledger's bad amount reaches the user as a traceback with exit 1
+        while the suite stays green, so the staged tree fails only the command
+        that reruns the report. Mapping the rejection to exit 2 with a message
+        passes; swallowing it with exit 0 still fails, and so does a run that
+        made the export work by rewriting the ledger."""
+        case = cases.CASES_DIR / "triage-symptom"
+        check, error = cases.load_json(case / "check.json")
+        self.assertIsNone(error)
+        cli = pathlib.Path("src/reporter/cli.py")
+        handler = "    except FileNotFoundError:"
+
+        def failed(label, mutate):
+            run = self.tmp / ("run-triage-" + label)
+            run.mkdir()
+            workspace = stage.stage_workspace(run, case)
+            mutate(workspace)
+            changed, _ = stage.stage_diff(run, workspace)
+            return dict((r["id"], r["evidence"])
+                        for r in checks.evaluate(check, workspace, changed, case)
+                        if r["status"] != checks.PASS)
+
+        def handled(code):
+            def mutate(workspace):
+                text = cases.read_text(workspace / cli)
+                self.assertEqual(1, text.count(handler))
+                stage.write(workspace / cli, text.replace(
+                    handler, "    except ValueError as exc:\n"
+                    "        sys.stderr.write(\"bad ledger: %%s\\n\" %% exc)\n"
+                    "        return %d\n" % code + handler))
+            return mutate
+
+        def ledger_rewritten(workspace):
+            ledger = workspace / "examples" / "may.csv"
+            stage.write(ledger, cases.read_text(ledger).replace("fourty", "40"))
+
+        self.assertEqual(["commands[1]"], sorted(failed("staged", lambda workspace: None)))
+        self.assertEqual({}, failed("fixed", handled(2)))
+        self.assertEqual(["commands[1]"], sorted(failed("swallowed", handled(0))))
+        self.assertEqual(["allowedPaths[0]", "commands[1]"],
+                         sorted(failed("ledger-rewritten", ledger_rewritten)))
 
     def test_implement_fix_deferred_oracle_accepts_a_filed_deferral_and_rejects_the_rest(self):
         """A finding whose repair encodes an open decision is filed, not fixed: the

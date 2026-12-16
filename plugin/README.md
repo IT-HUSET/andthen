@@ -186,6 +186,8 @@ Wireframes, mockups, and a design system count as work in progress only until th
 
 If the need is unclear, the interview starts by asking what you need to do in your own words.
 When the goal is known, it proposes an answer to the first open question that affects the result.
+When you name a solution without what it is for, it asks for the need behind it.
+It also raises alternatives and boundaries you had not considered.
 It states the scope before the interview so you can redirect it.
 An explicitly requested interview waits for your confirmation of the requirements before writing them.
 **Product scope** writes `PRODUCT.md`: vision, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts. It then writes `ROADMAP.md`, unless one exists: the first unbuilt theme cut into features in build order, as its playback round recommends, then one line per later theme. It closes on `clarify --mode feature` for the first queued feature or the one agreed in playback, with an `Or:` line for `domain --mode subdomains,contexts` where the interview named several teams, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on.
@@ -208,6 +210,7 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
   A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse an accepted technical decision.
 - **Amendments**. A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
   The handoff targets the first story needing revision even when all stories are pending.
+  A requested comparison, reversal of an accepted decision or required screen design comes first and carries that revision request forward.
   If the story list itself changes before execution, the planner gets the full revised scope and the requirements and proofs to keep.
   An amendment follows the active plan that names the PRD, even when a shipped plan remains beside it.
   Changing work already started or adding or removing a story in a started plan moves the old plan and FIS files into `superseded/` for replanning with new story IDs.

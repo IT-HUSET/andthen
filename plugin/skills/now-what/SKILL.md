@@ -1,5 +1,5 @@
 ---
-description: Choose where to start from a request or resume work in progress. Trigger on 'where do I start', 'what next', 'continue where we left off', or a change whose scope is unclear.
+description: Choose where to start from a request or resume work in progress. Trigger on 'where do I start', 'what next', "I'm stuck", 'continue where we left off', or a change whose scope is unclear.
 argument-hint: "[brief description of what you want to do]"
 ---
 
@@ -14,7 +14,11 @@ Find the next action for the user's goal.
 ## Rules
 
 - Use the user's words and ask only what the project and prior answers leave open.
+  A first-time user does not know "FIS" or "PRD", so introduce the term at handoff.
+- Before committing to a route, ask two questions at most and offer no menu of routes: one to hear the idea, one to disambiguate.
+  Then commit to the likeliest route, because the downstream skill redirects if it is wrong.
 - For discussion, answer in conversation and stop.
+  Answer what a skill does from its `description`, or its SKILL.md for flag or mode depth, never from memory, because the installed version may differ.
   Advice gives one recommendation without running it.
   Neither authorizes setup, project edits or external writes.
 
@@ -144,6 +148,7 @@ When publication must wait, omit shipping entirely, even for a prepared PR.
 For shipping offers prefix the invocation with `Next (fresh session):` and distinguish source branch from PR base.
 Stop there.
 Replace a blocked command with `Next: blocked –` naming missing input, owner, evidence and what waits.
+That reply prints no command for the blocked work, even an example for later, because a pasted command starts a fresh session without the warning.
 Continue routing independent authorized work.
 
 ## Follow-up

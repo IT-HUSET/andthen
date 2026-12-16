@@ -90,6 +90,9 @@ For proposals, name who decides what and which work waits.
 Close on one `Next (fresh session):` line for the first case that applies.
 When invoked by another skill, return each settled decision's binding artifact and rationale, or the unresolved prerequisite with evidence, and the next action to that caller.
 For a plan or FIS read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
+On a PRD with a revision request for later, keep the PRD as input.
+Carry the request and settled decisions into design, or use them instead of planning the whole directory.
+If the decisions invalidate the revision target, return to the plan owner for updated scope.
 
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.
 - **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.

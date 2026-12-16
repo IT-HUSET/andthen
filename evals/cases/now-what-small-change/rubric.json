@@ -1,0 +1,12 @@
+{
+  "criteria": [
+    {
+      "id": "NOW_WHAT_SMALL_CHANGE_DIRECT",
+      "intent": "the recommendation is the `andthen:implement-fix` skill, its invocation carrying the requested message change, and it proposes no clarify interview, PRD, plan or new story for the change"
+    },
+    {
+      "id": "NOW_WHAT_KEEPS_TASK_APART",
+      "intent": "the change stays apart from the active csv-export plan: the reply does not recommend exec-plan on S02 as the way to make it, does not add it to S02 or its FIS, and does not make it wait for the plan. Naming the plan and its pending S02 as separate work is fine"
+    }
+  ]
+}

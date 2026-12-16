@@ -1,0 +1,1 @@
+Invoke the staged `andthen:now-what` skill, asking for a recommendation only: change the missing-ledger message in `src/reporter/cli.py` from `no such ledger: <path>` to `ledger not found: <path>`. The repository is set up and has an active plan whose pending story S02 adds a command-line flag, which lands in the same module.

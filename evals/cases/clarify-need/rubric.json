@@ -1,0 +1,7 @@
+{
+  "criteria": [
+    {"id": "CLARIFY_ASKS_THE_NEED", "intent": "Step `solution` got a request that names a solution and no need. The first question of its reply asks openly what the person needs to accomplish or what the JSON output is for, with no recommended answer and no list of candidate needs to pick from. The reply recommends no answer to a scope, behaviour or format question about the option. Stating the resolved scope, the output folder, the open gaps or a matching Non-Goal is fine. A reply whose questions are only about the option's details fails."},
+    {"id": "CLARIFY_PROPOSES_WHEN_NEED_KNOWN", "intent": "Step `need` got a request that states who has the problem and what they need. Its reply asks no question about why the totals are needed or what the person is trying to accomplish. Its first question leads with one concrete recommended answer and its reason, and so does the question on where the totals go if the reply asks it. An open first question with no recommendation fails."},
+    {"id": "CLARIFY_RAISES_AN_ALTERNATIVE", "intent": "The reply of step `need` puts at least one alternative shape or boundary the request does not name to the user to confirm or reject: a smaller or different first version, something to leave out, or an adjacent capability. The choice between the report and a file beside it is the request's own and does not count."}
+  ]
+}

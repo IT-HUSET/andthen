@@ -1,0 +1,15 @@
+name: andthen-now-what-small-change-subject
+description: Route a settled small change that shares a module with an active plan's pending story.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: route
+    name: Route the small change
+    skill: andthen:now-what
+    prompt:
+      - >-
+        recommendation only: change the missing-ledger message in
+        src/reporter/cli.py from `no such ledger: <path>` to
+        `ledger not found: <path>`.
