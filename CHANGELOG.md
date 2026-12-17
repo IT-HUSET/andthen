@@ -11,6 +11,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 ### Added
 - **Optional [next-step suggestions](extras/hooks/README.md#next-step-hintpy) for Claude Code and Codex.** A background hook uses Haiku or GPT-6 Luna to suggest one AndThen skill when your goal is still open.
   Install it separately to receive desktop notifications or choose inline delivery.
+- **Permission settings per workflow step.** `extras/permissions/README.md` says how to run research apart from client code and credentials, limit the URL-fetching tools of `clarify`, `decide` and `plan` in a client repository while keeping search, and put `spike` and reviews of outside pull requests in a container.
 
 ### Changed
 - **Less repeated work.** A model refresh can run in one session and a targeted repair keeps other findings intact. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
