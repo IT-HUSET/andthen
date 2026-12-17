@@ -92,14 +92,14 @@ When invoked by another skill, return each settled decision's binding artifact a
 For a plan or FIS read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
 On a PRD with a revision request for later, keep the PRD as input.
 Carry the request and settled decisions into design, or use them instead of planning the whole directory.
-If the decisions invalidate the revision target, return to the plan owner for updated scope.
+If the decisions invalidate the revision target, return to the user for updated scope.
 
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.
 - **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **An accepted review decision leaves a re-check or a repair within `implement-fix` scope** – the `andthen:implement-fix` skill on the report with the finding and decision.
 - **Every decision recorded is one the FIS already states** – apply § Story prerequisites before offering the `andthen:exec-plan` skill on that FIS.
 - **The run served a plan or FIS** – follow § Story revision with the recorded decisions.
-  Return changes to started work to the plan owner for replacement.
+  Return changes to started work to the user, because replacement waits until the plan and FIS files are preserved under `superseded/`.
   For a FIS without a plan, use the `andthen:plan` skill on that file with the decisions.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.

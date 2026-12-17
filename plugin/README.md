@@ -158,7 +158,7 @@ A changed promise goes back to its requirements source.
 Missing approval or scope goes to `clarify` for a PRD or waits on the issue owner.
 Plan only the approved change, with tests for what must still hold.
 For a pending story, the revision request carries its Discovered Requirements and what to test again.
-Replacement waits until the plan owner has preserved the old bundle.
+Replacement waits until the old plan and FIS files are under `superseded/`, where a `clarify` amendment moves them; otherwise move them yourself.
 
 A finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
 Shipping readiness follows the canonical plan contract.

@@ -96,7 +96,7 @@ An unanswered requirement blocks only work depending on it.
   Without answers or a pointer give the blocker instead.
   A recommendation is no answer and `For: technical decision` names no person.
 - **Changed promise missing approval or scope in its source** – use the `andthen:clarify` skill for a PRD, otherwise block on the issue owner.
-- **Approved change affects started work or the story list in an active, started plan** – block replacement until the plan owner preserves the plan and FIS files under `superseded/`.
+- **Approved change affects started work or the story list in an active, started plan** – block replacement until the person running the plan has preserved the plan and FIS files under `superseded/`.
 - **Approved change affects an active plan’s pending work or story list** – read `plan-schema.md` § Story revision and the affected FIS files.
   For a revision, prepare that section’s complete request.
   Before planning, take the first applicable comparison or design-first route below on the PRD, carrying the revision request as follow-up context.

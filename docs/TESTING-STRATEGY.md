@@ -76,7 +76,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | **Change a requirement** | | |
 | A changed promise goes to its requirements source, a broken one to reproduce and fix | § now-what | `unverified` |
 | A discovery during the build revises the affected pending FIS | § exec-plan | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
-| A changed requirement reaches pending stories, and a started plan is kept under `superseded/` | § clarify | `unverified` |
+| A changed requirement reaches pending stories, and a started plan is kept under `superseded/` | § clarify, § now-what | `unverified` |
 | An open proposal stays a proposal, and a missing approval or revision is stated as unknown | § review, § ship | `unverified` |
 | **Delegate with the right mandate** | | |
 | With no stated preference, one story at a time and no method question | § plan | `plan-handoff`; `SPEC_HANDOFF` only when unattended |
