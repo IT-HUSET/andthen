@@ -145,6 +145,7 @@ Sets up the workflow structure for new projects, partial setups, and existing co
 Matches your request to the outcomes in existing plans.
 An unrelated plan in the same module can wait.
 Ask to continue and it finds the active work, asking which one if several fit.
+After a requested reading pause, “continue” releases one more story and keeps the pause.
 With nothing to resume, it offers the first local roadmap entry or asks what you want to do.
 
 A small change within existing decisions goes to `implement-fix`.
@@ -161,7 +162,8 @@ Plan only the approved change, with tests for what must still hold.
 For a pending story, the revision request carries its Discovered Requirements and what to test again.
 Replacement waits until the old plan and FIS files are under `superseded/`, where a `clarify` amendment moves them; otherwise move them yourself.
 
-A finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
+Within a delegated build, it stops at [the result you requested](#exec-plan), checking integrated results and independent review against the current revision.
+Otherwise a finished plan without a plan-level review goes to `review`, and a failing load-bearing check goes to `triage`.
 Shipping readiness follows the canonical plan contract.
 A plan bundle counts as shipped when its `plan.json` carries `shipped` or its `prd.md` carries the `Shipped` line added when `ship` deletes the plan.
 A review report whose `plan.json` is gone also counts as a record.
@@ -600,7 +602,11 @@ Test strategy, coverage, and test authoring. With no mode it writes tests for th
 
 Compacts the conversation into a document a fresh session can resume from cold.
 
-- **You get**: `.agent_temp/handoff/handoff-<UTC-ts>.md` with the result, checks, uncertainty, next action, open questions and what was tried. Empty sections and repeated references are omitted. Resume with `Resume from <doc-path>` in a fresh session.
+- **You get**: `.agent_temp/handoff/handoff-<UTC-ts>.md` with the result, checks, uncertainty, next action, open questions and what was tried.
+  Empty sections and repeated references are omitted.
+  For plan work it records your order, where you asked it to stop and the approvals given.
+  Resume with `Resume from <doc-path>` in a fresh session.
+  See [Resuming interrupted work](../COOKBOOK.md#resuming-interrupted-work) if you only have the branch.
 - **Good to know**: clearly bounded gotchas are appended to `Learnings`. Structural decisions are recommended to `decide`, never written as ADRs. Secrets are redacted, but the file sits under `.agent_temp/`, so treat it as not private.
 
 ```bash

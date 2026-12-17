@@ -33,6 +33,7 @@ For a match, follow its PRD and source references even outside the plan folder.
 Sharing a module alone leaves the request independent, even when a plan is ready or blocked.
 
 Ask which target when several fit.
+If an interrupted story or plan run lacks its plan bundle or working copy, block the affected step here and name the missing files and who holds them.
 
 Count as active:
 
@@ -81,7 +82,7 @@ For a known goal, lead with a concrete proposed behavior and its consequence, ev
 
 For a matching plan apply [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites and the Shipping rule.
 Use the latest adjacent report whose `**Target**:` is `plan <plan.json>`, checking its Revision against current work.
-On resuming a delegated build, credit only complete scope and passing integrated checks for this plan and revision.
+On resuming a delegated whole build, credit only complete scope and passing integrated checks for this plan and the current revision, uncommitted changes included.
 With that proof, stop at the build result unless review was ordered.
 Credit an ordered review only when the independent report covers the requested scope on that verified revision.
 If ordered repairs remain, continue from that report through the finding routes below.
@@ -108,7 +109,7 @@ An unanswered requirement blocks only work depending on it.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
   - An approved amendment → the `andthen:plan` skill on its source for just the change with regression tests.
   - Otherwise use Step 2 with the source.
-- **Delegated build missing that proof** – use the `andthen:exec-plan` skill on the plan for all eligible work through integrated verification, carrying the requested stop.
+- **Delegated whole build missing that proof** – use the `andthen:exec-plan` skill on the plan for all eligible work through integrated verification, carrying the requested stop.
 - **Unfinished plan** – offer the `andthen:exec-plan` skill on the requested FIS or first eligible one in source order.
   Name unmet dependencies.
 - **Requested plan review still missing** – the `andthen:review` skill in a fresh independent session on this plan and revision, adding `--fix` only for requested repairs.
@@ -158,6 +159,6 @@ Continue routing independent authorized work.
 
 For advice or a declined start, stop without writes.
 For setup, request approval for the gaps and name what will resume.
+Delegated plan steps follow § Story prerequisites.
 For other proposed starts within the requested stopping point, ask `Run it? (Y/n)`.
 For ordinary starts the user accepts or orders, launch only the authorized action as a standalone run with its usual approvals and commit rules.
-Delegated plan steps follow § Story prerequisites.

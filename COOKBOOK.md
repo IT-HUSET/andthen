@@ -643,13 +643,45 @@ then, in the fresh session, paste the line the handoff printed:
 Resume from .agent_temp/handoff/handoff-20260831-142210.md
 ```
 
-**Expect.** `handoff` routes durable fragments home (bounded traps into `Learnings`) and writes the rest – open questions, what was tried, the next action or who must clear a stop – to `.agent_temp/handoff/handoff-<UTC-ts>.md`. The next session reads it cold; no skill is needed to resume.
+**Expect.** `handoff` routes durable fragments home (bounded traps into `Learnings`) and writes the rest – open questions, what was tried, the next action or who must clear a stop – to `.agent_temp/handoff/handoff-<UTC-ts>.md`.
+For plan work it also records your order, where you asked it to stop and the approvals given.
+The next session reads it cold; no skill is needed to resume.
+Your earlier order still decides what “continue” allows:
+
+| Earlier order | What “continue” allows |
+|---|---|
+| Pause after every story | Finish the interrupted story, or start just the next eligible one if you have seen the result. Pause again. Restoring context alone releases nothing. |
+| Build the whole feature | Run the plan through integrated verification, then stop. If only story results exist, the combined revision still needs checking. |
+| Build and independently review, no fixes or publication | After complete, passing integrated checks, review that revision in a fresh session and stop at findings. A matching independent report already satisfies the order. |
 
 **Without a handoff.** Ask `now-what` to resume the feature on its plan branch.
 Give it any approvals that only the previous chat held.
 It checks the active plan, Git history and surviving worktrees before continuing.
 A stopped story resumes in its original copy with the missing and affected checks.
 The plan run integrates the verified story once and checks the combined revision.
+
+**Only the branch.** Fetching a colleague's branch brings its commits.
+Your checkout lacks their worktrees, staged and unstaged edits, and any handoff, plan or evidence left out of those commits.
+Check the branch out, find the plan from a story commit’s `Plan:` trailer, then check what the commits contain.
+
+```bash
+git status --short --branch
+git log -5 --format='%h %(trailers:key=Plan)' --grep='^Plan:'
+git ls-tree -r --name-only HEAD -- docs/specs/workspace-invitations/ .agent_temp/
+```
+
+Ask the sender for the `## Next session focus` section of their handoff, reviewed, or just the facts your checkout lacks:
+
+> Workspace invitations, `feat/workspace-invitations` at `bbb436a`, `docs/specs/workspace-invitations/plan.json`.
+> One working copy, stopped after S01, no local changes.
+> Plan approved for the full build and an independent review, findings only.
+> Mira Lind approved the 72-hour guest exception that S02 builds.
+> S02, S03 and the integrated checks remain.
+
+Give `now-what` that context in your own checkout rather than pasting the sender's command, because its paths name their copy.
+If the plan, the story's uncommitted edits or required evidence exist only with the sender, get them before the affected step.
+A clean checkout never replaces an interrupted story’s preserved copy.
+
 Cleanup protects cited local files before removing a story or PR worktree.
 Resolve a reported storage or access problem before retrying cleanup.
 A completed merge stands.

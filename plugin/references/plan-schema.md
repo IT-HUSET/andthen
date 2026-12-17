@@ -130,8 +130,10 @@ Before offering, launching or resuming, including before status, tests or edits:
   Report `Next: blocked –` (unattended `BLOCKED:`) with missing input, owner, evidence to inspect and what waits.
   Continue independent authorized work.
 
-On interruption, before routing or writing, match the active plan path, `prd` and FIS headers against `git worktree list`, branch history and surviving edits.
-Establish root, branch, tip, original mode, stopped writer, authority and outstanding proofs.
+On interruption or in another checkout, before routing or writing, match the active plan path, `prd` and FIS headers against `git worktree list`, branch history and surviving edits.
+Establish root, branch, tip, original mode, stopped writer and outstanding proofs.
+Recover the user's order and still-applicable approvals from matching evidence.
+Restored context or a suggested next step grants no additional authority.
 Leave active or foreign copies untouched.
 Resolve uncertainty before acting, asking only for missing facts.
 Return separate copies to the original `--worktree` coordinator, even from a direct FIS.
@@ -141,14 +143,15 @@ For each authorized transition:
 
 - Default to offering one dependency-ready FIS at a time without asking how to run.
   A reading suggestion changes nothing.
-  An explicit reading pause requires a new instruction after showing each story's result.
+  At an explicit reading pause, show the story result and wait without a command.
+  A new “continue” after that result releases only the next eligible story and keeps the pause.
 - For a whole build use the plan directory through integrated verification.
   Stop there unless the order includes independent review.
 - Start delegated steps in fresh sessions where supported, otherwise give one transferable `Next (fresh session):` invocation per allowed transition.
   Keep target and context together inside one code span for copying, or one dispatch.
 
   - goal, source, answers, limits, stopping point and remaining work and checks
-  - absolute target and working root, branch and revision
+  - absolute target and working root, branch and revision, uncommitted changes, and check results naming the changes they covered
   - current approvals naming person, check and scope or an accessible evidence source.
 
   Verify these on receipt before acting.
