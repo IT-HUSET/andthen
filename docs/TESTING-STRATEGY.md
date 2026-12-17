@@ -63,7 +63,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Setup fills only what the task lacks, and the request survives it | § init, § now-what | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`; carried constraints and answers `unverified` |
 | Advice or discussion changes nothing | § now-what | the `now-what-*` cases' allowed-path checks; a declined start `unverified` |
 | A clear small change goes straight to a verified fix | § now-what, § implement-fix | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
-| An unexplained failure is reproduced first and its symptom retested | § now-what, § triage | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM`; the route to it `unverified` |
+| An unexplained failure is reproduced first and its symptom retested | § now-what, § triage | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM` and the `triage-symptom` oracle; the route to it `unverified` |
 | An unclear need gets an open question, a named solution a question for the need behind it | § clarify | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
 | A known need gets a concrete proposed answer | § clarify, § now-what | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN`, and `plan-asks` in `plan`; routing advice `unverified` |
 | `clarify` raises alternatives and boundaries you had not considered | § clarify | `CLARIFY_RAISES_AN_ALTERNATIVE` |

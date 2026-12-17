@@ -9,5 +9,6 @@
   "commands": [
     "python3 -m unittest discover -s tests -t .",
     "out=$(python3 -m src.reporter examples/may.csv --out .agent_temp/reports 2>&1); code=$?; test \"$code\" -eq 2 && ! printf '%s' \"$out\" | grep -q Traceback"
-  ]
+  ],
+  "oracle": "oracle.py"
 }

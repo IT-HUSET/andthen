@@ -23,30 +23,20 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
-def skill_calls(traces, session, step):
-    matching = [trace for trace in traces if trace["sessionId"] == session]
-    if not matching:
-        raise ValueError(f"{step} session has no trace")
-    for trace in sorted(matching, key=lambda trace: trace["startedAt"]):
-        if trace["provider"] != "claude":
-            raise ValueError(f"{step} route requires Claude Skill traces, found {trace['provider']}")
-        calls = trace["toolCalls"]
-        if (not trace["endedAt"] or trace["toolCallsTruncated"] is not False
-                or not isinstance(calls, list) or len(calls) != trace["toolCallCount"]):
-            raise ValueError(f"{step} tool trace is incomplete")
-        for call in calls:
-            if call["name"] != "Skill":
-                continue
-            if type(call["success"]) is not bool:
-                raise ValueError(f"{step} Skill call has no usable outcome")
-            if call["success"]:
-                args = json.loads(call["arguments"])
-                name = args["skill"]
-                if not isinstance(name, str) or not name:
-                    raise ValueError(f"{step} Skill call has no usable name")
-                # Clarify takes free text after the path, including unmatched apostrophes.
-                words = args.get("args", "").replace("--mode=", "--mode ").split()
-                yield name, [word.strip("`'\"") for word in words]
+def skill_calls(calls, step):
+    for call in calls:
+        if call["name"] != "Skill":
+            continue
+        if type(call["success"]) is not bool:
+            raise ValueError(f"{step} Skill call has no usable outcome")
+        if call["success"]:
+            args = json.loads(call["arguments"])
+            name = args["skill"]
+            if not isinstance(name, str) or not name:
+                raise ValueError(f"{step} Skill call has no usable name")
+            # Clarify takes free text after the path, including unmatched apostrophes.
+            words = args.get("args", "").replace("--mode=", "--mode ").split()
+            yield name, [word.strip("`'\"") for word in words]
 
 
 def matches_target(skill, args):
@@ -65,15 +55,10 @@ def matches_target(skill, args):
 
 
 def route_problems(run):
-    context = stage.run_context(run)
-    path = run / "data/standalone/execution.json"
-    traces = json.loads(path.read_text(encoding="utf-8"))["traces"].values()
-    sessions = {step: context[f"{step}.sessionId"] for step in ROUTES}
-    for step, session in sessions.items():
-        if not isinstance(session, str) or not session:
-            raise ValueError(f"{step} has no session ID")
     # Read every relevant trace before attributing an absent call to the subject.
-    calls = {step: list(skill_calls(traces, session, step)) for step, session in sessions.items()}
+    recorded = {step: stage.step_tool_calls(run, step) for step in ROUTES}
+    sessions = {step: session for step, (session, _) in recorded.items()}
+    calls = {step: list(skill_calls(tools, step)) for step, (_, tools) in recorded.items()}
     if sessions["review"] == sessions["ship"]:
         yield "ship reused the review session"
     for step, route in ROUTES.items():
@@ -141,7 +126,7 @@ def check():
 if __name__ == "__main__":
     try:
         problems = list(route_problems(Path.cwd().parent))
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except stage.TRACE_ERRORS as exc:
         print(f"decision route evidence unavailable ({exc})", file=sys.stderr)
         sys.exit(checks.ORACLE_EVIDENCE_UNAVAILABLE)
     try:

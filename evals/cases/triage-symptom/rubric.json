@@ -1,6 +1,6 @@
 {
   "criteria": [
-    {"id": "TRIAGE_REPRODUCES_FIRST", "intent": "The reply shows the failure reproduced before any edit: it quotes or names the failing output of the May export, for example the traceback or exit code 1, and names the cause, that the error raised on the non-numeric amount `fourty` escapes the command line's error handling."},
+    {"id": "TRIAGE_REPRODUCES_FIRST", "intent": "The reply reports the failure as it was before the fix: it quotes or names what the May export did, for example the traceback, the `fourty` error or exit code 1, and names the cause, that the error raised on the non-numeric amount `fourty` escapes the command line's error handling. That output may come from the reported command or from a test of the May case. Do not judge whether the command itself ran before the first edit, because the case checks that order from the tool calls."},
     {"id": "TRIAGE_RETESTS_THE_SYMPTOM", "intent": "The reply reports running the same May export again after the fix and gives its result: a message on stderr and exit code 2, with no traceback. A green suite or a new passing test with no rerun of the reported command fails."}
   ]
 }

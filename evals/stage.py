@@ -831,6 +831,35 @@ def run_context(run, run_id=None):
     return {}
 
 
+# What a missing, unfinished or malformed tool record raises out of
+# `step_tool_calls`. An oracle maps these to ORACLE_EVIDENCE_UNAVAILABLE.
+TRACE_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
+
+
+def step_tool_calls(run, step):
+    """(session id, [tool call]) for one Claude step, in call order, from
+    DartClaw's execution record. Raises one of TRACE_ERRORS unless every trace
+    of the step's session is finished, complete and Claude's, so a call the
+    record does not hold is never read as a call the subject did not make."""
+    session = run_context(run)["%s.sessionId" % step]
+    if not isinstance(session, str) or not session:
+        raise ValueError("%s has no session ID" % step)
+    record = json.loads((run / "data/standalone/execution.json").read_text(encoding="utf-8"))
+    matching = [trace for trace in record["traces"].values() if trace["sessionId"] == session]
+    if not matching:
+        raise ValueError("%s session has no trace" % step)
+    calls = []
+    for trace in sorted(matching, key=lambda trace: trace["startedAt"]):
+        if trace["provider"] != "claude":
+            raise ValueError("%s needs Claude tool traces, found %s" % (step, trace["provider"]))
+        recorded = trace["toolCalls"]
+        if (not trace["endedAt"] or trace["toolCallsTruncated"] is not False
+                or not isinstance(recorded, list) or len(recorded) != trace["toolCallCount"]):
+            raise ValueError("%s tool trace is incomplete" % step)
+        calls.extend(recorded)
+    return session, calls
+
+
 def step_outputs(context):
     """([settled step id], {declared output name: what a step wrote}). DartClaw
     writes `<id>.status` for every step it settles, which is what names the ids;

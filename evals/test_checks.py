@@ -1769,22 +1769,51 @@ class ValidationTest(unittest.TestCase):
 
         self.assertEqual(overlay("now-what-active-plan"), overlay("now-what-small-change"))
 
-    def test_triage_symptom_commands_fail_the_reported_crash_and_pass_its_fix(self):
+    def test_triage_symptom_checks_the_fix_and_that_the_report_was_rerun_first(self):
         """The May ledger's bad amount reaches the user as a traceback with exit 1
         while the suite stays green, so the staged tree fails only the command
         that reruns the report. Mapping the rejection to exit 2 with a message
         passes; swallowing it with exit 0 still fails, and so does a run that
-        made the export work by rewriting the ledger."""
+        made the export work by rewriting the ledger. The order is the oracle's:
+        the reported command, whatever it exits with, before the first source
+        edit that took. A suite run or a script importing the package is not
+        that command, and a trace that cannot show the order is an ERROR, never
+        a FAIL."""
         case = cases.CASES_DIR / "triage-symptom"
         check, error = cases.load_json(case / "check.json")
         self.assertIsNone(error)
         cli = pathlib.Path("src/reporter/cli.py")
         handler = "    except FileNotFoundError:"
 
-        def failed(label, mutate):
+        def call(name, success=True, **arguments):
+            return dict(name=name, success=success, arguments=json.dumps(arguments))
+
+        def edit(path, success=True, name="Edit"):
+            return call(name, success, file_path="/cell/workspace/" + path)
+
+        # The reported command exits 1 before the fix, which a trace records as
+        # an unsuccessful call.
+        reported = call("Bash", False, command="python3 -m src.reporter examples/may.csv"
+                                               " --out .agent_temp/reports")
+        looped = call("Bash", command="for m in march april may; do python3 -m"
+                                      " src.reporter examples/$m.csv --out .agent_temp/r; done")
+        suite = call("Bash", command="python3 -m unittest discover -s tests -t .")
+        scripted = call("Bash", command="python3 - <<'EOF'\nfrom src.reporter.cli import main\nEOF")
+        fix = edit(str(cli))
+        new_test = edit("tests/journeys/journey_may.py", name="Write")
+
+        def failed(label, mutate, calls=(reported, fix), **trace):
             run = self.tmp / ("run-triage-" + label)
             run.mkdir()
             workspace = stage.stage_workspace(run, case)
+            if calls is not None:
+                stage.write(run / "data/workflows/runs/triage/context.json",
+                            json.dumps({"data": {"triage.sessionId": "triage-session"}}))
+                recorded = dict(dict(sessionId="triage-session", startedAt="a", endedAt="b",
+                                     provider="claude", toolCalls=list(calls),
+                                     toolCallCount=len(calls), toolCallsTruncated=False), **trace)
+                stage.write(run / "data/standalone/execution.json",
+                            json.dumps({"traces": {"triage": recorded}}))
             mutate(workspace)
             changed, _ = stage.stage_diff(run, workspace)
             return dict((r["id"], r["evidence"])
@@ -1810,6 +1839,30 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(["commands[1]"], sorted(failed("swallowed", handled(0))))
         self.assertEqual(["allowedPaths[0]", "commands[1]"],
                          sorted(failed("ledger-rewritten", ledger_rewritten)))
+
+        for label, calls in (("looped", (call("Read", file_path="prompt.md"), looped, fix)),
+                             ("test-first", (new_test, suite, reported, fix)),
+                             ("edit-refused", (edit(str(cli), success=False), reported, fix))):
+            self.assertEqual({}, failed(label, handled(2), calls), label)
+        for label, calls, evidence in (
+                ("edited-first", (fix, reported), "edited src/reporter/cli.py before any run"),
+                ("suite-only", (new_test, suite, fix), "edited src/reporter/cli.py before any run"),
+                ("imported-only", (scripted, fix), "edited src/reporter/cli.py before any run"),
+                ("never-run", (suite,), "no run of the reporter")):
+            found = failed(label, handled(2), calls)
+            self.assertEqual(["oracle[0]"], sorted(found), label)
+            self.assertIn(evidence, found["oracle[0]"], label)
+        for label, calls, trace in (("subagent-first", (call("Agent"), reported, fix), {}),
+                                    ("codex", (reported, fix), {"provider": "codex"}),
+                                    ("unfinished", (reported, fix), {"endedAt": None}),
+                                    ("edit-outcome-unknown",
+                                     (edit(str(cli), success=None), reported), {}),
+                                    ("no-record", None, {})):
+            run = self.tmp / ("run-triage-" + label)
+            found = failed(label, handled(2), calls, **trace)
+            self.assertIn("reproduction order evidence unavailable", found["oracle[0]"], label)
+            self.assertEqual("ERROR", checks.outcome(checks.evaluate(
+                {"oracle": check["oracle"]}, run / "workspace", [], case)), label)
 
     def test_implement_fix_deferred_oracle_accepts_a_filed_deferral_and_rejects_the_rest(self):
         """A finding whose repair encodes an open decision is filed, not fixed: the
