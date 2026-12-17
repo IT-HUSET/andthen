@@ -13,6 +13,19 @@ AndThen is a lightweight agentic software engineering framework for AI coding ag
 - Aims for fewer omissions, less rework, and less routine supervision on the way from intent to a verified change a person can answer for. Not yet measured (see Success Metrics).
 - Integration through files: other tools work with its artifacts' documented shapes (PRD, `plan.json`, FIS, review report), not through an API or service.
 
+## User Needs
+
+What a user must be able to do.
+A need outlives the skills that meet it today, so a change that merges, splits, or rewrites a skill is checked against these.
+`docs/TESTING-STRATEGY.md` § Promises and Their Proof groups the skills' promises under these needs, with the eval criterion that proves each.
+
+- **Start in your own words** – describe an outcome without knowing the method, and get no more process than the work needs.
+- **Change a requirement** – a changed promise reaches its requirements source and the work still pending.
+- **Delegate with the right mandate** – the agent builds as far as it was authorized and stops where an approval is due.
+- **Resume** – a fresh session finds the work in progress from the project files.
+- **Judge the result** – see what changed, what was checked, and what the agent chose alone, without reading the whole change.
+- **Trust the evidence** – each claimed outcome names the proof that was run and its result, and shows what no independent check covered.
+
 ## Product Principles
 
 - **Decision Rule:** Choose the smallest approach that meets the requirement and its verification bar; extending what exists, or changing nothing, is always a candidate. Every addition – a step, artifact, dependency, configuration, agent call, instruction, rule, or check – names the outcome it enables or the failure it prevents. A new instruction or check also covers a path most runs take or a failure that is destructive or silent. Analysis establishes the need when the text omits a step, gives an output no home, or directs the wrong behaviour; a claim that the model goes wrong where the text is silent needs the run where it did, because without that run the instruction may change nothing (**Intent-driven**).

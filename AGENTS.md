@@ -18,6 +18,20 @@ One `plugin/` directory ships to Claude Code, Codex, and Copilot under dual mani
 - `evals/` – the live eval harness (`README.md`) and `subject/`, the app every case starts from, with seven deliberate flaws.
   Their answer key, `subject-defects.md`, sits beside `subject/`, never inside it, because a subject that can read it can satisfy it.
 
+### Requirements Map
+
+AndThen's own requirements stand in four Project Document Index documents, one question each:
+
+- **Product** § User Needs – what a user must be able to do, whichever skills serve it.
+- **Plugin reference** – what each skill promises its user.
+- **Architecture** § Skill Responsibilities – which skill decides what, and what it leaves to another skill or to the user.
+- **Testing Strategy** § Promises and Their Proof – which eval criterion proves each promise, grouped by the Product needs.
+
+**Decisions** records why a choice was made.
+A skill's `SKILL.md` is the authority on what it does, and these four record what a change to it must keep.
+Write a fact in the document whose question it answers, and point to it from the others.
+A PRD under **Specs & Plans** is gitignored and lasts one release, so a requirement holds after that release only through these four.
+
 ## Project Document Index
 
 Read a document whole when its trigger matches, because a search misses the trap or settled decision you didn't suspect.
@@ -28,11 +42,11 @@ Skills cite entries by name, so keep names stable.
 
 Create a missing document or folder and its entry here from `project-document-templates.md` when that file is loaded, else through a subagent that invokes the `andthen:init` skill with `seed <name>`.
 
-- **Product** – `docs/PRODUCT.md`: vision, principles, non-goals, and the Proportionality facts that assess added machinery. Read before proposing or changing product scope, skills, workflows, or architecture, or triaging an issue or feature request; update when goals, non-goals, or scale facts change.
-- **Architecture** – `docs/ARCHITECTURE.md`. Read for changes to skill structure, shared references, or install-time propagation.
+- **Product** – `docs/PRODUCT.md`: vision, user needs, principles, non-goals, and the Proportionality facts that assess added machinery. Read before proposing or changing product scope, skills, workflows, or architecture, or triaging an issue or feature request; update when goals, needs, non-goals, or scale facts change.
+- **Architecture** – `docs/ARCHITECTURE.md`: how the plugin is built (skill loading, shared references, install-time propagation, conversation boundaries). Read for a change to skill structure, shared references, or install-time propagation, or one that moves a decision or an artifact between skills; update the Skill Responsibilities row such a change touches.
 - **Specs & Plans** – `docs/temp/specs/<feature>/`: gitignored PRD, `plan.json`, and one FIS per story, written by the `clarify` and `plan` skills. Read the governing FIS before implementing a story, and update the plan and FIS as execution proceeds, never the PRD. `plan.json` has one writer per copy at a time: the session executing a story writes its row, and a `plan` breakdown's story subagents never write it. An oversized FIS is a story too big: decompose it (`OVERSIZE:`), never trim it.
 - **Key Dev Commands** – `DEVELOPMENT.md`: test tiers, live evals, the shipped-surface word count, release and version-bump steps, install-script cautions. Read before running any check, run its rows verbatim, and update it when a command changes.
-- **Testing Strategy** – `docs/TESTING-STRATEGY.md`. Read before authoring a test; update when a convention changes.
+- **Testing Strategy** – `docs/TESTING-STRATEGY.md`: test levels and conventions. Read before authoring a test, or cutting or rewriting shipped skill text; update when a convention, a promise, or a criterion changes.
 - **Changelog** – `CHANGELOG.md`. Read the section you write under first.
   Add a bullet only when a release changes what a user runs, gets, or must do (a skill, flag, artifact, or install step added, removed, or behaving differently), because every extra bullet buries the ones an upgrading user needs.
   Skip doc wording, figures, layout, and internal refactors, and rework the existing bullet when the release already lists the thing changed.

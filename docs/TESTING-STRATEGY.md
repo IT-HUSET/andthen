@@ -45,6 +45,7 @@ A promise is a behaviour a user would notice, as `docs/SKILL-AUTHORING-GUIDELINE
 Its proof is an eval criterion that grades the behaviour when the subject's prompt does not order it.
 This table is the register for choosing the next eval case and for finding the criterion a cut is measured on, because a promise without proof can lose its instruction with every check green: 1.6.0 cut `clarify`'s probing rules that way.
 `docs/SKILL-AUTHORING-GUIDELINES.md` § Branch ledger owns the rule for a cut.
+The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the same names.
 
 - Add or update a row when a change adds a promise, cuts or rewrites the text that carries one, or renames a criterion.
 - `unverified` means no criterion grades the promise.
