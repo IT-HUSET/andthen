@@ -13,7 +13,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   Install it separately to receive desktop notifications or choose inline delivery.
 
 ### Changed
-- **Less repeated work.** A model refresh can run in one session, a targeted repair keeps other findings intact and simplification can reuse identical passing checks. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
+- **Less repeated work.** A model refresh can run in one session and a targeted repair keeps other findings intact. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
 - **Start with a request in your own words.** `now-what` carries your request through setup, routes unexplained failures to diagnosis and starts small fixes independently of unrelated plans, with the same verification and local commit as a direct run.
   `clarify` asks what you need when the goal is unclear and proposes a concrete choice when it’s known.
 - **Read what affects the next decision.** Handoffs point to the relevant requirements, technical decisions, dependencies, story results or PR evidence.
