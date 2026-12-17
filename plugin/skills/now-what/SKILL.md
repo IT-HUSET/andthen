@@ -98,7 +98,10 @@ An unanswered requirement blocks only work depending on it.
 - **Changed promise missing approval or scope in its source** – use the `andthen:clarify` skill for a PRD, otherwise block on the issue owner.
 - **Approved change affects started work or the story list in an active, started plan** – block replacement until the plan owner preserves the plan and FIS files under `superseded/`.
 - **Approved change affects an active plan’s pending work or story list** – read `plan-schema.md` § Story revision and the affected FIS files.
-  Follow that section for any revision, else continue below.
+  For a revision, prepare that section’s complete request.
+  Before planning, take the first applicable comparison or design-first route below on the PRD, carrying the revision request as follow-up context.
+  For design, request the design-system mode first where the project has none.
+  Otherwise offer the revision, or continue below if none is needed.
 - **Requirements without an active plan** – first match:
   - A superseded plan awaiting replacement → read and follow `plan-schema.md` § Story revision with the preserved plan and change.
   - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
