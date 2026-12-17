@@ -62,6 +62,7 @@ The handoff points to the problem, scope and outcome for requirements, accepted 
 A reading suggestion gives no approval.
 
 **Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` wait for your answer.
+Copilot CLI's autopilot mode answers every question itself with "the user is not available", so run these skills in interactive mode, or a skill like `clarify` stops and only lists its questions.
 They recommend answers except when asking what you need to accomplish.
 `plan`'s Preflight reports defensible readings as assumptions and asks about the decisions that still need you.
 Ask `clarify` or `decide` for the complete set of questions to pass on, to a colleague or as a reply on an issue, and you get them in one list, each follow-up naming the earlier answer it assumes.
