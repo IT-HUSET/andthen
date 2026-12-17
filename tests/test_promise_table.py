@@ -18,7 +18,7 @@ STRATEGY = ROOT / "docs" / "TESTING-STRATEGY.md"
 CASES = ROOT / "evals" / "cases"
 HEADING = "## Promises and Their Proof"
 # The words the section defines for a promise with no proof of its own.
-STATUS = ("unverified", "prompted")
+STATUS = ("unverified", "prompted", "holds either way")
 PROOF_HEADER = "Proof"
 
 

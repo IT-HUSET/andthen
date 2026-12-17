@@ -50,19 +50,21 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 - Add or update a row when a change adds a promise, cuts or rewrites the text that carries one, or renames a criterion.
 - `unverified` means no criterion grades the promise.
   `prompted` means its only criterion grades what the case's prompt orders, which proves nothing about the skill.
+- A passing criterion shows the promise holds, not that the text carries it.
+  `holds either way` marks a criterion an `eval compare` passed equally with and without the text, so its case is too easy to measure a cut of that text on.
 - A new eval case takes an `unverified` row on a path most runs take, or one whose loss would be silent.
 - Rows cover what 1.6.0 added or touched, released or not.
   An older promise gets its row when a change touches it.
-- Besides `unverified` and `prompted`, every backticked name in the Proof column is a criterion id or a case under `evals/cases/`, and `tests/test_promise_table.py` fails on one that resolves to neither.
+- Besides `unverified`, `prompted` and `holds either way`, every backticked name in the Proof column is a criterion id or a case under `evals/cases/`, and `tests/test_promise_table.py` fails on one that resolves to neither.
 
 | Promise | `plugin/README.md` | Proof |
 |---|---|---|
 | **Start in your own words** | | |
 | Setup fills only what the task lacks, and the request survives it | § init, § now-what | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`; carried constraints and answers `unverified` |
 | Advice or discussion changes nothing | § now-what | the `now-what-*` cases' allowed-path checks; a declined start `unverified` |
-| A clear small change goes straight to a verified fix | § now-what, § implement-fix | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route |
+| A clear small change goes straight to a verified fix | § now-what, § implement-fix | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
 | An unexplained failure is reproduced first and its symptom retested | § now-what, § triage | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM`; the route to it `unverified` |
-| An unclear need gets an open question, a named solution a question for the need behind it | § clarify | `CLARIFY_ASKS_THE_NEED` for a named solution; an unclear need `unverified` |
+| An unclear need gets an open question, a named solution a question for the need behind it | § clarify | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
 | A known need gets a concrete proposed answer | § clarify, § now-what | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN`, and `plan-asks` in `plan`; routing advice `unverified` |
 | `clarify` raises alternatives and boundaries you had not considered | § clarify | `CLARIFY_RAISES_AN_ALTERNATIVE` |
 | `clarify` probes a load-bearing answer before accepting it | not stated | `unverified` |
