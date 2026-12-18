@@ -475,7 +475,7 @@ In the fresh session, paste the line the handoff printed:
 Resume from .agent_temp/handoff/handoff-20260831-142210.md
 ```
 
-**You get** a file the next session reads cold: open questions, what was tried, the next action and, for plan work, your order, where you asked it to stop and the approvals given. "Continue" allows what that order allowed: if you asked for a pause after every story, it finishes the interrupted story and pauses again.
+**You get** a file the next session reads cold: open questions, what was tried, the next action and, for plan work, your order, where you asked it to stop and the approvals given. "Continue" allows what that order allowed.
 
 - **No handoff.** Ask `now-what` to resume the feature on its plan branch, and tell it what only the old chat held: the approvals, where you asked it to stop and, after a `--worktree` run, which story worktree was interrupted (`git worktree list` shows them).
 - **Only a colleague's branch.** The commits travel; their uncommitted edits, worktrees and handoff do not. Find the plan with `git log -5 --format='%h %(trailers:key=Plan)' --grep='^Plan:'`, ask the sender what your checkout lacks, and give `now-what` that in your own checkout. Don't continue an interrupted story from a clean checkout, because its uncommitted work is still in the sender's copy.

@@ -22,7 +22,7 @@ AndThen is a set of skills for AI coding agents (Claude Code, ChatGPT/Codex, Git
 
 An agent writes code faster than you can read it, and you still answer for what merges. AndThen aims to keep you in charge:
 
-- **Control** – work one story at a time or [choose where to pause](COOKBOOK.md#how-a-plan-runs-and-ships). Ask for a whole build or an independent review without authorizing fixes or publication.
+- **Control** – work one story at a time or [choose where the build stops](COOKBOOK.md#how-a-plan-runs-and-ships). Ask for a whole build or an independent review without authorizing fixes or publication.
 - **Ownership** – the intent and the decisions are yours.
   In an interview, `clarify` writes the requirements once you confirm what it understood.
   With `decide`, you choose which technical decisions to accept and which to leave as proposals.
@@ -171,7 +171,7 @@ After `plan`, check the proposed approaches and dependencies.
 Between stories, start with the result and open only the [FIS files affected by your decision](COOKBOOK.md#revising-a-spec-or-re-planning), even if the next story is ready.
 
 A reading suggestion leaves work free to proceed.
-You can request a pause, and a required sign-off always waits for the named person.
+A required sign-off always waits for the named person.
 In attended work, you or your project’s named owner make these decisions.
 The PRD checkpoint applies to stories based on that PRD (read it in its issue under `Record: tracker`).
 Only accepted ADRs count as settled.

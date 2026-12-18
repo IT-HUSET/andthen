@@ -111,7 +111,7 @@ Include in the request what the planner cannot recover from its inputs:
 A **required sign-off** is an approval a named person must give before a story starts.
 A **whole-plan build the user ordered** is the user's order to build every story without a yes between them.
 
-During planning, record required sign-offs and requested stops in `sharedDecisions`, even for one story.
+During planning, record required sign-offs in `sharedDecisions`, even for one story.
 Use `title` for the sign-off, `description` for who must confirm what with which evidence, and `stories` for the affected IDs.
 For a sign-off between two stories, make the later story depend on the earlier one with `dependsOn`, and list the later story in the entry's `stories`.
 
@@ -134,8 +134,6 @@ For each next step the user's order allows:
 
 - Default to offering one dependency-ready FIS at a time without asking how to run.
   A suggestion to read a result imposes no stop.
-  At an explicit reading pause, show the story result and wait without a command.
-  A new "continue" after that result releases only the next eligible story and keeps the pause.
 - For a whole-plan build the user ordered, give one command on the plan directory, which ends the build after the full-tier checks on the combined revision.
   Stop there unless the order includes independent review.
 - Where the user ordered the next step to start without another yes, start it in a fresh session if the host can.

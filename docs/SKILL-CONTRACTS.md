@@ -54,7 +54,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 | A run is unattended only when started with `--auto`; it then asks nothing and writes down each choice it made in place of an answer | `plugin/references/unattended-runs.md` | `Decisions` § Execution |
 | A report names each check that ran, its result and the revision checked | `plugin/references/verification-evidence.md` | – |
 | Work whose checks pass is committed unasked, file by file; a push or pull request waits for the user's yes | `plugin/references/verification-evidence.md` § The commit rule | ADR-026 |
-| Work is offered, started or resumed only when the answers, approvals and pauses it depends on are in place | `plugin/references/plan-schema.md` § Story prerequisites | `Decisions` § Execution |
+| Work is offered, started or resumed only when the answers and approvals it depends on are in place | `plugin/references/plan-schema.md` § Story prerequisites | `Decisions` § Execution |
 | Once a story is being built, its spec changes only by adding to its two closing sections, or through a recorded design change | `plugin/references/fis-mutability.md` | ADR-003 |
 | A question to the user ends the reply, and nothing more is done until the answer comes | "The asking turn ends on the question" | `Decisions` § Execution |
 | A proposal is sized to the project's own stage and scale, as its Product document states them | "Anchor on the `Product` document's Proportionality facts" | – |

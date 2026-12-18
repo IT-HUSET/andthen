@@ -47,9 +47,9 @@ Omit empty sections and index only paths not already cited.
 
 ## Next session focus
 <the last result and the evidence of its checks, what is still uncertain, and the next action with its owner; or "none">
-<next skill if applicable, or what waits – at a reading pause or for whose evidence – without a start command>
+<next skill if applicable, or what waits and for whose evidence, without a start command>
 <optional FOCUS as a topic, omitting blocked commands>
-<for plan work, the user's order and stopping point with any pause and last result shown, approvals with source and scope, working root, branch and tip>
+<for plan work, the user's order and stopping point, approvals with source and scope, working root, branch and tip>
 
 ## Where we are
 <active feature, artifact and phase by path; each uncommitted file; current choices; each person's correction with its source, listed apart from the choices>

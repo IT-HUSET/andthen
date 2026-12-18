@@ -132,7 +132,7 @@ Run `preflight.md` over the FIS even when nothing is open. Each answer but a per
 
 ### 9. Record the story _(skip under `--batch`)_
 
-Record in `sharedDecisions` the required sign-offs Preflight reported and the conditions the request states, per `plan-schema.md` § Story prerequisites, for new and existing plans.
+Record in `sharedDecisions` the required sign-offs Preflight reported and those the request states, per `plan-schema.md` § Story prerequisites, for new and existing plans.
 Set `fis` to the FIS basename and keep the row's requirement links current after Preflight.
 For a named story update only its planning fields, including any revised `scope`, keeping the ID, name and dependency edges.
 For a standalone FIS, add its row to the `plan.json` beside it, writing the file where none exists, in schema order, two-space JSON with a final newline and project-root-relative POSIX paths.

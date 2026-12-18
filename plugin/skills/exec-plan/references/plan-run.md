@@ -22,7 +22,6 @@ Each story owns its row except for this run's pre-branch `in-progress` writes un
 
 ## Step 2: Waves
 
-For a reading pause run just one story, report its result and wait for a new instruction.
 Before each batch, re-read `plan.json` and check Step 1's Preconditions for the wave of dependency-ready stories in source order.
 When candidates remain but none is ready, stop with the unsatisfied dependency or cycle and report those stories as unstarted.
 
@@ -87,7 +86,6 @@ Leave `plan.json` and the FIS files in place: the `andthen:ship` skill deletes o
 Close on the first case that applies.
 
 - A missing story prerequisite → the blocker per `plan-schema.md` § Story prerequisites.
-- Requested pause → wait without a command.
 - Nothing `done` → `Next: no completed stories – nothing to review.`
 - A whole-plan build the user ordered together with its review, with `Scope: complete` and `Verification: passed` → start the plan-level review per Follow-up.
 - Otherwise → one `Next (fresh session):` line for the plan-level review on `{PLAN_PATH}`, subject to Follow-up's carried report or chosen revision.

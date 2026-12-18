@@ -115,8 +115,6 @@ A missing or conflicting binding condition stops the affected work immediately.
 5. **Report** per `verification-evidence.md`:
    - **How it works** – capability, entry point and parts in domain terms.
    - **Where to read closely** – highest-risk files, untestable choices outside the list below and skipped or unavailable checks and surfaces.
-     Name affected FIS sections and why they matter, including the next story when relevant.
-     Distinguish reading advice, requested pauses, questions and required approvals.
    - `Decided without asking:` – quote each current `ASSUMPTION:` and each Drift Note or Discovered Requirement Interpretation you or your subagents chose, one per line, or `none`.
    - Step 3's `Reviewed:` line.
    - For reference, commits, tidies and simplifications by file, proof lines and tier, applicable visual results and a pointer to `## Implementation Observations`.

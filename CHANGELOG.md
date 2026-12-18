@@ -17,9 +17,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **Less repeated work.** A model refresh can run in one session and a targeted repair keeps other findings intact. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
 - **Start with a request in your own words.** `now-what` carries your request through setup, routes unexplained failures to diagnosis and starts small fixes independently of unrelated plans, with the same verification and local commit as a direct run.
   `clarify` asks what you need when the goal is unclear and proposes a concrete choice when it’s known.
-- **Read what affects the next decision.** Handoffs point to the relevant requirements, technical decisions, dependencies, story results or PR evidence.
-  An approved change goes to its requirements source, and revisions keep earlier discoveries and unaffected stories even when the whole plan is pending.
-- **Choose where to pause.** Ask to read each story, build through integrated checks or include an independent review without fixes. Delegated steps carry approvals forward.
+- **A changed requirement keeps what was learned.** An approved change goes to its requirements source, and revisions keep earlier discoveries and unaffected stories even when the whole plan is pending.
+- **Choose where the build stops.** Build through integrated checks or include an independent review without fixes. A whole-plan build carries approvals forward.
 - **Check the evidence for each outcome.** Missing or disputed binding conditions hold affected work before its status changes.
   Story results and PRs identify the check, result and revision or gap, cleanup protects cited files, and reviewers check the final change against approved requirements.
 - **Publish the PR you previewed.** A host using `ship --no-push` needs publication approval for the prepared head, base and commit.

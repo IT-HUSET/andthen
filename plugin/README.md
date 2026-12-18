@@ -58,7 +58,6 @@ With a request or report, `implement-fix` skips the mode question because its on
 Every skill works standalone. The root README covers [how the workflow fits together](../README.md#the-workflow), and the cookbook has runnable sequences such as [one story or several](../COOKBOOK.md#one-story-or-several), [a small change](../COOKBOOK.md#a-small-change), and [unattended execution](../COOKBOOK.md#unattended-execution).
 
 **What to read.** Follow the [document guide](../README.md#which-document-should-i-read) even when you start with one skill.
-The handoff points to the problem, scope and outcome for requirements, accepted decisions for design, approaches and dependencies for planning, results and affected FIS sections after a story, and risks, proof and open work for merge.
 A reading suggestion gives no approval.
 
 **Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` wait for your answer.
@@ -145,7 +144,6 @@ Sets up the workflow structure for new projects, partial setups, and existing co
 Matches your request to the outcomes in existing plans.
 An unrelated plan in the same module can wait.
 Ask to continue and it finds the active work, asking which one if several fit.
-After a requested reading pause, "continue" releases one more story and keeps the pause.
 With nothing to resume, it offers the first local roadmap entry or asks what you want to do.
 
 A small change within existing decisions goes to `implement-fix`.
@@ -208,8 +206,7 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
   For new screens without wireframes or mockups, you can choose `ui-ux-design` first.
   The interview leaves technical choices open.
   A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse an accepted technical decision.
-- **Amendments**. The reply links the passage it changed.
-  A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
+- **Amendments**. A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
   The handoff targets the first story needing revision even when all stories are pending.
   A requested comparison, reversal of an accepted decision or required screen design comes first and carries that revision request forward.
   If the story list itself changes before execution, the planner gets the full revised scope and the requirements and proofs to keep.
@@ -284,7 +281,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   Target a pending story in an active plan to keep its ID, FIS path, dependencies and the other stories intact.
 - **Next step**. `plan` names who must approve what before each affected story.
   It normally offers the first ready FIS.
-  You can [choose where to stop](../COOKBOOK.md#how-a-plan-runs-and-ships), including a pause after each result, a whole build after plan approval or a build and independent review.
+  You can [choose where to stop](../COOKBOOK.md#how-a-plan-runs-and-ships), including a whole build after plan approval or a build and independent review.
   A source too thin to specify goes to `clarify`. New screens can go to `ui-ux-design` first.
 
 ```bash
@@ -300,7 +297,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
 
 Implements one FIS in the current session, or runs a plan directory, giving each ready story to a fresh subagent. Each story needs executed evidence for its assertions and a fresh review.
 
-Run one story per fresh session to read the result and check just the FIS sections it affects.
+Run one story per fresh session to read each result and adjust the next FIS before starting it.
 On a plan directory, `exec-plan` schedules ready stories and runs the full tier once at the end.
 
 - **You get** committed code per story with `Story-ID:` and `Plan:` trailers, a `done` row in `plan.json` and a `verified` summary quoting executed proof.
@@ -311,8 +308,7 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   Commits, tidies, simplifications and proof lines follow.
   `## Implementation Observations` keeps open findings and the specific check, result and revision or gap for each outcome.
   Plan reports lead with the integrated result, then give story explanations, reviews, one reading list and one decision list.
-  A requested reading pause waits for a new instruction.
-  Otherwise the next ready story or plan review is offered when prerequisites hold.
+  The next ready story or plan review is offered when prerequisites hold.
 - **Options**: `--worktree` runs a plan's independent stories in parallel, each on its own branch in its own git worktree, merged back after each batch. `--no-full-tier` runs the fast check tier where the full one would run, for a caller that runs the full tier itself.
 - **Good to know**:
   - On a shared branch it first asks whether to start a feature branch, because every story commits to the current branch. An unattended run stays where it is.
@@ -515,9 +511,8 @@ Closes out the current branch and opens its pull request (a merge request on Git
   - A delete removes `plan.json`, the FIS files and any `intent.md`, and `prd.md` gains a `> **Shipped**:` header line so `now-what` reads it as a record; a later `clarify` amendment removes it. `prd.md` stays unless the `Issue Tracker` document sets `Record: tracker`. `prd.md` or the PRD's issue, and the PR body, then carry the stories' intent, so a squash merge loses none of it.
   - A ready plan whose bundle stays gets a top-level `shipped: {at, pr}` field in `plan.json`.
     A tracked plan records `pr: null` before the push.
-    The push approval question includes a second push adding just the PR URL after opening.
-    Without approval for that push the update stays local.
-    `--auto` covers both pushes unless you use `--no-push`, which leaves delivery and the URL to the caller.
+    After the PR opens, a second push adds just its URL to the plan.
+    `--no-push` leaves delivery and the URL to the caller.
   - If you decline the push, or under `--no-push` the handoff, nothing is deleted, stamped, or marked, and the bundle stays for the next run.
     With neither a remote nor `--no-push`, cleanup proceeds without delivery.
   - With a plan bundle and a tracker (an `Issue Tracker` document with an enabled `Backend:`, or a GitHub remote when the document is absent), it looks up the plan's parent issue.

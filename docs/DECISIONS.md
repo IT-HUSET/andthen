@@ -94,14 +94,14 @@ Rationale and reopen conditions: [decisions/execution.md](decisions/execution.md
 - **No edge-case knobs, no strictness blocks, one verification run**: the code root is the git root, a missing reviewer subagent falls back and says so in `Reviewed:`, and a story runs one tier, because each knob costs a flag, a validity rule, a trigger, docs, and tests.
 - **Plan-bundle paths start at the project root, not the git root**: the nearest directory above the bundle whose instruction file holds the Project Document Index, else the git root. `cmd:` proofs run there too, so a sub-project with its own Index keeps its plan paths and commands relative to itself. `ship` and `tracker` still write repository paths from the git root.
 - **A plan runs story by story by default**. Offer one dependency-ready FIS per fresh session.
-  A reading pause waits for a new instruction after each result.
+  A requested pause after each story was withdrawn before release (2026-12-18, at the maintainer's word), because this default already waits for the user's next command.
   A story commits discoveries into affected unstarted FIS files, asking about contradictions and scope changes.
   The next story attests each inherited Discovered Requirement over its proof.
-- **Delegated work follows the requested stop**. A whole build uses the plan directory through integrated verification.
+- **A whole-plan build stops where the user ordered**. A whole build uses the plan directory through integrated verification.
   After complete, green verification, a requested review starts in fresh independent context, without fixes unless ordered.
   The usual `review --fix <plan.json>` is an offer.
   Carry the order and approvals through host starts or one manual command per transition.
-  A required sign-off blocks only affected work and a PR hold excludes shipping altogether.
+  A required sign-off blocks only affected work and a publication hold excludes shipping altogether.
 - **Each story is simplified before the next builds on it**: each story runs `simplify-code` on its own lines before its proofs and review, inside its one commit, so later stories and the reader between them meet tidied, reviewed code (2026-12-08). Not in `implement-fix`, whose patch stays the smallest a finding needs.
 - **The `Product` document is read where scope is chosen or the result validated, never where code is transformed**: `simplify-code` and `implement-fix` on a report anchor on the governing FIS or PRD, which already distilled what binds. `implement-fix` on an inline request adds the Non-Goals.
 - **A fresh-session hand-off says so in the line it prints**. A runnable handoff uses one `Next (fresh session): <command>` line in the host's syntax because a bare command reads as "continue here".

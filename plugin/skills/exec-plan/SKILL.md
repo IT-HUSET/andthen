@@ -68,7 +68,6 @@ Read every file marked for your mode, then follow its procedure to the end.
 A dispatched story returns to its caller without `Next`.
 Apply `plan-schema.md` § Story prerequisites before offering the next story or printing any `Next` line.
 A plan run closes per `plan-run.md` Step 4.
-After a direct story's requested reading pause, wait without a command.
 In a direct story run, a missing prerequisite at admission or before the `Next` line ends the run on the blocker, with no `## Failed Story Report` and no command.
 
 A failed story's route out is the `andthen:review` skill with `--fix` over the story's changed paths, for correctness and against its FIS, `<absolute FIS path>`, then this skill again on the same input.

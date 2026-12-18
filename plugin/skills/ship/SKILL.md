@@ -27,7 +27,7 @@ Write the pull request before any approved cleanup, so its body keeps the intent
 
 - **Get the user's approval for each external publish or update.**
   `--auto` supplies it for refreshing a published plan's issues and publishing the PRD under `Record: tracker`.
-  Without `--no-push`, it also supplies approval for this run's branch push, URL-only follow-up and opening the pull request with its images.
+  Without `--no-push`, it also supplies approval for this run's branch push and opening the pull request with its images.
 - **What the run publishes holds nothing private.**
   Its commit messages and pull request carry no secret, no absolute home-folder path and no `@name` outside a code span, because the host notifies whoever owns a mentioned name.
 - **Read [`verification-evidence.md`](../../references/verification-evidence.md) from What the report names through The commit rule.**
@@ -157,7 +157,6 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 - Outside `--auto`, if any choice applies, end the turn with one approval question:
   - Under `--no-push`, ask whether to hand off the PR, even without a remote.
     Otherwise, with a remote, ask whether to push and open the PR.
-    Include the follow-up push recording the PR URL only when pushing a retained tracked plan.
   - Show the head and base, outgoing commits, title and full draft PR body verbatim in the reply asking for push or handoff approval.
   - For either delivery with visible UI changes and no capture request, offer screenshots, recommending them where the `Visual Validation` document exists.
     Recommend a recording too where its **Recording** section covers the change.
@@ -180,8 +179,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   A branch commit is no such target, because a squash merge leaves it out of the base branch.
 - When a ready plan's bundle stays, write its `shipped` marker, so later runs read the plan as a record.
   - Tracked – commit before pushing.
-    After opening the PR, commit its URL in `pr`.
-    Push that commit only with matching approval and only if it adds just the URL directly atop the delivered revision on the same branch.
+    After opening the PR, commit its URL in `pr` and push that commit only if it adds just the URL directly atop the delivered revision on the same branch.
   - Untracked – write once the PR opens, else at run's end with `pr` null.
     Leave uncommitted.
   - Under `--no-push`, `pr` stays null for the caller to set.

@@ -34,5 +34,4 @@ If either branch, the tip or the tree differs, require a fresh preview and hando
    For `gh`, write the body beside the attachments so its relative paths resolve.
 3. Upload the attachments, such as with `gh pr edit <number> --body-file <that file> --attach <path>#<alt>`, or `--attach <path>` for a recording.
 4. Remove from the body the reference to each file it could not upload.
-5. With a retained `shipped` plan and null `pr`, the host may commit the PR URL.
-   Push only with authorization covering that URL-only commit directly atop `headSha` on the same branch.
+5. With a retained `shipped` plan and null `pr`, the host may commit the PR URL in `pr` and push that commit only if it adds just the URL directly atop `headSha` on the same branch.

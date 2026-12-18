@@ -101,7 +101,7 @@ An unanswered requirement blocks only work depending on it.
   - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
   - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
   - Otherwise use Step 2 with the source.
-- **A whole-plan build the user ordered, still without the proof above** – use the `andthen:exec-plan` skill on the plan directory, which builds the remaining stories through integrated verification, carrying the requested stop.
+- **A whole-plan build the user ordered, still without the proof above** – use the `andthen:exec-plan` skill on the plan directory, which builds the remaining stories through integrated verification, carrying the requested stopping point.
 - **Unfinished plan** – offer the `andthen:exec-plan` skill on the requested FIS or the first dependency-ready one in source order.
   When the requested FIS, or every story, waits on an unfinished dependency, name the unmet dependencies.
 - **Requested plan review still missing** – the `andthen:review` skill in a fresh independent session on this plan and revision, adding `--fix` only for requested repairs.
