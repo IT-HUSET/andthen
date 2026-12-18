@@ -62,7 +62,18 @@ Reopens if a hand-written PRD or FIS needs a standalone review that `clarify` am
 
 ## `plan` has no re-entry handling
 
-No revise-in-place, live-work guard, or regeneration that keeps story state. The user finishes or resets a started story first, and a Cookbook recipe says what to write. Supersedes "Unstarted specs are re-authorable" (2026-09-29, maintainer ruling).
+No revise-in-place or regeneration that keeps story state. A Cookbook recipe says what to write. Supersedes "Unstarted specs are re-authorable" (2026-09-29, maintainer ruling).
+
+2026-12-18: `superseded/` is withdrawn, at the maintainer's word.
+From 1.0.0 `clarify` moved a started plan and its FIS files there before a re-plan, to keep `plan` from overwriting executed rows.
+No run showed that overwrite and no eval graded the move.
+The move took the plan away from `review` and `ship` until a replacement existed, and 1.6.0's own PRD was left stale to avoid it.
+1.6.0 had also grown, unshipped, a block in `now-what` and `decide` until the user moved the files by hand, and a replacement branch in `plan-schema.md` § Story revision.
+`plan` keeps one sentence in their place: a story past `pending` keeps its row and FIS, and a change to its work is a new story.
+It is a live-work guard, kept because the overwrite is destructive and a gitignored bundle cannot be restored.
+Rejected: moving the files in `plan` at its first write, which keeps the folder and its readers in `ship`, `review` and `now-what`.
+
+Reopens on a run where `plan` rewrites or drops a started story's row or FIS.
 
 ## A FIS carries only what the executor would miss
 

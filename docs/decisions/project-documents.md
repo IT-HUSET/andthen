@@ -22,7 +22,7 @@ Five facts now stand in skill text only: Preflight offering `decide` for an answ
 
 The case study "Which deadline applies?" delivered FR2 of the PRD behind 1.6.0's story S02, which asked the Cookbook to show a promise followed across releases.
 That medium and FR2's first criterion are withdrawn; its other two criteria are skill behaviour and stand.
-The PRD is not amended, because `clarify` would move the finished plan under `superseded/`; the three story specs that cite the Cookbook carry a `#### DRIFT` line instead.
+The PRD was not amended that day, because `clarify` then moved a finished plan under `superseded/` (withdrawn the same day, [authoring.md](authoring.md) § `plan` has no re-entry handling); the three story specs that cite the Cookbook carry a `#### DRIFT` line until it is.
 
 Rejected: a separate workflow reference file, since the README and the plugin reference already state it; a trimmed case study; a word-count test for the Cookbook ("No word count orders a cut").
 
