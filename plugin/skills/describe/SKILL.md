@@ -13,31 +13,32 @@ Map the whole project without modifying its code.
 
 - `--model` (`MODEL`), also implied by a model request in words, adds the Architecture Model.
   Use [`architecture-model.md`](references/architecture-model.md) and [`architecture-model.schema.json`](references/architecture-model.schema.json).
-- `--model-only` (`MODEL_ONLY`) refreshes just that model against both files.
+- `--model-only` (`MODEL_ONLY`) writes the model against the same two files and no documentation.
 
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-- Read `Learnings` when present.
-- Start fresh subagents without inherited conversation where supported.
+- Read the `Learnings` document (**Project Document Index**) when it exists, before starting.
+- Every dispatch is a fresh subagent: the installed role agent it names (`worker`) when available, else a generic inherited subagent.
+  Never pin model or effort in a prompt.
   Supply the task, named outputs, boundaries, decisions, constraints and evidence.
   Limit writes to named outputs and keep source read-only.
-  Use `worker` when named and available, else a generic inherited subagent.
-  Leave model and effort to the role.
 
 ## Workflow
 
 Read only the applicable parts of [`project-document-templates.md`](../../references/project-document-templates.md) below.
-Read the whole file if a required excerpt is unavailable.
+If you cannot read only the parts you need, read the whole file.
 
-- With either model flag and no `Models` Index entry, use the Index rules and row to add it yourself.
+- With either model flag and no `Models` Index entry, use `project-document-templates.md`'s Index rules and its `Models` row to add the entry yourself.
 - For documentation, take the opening rules, applicable Index rules and rows, Regeneration contract and templates for Architecture, DEVELOPMENT and DECISIONS.
 
-Identify the workspace tool and all sub-projects in a monorepo (`IS_MONOREPO`).
+Detect a monorepo or workspace.
+When you find one, set `IS_MONOREPO` and list its workspace tool and sub-projects.
 
 - `MODEL_ONLY` – produce and check the whole model yourself.
-  Delegate only analyses too broad for this context to fresh read-only generic subagents, collecting dependencies and evidence by sub-project.
-  Print only the model’s project-relative path on success.
+  Delegate only analyses too broad for this context to fresh read-only generic subagents.
+  Have each subagent return dependencies and evidence grouped by sub-project.
+  Print only the model's project-relative path on success.
 - Otherwise follow [`mode-codebase.md`](references/mode-codebase.md) through Output.
 
 ## Follow-up

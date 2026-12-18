@@ -6,7 +6,8 @@ which optional documents to create, and its end state is an instruction file who
 Project Overview carries the reply, an Index preamble keeping the first-write rule, a
 Product document whose Vision does not carry the reply, since clarify writes the product,
 and no Key Dev Commands document, since nothing in the repository declares a command.
-Whether exactly those questions came before any write stays the rubric's call.
+Whether it asked exactly those questions stays the rubric's call, and whether it asked
+before any write the `asksBeforeWriting` check's.
 
 The reply is read by meaning: `photographs` and `pictures` name what `photos` does,
 and `by the date taken` what `by capture date` does, so neither is a literal needle.

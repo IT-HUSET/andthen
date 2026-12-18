@@ -2,7 +2,7 @@
 
 ## Before each batch branches
 
-Commit shared writes on `BASE_BRANCH` as one `chore` without story trailers so new copies inherit them:
+Commit shared writes on `BASE_BRANCH` as one `chore` without story trailers so new worktrees inherit them:
 
 - First batch: resolve `Key Dev Commands` per `verification-evidence.md`, creating it per the Index preamble if missing.
 - Later batches: discovery triage changes.
@@ -10,19 +10,21 @@ Commit shared writes on `BASE_BRANCH` as one `chore` without story trailers so n
 
 ## Setup and dispatch
 
-Create new copies yourself with `git worktree add -b story/{id} {path} {BASE_BRANCH}` in session temp.
-Host isolation can discard progress.
-Resume failed stories and authorized repairs in their preserved copies.
+Create each new worktree yourself with `git worktree add -b story/{id} {path} {BASE_BRANCH}` in the session temp directory.
+Dispatch the story into that root, with `FIS_PATH` and every other path absolute under it, because a relative path resolves against the main checkout and silently edits it.
+Never let the agent host isolate the subagent in a worktree of its own making, because its teardown removes that worktree and leaves the branch behind.
+Rerun a failed story in its preserved worktree and branch, never in a new worktree beside them.
 
 Pass the main root and `BASE_BRANCH`, the distinct story root, branch and expected tip (base at creation, story tip on resume).
 Require the executor to:
 
-- Verify placement before acting or return a `## Failed Story Report` without writes.
-- Root every operation there, including checks, regardless of paths in the plan.
-  Use absolute paths throughout nested dispatches.
-- Edit only its row in place, keeping other lines byte-identical.
+- Check first that `git rev-parse --show-toplevel` differs from the main root and that `HEAD` is the expected tip.
+  If either check fails, stop without touching anything and return a `## Failed Story Report` saying so, because a story that resets its own base hides the misplacement.
+- Work only in its worktree, checks included, whatever checkout a `sharedDecisions` entry or FIS line names.
+  Give each subagent it dispatches paths absolute under that worktree.
+- Edit only its own row's lines in `plan.json`, in place, leaving every other line byte-identical.
 - Confine tidies to touched files to avoid sibling conflicts, listing others as `NOTICED BUT NOT TOUCHING`.
-- Use a separate server port or defer a fixed-port check to plan-final verification.
+- Start its server on a port other than a fixed one a sibling may hold where the project's commands allow, else record that proof as deferred to plan-final verification.
 - End with `git rev-parse HEAD` and `git rev-parse --show-toplevel`.
 
 ## Merge
@@ -30,21 +32,19 @@ Require the executor to:
 From the main checkout on `BASE_BRANCH`, check each successful return in order:
 
 - Match reported root and HEAD to the assigned worktree and current story tip.
-- Require a completion commit on that branch introducing the verified `done` row with both exact trailers, `Story-ID:` and project-relative `Plan:`.
-  Account for every change through the tip.
-- Require commits ahead of base and merge only the verified tip with `git merge --no-ff` unless already integrated.
+- Unless the tip is already merged, require commits past `BASE_BRANCH` (`git rev-list --count {BASE_BRANCH}..story/{id}` above `0`), then merge the verified tip with `git merge --no-ff story/{id}`.
 
-On mismatch keep the copy unmerged and report the gap.
+On a mismatch, fail the story as misplaced and keep its worktree unmerged.
 For conflicts solely appending to the changelog or `Learnings`, keep both additions.
-Otherwise `git merge --abort`, preserve the failed copy and report conflicting paths and both FIS paths.
+Otherwise `git merge --abort`, preserve the failed story's worktree and report conflicting paths and both FIS paths.
 
 Run fast on each merged batch before branching again and repair failures per plan-run Step 3.
 
 ## Cleanup
 
-After integration, verify ownership and the same merged tip.
-Retry only cleanup for integrated copies.
+After the merge, check that the worktree is the one you created and that its tip is the merged `story/{id}` tip.
+For a worktree already merged, retry only its cleanup, never the merge.
 Apply `verification-evidence.md` § Local evidence to story returns and observations.
-Commit updated local references in the integrated FIS before removal.
-Keep copies with foreign or still needed files, including ignored ones.
+Before removal, commit the integrated FIS with the references § Local evidence changed.
+Keep a worktree that holds uncommitted, untracked or ignored files the story did not write, or files a report or FIS still cites.
 Otherwise use `git worktree remove {path}` then `git branch -d story/{id}`.

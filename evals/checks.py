@@ -8,10 +8,12 @@ is about the machine, and conflating them blames the wrong thing.
 """
 
 import fnmatch
+import json
 import os
 import subprocess
 import sys
 
+from evals import stage
 from evals.cases import read_text, REPO_ROOT
 
 PASS, FAIL, ERROR = "pass", "fail", "error"
@@ -83,7 +85,56 @@ def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=Non
         # an oracle the subject can read is an oracle it can satisfy.
         results.append(_run("oracle", 0, [sys.executable, str(case_dir / check["oracle"])],
                             workspace, False, candidate))
+    for index, step in enumerate(check.get("asksBeforeWriting", [])):
+        try:
+            # The cell layout stage.py builds: <run>/workspace.
+            _, turns = stage.step_turns(workspace.parent, step)
+            calls, written = len(turns[0]), first_write(turns[0], workspace)
+        except stage.TRACE_ERRORS as exc:
+            results.append(_result("asksBeforeWriting", index, None,
+                                   "%s's tool trace is unavailable: %s" % (step, exc)))
+            continue
+        results.append(_result("asksBeforeWriting", index, written is None,
+                               "%s's first turn wrote %s before any answer" % (step, written)
+                               if written else "%s's first turn wrote no file in the "
+                               "workspace (%d tool calls)" % (step, calls)))
     return results
+
+
+# The file tools and the argument naming what each writes. A write made through a
+# shell command is not among them and goes unseen.
+WRITE_TOOLS = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path",
+               "NotebookEdit": "notebook_path"}
+
+
+def first_write(calls, workspace):
+    """The workspace-relative path of the first successful file-tool write into
+    the workspace among `calls`, or None. Raises ValueError, one of
+    stage.TRACE_ERRORS, where the calls cannot show whether a write happened."""
+    # The record holds the path under the staging directory, as `/var/...` or
+    # `/private/var/...` within one run, and a retained or copied run has moved,
+    # so the match is on the run directory's name, which a move keeps.
+    marker = "/%s/%s/" % (workspace.parent.name, workspace.name)
+    for call in calls:
+        if call["name"] == "Agent":
+            # Whether a subagent's own calls reach its parent's trace is not
+            # established, so past this call a write cannot be ruled out.
+            raise ValueError("a subagent ran in the first turn")
+        if call["name"] not in WRITE_TOOLS:
+            continue
+        if type(call["success"]) is not bool:
+            raise ValueError("a %s call has no usable outcome" % call["name"])
+        target = json.loads(call["arguments"])[WRITE_TOOLS[call["name"]]]
+        path = os.path.normpath(os.path.join(str(workspace), target))
+        if call["success"] and marker in path:
+            return path.split(marker, 1)[1]
+        if call["success"] and "/workspace/" in path:
+            # The subject cannot write outside its own workspace, so this is a
+            # copy of the run renamed away from its stamp, where every write
+            # would miss the marker and the check would pass unseen.
+            raise ValueError("it belongs to a run under another directory name than %s "
+                             "(a write to %s)" % (workspace.parent.name, path))
+    return None
 
 
 def _text(check, workspace, files):

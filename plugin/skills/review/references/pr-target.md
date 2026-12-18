@@ -7,10 +7,12 @@ A PR URL resolves its `owner/name` and number; bare `PR <n>` resolves the canoni
 Then `gh pr view <n> --repo <PR_REPO> --json title,body,baseRefOid,headRefOid,isCrossRepository` – title and body are Intent Context, the two OIDs pin what was reviewed – `git fetch <remote of PR_REPO> refs/pull/<n>/head <baseRefOid>`, and a detached worktree at the head OID under the host's worktree directory (Claude Code: `.claude/worktrees/`), else the session temp directory: `git -c core.hooksPath=/dev/null worktree add --detach <dir>/pr-<n> <headRefOid>` with `GIT_LFS_SKIP_SMUDGE=1`, because the launch checkout's own hooks and filters would otherwise run against the PR's files.
 
 Review against `git merge-base <baseRefOid> <headRefOid>` and cite both SHAs.
-Use the launch checkout for Project Rules Context and report output outside the disposable tree.
+Take Project Rules Context from the launch checkout, not the PR's tree.
+Write the report outside the PR worktree.
 
-Before `git worktree remove --force`, apply `verification-evidence.md` § Local evidence to the review’s own citations, including inline results.
-Keep the tree on a blocker or foreign work.
+Remove the worktree (`git worktree remove --force`) on completion.
+Before removing it, apply `verification-evidence.md` § Local evidence to the review's own citations, including inline results.
+Keep the worktree instead when a blocker stops the review or the worktree holds work this review did not create.
 
 A `gh` or `git` failure stops the review, surfaced verbatim.
 

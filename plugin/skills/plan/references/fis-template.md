@@ -17,7 +17,7 @@
 
 ## Required Context
 
-> Omit when the row resolves each outcome and no extra source, exception or design contract applies.
+> Omit when the story's `plan.json` row resolves each outcome and no extra source, exception or design contract applies.
 
 - `{{project/root/relative/path.md}}#{{heading-slug-or-id}}` – {{affected outcomes and what this adds}}
 

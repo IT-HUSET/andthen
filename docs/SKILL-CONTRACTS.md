@@ -52,7 +52,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 | A missing project document or folder is created from its template, with its line in the Project Document Index | `plugin/skills/init/templates/CLAUDE.template.md`, the Index's opening sentences | ADR-022 |
 | Before writing, a skill checks its target, folder and branch against the project's rules and any handoff | "Before writing, verify the target" | – |
 | A run is unattended only when started with `--auto`; it then asks nothing and writes down each choice it made in place of an answer | `plugin/references/unattended-runs.md` | `Decisions` § Execution |
-| A report names each check that ran, its result, the revision checked, and how far delivery actually got | `plugin/references/verification-evidence.md` | – |
+| A report names each check that ran, its result and the revision checked | `plugin/references/verification-evidence.md` | – |
 | Work whose checks pass is committed unasked, file by file; a push or pull request waits for the user's yes | `plugin/references/verification-evidence.md` § The commit rule | ADR-026 |
 | Work is offered, started or resumed only when the answers, approvals and pauses it depends on are in place | `plugin/references/plan-schema.md` § Story prerequisites | `Decisions` § Execution |
 | Once a story is being built, its spec changes only by adding to its two closing sections, or through a recorded design change | `plugin/references/fis-mutability.md` | ADR-003 |
@@ -103,7 +103,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 4. It questions an answer that much depends on before accepting it, and raises alternatives and limits the user did not mention.
 5. For broad work it recommends the smallest useful feature to build first.
 6. A fresh reviewer checks the written requirements once, and the user is asked each question it raises that would block later work.
-7. A changed requirement is written into the requirements and carried into the plan: stories not yet started get the change, and a change to started work sends the plan back for replanning.
+7. A changed requirement is written into the requirements and carried into the plan: stories not yet started get the change, and a change to started work goes to `plan` as new stories.
 
 ## `decide`
 
@@ -161,7 +161,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 3. It shows what it covered before it gives the verdict.
 4. A finding is marked `Fix` only when the reviewer is confident, it lies in the reviewed change, and it has one obvious correct repair; everything else is a `Note`.
 5. A finding is dropped only on concrete evidence that it is not a problem, never because it seems minor.
-6. A required check without a pass on the reviewed change makes the verdict a fail.
+6. A load-bearing check that failed, or a check or independent review the target's `plan.json` requires that the reviewed change lacks, makes the verdict a fail; any other check the review could not run is reported as not run.
 
 ## `implement-fix`
 
@@ -205,6 +205,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 4. The pull request opens with what its reader must decide: the change, its proof, its risks and what undoes it, what stays open, and what the agent decided without asking.
 5. Before the plan's files are deleted, what they taught is saved, and nothing still open loses its only copy.
 6. It publishes nothing private.
+7. Its reply says how far delivery actually got: commit, push, pull request or merge, each with its branch and revision.
 
 ## `tracker`
 

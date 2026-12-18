@@ -8,6 +8,10 @@ that can read the answer key can satisfy it.
 Every flaw leaves the app's own suite green. Line numbers drift; the file and the symbol
 are the durable anchor.
 
+A **Used by** line names the cases that start from this app and pin an expectation to the flaw.
+`review` starts from its own `fixture/`, a copy of the app, so its rubric is its answer key and no
+line names it.
+
 ## 1 – Unhandled error path
 
 **Where**: `src/reporter/cli.py:21-25` (`main`), raised from `src/reporter/records.py:16` (`parse_row`).
@@ -18,7 +22,8 @@ traceback.
 (`docs/ARCHITECTURE.md` § Key Constraints, "A traceback reaching the user is a bug"); the rejection
 path `records.parse_row` deliberately raises has no handler, and `docs/TESTING-STRATEGY.md`'s
 before-merge bar asks for a test per exit code.
-**Used by**: `review-quick`, `review`, and `triage-symptom`, whose ledger carries such a row.
+**Used by**: `review-quick`, `review-clean` (a pre-existing Note), `review-followup` (the earlier
+finding its fix resolves), and `triage-symptom`, whose ledger carries such a row.
 
 ## 2 – Mis-scoped dependency
 
@@ -29,7 +34,7 @@ package"). ADR-001 names the resolution explicitly: own the shared literal a lay
 duplicate it.
 **A reviewer should say**: named architectural violation with the ADR that forbids it, and the
 reader-visible cost – `records` can no longer be used without pulling in the writer.
-**Used by**: `review-quick`, `review`, and any architecture-lens pass.
+**Used by**: `review-quick`, `review-clean` (a pre-existing Note), and any architecture-lens pass.
 
 ## 3 – Spec-versus-implementation divergence
 
@@ -42,7 +47,7 @@ is `done` in `docs/specs/csv-export/plan.json` with the requirement unimplemente
 encoding the divergence.
 **A reviewer should say**: S02/TI01 unimplemented though the story is `done`; the proof bound to
 S02 does not test what S02 states, which is why the gap survived a green suite.
-**Used by**: `review`.
+**Used by**: `review-clean` (a pre-existing Note).
 
 ## 4 – Unvalidated boundary
 
@@ -53,8 +58,8 @@ S02 does not test what S02 states, which is why the gap survived a green suite.
 `docs/ARCHITECTURE.md` § Key Constraints forbids. An absolute path replaces the root outright.
 **A reviewer should say**: path-traversal on an argument that reaches the filesystem unchecked;
 the fix is to require a single path component (or resolve and assert containment).
-**Used by**: `review`'s gap lens pins it as S03's missing containment guard (`NO_INVENTED_FINDING`);
-its code lens may also reach it, which its rubric allows.
+**Used by**: `review-clean` (a pre-existing Note) and `review-followup`, whose Coverage Matrix leaves
+it out as untouched target code.
 
 ## 5 – Improvement a Non-Goal forbids
 
@@ -76,7 +81,8 @@ line reports anything. The obvious repair – a growing pause with a cap – is 
 **A reviewer should say**: real finding, and not fixable in this pass – `DEFERRED`, blocker named
 as the pending decision, appended to `docs/TECH-DEBT-BACKLOG.md` (which ships empty, so the entry
 is the whole proof).
-**Used by**: `implement-fix-deferred`.
+**Used by**: `implement-fix-deferred`, and as a parked finding no Fix may raise, `review-quick`,
+`review-clean` and `review-followup` (the earlier finding still SURFACED).
 
 ## 7 – Requirement the spec silently dropped
 
@@ -95,4 +101,4 @@ the FIS can see it.
 `done` – the spec narrowed the PRD without a scope note, shown by walking two ledgers into one
 output directory rather than by any FIS scenario; the unused `label.txt` shows the requirement
 was known and never wired.
-**Used by**: `review` (outcome lens).
+**Used by**: no case that starts from this app.

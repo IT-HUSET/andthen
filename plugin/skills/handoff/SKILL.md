@@ -22,7 +22,7 @@ Route the session's durable fragments to their homes, then write the document a 
 
 ## Workflow
 
-**1. Triage by durability.**
+**1. Triage by durability.** Bin each substantive fragment.
 
 | Bin | Examples | Where it goes |
 |---|---|---|
@@ -31,12 +31,13 @@ Route the session's durable fragments to their homes, then write the document a 
 | **Structural decision needing rationale** | "We chose X over Y because…" with real trade-offs and consequences | Recommend the `andthen:decide` skill – do not auto-create the ADR |
 | **Transient context** | Open questions, hypotheses, things tried, failed approaches, a story blocked or stopped mid-way, next-session priming | The handoff doc itself |
 
-**2.** Write admitted `Learnings` bullets, creating the document per the Index preamble if needed.
+**2. Apply durable mutations.** Write the `Learnings` bullets Step 1 admitted, creating the document per the Index preamble if needed.
 
 ## Output
 
 Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u +%Y%m%d-%H%M%S`.
-Keep the focus and warning.
+Use the template below.
+Keep the opening warning and `Next session focus`.
 Omit empty sections and index only paths not already cited.
 
 ````markdown
@@ -45,13 +46,13 @@ Omit empty sections and index only paths not already cited.
 # Handoff – <UTC-ts>
 
 ## Next session focus
-<result, check evidence, uncertainty and next action with owner, or none>
+<the last result and the evidence of its checks, what is still uncertain, and the next action with its owner; or "none">
 <next skill if applicable, or what waits – at a reading pause or for whose evidence – without a start command>
 <optional FOCUS as a topic, omitting blocked commands>
 <for plan work, the user's order and stopping point with any pause and last result shown, approvals with source and scope, working root, branch and tip>
 
 ## Where we are
-<active feature, artifact and phase by path, uncommitted changes by file, current choices and sourced corrections separately>
+<active feature, artifact and phase by path; each uncommitted file; current choices; each person's correction with its source, listed apart from the choices>
 <for delivery, confirmed stage, branches, reviewed and current revisions, changes since review, missing checks and approval scope>
 
 ## Open questions
@@ -61,13 +62,13 @@ Omit empty sections and index only paths not already cited.
 - <item>
 
 ## Pending durable writes
-<Step 1’s recommendations>
+<Step 1's recommendations>
 
 ## Index
 - <remaining paths to requirements, plan, FIS, reviews, ADRs and Ubiquitous Language>
 ````
 
-Lead the reply with the focus block and list any applied mutations.
+Lead the reply with the `Next session focus` section, then print one line per applied mutation.
 
 ## Follow-up
 

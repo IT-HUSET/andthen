@@ -9,35 +9,39 @@ Each story owns its row except for this run's pre-branch `in-progress` writes un
 1. **Plan.** Stop on missing or invalid JSON.
    For every `pending` or `in-progress` story lacking a resolving canonical FIS, stop and name the story and the `andthen:plan` skill.
 2. **Branch.** Apply `verification-evidence.md` § The commit rule before dispatch and print the resulting branch as `BASE_BRANCH={value}`.
-   Under `--worktree` require clean tracked files and a tracked plan (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`), since only HEAD reaches new copies.
-3. **Preconditions.** Apply `plan-schema.md` § Story prerequisites before batch writes, setup and each dispatch.
-   Check required setup in `sharedDecisions` that no task supplies against `BASE_BRANCH`.
-   Block unmet setup and name the remedy, reporting unverifiable setup as unchecked.
-   Exclude blocked stories and their checks.
-   When no eligible story remains and some work is complete, proceed to Steps 3–4 for completed work, listing blocked checks as outstanding.
+   Under `--worktree`, stop when a tracked file carries uncommitted changes, rather than stash or commit what the run does not own.
+   Under `--worktree`, stop too when the plan is untracked (`git ls-files --error-unmatch {PLAN_DIR}/plan.json`), since only HEAD reaches new worktrees.
+3. **Preconditions.** Apply `plan-schema.md` § Story prerequisites before batch writes, worktree setup and each dispatch.
+   For other setup in `sharedDecisions` that no story or task produces, such as a cut branch or pinned version, check `BASE_BRANCH`.
+   Block the stories whose setup is unmet and name what would supply it.
+   Report setup the tree cannot show as unchecked.
+   Exclude blocked stories and the checks they own.
+   When no eligible story remains and some work was completed this run, proceed to Steps 3–4 for that work, listing blocked checks as outstanding.
    With neither eligible nor completed work, return the blockers alone.
 4. **Permissions.** Warn here and in Step 4 if subagents may stall on permission prompts for git or checks.
 
 ## Step 2: Waves
 
 For a reading pause run just one story, report its result and wait for a new instruction.
-Re-read `plan.json` and recheck Preconditions for each dependency-ready wave in source order.
-When none can run, report blockers or cycles and unstarted IDs.
+Before each batch, re-read `plan.json` and check Step 1's Preconditions for the wave of dependency-ready stories in source order.
+When candidates remain but none is ready, stop with the unsatisfied dependency or cycle and report those stories as unstarted.
 
 - In a shared tree dispatch one story at a time.
 - Under `--worktree` dispatch in parallel batches small enough to triage together (about five).
   Integrate successful returns before branching the next batch.
 
-**Dispatch** a fresh implementer subagent as a story subagent of this plan run.
-Pass § Story prerequisites' context and invoke the `andthen:exec-plan` skill with `--auto --no-full-tier {FIS_PATH}`.
-Those flags and local decisions apply only inside that story, including its review.
+**Dispatch** a fresh implementer subagent that invokes the `andthen:exec-plan` skill with `--auto --no-full-tier {FIS_PATH}`, telling it it is a story subagent of an `andthen:exec-plan` plan run.
+Pass it the handoff context `plan-schema.md` § Story prerequisites lists.
+The subagent owns the story whole, so add no second review.
 
-**Return.** Require a completion report and re-read `done` row in the executing copy.
-Treat a missing prerequisite as a blocker and a `## Failed Story Report` or unconfirmed completion as failure.
+**Return.** A completion counts only once a re-read of `plan.json` shows the story's row `done`.
+Under `--worktree`, read the `plan.json` in the story's worktree, before the merge.
+Treat a missing prerequisite as a blocker, and a `## Failed Story Report` or an unconfirmed completion as failure.
 
 Report failed stories' dependents as `skipped` with `blocked_by` without changing their rows.
-After failure continue only unattended on provably isolated work.
-Keep unfinished edits with their sole writer.
+After a failure, an unattended run continues independent stories only where the failed changes are provably isolated, and stops otherwise.
+Under `--worktree` they always are, because they never left the story's worktree.
+Never start a second writer over a failed story's unfinished edits.
 
 Apply `between-stories.md` § Discovery triage after each story or parallel batch before scheduling or verification.
 
@@ -47,10 +51,8 @@ Verify the combined revision whenever any story is `done`, because each story ra
 
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations.
    Name the story for each missing or unreadable `done` FIS and leave its obligations outstanding.
-2. Run each available check once from the integrated project root, including checklist comparisons against locally supplied inputs.
-   After changes, revisit affected callers and open findings.
-   Carry outstanding independent probes to the responsible reviewer with the actual diff and revision.
-   Bring authorized local inputs to that root unchanged and report missing ones.
+2. Run each available check once from the integrated project root.
+   After a repair round changes code, re-check the callers it affects and the open findings it touches.
    Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
 3. Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
 
@@ -68,25 +70,25 @@ Commit a repair per `verification-evidence.md` § The commit rule, under the own
 Open with the integrated result per `verification-evidence.md`, including `Scope:` and `Verification:`.
 Group story details by ID:
 
-- Each completed story’s **How it works** and `Reviewed:` verbatim, with outcome evidence from its observations distinguished from integrated results.
-  Name a story report this run did not receive and mark any account rebuilt from its commits or FIS as reconstructed.
-- **Where to read closely** – collect the stories’ lines except checks Step 3 has since run.
-- **Decided without asking** – collect current entries from story reports, this run and its subagents, including triage resolutions, or `none`.
+- Each completed story's **How it works** and `Reviewed:` verbatim, with the outcome evidence from its observations kept apart from Step 3's integrated results.
+- **Where to read closely** – collect the stories' lines except checks Step 3 has since run.
+- **Decided without asking** – every line a story's report carries under that label, under its story ID, plus each `ASSUMPTION:` line or triage resolution this run or a subagent it dispatched recorded, or `none`.
 
 Include batches, tree state, commands, changes pending the user's commit and `PLAN_PATH`.
-Build success requires this run’s green checks on the final tree.
-Report later review obligations separately.
+Build success requires this run's green checks on the final tree.
+Report each independent review still due apart from build success, with the diff and revision the plan-level review must cover.
+One is due for a story whose `Reviewed:` line says it reviewed its own diff, and for code a repair round changed after its story's review.
 
 Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and `Blocked by` sections: story ids, FIS paths, failure evidence, report paths, preserved worktrees. Each failed story gets its route out.
 
 **Notes rollup**: each completed story's open findings and any Drift Note the list above does not carry, or `none`, and every stale upstream target a Drift Note names, with a recommend-only reconciliation.
 
-Keep the bundle for shipping.
+Leave `plan.json` and the FIS files in place: the `andthen:ship` skill deletes or keeps them, on the user's answer, when the plan's branch ships.
+Close on the first case that applies.
 
-- Missing prerequisite → its blocker.
+- A missing story prerequisite → the blocker per `plan-schema.md` § Story prerequisites.
 - Requested pause → wait without a command.
 - Nothing `done` → `Next: no completed stories – nothing to review.`
-- Delegated build → stop here unless scope is complete, verification passed and review was requested.
-  Then start the plan-level review per Follow-up.
-- Otherwise → offer the plan-level review on `{PLAN_PATH}` via `Next (fresh session):`, respecting any chosen revision or carried report.
-  Scope partial reviews to the listed `done` IDs.
+- A whole-plan build the user ordered together with its review, with `Scope: complete` and `Verification: passed` → start the plan-level review per Follow-up.
+- Otherwise → one `Next (fresh session):` line for the plan-level review on `{PLAN_PATH}`, subject to Follow-up's carried report or chosen revision.
+  If any story failed or was skipped, name the `done` IDs after `{PLAN_PATH}` to scope review to implemented work.

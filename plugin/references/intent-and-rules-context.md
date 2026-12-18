@@ -15,20 +15,19 @@ Before any finding pass, routing decision, or mutation:
 
 ### Intent Context
 
-Use the original request, binding conditions and applicable approvals, including those supplied only at handoff.
-Trace approved changes to their owner, scope and effective date.
-Keep proposals separate.
+A binding condition is a requirement, decision or approval that must be settled before the work it governs is built, approved or published: a plan's `bindingConstraints` or `sharedDecisions` entry, a FIS source, or one the request or a handoff states.
+Use the original request and every binding condition that applies, including one supplied only at handoff.
 
 - Find governing sources through the Project Document Index, changed paths and plan references.
-  For a FIS follow its Plan and Story-ID to the row’s `sourceRefs` and applicable constraints, alongside any Required Context.
-  Include each applicable tier from Product (default `docs/PRODUCT.md`), `clarify` output and PRD to the active story and FIS.
+  For a FIS follow its Plan and Story-ID to the row's `sourceRefs` and applicable constraints, alongside any Required Context.
+  Include every applicable tier, from the Product document (default `docs/PRODUCT.md`), `clarify` output and the PRD down to the active plan story and its FIS.
 - Collect Intent, Expected Outcomes, Non-Goals (including anti-goals), scope exclusions, deferrals and Product Proportionality.
 - Cite tier, file and section or supplied evidence for each anchor.
 
-Without discoverable intent use severity, confidence and scope alone.
+If no governing artifact is discoverable, omit the Intent Context bundle and route on severity, confidence and scope alone.
 Never infer intent from implementation.
-If a binding premise is missing or disputed, withhold affected approval, build and fixes until the owner supplies the source or resolves the conflict.
-Name the gap and request that source or decision.
+If a binding condition is missing or disputed, withhold the approval, build and fixes it affects until its owner supplies the source or resolves the conflict.
+Name the gap and ask that owner for the source or decision.
 
 ## How to use the bundles
 
@@ -50,5 +49,5 @@ Name the Intent anchor on each routing decision in one clause, or report none di
 
 ## When to skip
 
-Only pure analysis outside review or trivial fixes where lookup costs outweigh drift risk may omit optional context.
-Binding conditions always apply.
+Skip collecting the bundles only for pure analysis that proposes no change and is not a review, or for a trivially scoped fix where the lookup costs more than the drift risk.
+Binding conditions apply even then.

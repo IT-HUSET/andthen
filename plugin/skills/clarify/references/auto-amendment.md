@@ -31,7 +31,7 @@ Return `BLOCKED:` if a failed or unavailable check or decision leaves a named ga
 No `Or:` line prints.
 For a review-backed amendment only, return the original report path, finding IDs and any change to story intent with the first match:
 
-- Outstanding answers, a revision or a superseded plan – return the body's handoff or blocker.
+- Outstanding answers or a revision – return the body's handoff or blocker.
 - Changed story intent without a matching plan – the `andthen:plan` skill on the amended PRD's directory.
-- Otherwise return to the review, reporting any unmet story prerequisites when the FIS already states the answer.
-  Standalone, use the `andthen:implement-fix` skill on the original report with the decisions.
+- Otherwise, when the review skill invoked this run, return to it, reporting any unmet story prerequisites when the FIS already states the answer.
+  When the run is standalone, the next action is the `andthen:implement-fix` skill on the original report with the decisions.

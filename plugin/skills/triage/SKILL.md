@@ -9,7 +9,7 @@ Investigate an issue to a root cause, fix it under a failing test, and close on 
 
 ## Input
 
-`SCOPE` is `$ARGUMENTS` minus flags and accompanying context, possibly empty.
+`SCOPE` is `$ARGUMENTS` minus flags and any handoff context, possibly empty.
 Keep supplied constraints and prior evidence with the investigation.
 
 - `--plan-only` sets `MODE=plan-only`: stop after the fix plan (end of Step 3). The default mode is `fix`.
@@ -19,8 +19,6 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
 
 ## Rules
 
-- Before writing, verify the target, actual working copy and branch against project rules and any handoff.
-  Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **Anti-rationalization** – *"this failing check is unrelated"*, *"the fix is proof enough without a failing test first"*, *"the local test is green, I'll check the original symptom later"*, *"three attempts is fine if I'm close"*.
@@ -56,7 +54,7 @@ Document each issue with severity, location, symptoms, and the relevant error ou
    - Ask why again (the Five Whys) while the cause you found is itself a symptom.
 3. Search for each root cause's other instances, the same pattern or wrong assumption elsewhere, and put them in the fix plan, because an instance left in place fails later as a new report.
 
-**Gate**: a test or reproduction distinguishes each required cause from competing explanations and other instances are accounted for.
+**Gate**: for the reported symptom and each critical and high issue, a test or reproduction separates its root cause from the other hypotheses, and its other instances are listed in the fix plan or none were found.
 If the evidence cannot establish the cause, stop and report the attempts and missing evidence.
 With `MODE=plan-only`, stop here and deliver the fix plan in the shape under Output.
 

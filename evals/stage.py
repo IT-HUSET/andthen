@@ -832,15 +832,18 @@ def run_context(run, run_id=None):
 
 
 # What a missing, unfinished or malformed tool record raises out of
-# `step_tool_calls`. An oracle maps these to ORACLE_EVIDENCE_UNAVAILABLE.
+# `step_turns`. An oracle maps these to ORACLE_EVIDENCE_UNAVAILABLE.
 TRACE_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
-def step_tool_calls(run, step):
-    """(session id, [tool call]) for one Claude step, in call order, from
-    DartClaw's execution record. Raises one of TRACE_ERRORS unless every trace
-    of the step's session is finished, complete and Claude's, so a call the
-    record does not hold is never read as a call the subject did not make."""
+def step_turns(run, step):
+    """(session id, [[tool call] per turn]) for one Claude step, from DartClaw's
+    execution record. DartClaw keeps one trace per prompt it sends the session,
+    so turn 0 is the step's first prompt and ends on the subject's first reply,
+    the declared-outputs turn, where there is one, last. Raises one of
+    TRACE_ERRORS unless every trace of the step's session is finished, complete
+    and Claude's, so a call the record does not hold is never read as a call the
+    subject did not make."""
     session = run_context(run)["%s.sessionId" % step]
     if not isinstance(session, str) or not session:
         raise ValueError("%s has no session ID" % step)
@@ -848,7 +851,7 @@ def step_tool_calls(run, step):
     matching = [trace for trace in record["traces"].values() if trace["sessionId"] == session]
     if not matching:
         raise ValueError("%s session has no trace" % step)
-    calls = []
+    turns = []
     for trace in sorted(matching, key=lambda trace: trace["startedAt"]):
         if trace["provider"] != "claude":
             raise ValueError("%s needs Claude tool traces, found %s" % (step, trace["provider"]))
@@ -856,8 +859,15 @@ def step_tool_calls(run, step):
         if (not trace["endedAt"] or trace["toolCallsTruncated"] is not False
                 or not isinstance(recorded, list) or len(recorded) != trace["toolCallCount"]):
             raise ValueError("%s tool trace is incomplete" % step)
-        calls.extend(recorded)
-    return session, calls
+        turns.append(recorded)
+    return session, turns
+
+
+def step_tool_calls(run, step):
+    """(session id, [tool call]) for one Claude step in call order, across its
+    turns; raises as `step_turns` does."""
+    session, turns = step_turns(run, step)
+    return session, [call for turn in turns for call in turn]
 
 
 def step_outputs(context):

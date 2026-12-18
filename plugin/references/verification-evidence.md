@@ -28,40 +28,43 @@ A read-only run writes nothing.
 
 Lead with the change, checks, uncertainty and next action with owner, if any.
 Say when no action remains.
-Omit empty optional categories and repeated detail outside required formats.
-Keep proposals open with source and decision owner.
-Reconcile choices against current requirements and decisions before summarizing.
-List only current choices and report human corrections separately with sources.
+Leave out an optional heading that would be empty, and state each detail once.
+Keep every field the template requires.
+List only the `ASSUMPTION:` choices no person has since overruled, and show each person's correction apart from them, with its source.
 
-For independent choices affecting behavior, risk or review, include role, source, reason and concrete effect in the first half of `ASSUMPTION: <choice> – <what would change it>`.
-Return them at the first handoff, including from subagents.
-Save them in the owning artifact or, for standalone fixes without one, the permitted commit message.
-Flag missing records.
+For each choice you or a subagent made without asking that affects behavior, risk or review, write `ASSUMPTION: <choice> – <what would change it>`.
+In `<choice>`, name who chose, from which source, why, and the concrete effect.
+Return these lines in the first reply or report that leaves the session or subagent that made them.
+Save them in the FIS or review report the work belongs to.
+For a standalone fix with neither, save them in the commit message when the run commits.
+Say so when a choice shows in the result but has no `ASSUMPTION:` line or source.
 
-Name the actual branches and revision at each confirmed delivery stage.
-Distinguish local edits, commit, prepared work, local PR draft, push, hosted PR (including draft) and merge into its actual target.
-Deployment needs separate evidence.
-Name decision authority and any approval by action and revision.
-If review, handoff, tip or host revisions differ or are unknown, report changes, missing checks and review still due.
-Use proof and approval only within their verified scope.
+When the revision a review or approval covered differs from the current one, or is unknown, say so and name the checks and review still due.
 
-Name each check, tier and skip reason.
-Include build status, test pass/fail counts, lint/type errors and warnings, visual results for UI and any runtime checks.
+Completion reports name each check and its numbers:
 
-For each outcome give the actual check, result and checked revision (identify uncommitted changes), or the gap.
-Separate logged but uncited runs, explicit skips and unconfirmed history without logs.
-Flag access and rerun limits separately.
-A rerun proves only its own revision, never past execution or test order.
+- **Build** – exit code or status.
+- **Tests** – pass and fail counts.
+- **Linting/types** – error and warning counts.
+- **Visual validation** – when UI changed.
+- **Runtime** – when the app was started or a flow exercised.
+
+Name the tier that ran, and any applicable check skipped and why.
+Skills may add fields, never drop an applicable one.
+
+For each Expected Outcome, give the check that proves it, its result and the revision it ran on, or say that no check proves it.
+When that check ran on uncommitted changes, name those changes.
+A rerun proves only the revision it ran on.
 
 ## Local evidence
 
 When citing a file at risk from cleanup, record its content hash and mark it local.
-Preservation grants no sharing rights.
+Copying a file to preserve it does not permit sharing it.
 
-Before authorized removal, protect only threatened citations, including ignored files:
+Before an authorized removal, protect only the cited files it would delete, gitignored files included:
 
 - Verify origin, content and project permissions before copying to fresh, collision-free local paths outside the deletion scope.
-- Update surviving references and reopen each against the original hash independently of the source.
+- Point each remaining reference at its copy, then open each copy and check it against the original hash without reading the original file.
   Append superseding references where records are append-only.
 - On any uncertainty, keep the affected source protected under project rules and report what blocks cleanup and how to resume.
 

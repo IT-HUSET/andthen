@@ -16,12 +16,12 @@ Narrow a follow-up only with all three, naming any failure on the scope line:
 
 - a `**Remediated**:` report covering the actual target, including the requested stories;
 - no new lens;
-- its Revision in HEAD’s history with any dirty patch identifiable.
+- its Revision, minus any `-dirty` suffix, is in HEAD's history, and any uncommitted patch it reviewed can be identified.
 
-When narrowing, compare against the reviewed content, including untracked files.
+When narrowing, the scope is the work since that Revision, untracked files included.
 Cover changes, affected callers, open findings, outstanding checks and surfaces missing valid prior coverage.
-Review the whole target if a condition fails or comparison is uncertain.
-Use that scope for fan-out and security escalation.
+Review the whole target if a condition fails or the narrowed scope is uncertain.
+Step 2's fan-out trigger and the `security` escalation read the scope this step settled.
 
 For each earlier finding or open FIS observation:
 
@@ -46,14 +46,14 @@ Only the `--mode` flag is explicit. A concern- or signal-derived lens set still 
 
 A requirements document is reviewed where it is written – the `andthen:clarify` and `andthen:plan` skills each close on a self-review – and here only as the baseline `gap` and `outcome` read. A bare PRD, plan, or FIS with nothing implemented against it is routed there.
 
-Stop if no lens can resolve its target or baseline, an unsafe external action is required, or publication cannot proceed.
+Stop only when no declared lens can resolve a required target or baseline, an unsafe external action is required, or publication cannot proceed.
 
 **Gate**: target map, lens set, rules/intent context, and recorded drift are explicit.
 
 
 ### 2. Plan Coverage
 
-On a narrowed follow-up, limit Coverage Matrix rows to Step 1’s scope.
+On a narrowed follow-up, limit Coverage Matrix rows to Step 1's scope.
 Give each its own row, grouping equivalent callers.
 Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
 
@@ -63,7 +63,7 @@ For each active lens, check these surfaces within the scope set in Step 1:
 - Changed implementation/config/test/doc artifacts and their obvious callers/consumers
 - Trust boundaries and security-trigger surfaces
 
-Plan the matrix in `report-template.md`.
+Plan the Coverage Matrix rows with the columns `report-template.md` § Coverage Matrix gives.
 Assign each surface a falsifier that could disprove its positive proof.
 
 `not reviewed` on an in-scope primary surface becomes a finding unless a cited Intent/Non-Goal/deferral or a Review Policy exclusion removes it from scope.
@@ -76,9 +76,13 @@ Distinct defects can break the same invariant, so a shared symptom alone does no
 Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
 Otherwise give it one bounded inspection, then route it `Note`.
 
-On a narrowed follow-up, credit independent evidence only where the lens, requirements, surface and callers match and the revision, proof and attempted falsifier still apply.
+On a narrowed follow-up, credit independent evidence from the earlier round only when both hold:
+
+- its lens, requirements, surface and callers are the ones under review;
+- its revision, proof and attempted falsifier still apply to the current patch.
+
 Cite it in applicable matrix rows and assign fresh attacks for gaps, changes, affected callers, open findings and outstanding checks.
-Always test integration at plan level.
+For a `plan.json` target, test the integrated result of all its stories, even on a narrowed follow-up.
 
 Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out trigger fires, because each partition costs about one full review:
 
@@ -98,7 +102,7 @@ The **lens pass** is the unit of work, and one pass carries every resolved lens.
 2. **Each lens** runs against the coverage plan, in the Critic posture.
 3. **`refactor-invariants.md`** runs its triggered checks when a deletion, rename, relocation, cache, codegen, schema, or parameter-threading trigger fires.
 
-Below Step 2’s trigger a chain uses one fresh reviewer covering every lens.
+Below Step 2's trigger a chain uses one fresh reviewer covering every lens.
 Above it, partition the review per `large-diff-fanout.md`, including the boundary pass (inline or one final subagent for a very large diff).
 
 **Gate**: the Guardrails check, every resolved lens with its Critic posture, the triggered refactor-invariant checks, and any partition and boundary pass completed, or explicitly marked unavailable with impact.
@@ -107,7 +111,7 @@ Above it, partition the review per `large-diff-fanout.md`, including the boundar
 ### 4. Filter, Classify, Route
 
 Merge reports of one defect, naming each lens.
-State a shared pattern once with its consequences and distinct findings.
+State a shared pattern once, with its consequence and the findings that show it.
 Classify and route by the Structured Finding Contract and cite each Intent anchor.
 Severity alone never authorizes repair.
 
@@ -144,23 +148,25 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-Before remediation or any handoff, exclude work blocked by missing or disputed binding terms.
+Before remediation or any handoff, exclude work blocked by missing or disputed binding conditions.
 Name the evidence and owner needed to resume.
 Route only independent authorized work below, or end on `Next: blocked –` if none remains.
 
-**`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with repair limits and applicable binding conditions, adding `--auto` when unattended.
+**`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with the findings the user selected and the binding conditions that apply, adding `--auto` when unattended.
 Skip and say why if there are no findings or, attended, only Notes.
 Commit verified changes per `verification-evidence.md` § The commit rule.
 Attended, ask the returned questions after `Next` unless the handoff covers them.
 
-Record recurring traps (two or more sites) per the `Learnings` admission rule, in the report alone for read-only work.
+A recurring trap is the same mistake made at two or more sites, in one finding or several.
+Append each to the `Learnings` document (**Project Document Index**) under the fitting topic, admitted against its header note, each site counting as one time it was made.
+For read-only work, record it in the report only.
 
 Print the report path relative to the project root, absolute when unattended, and after `--fix` the returned `Decided without asking:` lines.
-Stop at findings for a PR or a requested report-only endpoint.
+For a PR target, or when the user asked for a report only, stop after the report.
 A publication hold excludes the whole shipping step, including tracker writes and cleanup, even with a prepared PR.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.
-Carry the authorized findings, working copy, revision and any publication hold inside every handoff.
+Carry the findings the user selected, the working copy, revision and any publication hold inside every handoff.
 
 - **Unattended remediation returned a plan handoff** – relay it with `<report-path>` and the original review target and lenses.
 - **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
@@ -170,7 +176,6 @@ Carry the authorized findings, working copy, revision and any publication hold i
   Supply the same review command for triage to print after a verified repair.
 - **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.
 - **Another open finding matches a finding route below** – take that route.
-- **A required check remains outstanding** – `Next: blocked –` with the missing evidence, owner and scope.
 - **Publication on hold** – no shipping step.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.

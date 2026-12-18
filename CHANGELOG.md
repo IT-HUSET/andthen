@@ -20,10 +20,12 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **Read what affects the next decision.** Handoffs point to the relevant requirements, technical decisions, dependencies, story results or PR evidence.
   An approved change goes to its requirements source, and revisions keep earlier discoveries and unaffected stories even when the whole plan is pending.
 - **Choose where to pause.** Ask to read each story, build through integrated checks or include an independent review without fixes. Delegated steps carry approvals forward.
-- **Check the evidence for each outcome.** Missing or disputed binding requirements hold affected work before its status changes.
+- **Check the evidence for each outcome.** Missing or disputed binding conditions hold affected work before its status changes.
   Story results and PRs identify the check, result and revision or gap, cleanup protects cited files, and reviewers check the final change against approved requirements.
 - **Publish the PR you previewed.** A host using `ship --no-push` needs publication approval for the prepared head, base and commit.
   Changing any of them requires a fresh preview and handoff.
+- **A started plan stays in place when its requirements change.** `clarify` no longer moves the plan and FIS files into `superseded/`: a change to started work, or a story added to a started plan, is planned as new stories in the same plan, and started stories keep their rows and FIS files.
+  `ship`, `now-what` and `review` no longer treat a `superseded/` folder specially, so if a plan in progress has one, copy what its FIS Implementation Observations should teach into Learnings and delete it, or move its files back where no replacement plan exists yet.
 - **See what changed and who acts next.** Results lead with checks and risks, and delivery reports name the confirmed branch and revision. The PR gives the planner’s and fixer’s choices, reasons and consequences and lists your corrections separately.
 
 ## [1.5.0] – 2026-12-15
@@ -43,7 +45,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   `init` invites you to adapt the rules and shows a diff when you ask to update an adopted copy.
 - **`clarify` keeps a roadmap of features, each the smallest part of the product that gives its users something on its own.** The product run writes `ROADMAP.md` and hands its first feature to `clarify --mode feature`, which asks which part comes first when your input holds several, takes its line off, and adds one per part you defer.
   A `Roadmap` Index entry naming a place in your tracker gets no file.
-- **`plan` records mandatory manual checks in `plan.json`.** `now-what` and `exec-plan` wait for confirmation before the affected story, including on unattended and parallel runs.
+- **`plan` records required sign-offs in `plan.json`.** `now-what` and `exec-plan` wait for confirmation before the affected story, including on unattended and parallel runs.
   A suggested read remains optional.
 - **`plan` commits, and on a shared branch asks about a feature branch with its first questions.** It commits the plan's outputs and uncommitted documents it depends on by individual file path, on the current branch under `--auto`. Each story's run prints the next command, the last one the plan's review, and `ship` then opens the pull request.
 - **`plan` merges stories that would depend on each other only because they change the same screen, route or stored record, and ends the walking skeleton at the main flow's final outcome.** A merge stops at about 10 of the source's acceptance criteria per story, and nothing merges into the skeleton, which builds the thinnest version of each step and names its stubs in its scope.

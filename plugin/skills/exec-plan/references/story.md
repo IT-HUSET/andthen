@@ -9,11 +9,12 @@
 
 1. **Provenance.** Resolve `PLAN_FILE_PATH` and `STORY_ID` from the FIS's `**Plan**:` / `**Story-ID**:` header – the path project-root-relative, never from the working directory.
 2. **Plan check.** Stop unless `PLAN_FILE_PATH` holds that story and its `fis` names this file; writing a missing plan or row, or repointing a row's `fis`, is the `andthen:plan` skill's.
-   Resolve this story’s sources per `fis-contract.md` § Consuming Upstream Context.
+   Resolve this story's sources per `fis-contract.md` § Consuming Upstream Context.
    Apply `plan-schema.md` § Story prerequisites to this story before any edit or status change, even on a direct FIS run.
 3. **Dependencies.** Check § Story prerequisites through the unfinished `dependsOn` chain without starting those stories.
    A skipped dependency or unmet prerequisite blocks this story.
-   If only implementation is missing, ask whether to run anyway, recommending no. Under `--auto`, stop.
+   If a `dependsOn` story is not yet `done` and nothing else blocks this one, ask whether to run anyway, recommending no.
+   Under `--auto`, stop.
 4. **Shared decisions and discoveries.** Applicable `sharedDecisions` and the FIS's Discovered Requirements (read through their Interpretation) are execution input and outrank FIS text contradicting them: record that text as a `spec-stale` `#### DRIFT` line, and the scenario's bound Proof follows the outranking reading.
 
 ## Step 2: Implement
@@ -23,9 +24,9 @@ Read `Learnings` and the `Tech Debt` item for the story's area.
 Keep FIS references, including local IDs, out of the code, tests, and lasting documentation you write because the bundle is normally deleted at ship.
 When a durable ADR or requirement explains a non-obvious implementation choice, give the reason and cite that source at the choice.
 
-Baseline `git status` before editing.
-Preserve foreign changes.
-On a re-run, this story's earlier edits are its own.
+Baseline `git status` before the first edit.
+What it shows then is foreign, except on a re-run of this story the changes implementing its FIS tasks.
+Never revert, stash, or stage a foreign change.
 Set a pending row `in-progress` before task edits.
 
 - **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next – in a dispatched story run, only the part the next bullet keeps.
@@ -57,23 +58,27 @@ A missing link in that chain is unfinished work.
 ## Step 3: Verify and review
 
 Before any repair, including during self-review, recheck § Story prerequisites against what the review uncovered.
-Missing or conflicting binding input stops affected work immediately.
+A missing or conflicting binding condition stops the affected work immediately.
 
 1. **Run the proofs yourself** per Step 2 and `fis-contract.md` § Runnable Proof Forms.
    Run full once (fast under `--no-full-tier`), then every `Proof`, `Verify` and Final Validation Checklist item.
    In `## Implementation Observations` link each outcome to its proof lines per `verification-evidence.md`.
    Keep the tier result and one line per ID and checklist item with command, exit and runner result or observation.
 2. **One fresh reviewer.** Spawn a reviewer subagent invoking the `andthen:review` skill with `--quick --fix` (add `--auto` unattended).
-   Respect narrower repair orders and omit `--fix` for read-only review.
+   When the user's order names the findings to fix, limit `--fix` to those.
+   When the user ordered a read-only review, omit `--fix`.
    Pass:
    - the story diff, root, revision and absolute FIS path;
-   - original requirements, binding conditions and approvals with accessible sources, including changes and handoff-only evidence;
+   - the original requirements and any changes to them;
+   - binding conditions and approvals, each with a source the reviewer can open, including evidence only the handoff carried;
    - the Chain Attestation to falsify and each intended tidy and simplification;
    - instructions to return every finding and leave fixes uncommitted.
 
-   Without a subagent, review the diff yourself.
-   After the prerequisite check, apply only authorized Fix findings in the same round.
-   Report your checks and remaining independent coverage.
+   Where no subagent can be spawned, your own diff pass against the FIS is the review.
+   After the prerequisite check, apply that review's `Fix`-routed findings in the same round, or only those the user's order names when it names any.
+   When the user ordered a read-only review, apply none.
+   Report your checks.
+   In the `Reviewed:` line, say that you reviewed the diff yourself and that independent review is still due.
 3. **UI work** spawns a fresh reviewer subagent that invokes the `andthen:visual-validation` skill with the screens and states this story touched, the project's `Visual Validation` document, and the design contract.
    It captures for itself because your measurements, summaries, and earlier verdicts frame it toward a pass.
    Scope re-validation to the affected views and add only the finding or coverage gap to that handoff.
@@ -82,18 +87,21 @@ Missing or conflicting binding input stops affected work immediately.
    - For UI work, every required view needs a passing visual verdict before Step 4:
      - fix each P1 Critical and P2 Major finding and re-validate;
      - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
-   - After the single repair round, rerun every invalidated check, including after self-review.
+   - The fixes the review applied are the story's one repair round.
+     Re-run every check they invalidated, also when you reviewed the diff yourself.
      A further review needs a separate request.
    - Record everything else under `## Implementation Observations`, its location and `Routing:` kept, and report it without gating on it.
    - Save any unrecorded material choices from subagents there with original attribution.
-   - Append `Reviewed:` with reviewer, revision or patch, coverage, findings, fixes and gaps for shipping.
+   - Append `Reviewed:` with the reviewer, revision or patch, coverage, findings, fixes, and what stays open.
+     The `andthen:ship` skill quotes it in the pull request.
 
 ## Step 4: Complete
 
 1. **Triage**, in a direct story run, per `between-stories.md` § Discovery triage, before the row, so a question waiting on the person leaves no `done` row uncommitted.
 2. **Write the story's row** in `PLAN_FILE_PATH`.
    Record every verified task in `completedTaskIds`, then `verified: {at, summary}`, then `status: done`.
-   Use the UTC ISO-8601 minute and one Step 3 output line quoting command, exit and runner result.
+   `at` is a UTC ISO-8601 minute.
+   `summary` is one line quoted from Step 3's output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`).
 3. **Write what the project keeps**: a changelog entry for a user-facing change where the project keeps a changelog, and each story-level trap as one `Learnings` bullet under its fitting topic, admitted against its header note.
 4. **Commit** the change set, the review's applied fixes, the FIS, `plan.json`, and the writes of Steps 4.1 and 4.3, per `verification-evidence.md` § The commit rule. The message is a subject and two trailers with no body, because a squash merge can list every commit's message:
 
@@ -110,7 +118,7 @@ Missing or conflicting binding input stops affected work immediately.
      Name affected FIS sections and why they matter, including the next story when relevant.
      Distinguish reading advice, requested pauses, questions and required approvals.
    - `Decided without asking:` – quote each current `ASSUMPTION:` and each Drift Note or Discovered Requirement Interpretation you or your subagents chose, one per line, or `none`.
-   - Step 3’s `Reviewed:` line.
+   - Step 3's `Reviewed:` line.
    - For reference, commits, tidies and simplifications by file, proof lines and tier, applicable visual results and a pointer to `## Implementation Observations`.
    - On dispatch, map discoveries to affected unstarted stories for triage.
    - Close per Follow-up.

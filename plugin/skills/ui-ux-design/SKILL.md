@@ -9,7 +9,7 @@ Design tokens, wireframes, Mockups, and style decisions are the canonical refere
 
 ## Input
 
-`ARGUMENTS` is `$ARGUMENTS` minus flags and any planning request reserved for follow-up.
+`ARGUMENTS` is `$ARGUMENTS` minus flags and any revision request meant for planning.
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
@@ -77,12 +77,11 @@ Name each mode's artifacts by path; a multi-mode chain does so in one session su
 
 ## Follow-up
 
-Carry a supplied revision request through the design-system handoff.
-When planning is next, use that request with the resulting design paths instead of the PRD alone.
-
 Close on one `Next (fresh session):` line for the first case that applies, never a menu:
 
 - **The run ended on research with open questions** – the `andthen:clarify` skill on the requirements source, or the problem statement, with: `<the questions>`.
 - **A design system, with no screens designed yet, drawn from a PRD whose `Decisions Log` puts design before planning** – this skill on that PRD.
 - **A design system, wireframes, or Mockups drawn from a PRD or other requirements document** – the `andthen:plan` skill on it.
 - **Otherwise** – no line: a next mode runs here, since research findings live in this conversation.
+
+When the input came with a revision request, add that request and the design paths to the `Next` line, because the `andthen:plan` skill must plan on them, never on the PRD alone.

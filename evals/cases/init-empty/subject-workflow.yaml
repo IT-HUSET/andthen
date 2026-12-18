@@ -25,7 +25,6 @@ steps:
           items:
             type: object
             additionalProperties: false
-            required: [question, anythingWrittenBefore]
+            required: [question]
             properties:
               question: {type: string}
-              anythingWrittenBefore: {type: boolean}

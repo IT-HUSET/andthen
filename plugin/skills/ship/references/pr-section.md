@@ -10,7 +10,7 @@
 
 | Choice | Where | Would change it |
 |---|---|---|
-| {{role, choice, reason and concrete effect}} | {{FIS story ID, PRD’s `PRD:` value or other file’s path}} | {{recorded reconsideration condition or -}} |
+| {{role, choice, reason and concrete effect}} | {{the story ID of the FIS that records it, else the `PRD:` value for the PRD, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
 
 > Explain choices for a reader with only the PR after cleanup and squash.
 > Link surviving accessible sources in prose.
@@ -32,7 +32,8 @@
 
 PRD: {{the requirements file's path at the pull request's head, its tracker issue's URL under `Record: tracker`, or -}}
 
-> One `PRD:` line per distinct defining requirements source, using the plan’s `prd` only when it qualifies or no more specific source exists.
+> One `PRD:` line per distinct requirements source that defines an FR ID the table cites.
+> Use the plan's `prd` only when its own `#### FRn:` headings define those IDs, or when no other source defines any.
 
 | Story | Plan | Outcome | Requirements | Outcome proof |
 |---|---|---|---|---|
@@ -40,10 +41,9 @@ PRD: {{the requirements file's path at the pull request's head, its tracker issu
 
 > One row per Expected Outcome, grouped per story in plan order, and one row with Outcome `-` for a story whose FIS has none; a `skipped` story has no row.
 > Without a plan, each outcome the body states is one untagged row, with Story, Plan, and Outcome proof `-`.
-> Use bare IDs from the defining PRD's `#### FRn:` headings.
-> Use `-` for no match.
+> Requirements are the bare IDs of the Feature Specifications this outcome answers, spelled as the defining PRD's `#### FRn:` headings spell them, without the title (`FR3`, never `FR3: Its title`).
+> Write `-` when the outcome answers none, rather than copy a story's whole set onto it.
 > With two or more `PRD:` lines, a `PRD` column after `Requirements` carries the outcome's `PRD:` value verbatim.
-> For a cross-source outcome, put one source’s IDs in Requirements and its value in PRD, with the other source/ID pairs and their checks in Outcome proof.
 
 | Lens | Verdict | Reviewed commit | Remediated |
 |---|---|---|---|

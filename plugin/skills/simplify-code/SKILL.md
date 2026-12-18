@@ -87,7 +87,7 @@ Execute improvements from the prioritized list:
 After any edit, re-run the checks the baseline ran.
 
 **Gate**: every previously green check passes with no new lint or type errors.
-Report pre-existing failures.
+Report a check that already failed at the baseline, and leave it unfixed.
 Undo a cleanup that breaks a check, because behavior must stay unchanged.
 
 ## Output

@@ -7,7 +7,7 @@ Settle decisions in Preflight and check any required sign-off before starting th
 
 - **Acceptance Scenarios** – the behavioral requirements.
 - **Structural Criteria** – non-behavioral requirements, each proved by a task `Verify` in this FIS.
-- `### Work Areas` – each changed surface maps to a task or scenario for forward coverage.
+- `### Work Areas` – each changed surface maps to a task or scenario for forward coverage, and one with neither is a forward-coverage gap.
 
 **In-FIS tie-breaker** – at execution time an ambiguous scenario or task is resolved by its tagged Expected Outcome (behavioral) or the Structural Criterion its `SATISFIES` names (structural).
 
@@ -15,12 +15,12 @@ Settle decisions in Preflight and check any required sign-off before starting th
 
 The **project root** is the nearest directory above the plan bundle whose instruction file holds the Project Document Index, else the git root.
 Use the FIS header to find its story in the plan.
-Read the row’s `sourceRefs` alongside applicable `bindingConstraints`, `assetRefs` and any `Required Context`, including older FIS citations.
+Read the row's `sourceRefs` alongside applicable `bindingConstraints`, `assetRefs` and any `Required Context`.
 Resolve paths from the project root, trying the FIS directory second for `Required Context`.
-Trace each Expected Outcome to the defining source and FR anchor where one exists, even when the plan’s `prd` is an overview.
+Trace each Expected Outcome to the defining source and FR anchor where one exists.
 An Accepted ADR recording an attested design change governs the clause it revises.
-Treat missing or disputed binding premises as unmet story prerequisites.
-Only for remaining non-binding detail, mark unresolved references and conflicts with Intent or Expected Outcomes `spec-stale` and follow the FIS.
+Treat a missing or disputed binding condition as an unmet story prerequisite.
+For any other detail, mark an unresolved reference, or one conflicting with Intent or Expected Outcomes, `spec-stale` and follow the FIS.
 
 ## Acceptance Scenario Shape
 

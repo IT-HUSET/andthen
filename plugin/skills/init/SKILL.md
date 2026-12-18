@@ -13,8 +13,8 @@ Write the root agent instruction file(s) and the defaults the AndThen skills rel
 Infer a missing project name from the directory or package config.
 
 Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
-For a seed, take just the opening rules, applicable Index rules and row, the requested template with its note and any applicable Regeneration contract.
-Read the file if excerpts are unavailable.
+For a seed, read only these parts of `project-document-templates.md`: the lines above its Contents, the § Index entries note and the entry's line, the entry's template with its note, and the Regeneration contract when that note applies it.
+Read the whole file if you cannot read parts of it.
 
 - `seed <Index entry>` is a first write, run by a subagent.
   When the document is missing and has a template there, create it from that template with any content the prompt carries.
@@ -25,8 +25,6 @@ Read the file if excerpts are unavailable.
 
 ## Rules
 
-- Before writing, verify the target, actual working copy and branch against project rules and any handoff.
-  Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - Until the closing summary, ask only the applicable Step 1 questions, so runs on one repository reach the same files, questions and offers.
@@ -48,18 +46,18 @@ Scan the project for:
 - **A test suite and a served UI** – a test directory or a manifest test script; a UI framework dependency, HTML templates, or a dev or serve script.
 - **The hosts in play** – the host running this skill, each host the request names, and each host the project already configures: `.claude/` for Claude Code, `.codex/` for Codex, `.github/agents/` or `.github/copilot-instructions.md` for Copilot.
 
-**Scoped setup.** For a request to resume after setup, apply only the approved gaps using the relevant parts of Step 2, including for partial setups.
+**Scoped setup.** When the request asks to resume other work after setup, fill only the setup gaps the user approved, using the parts of Step 2 that fill them, whether or not an instruction file exists.
 This replaces the full setup gates, optional questions, offers and default follow-up.
-Stop without writing for advice, discussion or a declined start.
 Before writing, confirm any missing consent and ask only for facts still needed.
-Report what changed and resume the selected skill as a standalone run only within the original authorization.
-For a fresh session, put the original invocation in the handoff with its source, constraints, answers, approvals, stopping point, absolute working copy and branch.
-A declined mapping leaves the request intact.
+Report what changed, then resume the selected skill as a standalone run, limited to the stopping point and approvals of the original request.
+When the work resumes in a fresh session, print the original invocation with its handoff context: source, constraints, answers, approvals, stopping point, absolute working copy and branch.
+Tell that session to check the working copy, branch and target before it writes, and to stop on a mismatch.
+When the user declines mapping the codebase, keep the original request unchanged.
 End here.
 
 For full setup, ask in one turn before writing:
 
-- in an empty repository, what the project is if still unknown;
+- in an empty repository, with no manifest, README or source file, what the project is if still unknown;
 - unless both exist, one multi-select question: which of `Tech Debt` and `Ubiquitous Language` to create.
 
 **Gate**: The questions answered, and one path taken – no `CLAUDE.md` or `AGENTS.md` → Step 2a; one exists → Step 2b.

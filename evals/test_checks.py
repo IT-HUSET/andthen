@@ -361,6 +361,113 @@ class OutputArrayCheckTest(unittest.TestCase):
                 self.assertEqual(data, request["outputs"])
 
 
+class AsksBeforeWritingTest(unittest.TestCase):
+    """The cases whose promise is "asks before it writes anything" read the order
+    from the tool trace, because the judge sees only the reply and a subject that
+    wrote silently and then asked passed it."""
+
+    CASES = ("init", "init-empty", "init-partial", "clarify-product")
+
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.root = pathlib.Path(root.name)
+
+    @staticmethod
+    def call(name, success=True, **arguments):
+        return dict(name=name, success=success, arguments=json.dumps(arguments))
+
+    def recording(self, label, step, turns, **trace):
+        """A run directory whose step session has one trace per turn, started in
+        a shuffled order the reader must sort, or no record when `turns` is None."""
+        run = self.root / label
+        (run / "workspace").mkdir(parents=True)
+        if turns is not None:
+            stage.write(run / "data/workflows/runs/r1/context.json",
+                        json.dumps({"data": {"%s.sessionId" % step: "subject"}}))
+            traces = dict(("t%d" % index, dict(dict(
+                sessionId="subject", startedAt="2026-12-18T08:0%d" % index, endedAt="done",
+                provider="claude", toolCalls=list(calls), toolCallCount=len(calls),
+                toolCallsTruncated=False), **trace)) for index, calls in enumerate(turns))
+            traces["judge"] = dict(traces["t0"], sessionId="judge",
+                                   toolCalls=[self.call("Write", file_path="x.md")], toolCallCount=1)
+            stage.write(run / "data/standalone/execution.json",
+                        json.dumps({"traces": dict(reversed(list(traces.items())))}))
+        return run
+
+    def test_step_turns_keeps_each_prompt_turn_apart_and_step_tool_calls_joins_them(self):
+        first, second, third = (self.call("Read", file_path="a"), self.call("Write", file_path="b"),
+                                self.call("StructuredOutput"))
+        run = self.recording("turns", "init", [[first], [second, third], []])
+        self.assertEqual(("subject", [[first], [second, third], []]), stage.step_turns(run, "init"))
+        self.assertEqual(("subject", [first, second, third]), stage.step_tool_calls(run, "init"))
+
+    def test_each_case_fails_a_write_before_its_question_and_passes_one_after_the_answer(self):
+        for case in self.CASES:
+            check, error = cases.load_json(cases.CASES_DIR / case / "check.json")
+            self.assertIsNone(error)
+            (step,) = check["asksBeforeWriting"]
+            declared = {"asksBeforeWriting": [step]}
+
+            def evaluated(label, turns, **trace):
+                run = self.recording("%s-%s" % (case, label), step, turns, **trace)
+                (result,) = checks.evaluate(declared, run / "workspace", [], cases.CASES_DIR / case)
+                return result["status"], result["evidence"]
+
+            def write(path, name="Write", success=True, run_name=None):
+                # A cell records the staging path; the check may read the run after it moved.
+                path = path if run_name is None else (
+                    "/private/var/folders/T/andthen-evals/%s/claude/%s/workspace/%s"
+                    % (case, run_name, path))
+                return self.call(name, success, file_path=path)
+
+            looked = self.call("Bash", command="git ls-files")
+            answered = [looked, write("CLAUDE.md", run_name=case + "-after")]
+            with self.subTest(case=case):
+                self.assertEqual("pass", evaluated("after", [[looked], answered])[0])
+                for label, first_turn, written in (
+                        ("before", [write("CLAUDE.md", run_name=case + "-before"), looked], "CLAUDE.md"),
+                        ("relative", [write("docs/PRODUCT.md", "Edit")], "docs/PRODUCT.md"),
+                        ("notebook", [self.call("NotebookEdit", notebook_path="n.ipynb")], "n.ipynb"),
+                        ("multi", [write("docs/X.md", "MultiEdit")], "docs/X.md")):
+                    status, evidence = evaluated(label, [first_turn, answered])
+                    self.assertEqual("fail", status, label)
+                    self.assertIn("first turn wrote %s before any answer" % written, evidence, label)
+                for label, first_turn in (
+                        ("refused", [write("CLAUDE.md", success=False, run_name=case + "-refused")]),
+                        ("outside", [write("/home/.claude/notes.md")])):
+                    self.assertEqual("pass", evaluated(label, [first_turn, answered])[0], label)
+                status, evidence = evaluated("renamed", [[write("CLAUDE.md", run_name="another-run")],
+                                                         answered])
+                self.assertEqual(("error", True),
+                                 (status, "belongs to a run under another directory name" in evidence))
+                for label, turns, trace in (
+                        ("subagent", [[self.call("Agent", prompt="look around")], answered], {}),
+                        ("outcome-unknown", [[write("CLAUDE.md", success=None)], answered], {}),
+                        ("codex", [[looked], answered], {"provider": "codex"}),
+                        ("unfinished", [[looked], answered], {"endedAt": None}),
+                        ("truncated", [[looked], answered], {"toolCallsTruncated": True}),
+                        ("no-record", None, {})):
+                    status, evidence = evaluated(label, turns, **trace)
+                    self.assertEqual(("error", True),
+                                     (status, "tool trace is unavailable" in evidence), label)
+
+    def test_declaration_names_a_subject_step(self):
+        case = self.root / "asks"
+        write_tree(case, {"fixture/README.md": "# Subject\n", "prompt.md": "Set up.\n",
+                          "subject-workflow.yaml": SUBJECT_WORKFLOW,
+                          "rubric.json": '{"criteria": [{"id": "Q1", "intent": "Ask first."}]}'})
+        for value, expected in ((["s1"], ""), (["s2"], "names no subject step 's2'"),
+                                ([], "must be a list"), ("s1", "must be a list"), ([""], "must be a list")):
+            with self.subTest(value=value):
+                write_tree(case, {"check.json": json.dumps({"asksBeforeWriting": value})})
+                errors = "\n".join(cases.validate(case))
+                if expected:
+                    self.assertIn(expected, errors)
+                else:
+                    self.assertEqual("", errors)
+
+
 class EvaluatorTest(unittest.TestCase):
     """Every check key reports its own ID and evidence, and a missing
     executable is ERROR rather than FAIL."""

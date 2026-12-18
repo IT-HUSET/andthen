@@ -27,7 +27,8 @@ Look for ambiguity, contradiction between sections, a missing unhappy path, and 
 
 ## FIS
 
-Apply the authoring guidelines' *Self-Check*, *Plan-Spec Alignment Check*, and *Reverse Coverage Check*, and check each outcome’s sources per *Consuming Upstream Context*, using the supplied spans before the plan exists.
+Apply the authoring guidelines' *Self-Check*, *Plan-Spec Alignment Check*, and *Reverse Coverage Check*, and confirm per *Consuming Upstream Context* that each Expected Outcome's sources and `Required Context` anchors resolve.
+When no `plan.json` exists yet, check against the `sourceRefs` spans the caller supplied.
 Phantom scope is a `PHANTOM_SCOPE` Note, never removed.
 
 With no Architecture or Decisions baseline behind it, an architectural prescription needs code-pattern evidence or reads as an assumption.
@@ -46,8 +47,12 @@ With none it is a `blocks: requirements` Note, because every story needing it st
 A plan bundle is reviewed as one document set: apply § FIS to each FIS, then the three checks no single document shows.
 
 - **Inter-story coherence** – overlapping scope, contradictory ADR choices, inconsistent naming, and dependency gaps between `plan.json`'s `dependsOn` and FIS task order.
-- **Seams and chains** – an output one story needs that another's spec never produces. For each affected flow end to end (all source flows unless explicitly amending), compose every scenario's title and GWT in flow order and check that each leg's output satisfies the next precondition, naming handoff artifacts and flagging orphan outputs or unsourced inputs. Inspect Proof only to verify an articulated leg, never to fill a semantic gap.
+- **Seams and chains** – an output one story needs that another's spec never produces.
+  For each multi-step flow in the source (only the flows an explicit amendment affects, when the request is one), compose every scenario's title and GWT in flow order and check that each leg's output satisfies the next precondition, naming handoff artifacts and flagging orphan outputs or unsourced inputs.
+  Inspect Proof only to verify an articulated leg, never to fill a semantic gap.
   A leg existing code carries counts: read its input from that code and check it against each change the bundle makes upstream of it.
-- **Source → FIS traceability** – cover every story scope and Binding Constraint with ≥1 scenario or criterion. Cover all source acceptance criteria, or for explicit amendments only changed and affected retained criteria.
+- **Source → FIS traceability** – cover every story scope and Binding Constraint with ≥1 scenario or criterion.
+  Cover every source acceptance criterion.
+  For an explicit amendment, cover only the criteria it changes and the kept criteria it affects.
 
 The return is the bundle's coverage proof. To the blocks above it adds a **per-FIS roster**: one line per FIS naming fixes applied, Notes open, and any `PHANTOM_SCOPE`. The cross-cutting `Notes:`, `Scope trades:`, and `Attacked:` each name the stories they hold.

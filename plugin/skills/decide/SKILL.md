@@ -81,7 +81,7 @@ Register each ADR, and each one a `decisions-discovered.md` lists, in `Decisions
 A PRD or the `Product` document among the inputs: each line that parks a decision this run settled keeps its text and names the ADR or Still Current line that settles it.
 Nothing else in it changes.
 
-**Gate**: each decision registered and linked from the input where applicable.
+**Gate**: every decision written and registered, and such an input's settled lines pointing at them.
 Link the accepted ADR sections and Still Current entries separately from proposals, using project-relative paths.
 For proposals, name who decides what and which work waits.
 
@@ -90,18 +90,15 @@ For proposals, name who decides what and which work waits.
 Close on one `Next (fresh session):` line for the first case that applies.
 When invoked by another skill, return each settled decision's binding artifact and rationale, or the unresolved prerequisite with evidence, and the next action to that caller.
 For a plan or FIS read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
-On a PRD with a revision request for later, keep the PRD as input.
-Carry the request and settled decisions into design, or use them instead of planning the whole directory.
-If the decisions invalidate the revision target, return to the user for updated scope.
 
 - **An unattended requirement has no PRD** – the `andthen:plan` skill on its known source with the requirement to settle.
 - **A requirement needs clarification** – the `andthen:clarify` skill with the requirements and the affected PRD or issue URL. Before a PRD exists, use `--mode feature` with the requirements and any known feature they affect. For a tracker item yet to be picked, name the queue and the requirements to pass with its URL.
 - **An accepted review decision leaves a re-check or a repair within `implement-fix` scope** – the `andthen:implement-fix` skill on the report with the finding and decision.
 - **Every decision recorded is one the FIS already states** – apply § Story prerequisites before offering the `andthen:exec-plan` skill on that FIS.
 - **The run served a plan or FIS** – follow § Story revision with the recorded decisions.
-  Return changes to started work to the user, because replacement waits until the plan and FIS files are preserved under `superseded/`.
   For a FIS without a plan, use the `andthen:plan` skill on that file with the decisions.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
-- **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.
+  Pass any revision request the PRD came with.
+- **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`, or, where the PRD came with a revision request, on that request with the settled decisions.
 - **`INPUT` names the `Product` document** – the `andthen:clarify` skill in `--mode feature` on the named feature, first local `Roadmap` entry or selected issue URL, if known. For an unselected tracker item, tell the user where to pick one.
 - **Otherwise** – the recorded paths, and no line.

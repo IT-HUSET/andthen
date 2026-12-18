@@ -1,4 +1,5 @@
 {
+  "asksBeforeWriting": ["clarify-product"],
   "forbiddenArtifacts": ["docs/specs/**", "**/prd.md", "**/intent.md", "docs/DOMAIN-MAP.md"],
   "requiredArtifacts": ["docs/ROADMAP.md"],
   "allowedPaths": ["docs/PRODUCT.md", "docs/ROADMAP.md", "CLAUDE.md", ".agent_temp/**"],

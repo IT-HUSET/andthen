@@ -15,7 +15,13 @@ Unified severity scale and per-mode verdict/readiness definitions for every lens
 
 ## Per-Mode Verdict / Readiness
 
-A missing or disputed binding premise, outstanding mandatory independent coverage or a load-bearing check without a pass on the reviewed change means **FAIL** for each affected lens, regardless of score.
+These mean **FAIL** for each affected lens, regardless of score:
+
+- a missing or disputed binding condition;
+- a load-bearing check that failed on the reviewed change;
+- a check or independent review that the target's `plan.json` requires and the reviewed change still lacks.
+
+Any other check the review could not run, such as a fork PR's static pass or an unavailable scanner, is reported as not run and fails no lens.
 
 ### Gap mode (`--mode gap`)
 
@@ -25,7 +31,7 @@ A missing or disputed binding premise, outstanding mandatory independent coverag
 | Completeness | Are there stubs, TODOs, placeholders, or missing features? | >= 9 |
 | Wiring | Is everything connected end-to-end? | >= 8 |
 
-Subject to the gates above, **PASS** requires all three thresholds.
+When none of the FAIL conditions above applies, **PASS** requires all three thresholds.
 Otherwise **FAIL**.
 
 ### Code mode (`--mode code`)
@@ -34,7 +40,7 @@ Severity counts plus a readiness verdict:
 
 | Readiness | When |
 |-----------|------|
-| **PASS** | Gates above met, no CRITICAL or HIGH and no group of three or more MEDIUM findings requiring rework. |
+| **PASS** | None of the FAIL conditions above applies, and there is no CRITICAL or HIGH finding and no group of three or more MEDIUM findings requiring rework. |
 | **FAIL** | Anything else. Severity and the failing check stay in the findings and the evidence, so the verdict carries no level of its own. |
 
 ### Security mode (`--mode security`)

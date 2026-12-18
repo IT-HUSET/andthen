@@ -11,10 +11,11 @@ Name any `<NAME>.discovered.md` pair from regeneration in the completion summary
 
 Dispatch the following analyses in parallel, one generic subagent per analysis except a tightly scoped command inventory (`worker`).
 Assign one writer per file, combining conventions and commands when they share an instruction file.
-Give each derived document’s writer its template and the Regeneration contract from `project-document-templates.md` before it writes, so it preserves existing judgments.
+`Architecture` and `Key Dev Commands` are derived documents: merge an existing one, never overwrite it.
+Give each one's writer its template and the Regeneration contract from `project-document-templates.md` before it writes.
 
 For `IS_MONOREPO`, pass every analyst the sub-project list.
-Group results by sub-project and document shared aspects once.
+Under `IS_MONOREPO`, every subagent organizes findings by sub-project boundary, documents shared aspects once, and calls out per-sub-project specifics only where they differ.
 
 #### Architecture
 

@@ -15,16 +15,15 @@ Ask every gap the cut or a story's intent turns on, at requirements altitude –
 Cut the fewest non-overlapping vertical slices, each independently demonstrable or, for infrastructure and migrations, testable.
 Check each slice against step 3 of the skill for session fit.
 
-- Record external checks per `plan-schema.md` § Story prerequisites before dispatching authors.
-  Separate work that can proceed without the check from work that needs it.
+- Record required sign-offs per `plan-schema.md` § Story prerequisites before dispatching authors.
+  Separate work that can proceed without the sign-off from work that needs it.
 - **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton.
   It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
   Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
 - Merge work that shares an outcome and can start together, especially across a shared screen, route or record.
   Keep the walking skeleton separate.
   Pin interfaces crossing stories in `sharedDecisions`.
-- Use `dependsOn` only for required order.
-  Include consumed artifacts, contracts or decisions and changes to the same or adjacent lines.
+- `dependsOn` holds every order the run must keep, and nothing else: each predecessor whose artifact, contract or decision the story consumes, or that changes the same or adjacent lines.
   Independent stories can run concurrently in worktrees, where overlapping edits can fail the merge.
 - Keep the brief to scope, seams, sources and sequencing.
   Link requirements through `sourceRefs`, or give `provenance` for unsourced work.
@@ -36,7 +35,7 @@ Check each slice against step 3 of the skill for session fit.
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 
-- `sharedDecisions`: the checks above and one entry per cross-story contract.
+- `sharedDecisions`: each required sign-off from Step 2, and one entry per cross-story contract.
   An invented entry binds every story downstream.
   An entry for an identity or stored record existing code writes names the writing `file#symbol`, each entry point reaching it, the key it is stored and read under, and what shares one instance.
   How stories execute – which checkout, one at a time or in parallel worktrees, which ports their servers bind – is never one, because the `andthen:exec-plan` run decides it.
@@ -47,8 +46,7 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 ### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
-  Pass each story's retained discoveries and proof obligations with its brief.
-  Keep related proposals separate as open, with their sources.
+  Pass each author the Discovered Requirements and proof obligations the skill's step 3 assigned to its story, each requirement with its Interpretation.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
 - Dispatch every other author in one parallel batch.
 
@@ -89,8 +87,8 @@ Integrate each answer yourself where it is owned.
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- External approval → record it for the affected stories per `plan-schema.md` § Story prerequisites.
-- A prerequisite another story produces → name its task in `sharedDecisions` and depend on that story.
+- Required sign-off → record it for the affected stories per `plan-schema.md` § Story prerequisites.
+- A prerequisite another story produces → name the producing task in the `sharedDecisions` entry stating it, and add a `dependsOn` edge to that story from each story needing it.
   Return unowned work to Step 5.
 
 Refresh affected `sourceRefs` after amendments.
@@ -106,4 +104,4 @@ For a late story, keep the approved source.
 
 ## Follow-up
 
-Give the `plan.json` path and close per the skill's Follow-up.
+Give the `plan.json` path, then close per the skill's Follow-up, taking the first dependency-ready story's FIS relative to the project root for `Otherwise`.
