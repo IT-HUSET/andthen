@@ -20,21 +20,35 @@ Each recipe has a **Situation** (skim these to find yours), a paste-ready prompt
 
 ### Choosing a path
 
-**Situation.** You have work and do not know which skill starts it.
+**Situation.** You’re deciding whether to build something or how to get started.
 
 Describe the outcome and any limits in your own words.
 For guidance, ask the `andthen:now-what` skill directly.
 
 ```
-/andthen:now-what "Our CSV export sometimes returns 500. What should we try first? Recommend only."
+/andthen:now-what "We’re considering a new support panel for failed exports. How can we tell if we need it? I just want to discuss it."
 ```
 
-**Expect.** The agent recommends reproducing the failure and finding its cause.
-Ask it to fix the problem and it attempts to reproduce and diagnose the failure before editing, then retries the original reproduction and reports the result.
-If it offers to start, say yes to proceed or no to stop.
-Advice and discussion leave the project and external systems untouched.
+**Expect.** Advice and discussion leave the project and external systems untouched.
+The agent names what speaks for and against the panel and what to find out first.
+You can stop there or ask for a `clarify` interview to agree on requirements.
 
-For “Support needs better export history,” expect a question about what support needs to do.
+Suppose you ask support what got in the way at the last failed export.
+The answer changes what is worth building:
+
+- The order history lacks the failure reason, so support waits for an engineer every day: show the reason there.
+- The reason is there but buried: a direct link may be enough.
+- Support compares failures across orders: a panel saves opening each order.
+- The only reported failures shared a cause that has since been fixed: shelve the panel if monitoring shows none since at comparable export volume.
+  Missing records leave the question open.
+
+Whether the saving justifies building and maintaining the panel is your decision as product owner.
+
+Ask for advice on an intermittent CSV export error and the agent recommends reproducing it and finding its cause.
+If you [ask for a fix](#a-bug-or-a-broken-build), the agent tries to reproduce and diagnose the failure before editing.
+After a fix, it repeats the original check and reports the result.
+If it offers to start, say yes to proceed or no to stop.
+
 For “Support has an order number and needs to find its export,” expect a proposal at the first open choice, such as showing all matching attempts.
 For “Let customers export all their data,” identify the systems involved and agree on the first useful export.
 
