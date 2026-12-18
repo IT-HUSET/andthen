@@ -1,7 +1,7 @@
 # Plan Run
 
 Schedule stories and verify the combined revision.
-Each story owns its row except for the coordinator's pre-branch `in-progress` writes under `--worktree`.
+Each story owns its row except for this run's pre-branch `in-progress` writes under `--worktree`.
 `PLAN_PATH` is absolute `PLAN_DIR/plan.json`.
 
 ## Step 1: Parse the plan
@@ -69,7 +69,7 @@ Open with the integrated result per `verification-evidence.md`, including `Scope
 Group story details by ID:
 
 - Each completed story’s **How it works** and `Reviewed:` verbatim, with outcome evidence from its observations distinguished from integrated results.
-  On resume, name missing reports and label reconstructions from surviving evidence.
+  Name a story report this run did not receive and mark any account rebuilt from its commits or FIS as reconstructed.
 - **Where to read closely** – collect the stories’ lines except checks Step 3 has since run.
 - **Decided without asking** – collect current entries from story reports, this run and its subagents, including triage resolutions, or `none`.
 

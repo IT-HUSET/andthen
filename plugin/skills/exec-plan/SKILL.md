@@ -44,8 +44,7 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 
 ### 1. Route
 
-Read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before routing, including its recovery checks on resume.
-For a recovered separate copy use the original `--worktree` plan and scope from its plan root, unless dispatched into the story itself.
+Read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites before routing.
 Keep a direct request limited to that story unless more was authorized.
 Use the first matching mode.
 

@@ -13,7 +13,6 @@ Commit shared writes on `BASE_BRANCH` as one `chore` without story trailers so n
 Create new copies yourself with `git worktree add -b story/{id} {path} {BASE_BRANCH}` in session temp.
 Host isolation can discard progress.
 Resume failed stories and authorized repairs in their preserved copies.
-Recover missing returns through the same dispatch.
 
 Pass the main root and `BASE_BRANCH`, the distinct story root, branch and expected tip (base at creation, story tip on resume).
 Require the executor to:
@@ -43,7 +42,7 @@ Run fast on each merged batch before branching again and repair failures per pla
 
 ## Cleanup
 
-After integration, and on resume before scheduling even with no stories left, verify ownership and the same merged tip.
+After integration, verify ownership and the same merged tip.
 Retry only cleanup for integrated copies.
 Apply `verification-evidence.md` § Local evidence to story returns and observations.
 Commit updated local references in the integrated FIS before removal.

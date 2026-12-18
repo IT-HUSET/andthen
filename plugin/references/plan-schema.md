@@ -126,18 +126,10 @@ Before offering, launching or resuming, including before status, tests or edits:
 - Check every applicable condition against current evidence for that person, action, plan, story and sample.
   Accept explicit confirmation where no source is prescribed.
   A recorded condition, scheduling, a run request and `--auto` grant no sign-off.
+  Restored context or a suggested next step grants no additional authority.
 - If evidence is missing or a binding premise is missing or disputed, withhold the affected command and work, including dependents.
   Report `Next: blocked –` (unattended `BLOCKED:`) with missing input, owner, evidence to inspect and what waits.
   Continue independent authorized work.
-
-On interruption or in another checkout, before routing or writing, match the active plan path, `prd` and FIS headers against `git worktree list`, branch history and surviving edits.
-Establish root, branch, tip, original mode, stopped writer and outstanding proofs.
-Recover the user's order and still-applicable approvals from matching evidence.
-Restored context or a suggested next step grants no additional authority.
-Leave active or foreign copies untouched.
-Resolve uncertainty before acting, asking only for missing facts.
-Return separate copies to the original `--worktree` coordinator, even from a direct FIS.
-A dispatched executor stays in its assigned copy.
 
 For each authorized transition:
 

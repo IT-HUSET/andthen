@@ -24,10 +24,9 @@ Keep FIS references, including local IDs, out of the code, tests, and lasting do
 When a durable ADR or requirement explains a non-obvious implementation choice, give the reason and cite that source at the choice.
 
 Baseline `git status` before editing.
-Preserve foreign changes, attributing earlier work by evidence from this story.
+Preserve foreign changes.
+On a re-run, this story's earlier edits are its own.
 Set a pending row `in-progress` before task edits.
-On resume reuse proven work and run missing or affected checks.
-For a lost return on a committed `done` row, verify completion in place and return its evidence without reopening the row.
 
 - **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next – in a dispatched story run, only the part the next bullet keeps.
 - **A dispatched story runs only what proves its own Acceptance Scenarios and Structural Criteria**, in the fast tier and every `Verify`, `Proof`, and checklist item, because the plan run runs broad checks once on the combined revision.
@@ -112,7 +111,6 @@ Missing or conflicting binding input stops affected work immediately.
      Distinguish reading advice, requested pauses, questions and required approvals.
    - `Decided without asking:` – quote each current `ASSUMPTION:` and each Drift Note or Discovered Requirement Interpretation you or your subagents chose, one per line, or `none`.
    - Step 3’s `Reviewed:` line.
-     Mark missing evidence on resume.
    - For reference, commits, tidies and simplifications by file, proof lines and tier, applicable visual results and a pointer to `## Implementation Observations`.
    - On dispatch, map discoveries to affected unstarted stories for triage.
    - Close per Follow-up.

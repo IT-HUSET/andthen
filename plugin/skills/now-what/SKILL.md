@@ -33,7 +33,6 @@ For a match, follow its PRD and source references even outside the plan folder.
 Sharing a module alone leaves the request independent, even when a plan is ready or blocked.
 
 Ask which target when several fit.
-If an interrupted story or plan run lacks its plan bundle or working copy, block the affected step here and name the missing files and who holds them.
 
 Count as active:
 

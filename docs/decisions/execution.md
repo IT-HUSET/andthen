@@ -149,6 +149,8 @@ No script parses an agent-read document (FIS, Index, Key Dev Commands, Learnings
 
 The lines that stay: a re-run's own edits are not foreign; a failed worktree story keeps its branch and worktree, and a rerun resumes on them; a resumed `story/{id}` may be a descendant of the base; under `--worktree` the review and fix run in the preserved worktree (2026-09-29).
 
+1.6.0's story S03 added recovery steps for an interrupted run (matching worktrees, the stopped writer, lost returns) from a spec outcome, though no recorded re-run had lost or duplicated work; they were withdrawn before release under this decision, and the Cookbook carries the user's recipe (2026-12-17).
+
 Reopens on a recorded re-run that loses or duplicates work.
 
 ## Unattended remediation settles decisions and repairs findings within the authorized scope

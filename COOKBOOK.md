@@ -655,10 +655,7 @@ Your earlier order still decides what “continue” allows:
 | Build and independently review, no fixes or publication | After complete, passing integrated checks, review that revision in a fresh session and stop at findings. A matching independent report already satisfies the order. |
 
 **Without a handoff.** Ask `now-what` to resume the feature on its plan branch.
-Give it any approvals that only the previous chat held.
-It checks the active plan, Git history and surviving worktrees before continuing.
-A stopped story resumes in its original copy with the missing and affected checks.
-The plan run integrates the verified story once and checks the combined revision.
+Tell it what only the previous chat held: the approvals, where you asked it to stop and, after a `--worktree` run, which story copy was interrupted (`git worktree list` shows them).
 
 **Only the branch.** Fetching a colleague's branch brings its commits.
 Your checkout lacks their worktrees, staged and unstaged edits, and any handoff, plan or evidence left out of those commits.
@@ -680,7 +677,7 @@ Ask the sender for the `## Next session focus` section of their handoff, reviewe
 
 Give `now-what` that context in your own checkout rather than pasting the sender's command, because its paths name their copy.
 If the plan, the story's uncommitted edits or required evidence exist only with the sender, get them before the affected step.
-A clean checkout never replaces an interrupted story’s preserved copy.
+Don't continue an interrupted story from a clean checkout, because its uncommitted work is still in the sender's copy.
 
 Cleanup protects cited local files before removing a story or PR worktree.
 Resolve a reported storage or access problem before retrying cleanup.

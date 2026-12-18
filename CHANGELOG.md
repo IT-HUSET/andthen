@@ -19,7 +19,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   `clarify` asks what you need when the goal is unclear and proposes a concrete choice when it’s known.
 - **Read what affects the next decision.** Handoffs point to the relevant requirements, technical decisions, dependencies, story results or PR evidence.
   An approved change goes to its requirements source, and revisions keep earlier discoveries and unaffected stories even when the whole plan is pending.
-- **Choose where to pause.** Ask to read each story, build through integrated checks or include an independent review without fixes. Delegated steps carry approvals forward, and interrupted work resumes in its original working copy.
+- **Choose where to pause.** Ask to read each story, build through integrated checks or include an independent review without fixes. Delegated steps carry approvals forward.
 - **Check the evidence for each outcome.** Missing or disputed binding requirements hold affected work before its status changes.
   Story results and PRs identify the check, result and revision or gap, cleanup protects cited files, and reviewers check the final change against approved requirements.
 - **Publish the PR you previewed.** A host using `ship --no-push` needs publication approval for the prepared head, base and commit.

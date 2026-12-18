@@ -87,7 +87,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A hold on the pull request skips tracker writes, cleanup, push and PR | § ship | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
 | **Resume** | | |
 | A handoff for plan work records the order and approvals, and “continue” after a reading pause releases one story | § handoff, § now-what | `unverified` |
-| A resumed story finishes its missing proof in the preserved copy | § exec-plan | `RESUMED_STORY_FINISHES`; the checks before writing `unverified` |
+| A re-run story finishes its remaining proof | § exec-plan | `RESUMED_STORY_FINISHES` |
 | Returned stories are verified and each integrated once | § exec-plan | the `exec-plan-worktree` and `exec-plan-resume` oracles; foreign changes `unverified` |
 | **Judge the result** | | |
 | A result opens with change, checks, uncertainty and who acts, sized to the change | § exec-plan, § review | `unverified` |

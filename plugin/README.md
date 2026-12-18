@@ -314,7 +314,7 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
   Commits, tidies, simplifications and proof lines follow.
   `## Implementation Observations` keeps open findings and the specific check, result and revision or gap for each outcome.
   Plan reports lead with the integrated result, then give story explanations, reviews, one reading list and one decision list.
-  On resume they identify missing reports and reconstructions.
+  They name a story report the run did not receive and mark a rebuilt account as reconstructed.
   A requested reading pause waits for a new instruction.
   Otherwise the next ready story or plan review is offered when prerequisites hold.
 - **Options**: `--worktree` runs a plan's independent stories in parallel, each on its own branch in its own git worktree, merged back after each batch. `--no-full-tier` runs the fast check tier where the full one would run, for a caller that runs the full tier itself.
@@ -350,8 +350,7 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
     A merge conflict fails the story, except lines both sides appended to the changelog or `Learnings`.
   - Another session's uncommitted changes are never staged, stashed, or reverted.
   - A red gate is work to finish until a `triage` repair turns nothing green. A failed story ends with a route out: `review --fix` over the story's changed paths, for correctness and against its FIS, then `exec-plan` again on the same input.
-  - On interruption, `now-what` and `exec-plan` match the active plan and surviving worktrees.
-    Integration needs a successful return on the assigned root and tip and a verified completion commit with both trailers.
+  - Integration needs a successful return on the assigned root and tip and a verified completion commit with both trailers.
     Before removing a story or PR worktree, AndThen preserves threatened citations locally and verifies their contents outside the copy.
     If storage, content or permissions prevent this, it keeps the source and names the blocker.
     Resuming cleanup leaves a completed merge intact.
