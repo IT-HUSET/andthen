@@ -103,22 +103,24 @@ Each session picks up the work from the project files.
 
 ### Which document should I read?
 
-| Scope | Where to look | What it tells you | How long it applies |
-|---|---|---|---|
-| Product | `PRODUCT.md` | Who the product serves, its goals, constraints and non-goals | Across releases |
-| Feature | Product Requirements Document (PRD, `prd.md`), issue or other requirements source | What users need and what counts as success | Each agreed requirement applies until changed or retired |
-| Technical decision | `DECISIONS.md` and architecture decision records (ADRs) | Which approach the team chose and why | Until superseded or retired |
-| Story | Feature Implementation Specification (FIS) | What to build, the tasks and how to prove the result | While building and reviewing that story |
-| Plan | `plan.json` | Story order, dependencies, progress and remaining work | While the plan is active |
-| Behavior | Tests and evals | Which examples would catch a regression | While the behavior needs protection |
-| Change | Pull request (PR) and Git history | What changed, why and what was checked | A record of that revision |
+| Scope | Where to look | What it tells you | How long it applies | Changed through |
+|---|---|---|---|---|
+| Product | `PRODUCT.md` | Who the product serves, its goals, constraints and non-goals | Across releases | `clarify`, as the product vision |
+| Feature | Product Requirements Document (PRD, `prd.md`), issue or other requirements source | What users need and what counts as success | Each agreed requirement applies until changed or retired | `clarify` on the PRD, or your process for an issue |
+| Technical decision | `DECISIONS.md` and architecture decision records (ADRs) | Which approach the team chose and why | Until superseded or retired | `decide`, which supersedes the old record |
+| Story | Feature Implementation Specification (FIS) | What to build, the tasks and how to prove the result | While building and reviewing that story | `plan` on the story, while it is pending |
+| Plan | `plan.json` | Story order, dependencies, progress and remaining work | While the plan is active | `plan`, as a re-plan; execution updates progress |
+| Behavior | Tests and evals | Which examples would catch a regression | While the behavior needs protection | `testing`, or the story that changes the behavior |
+| Change | Pull request (PR) and Git history | What changed, why and what was checked | A record of that revision | The author's fixes; the approver decides the merge |
+
+Your project names who decides each change.
 
 `Shipped` marks the work as finished.
 Its requirements may still apply.
-In the [invitation example](COOKBOOK.md#which-deadline-applies), only new guest invitations get a 72-hour limit.
+In the [invitation example](COOKBOOK.md#revising-a-spec-or-re-planning), only new guest invitations get a 72-hour limit.
 Earlier guest invitations and all member invitations keep seven days.
 Check the recipient group, when the link was created and which version you’re testing.
-Find [where to change the rule after merge](COOKBOOK.md#which-document-should-i-read), even if the PRD was temporary.
+The same recipe shows what to type when a rule changes, even after the merge.
 
 ### How the work moves forward
 
@@ -162,7 +164,7 @@ Both modes stop before a story that needs your sign-off until you confirm it.
 
 ### Where you take part
 
-Use the [document guide](COOKBOOK.md#which-document-should-i-read) to find who can change a promise and what survives the branch.
+Use the [document guide](#which-document-should-i-read) to find how a promise changes and what survives the branch.
 In the requirements interview, check the problem, scope and expected outcome.
 Answer the Preflight questions that need your judgment.
 After `plan`, check the proposed approaches and dependencies.
@@ -238,7 +240,7 @@ To set up by hand instead, start from [`CLAUDE.template.md`](plugin/skills/init/
   <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/start-a-project.svg"><img src="assets/start-a-project.svg" width="780" alt="Starting a project – two paths. A new project: init (commit and push its setup), clarify writes PRODUCT.md and ROADMAP.md, optional domain, clarify --mode feature on the roadmap's first line writes the PRD, then plan asks for a feature branch and commits. An existing codebase: init, describe, decide, optional clarify --mode product writing PRODUCT.md and ROADMAP.md, then your first change. now-what routes you at any point."></a>
 </p>
 
-Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)), and how a plan runs and ships is [one table](COOKBOOK.md#how-a-plan-runs-and-ships).
+Each path is a Cookbook recipe ([a new project](COOKBOOK.md#a-new-project-from-a-brief), [an existing codebase](COOKBOOK.md#an-existing-codebase)), and how a plan runs and ships is [one recipe](COOKBOOK.md#how-a-plan-runs-and-ships).
 
 ### What describes your project
 
@@ -328,7 +330,7 @@ From 0.x, 1.0 ships from the same marketplace, so the same commands apply. Updat
 
 ## More
 
-- [`COOKBOOK.md`](COOKBOOK.md) – what to type for each situation, how the workflow fits together, [working in a team](COOKBOOK.md#working-in-a-team), [coming from Spec Kit, Kiro, BMAD, or GSD](COOKBOOK.md#coming-from-spec-kit-kiro-bmad-or-gsd), and a worked example.
+- [`COOKBOOK.md`](COOKBOOK.md) – what to type for each situation, [working in a team](COOKBOOK.md#working-in-a-team), [coming from Spec Kit, Kiro, BMAD, or GSD](COOKBOOK.md#coming-from-spec-kit-kiro-bmad-or-gsd), and a worked example.
 - [`plugin/README.md`](plugin/README.md) – the skill reference: every flag, mode, and edge case.
 - [`MIGRATING-FROM-0.x.md`](MIGRATING-FROM-0.x.md) – upgrading a 0.x project: what changed, the steps, and a prompt that does them.
 - [`docs/PRODUCT.md`](docs/PRODUCT.md) – goals, non-goals, and how AndThen weighs verification against ceremony.

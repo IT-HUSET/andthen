@@ -10,6 +10,24 @@ The numbers that are load-bearing live where they are used: the FIS oversize thr
 
 Reopens on a document-growth failure the read-whole convention did not prevent, or a part read that missed what the task needed.
 
+## The Cookbook holds prompt recipes, and no requirement is shown or proved there
+
+The Cookbook doubled as the workflow reference from 1.0: 10.1k words at `v1.0.0`, 13.0k at `v1.5.0`, 14.7k before the cut, about half of them recipes.
+1.6.0 added 1.7k of those as passages its story specs cited as proof (`inspect: COOKBOOK.md:<line>`), so each review round answered a finding with more Cookbook text.
+The cut left 6.3k words: the recipes, the worked example in six steps, and the framework comparison, kept at the maintainer's word.
+
+The workflow reference (one section, seven subsections besides the case study) went as duplicates of `README.md` § The workflow and the plugin reference.
+Two became recipes (how a plan runs and ships, GitHub Projects as a roadmap), and README's document table gained the column saying what each document is changed through.
+Five facts now stand in skill text only: Preflight offering `decide` for an answered fork, the ADR at a pivot during a build, review traps becoming lint rules or tests, frozen FIS prose, and the `full` tier on a single-FIS run.
+
+The case study "Which deadline applies?" delivered FR2 of the PRD behind 1.6.0's story S02, which asked the Cookbook to show a promise followed across releases.
+That medium and FR2's first criterion are withdrawn; its other two criteria are skill behaviour and stand.
+The PRD is not amended, because `clarify` would move the finished plan under `superseded/`; the three story specs that cite the Cookbook carry a `#### DRIFT` line instead.
+
+Rejected: a separate workflow reference file, since the README and the plugin reference already state it; a trimmed case study; a word-count test for the Cookbook ("No word count orders a cut").
+
+Reopens on a workflow question users raise that neither the README nor the plugin reference answers.
+
 ## The Index entry catalog carries no Product Backlog or Changelog entry
 
 No skill reads a backlog: a deferral stays in its PRD's `Scope > Out of Scope`, a put-off fix in Tech Debt, and a deferred part that could ship on its own also becomes a `Roadmap` line. A changelog would need a completion clause in `exec-plan` and `implement-fix`, not an Index entry.

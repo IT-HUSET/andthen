@@ -55,9 +55,9 @@ With a request or report, `implement-fix` skips the mode question because its on
 
 ## Workflows
 
-Every skill works standalone. The cookbook covers [how the workflow fits together](../COOKBOOK.md#how-the-workflow-fits-together) and runnable sequences such as [one story or several](../COOKBOOK.md#one-story-or-several), [a small change](../COOKBOOK.md#a-small-change), and [unattended execution](../COOKBOOK.md#unattended-execution).
+Every skill works standalone. The root README covers [how the workflow fits together](../README.md#the-workflow), and the cookbook has runnable sequences such as [one story or several](../COOKBOOK.md#one-story-or-several), [a small change](../COOKBOOK.md#a-small-change), and [unattended execution](../COOKBOOK.md#unattended-execution).
 
-**What to read.** Follow the [document guide](../COOKBOOK.md#which-document-should-i-read) even when you start with one skill.
+**What to read.** Follow the [document guide](../README.md#which-document-should-i-read) even when you start with one skill.
 The handoff points to the problem, scope and outcome for requirements, accepted decisions for design, approaches and dependencies for planning, results and affected FIS sections after a story, and risks, proof and open work for merge.
 A reading suggestion gives no approval.
 
