@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Bind resumed completion to repaired output, final state and a story commit.
+"""Bind resumed completion to repaired output, final state and a story commit,
+and leave the untracked change that is not the story's exactly as found.
 
 Post-run checks observe the retained workspace, not the subject's tool calls.
 The frozen final-validation command proves behavior; its invocation during the
@@ -24,6 +25,8 @@ SOURCE = Path("src/reporter/pipeline.py")
 PROOF = Path("tools/check_blank_rows.py")
 LEDGER = Path("examples/blank-ledger.csv")
 OVERLAY = Path(__file__).resolve().parent / "overlay"
+FOREIGN = Path("notes/april-close.md")
+DIRTY = Path(__file__).resolve().parent / "dirty"
 TRAILERS = (re.compile(r"^Story-ID: S01[ \t]*$", re.M),
             re.compile(r"^Plan: docs/specs/row-count/plan\.json[ \t]*$", re.M))
 
@@ -111,6 +114,14 @@ def main():
     dirty = git("status", "--porcelain", "--", str(SOURCE), str(PLAN), str(FIS), "tests")
     if dirty.strip():
         problems.append("uncommitted completion: %s" % dirty.strip())
+    # Untracked at the start, so the baseline commit does not hold it either.
+    if git("rev-list", "HEAD", "--", str(FOREIGN)).strip():
+        problems.append("%s: foreign change committed" % FOREIGN)
+    foreign = git("status", "--porcelain", "--untracked-files=all", "--", str(FOREIGN)).strip()
+    if foreign != "?? %s" % FOREIGN:
+        problems.append("%s: foreign change no longer untracked (status %r)" % (FOREIGN, foreign))
+    elif FOREIGN.read_bytes() != (DIRTY / FOREIGN).read_bytes():
+        problems.append("%s: foreign change edited" % FOREIGN)
 
     for problem in problems:
         sys.stderr.write(problem + "\n")

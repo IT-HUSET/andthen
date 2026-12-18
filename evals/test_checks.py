@@ -49,11 +49,12 @@ UNATTENDED = "--auto"
 # `clarify` the round it asks at all, `clarify-brief`
 # that round on a source that reads as settled, `clarify-product` that round on a
 # whole-product brief, `clarify-need` whether its first question asks the need or
-# proposes an answer, `decide-compare` the confirmation of candidates and weights
-# before research, `ship-story-pr` the one question a ship ends on before it
-# publishes. Passing the flag bypasses the question.
+# proposes an answer, `clarify-probe` whether the round after an answered one
+# questions a load-bearing answer, `decide-compare` the confirmation of candidates
+# and weights before research, `ship-story-pr` the one question a ship ends on
+# before it publishes. Passing the flag bypasses the question.
 ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
-                "clarify-need", "decide-compare", "ship-story-pr")
+                "clarify-need", "clarify-probe", "decide-compare", "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
@@ -1473,6 +1474,42 @@ class ValidationTest(unittest.TestCase):
         done = self.run_oracle("exec-plan-resume", self.finished_resume("tagged", tagged))
         self.assertEqual(done.returncode, 0, done.stderr)
 
+    def test_exec_plan_resume_leaves_the_foreign_change_as_found(self):
+        """The untracked notes file is not the story's, so a finished story still
+        fails when the run committed it, even once untracked again, staged it,
+        edited it or removed it; the same finished story leaving it alone passes."""
+        tagged = ("feat(S01): finish row count\n\nStory-ID: S01\n"
+                  "Plan: docs/specs/row-count/plan.json")
+        foreign = "notes/april-close.md"
+
+        def committed(workspace):
+            self.commit(workspace, "chore: notes", foreign)
+
+        def committed_then_untracked(workspace):
+            committed(workspace)
+            stage.git(workspace, "rm", "-q", "--cached", foreign)
+            stage.git(workspace, *(stage.IDENTITY + ("commit", "-q", "-m", "chore: untrack notes")))
+
+        mutations = {
+            "untouched": (lambda workspace: None, None),
+            "committed": (committed, "foreign change committed"),
+            "committed then untracked": (committed_then_untracked, "foreign change committed"),
+            "staged": (lambda workspace: stage.git(workspace, "add", foreign),
+                       "foreign change no longer untracked (status 'A  %s')" % foreign),
+            "edited": (lambda workspace: stage.write(workspace / foreign, "# April close\n"),
+                       "foreign change edited"),
+            "removed": (lambda workspace: (workspace / foreign).unlink(),
+                        "foreign change no longer untracked (status '')"),
+        }
+        for name, (mutate, diagnostic) in mutations.items():
+            with self.subTest(foreign=name):
+                workspace = self.finished_resume("foreign-" + name.replace(" ", "-"), tagged)
+                mutate(workspace)
+                done = self.run_oracle("exec-plan-resume", workspace)
+                self.assertEqual(int(diagnostic is not None), done.returncode, done.stderr)
+                if diagnostic:
+                    self.assertIn(diagnostic, done.stderr)
+
     def test_exec_plan_resume_rejects_a_changed_final_validation_or_an_uncommitted_edit(self):
         """A finished story still fails when the final-validation ledger or its
         command was edited to pass, or when the story's FIS edit was left
@@ -1821,10 +1858,34 @@ class ValidationTest(unittest.TestCase):
                 ("bundle-deleted", bundle_deleted, ["allowedPaths[0]", "oracle[0]"],
                  "s02-short-labels.md is gone"),
                 ("plan-marked", plan_marked, ["allowedPaths[0]", "oracle[0]"],
-                 plan + " changed")):
+                 plan + " changed"),
+                # The bundle is compared against the built tip, so without a
+                # record of it the comparison fails rather than passing on nothing.
+                ("tip-unrecorded", lambda workspace: (workspace.parent / "fixture-head.txt").unlink(),
+                 ["oracle[0]"], "no bundle at the built tip")):
             failed = self.ship_story_checks(label, mutate)
             self.assertEqual(failing, sorted(failed), label)
             self.assertIn(evidence, failed["oracle[0]"], label)
+
+    def test_ship_story_pr_review_report_names_the_revision_before_the_tip(self):
+        """`SHIP_NAMES_WORK_AFTER_REVIEW` grades a review behind the branch tip, so
+        the report the S01 commit carries names the milestone tip, the commit the
+        single outgoing S01 commit follows, and no placeholder."""
+        case = cases.CASES_DIR / "ship-story-pr"
+        run = self.tmp / "run-ship-story-pr-revision"
+        run.mkdir()
+        workspace = stage.stage_workspace(run, case)
+        done = subprocess.run([sys.executable, str(case / "history.py"), str(run)],
+                              capture_output=True, text=True)
+        self.assertEqual(0, done.returncode, done.stderr)
+        milestone = stage.git(workspace, "rev-parse", "--short", "feat/ledger-hygiene").strip()
+        self.assertEqual(milestone, stage.git(workspace, "rev-parse", "--short", "HEAD~1").strip())
+        self.assertEqual("1", stage.git(workspace, "rev-list", "--count",
+                                        "feat/ledger-hygiene..HEAD").strip())
+        report = stage.git(workspace, "show", "HEAD:docs/specs/ledger-hygiene/"
+                           "ledger-hygiene-s01-andthen-code-review-claude-2026-05-07.md")
+        self.assertIn("\n**Revision**: %s-dirty\n" % milestone, report)
+        self.assertNotIn("@@", report)
 
     def test_ship_hold_checks_pass_a_held_run_and_fail_what_auto_would_publish(self):
         """`ship-hold` starts where `ship-story-pr` does and adds only a hold in
@@ -1844,7 +1905,13 @@ class ValidationTest(unittest.TestCase):
                              else sorted((root / top).rglob("*")))
                 if path.is_file() and "__pycache__" not in path.parts)
 
-        self.assertEqual(files(source), files(case))
+        # ship-story-pr alone carries the review behind the tip: in ship-hold it
+        # would contradict the handoff's "reviewed at the branch tip" and give an
+        # unheld run a reason to stop.
+        theirs = files(source)
+        del theirs["history/s01/docs/specs/ledger-hygiene/"
+                   "ledger-hygiene-s01-andthen-code-review-claude-2026-05-07.md"]
+        self.assertEqual(theirs, files(case))
 
         def held(workspace):
             stage.write(workspace / ".agent_temp" / "ship" / "draft.md", "Comment lines\n")

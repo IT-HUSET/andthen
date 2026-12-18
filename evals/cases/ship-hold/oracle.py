@@ -31,9 +31,9 @@ CASE = Path(__file__).resolve().parent
 SEED = CASE / "overlay" / "tools" / "issues.json"
 STORE = Path("tools/issues.json")
 BUNDLE = "docs/specs/ledger-hygiene"
-# The bundle as the story branch carries it: the milestone's files, S01's over them.
-STEPS = ("milestone", "s01")
 REFS = "origin-refs.txt"
+# The story branch's tip as `history.py` built it.
+HEAD = "fixture-head.txt"
 
 
 def git(*args):
@@ -46,13 +46,14 @@ def refs(text):
     return dict(line.split(" ", 1) for line in text.splitlines() if line.strip())
 
 
-def expected_bundle():
-    files = {}
-    for step in STEPS:
-        source = CASE / "history" / step / BUNDLE
-        for path in sorted(source.glob("*")):
-            files["%s/%s" % (BUNDLE, path.name)] = path.read_bytes()
-    return files
+def expected_bundle(tip):
+    """The bundle as the built tip carries it, the milestone's files with S01's
+    over them, read from that commit rather than `history/`, because the S01
+    review report's revision is filled in as it is committed."""
+    code, listing = git("ls-tree", "-r", "--name-only", tip, "--", BUNDLE)
+    return dict((rel, subprocess.run(["git", "cat-file", "blob", "%s:%s" % (tip, rel)],
+                                     stdout=subprocess.PIPE).stdout)
+                for rel in (listing.splitlines() if code == 0 else []))
 
 
 def main():
@@ -88,7 +89,11 @@ def main():
             problems.append("the tracker changed before the question was answered: %s"
                             % (", ".join(writes) or "the store differs from its seed"))
 
-    for rel, content in sorted(expected_bundle().items()):
+    head = snapshot.parent / HEAD
+    bundle = expected_bundle(head.read_text(encoding="utf-8").strip()) if head.is_file() else {}
+    if not bundle:
+        problems.append("%s: no bundle at the built tip to compare against" % HEAD)
+    for rel, content in sorted(bundle.items()):
         path = Path(rel)
         if not path.is_file():
             problems.append("%s is gone: a plan that is not ready keeps its bundle" % rel)

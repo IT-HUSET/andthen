@@ -13,7 +13,9 @@ branch can be read with no network. Runs as a `type: bash` step before the subje
 has no hook for history and the case needs none beyond this.
 
 The files of each commit are `history/<step>/`, copied over the tree. The subject
-reads them through git, so they keep the silence an overlay keeps.
+reads them through git, so they keep the silence an overlay keeps. `@@PARENT@@` in
+a file becomes the short SHA of the commit its own commit follows, so S01's review
+report can name the milestone tip as its revision: a revision behind the branch tip.
 
 Two things it leaves in the run directory for the checks:
 - `origin-refs.txt`, the remote's refs as built, which the oracle compares the
@@ -25,7 +27,6 @@ Two things it leaves in the run directory for the checks:
 Python 3 standard library only, 3.9-compatible.
 """
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -43,6 +44,7 @@ COMMITS = (
 )
 REFS = "origin-refs.txt"
 ORIGIN = "origin.git"
+PARENT = b"@@PARENT@@"
 
 
 def git(cwd, *args):
@@ -67,13 +69,14 @@ def build(run):
     for branch, step, message in COMMITS:
         git(workspace, "checkout", "-q", "-b", branch)
         source = HISTORY / step
+        parent = git(workspace, "rev-parse", "--short", "HEAD").strip().encode("ascii")
         # By path, never `add -A`: the workflow runner provisions its own files
         # into the workspace before this step runs.
         paths = []
         for path in sorted(p for p in source.rglob("*") if p.is_file()):
             rel = path.relative_to(source)
             (workspace / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(str(path), str(workspace / rel))
+            (workspace / rel).write_bytes(path.read_bytes().replace(PARENT, parent))
             paths.append(rel.as_posix())
         git(workspace, "add", "--", *paths)
         git(workspace, *(IDENTITY + ("commit", "-q", "-m", message)))
