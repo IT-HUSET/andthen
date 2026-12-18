@@ -84,7 +84,7 @@ Execute improvements from the prioritized list:
 
 ### 4. Verification
 
-Re-run the checks the baseline ran.
+After any edit, re-run the checks the baseline ran.
 
 **Gate**: every previously green check passes with no new lint or type errors.
 Report pre-existing failures.

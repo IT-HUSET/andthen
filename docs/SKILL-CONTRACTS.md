@@ -334,6 +334,6 @@ A skill follows a shared rule only if it carries that wording or loads that file
 - **Owns** – clean-up that keeps behaviour, inside the scope the user asked for, and its commit.
 - **Not its job** – changing behaviour, which it proposes and leaves to the user; moving code between components (`architecture`).
 
-1. It runs the checks before it starts and the same checks after, and undoes a clean-up that breaks one.
+1. It records which checks pass before it starts, runs them after an edit, and undoes a clean-up that breaks one.
 2. It removes only what is proved to have no effect on what the code's callers see, and keeps any comment it is not sure only repeats the code.
 3. It stays inside the requested scope.
