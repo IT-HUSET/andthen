@@ -227,7 +227,7 @@ With `Record: tracker` in the `Issue Tracker` document, invoke the `andthen:trac
 
 ## Follow-up
 
-Link the PRD or issue sections defining the problem, scope and outcome.
+Link the PRD or issue sections defining the problem, scope and outcome, or for an amendment the passage it changed.
 For outstanding answers, name who decides what and which work waits.
 Close on one `Next (fresh session):` line when a command applies.
 Under a `Next` from the last two cases, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.

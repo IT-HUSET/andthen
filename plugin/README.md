@@ -211,7 +211,8 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
   For new screens without wireframes or mockups, you can choose `ui-ux-design` first.
   The interview leaves technical choices open.
   A costly or cross-cutting choice gets an optional `Or:` line for `decide`, which takes priority when you request a comparison or reverse an accepted technical decision.
-- **Amendments**. A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
+- **Amendments**. The reply links the passage it changed.
+  A change confined to pending stories becomes a Discovered Requirement in each affected FIS.
   The handoff targets the first story needing revision even when all stories are pending.
   A requested comparison, reversal of an accepted decision or required screen design comes first and carries that revision request forward.
   If the story list itself changes before execution, the planner gets the full revised scope and the requirements and proofs to keep.

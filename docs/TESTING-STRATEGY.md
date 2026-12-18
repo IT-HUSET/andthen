@@ -78,6 +78,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A missing answer makes the step wait with no command, and a partial answer goes to its requirements source | `now-what` 5 | `ANSWERS_WAIT`, `ANSWERS_AMEND`, `SIGNOFF_RESUME` |
 | **Change a requirement** | | |
 | A changed promise goes to its requirements source, a broken one to reproduce and fix | `now-what` 2 | `unverified` |
+| An amendment's reply links the passage it changed | – | `unverified` |
 | A discovery during the build revises the affected pending FIS | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
 | A changed requirement reaches pending stories, and a started plan is kept under `superseded/` | `clarify` 7; `plan` 5 | `unverified` |
 | An open proposal stays a proposal, and a missing approval or revision is stated as unknown | shared: `verification-evidence.md` | `unverified` |

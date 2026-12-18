@@ -861,31 +861,43 @@ One initiative end to end. The project is *Relay*, a Python web app with `pytest
 /andthen:clarify "we need a way to invite people to a workspace by email"
 ```
 
-The skill infers feature scope and says so, checks the codebase for what exists (a `Mailer`, a `Member` model, no invitation concept), then interviews in two rounds, recommendation first:
+You can say the same thing in chat.
+The agent asks what you need to do that you can’t do today.
+You want owners to bring in teammates without asking an admin.
+After two rounds, you confirm the summary, leaving the lifetime to Mira Lind, Relay’s product owner.
+The agent writes the requirements in `docs/specs/workspace-invitations/prd.md`.
+Here’s an excerpt from the reply.
 
-> Who may invite – any member or owners only? *Recommended: owners only for now; opening it up is a one-line change later.*
-> What happens to an invitation nobody accepts? *Recommended: it expires; the window is a product call.*
-> Can an owner take an invitation back? *Recommended: yes, revoke; a revoked token must fail on accept.*
-> Existing account vs new sign-up on accept? …
+> **Problem Definition → Desired Outcome.** An invitee can tell when to act and join with a single-use link.
+>
+> **Scope.** Owners can send invitations (FR1), invitees can accept (FR2) and owners can list and revoke pending invitations (FR3).
+> Sending email must never hold up the owner’s request.
+>
+> **Open Questions.** For: Mira Lind – Should an invitation expire seven days after creation?
+> I recommend a week so a teammate away for the weekend can still join.
+> We need Mira’s answer before planning how to send and accept invitations because both steps must use the same deadline.
 
-Terms settle as they go: `Invitation`, `Member`, `Owner` land in the PRD's `Decisions Log`, since Relay keeps no glossary document. The answers become the PRD: problem, three functional requirements (`FR1 Send an invitation`, `FR2 Accept an invitation`, `FR3 Revoke and list pending invitations`) with acceptance criteria, non-functional thresholds (email dispatch never blocks the request), and scope in and out. The one open question – *expiry window, 7 days or 30?* – lands in `Constraints & Assumptions` as unresolved. A fresh-context self-review applies two mechanical fixes, and the run ends:
+On 2 November 2026 Mira approves seven days from creation.
+Bring her answer back to the same document in a fresh session.
 
 ```
-docs/specs/workspace-invitations/prd.md            > **Source**: inline description
+/andthen:clarify "docs/specs/workspace-invitations/prd.md – Mira Lind approved seven days from creation for all invitations on 2 November 2026."
+```
+
+> I recorded seven days from creation in **Constraints & Assumptions** and Mira’s approval in the **Decisions Log**.
+> We can now plan sending and accepting against the same deadline.
+
+```
 Next (fresh session): /andthen:plan docs/specs/workspace-invitations/
 ```
 
 **Checkpoint.** Check the PRD’s Problem Definition, Scope and Desired Outcome against what you agreed before planning.
 
-**Conversation boundary.** Fresh session: `plan` reads the PRD once, and two interview rounds are the wrong context for it.
-
 ### Turn 2 – plan bundle *(session B)*
 
-```
-/andthen:plan docs/specs/workspace-invitations/
-```
-
-Three functional requirements in two modules size to several stories, so `plan` runs the breakdown: `plan.json`, three FIS files authored in parallel by unattended `plan` subagents (one per `story S0N of …plan.json`), one cross-cutting review, then Preflight.
+Start a fresh session with the command above and choose `feat/workspace-invitations`.
+The planner writes the specification for the first end-to-end story, then the other two in parallel.
+It checks them together before bringing any remaining decisions to you.
 
 ```json
 {
@@ -930,11 +942,7 @@ Three functional requirements in two modules size to several stories, so `plan` 
 }
 ```
 
-Two stories need the expiry rule, so `plan` asks before slicing.
-Mira Lind, Relay’s product owner, confirms seven days on 2 November 2026.
-You choose `feat/workspace-invitations`.
-The `clarify` amendment records the answer in the PRD’s Constraints & Assumptions and attributes it in the Decisions Log.
-The plan’s `sharedDecisions` carries the rule to both stories.
+The plan’s `sharedDecisions` carries Mira’s answer to S01, which stores the deadline, and S02, which enforces it.
 Here’s the first FIS, `s01-send-and-accept-an-invitation.md`.
 
 ```markdown
