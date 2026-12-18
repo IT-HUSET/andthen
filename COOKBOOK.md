@@ -756,12 +756,15 @@ The agent drafts the records below from your answers or existing sources, and th
 | When | Read first | Who decides and how to change it | How long it matters |
 |---|---|---|---|
 | Setting product direction | `PRODUCT.md` for goals, limits and rules shared by features | The product owner revises them with `clarify` at product scope after `init` seeds the file | Across releases |
-| Agreeing on one feature | The PRD’s Problem Definition, Scope and Desired Outcome, or the equivalent issue sections | The requirements owner confirms the promise. Update the [same source](#what-a-feature-leaves-behind) through `clarify` for a PRD or the project’s issue process | Until changed or retired, even after merge |
+| Agreeing on one feature | The PRD’s Problem Definition, Scope and Desired Outcome, or the equivalent issue sections | The requirements owner confirms the promise. [Revise the PRD](#revising-a-spec-or-re-planning) through `clarify` or follow the project’s process for an issue without a PRD | Until changed or retired, even after merge |
 | Choosing a technical approach | Accepted ADRs and Still Current decisions in `DECISIONS.md` | The technical owner confirms what `decide` records. Supersede an accepted choice there. Proposals and pending entries stay open | Until superseded or retired |
 | Checking a plan | The Approach in `plan`’s reply and the dependencies in `plan.json` | The team settles trade-offs in Preflight. [Re-plan](#revising-a-spec-or-re-planning) to change the breakdown. Only execution updates progress | This plan |
 | Assessing a story | The result, then the affected FIS’s outcomes, scenarios or Discovered Requirements | The implementer checks the slice against the promise. `plan` writes one FIS per story and revises pending work | Through build and review |
 | Checking behavior | Tests or evals at the revision in question, including what they leave untested | Implementers add regression cases. Reviewers check them against the agreed behavior | As long as that behavior matters |
 | Deciding on a merge | The PR’s risks, proof and open work, then the cited diff and checks | `ship` drafts the PR. The author addresses findings and the project’s approver decides whether to merge | The PR and Git history record that change |
+
+**After merge**, find the [requirements the team kept](#what-a-feature-leaves-behind) and check [which part a later decision replaced](#which-deadline-applies).
+If the PRD was temporary, change the requirement in the lasting document your Project Document Index names for it.
 
 A feature can start from a request or an `intent.md` written by hand or with `clarify --brief`.
 It feeds the PRD or goes straight to planning.
@@ -1124,23 +1127,31 @@ The merge closes the published parent and story issues.
 
 ### Which deadline applies?
 
-A colleague takes over Relay after cleanup.
-Support asks why two guests invited a second apart get different deadlines.
-Start with `PRODUCT.md`.
-Every invitation and password reset email must show the exact expiry enforced for its link, even after a queue delay.
-Only Mira Lind can change a lifetime.
+After cleanup, support asks about a Relay customer:
 
-**Find the decision.** Follow either route in this example.
+> A customer got a link yesterday.
+> What do we need to know to give them a deadline?
+> Show me the agreed rule, who can change it and where we’d record the change.
+> Advice only.
+
+**Find out first.** Was it a password reset or an invitation?
+For an invitation, was the recipient a guest or a member?
+Check when the link was created in UTC, since a queued email or reminder can arrive later.
+Use the stored expiry to check the email against the time access ends.
+Relay’s `PRODUCT.md` requires every email to show that exact time.
+Only Mira Lind can approve a different lifetime.
+
+**Find the decision.** Follow the route your team uses after cleanup.
 The PR and issue numbers illustrate how the team links its records.
 
 - **Repo.** Compare `docs/specs/workspace-invitations/prd.md` at `v1.0.0`, `v2.0.0` and the reminder fix.
-  Its Decisions Log names Mira, Constraints & Assumptions gives the cutoff, FR1 covers email and FR2 covers access.
-  Follow the commits to the PRs below.
+  The team updated the lifetime and cutoff in Constraints & Assumptions and recorded Mira’s approval and its scope in the Decisions Log.
+  Check both FR1 (email) and FR2 (access).
   `docs/specs/password-reset/prd.md` has its own FR1 and FR2.
 - **Tracker.** Follow the fix’s PR to its clarification in #63, then to the requirements and approvals in #38 and #17.
-  Both earlier issues stay closed and unchanged.
   Follow the reset PR to its own requirements issue.
-  During work, change the working PRD through `clarify` because publishing can replace edits in the projected text.
+  The team used `clarify` to amend the working PRD because publishing can replace edits in the issue.
+  With #38 closed, the team published the amended PRD in #63 and linked back to #38.
 
 | Change | What Mira approved | What the version checks show |
 |---|---|---|
@@ -1162,6 +1173,7 @@ It says 12 December even though access ends on 7 December.
 Support’s 24-hour proposal remains open in #53 pending Mira’s decision.
 Link #53 from the requirements source and cite it as open in planning, review and the PR.
 Leave it open when the fix merges.
+If Mira approves the proposal, [amend the source, then plan just that change](#revising-a-spec-or-re-planning).
 For an affected customer, get their deployed revision before promising the fix.
 If the approval or shared source is missing, ask Mira for the decision or a shared copy.
 If the test revision is missing, rerun the check at the cited tag or commit before relying on it.

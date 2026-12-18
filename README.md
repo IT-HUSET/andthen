@@ -23,7 +23,9 @@ AndThen is a set of skills for AI coding agents (Claude Code, ChatGPT/Codex, Git
 An agent writes code faster than you can read it, and you still answer for what merges. AndThen aims to keep you in charge:
 
 - **Control** – work one story at a time or [choose where to pause](COOKBOOK.md#how-a-plan-runs-and-ships). Ask for a whole build or an independent review without authorizing fixes or publication.
-- **Ownership** – the intent and the decisions are yours. `clarify` writes the requirements only once you confirm what it understood, and `decide`, when you run it, records each technical choice as an architecture decision record (ADR) you accept. Both documents outlive the branch.
+- **Ownership** – the intent and the decisions are yours.
+  In an interview, `clarify` writes the requirements once you confirm what it understood.
+  With `decide`, you choose which technical decisions to accept and which to leave as proposals.
 - **Trust** – nothing is done on the agent's word. A subagent that didn't write the code reviews every story against its spec, and a story is marked done only with a quoted line from the check that proved it.
 - **Transparency** – you can see what was done and why. Each story ends in a report, and the PR states the intent, each outcome with its proof, where to read closely, and how to undo the change. Each story report and the PR list what the run decided without asking.
 
@@ -111,10 +113,12 @@ Each session picks up the work from the project files.
 | Behavior | Tests and evals | Which examples would catch a regression | While the behavior needs protection |
 | Change | Pull request (PR) and Git history | What changed, why and what was checked | A record of that revision |
 
-`Shipped` marks the work as finished. Its requirements may still apply.
-For example, a later decision might shorten the lifetime of new guest invitations to 72 hours while all other invitations still last seven days.
-Check which invitations the change covers and which version you are testing.
-The [Cookbook](COOKBOOK.md#what-a-feature-leaves-behind) shows where to find the requirements after merge, even when the plan and FIS files are gone.
+`Shipped` marks the work as finished.
+Its requirements may still apply.
+In the [invitation example](COOKBOOK.md#which-deadline-applies), only new guest invitations get a 72-hour limit.
+Earlier guest invitations and all member invitations keep seven days.
+Check the recipient group, when the link was created and which version you’re testing.
+Find [where to change the rule after merge](COOKBOOK.md#which-document-should-i-read), even if the PRD was temporary.
 
 ### How the work moves forward
 
