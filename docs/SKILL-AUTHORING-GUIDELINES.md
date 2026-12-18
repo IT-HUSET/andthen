@@ -42,6 +42,9 @@ Each was written for models that needed it, and on current ones at best dilutes 
 - **Altitude** – state the outcome, the constraints, and how success is verified.
 - **A reason in one clause**, only where the rule runs against the model's default, because there a bare rule is followed rigidly or rationalised away.
 - **Scope stated** – current models apply a rule exactly as scoped. "Report only high-severity findings" loses recall, so ask for every finding with a severity and filter downstream.
+- **One reading** – rewrite an instruction that a careful reader can take two ways with different results until one reading is left.
+  Generality is no defect, so a judgment left to the model stays unqualified, and the rewrite adds no step, threshold, or example.
+  A rewrite that needs a new instruction is an addition (§ Changing a skill).
 - **Leading words**:
   - Name a load-bearing rule or technique with a term that already carries pretraining weight (*Chesterton's Fence*, *Stop-the-Line*, *Boy Scout rule*), in place of its explanation, and reuse it verbatim everywhere.
   - Keep only what the project adds to its common meaning, settled by asking the cheapest model cold.
@@ -154,7 +157,14 @@ The only text seen before the skill fires, loaded every turn. Codex trims descri
 
 Script source never enters context, only its output. Deterministic work goes to a script, and the body says whether to run or read it. Name MCP tools `Server:tool`.
 
-**The file rule.** Text every run needs goes in the body. Text only some runs need moves to a reference once it passes a few paragraphs, loaded behind a condition decided without judgment: a flag, a mode, a host. A reference holds such a branch or a rubric (lens, calibration, schema, contract), never a procedure handed to a subagent. A dispatched run is its own run, so `exec-plan` routes a FIS to `references/story.md` rather than its orchestrating body. A shared canonical stays in `plugin/references/` wherever it loads. Once the file rule holds, a large per-path load is no reason to split further.
+**The file rule.**
+Text every run needs goes in the body.
+Text only some runs need moves to a reference once it passes a few paragraphs, loaded behind a condition decided without judgment: a flag, a mode, a host.
+A reference holds such a branch or a rubric (lens, calibration, schema, contract), never a procedure handed to a subagent.
+A dispatched run is its own run, so `exec-plan` routes a FIS to `references/story.md` rather than its orchestrating body.
+A shared canonical stays in `plugin/references/` wherever it loads.
+An instruction only some of its skills need goes in those skills, because every skill that loads the file reads it.
+Once the file rule holds, a large per-path load is no reason to split further.
 
 **Loading a reference.** A reference loads where its path appears in `SKILL.md`, relative to the skill root. The skill's own file is `references/<name>.md`, and a canonical is `../../references/<name>.md`. The link form is the one `docs/ARCHITECTURE.md` § Reference Syntax in Skill Prompts fixes.
 
@@ -168,9 +178,17 @@ Script source never enters context, only its output. Deterministic work goes to 
 Most changes are a few lines in an existing file, and most bloat arrives that way.
 
 - **Rework, don't accrete.** Rewrite the sentence or step the change touches, so the file reads as if the behaviour was always there and holds or shrinks its size. An appended clause or a sentence bolted on beside the old one leaves a seam.
-- **An added sentence names its cause** (the **Product** document's Decision Rule): the outcome it enables or the failure it prevents, or the contract it carries.
+- **An added instruction names what it serves and its cause.**
+  An instruction is added when the diff's removed lines hold none it replaces, and so is a condition or action new to a reworded sentence.
+  A reason, a project fact, or purpose text is no instruction, and its row takes its aspect's allowance.
+  - What it serves is a numbered rule or a named line in the contract of a skill that loads the text (`docs/SKILL-CONTRACTS.md`), or a shared rule there, or `–` for none.
+    An instruction that does what the contract leaves to another skill or to the user, or gives the skill a main-path rule no line states, waits for a design change to that contract.
+    A one-sentence guard against a destructive or silent failure needs no line.
+  - Its cause comes from the **Product** document's Decision Rule: the outcome it enables or the failure it prevents, or the parsed contract it carries.
+    Serving a contract line is no cause, because nearly any sentence can be read as serving one.
+    A requirement, a spec, or a review finding that asks for the instruction is no cause either, because it says what is wanted and not whether the reading agent needs text for it.
   - Analysis establishes the cause when the text omits a step, gives an output no home, or directs the wrong behaviour.
-  - A claim that the model goes wrong where the text is silent names the run where it did.
+  - A claim that the model goes wrong where the text says nothing names the run where it did, unless the failure would be destructive or silent.
   - Rerun that run one effort level higher first, because depth is an effort setting.
     A failure that higher effort fixes is evidence for the role's effort pin (`docs/MODEL-EFFORT-SELECTION-GUIDE.md`), not for skill text.
   - A sentence for a rare path, a review finding's included, is only a one-sentence guard against a destructive or silent failure.
@@ -202,6 +220,8 @@ Walk the load sites of the whole invoked path, every unconditional step of the i
 
 List every branch and aspect in scope with the verdict its allowance sets: keep, one line, move, or cut.
 For a change, add one row per instruction the diff removes or replaces, taken from its removed lines, because a ledger read off the result misses omissions.
+A change also gets one row per instruction it adds, taken from its added lines, because a row that marks a whole step keep hides what was added inside it.
+An added instruction's row names every file that carries it, its aspect, what it serves, and its cause (§ Changing a skill).
 Then count the live instructions left on the loaded path against the 150–200 threshold.
 `plugin/README.md` stating a behaviour settles that a user would notice its loss.
 

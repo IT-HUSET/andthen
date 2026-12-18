@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """The Proof column of `docs/TESTING-STRATEGY.md` § Promises and Their Proof names
-the eval criterion a cut is measured on. Nothing else reads that table, so a
-renamed criterion or a retired case would leave a row pointing at nothing while
-it still reads as proof. Every backticked name there but the two status words
-resolves to a criterion id or a case under `evals/cases/`.
+the eval criterion a cut is measured on, and its Contract column the rule in
+`docs/SKILL-CONTRACTS.md` the promise rests on. Nothing else reads that table,
+so a renamed criterion, a retired case or a mistyped rule would leave a row
+pointing at nothing while it still reads as proof. Every backticked name in
+Proof but the status words resolves to a criterion id or a case under
+`evals/cases/`, and every Contract cell to a skill, rule or shared file the
+contract has.
 
-Both directions: the scan fires on a renamed id and a retired case, stays silent
-on a status word and a matching case pattern, and the live table is clean."""
+Both directions: each scan fires on a name that resolves to nothing, stays
+silent on one that resolves, and the live table is clean."""
 import fnmatch
 import json
 import re
@@ -15,17 +18,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STRATEGY = ROOT / "docs" / "TESTING-STRATEGY.md"
+CONTRACTS = ROOT / "docs" / "SKILL-CONTRACTS.md"
 CASES = ROOT / "evals" / "cases"
 HEADING = "## Promises and Their Proof"
 # The words the section defines for a promise with no proof of its own.
 STATUS = ("unverified", "prompted", "holds either way")
 PROOF_HEADER = "Proof"
+CONTRACT_HEADER = "Contract"
+# A group row names a Product need and fills no other cell.
+GROUP_ROW = re.compile(r"\*\*.+\*\*$")
+SHARED_HEADING = "## Shared rules"
+# The lines of a skill's contract a promise can rest on besides a numbered rule.
+CONTRACT_LINES = ("Purpose", "Done when", "Owns", "Not its job")
+NO_RULE = "–"
 
 
-def proof_names(text):
-    """(line number, name) for every backticked name in the section's Proof
-    column, status words left out. The column is the one the table's header
-    calls Proof, and `\\|` stays inside its cell."""
+def column_cells(text, header):
+    """(line number, cell) for the section's data rows under the column the
+    table's header calls `header`. `\\|` stays inside its cell, and group rows
+    and the divider are left out."""
     found, inside, column = [], False, None
     for lineno, line in enumerate(text.splitlines(), 1):
         if line.startswith("## "):
@@ -35,10 +46,59 @@ def proof_names(text):
             continue
         cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
         if column is None:
-            column = cells.index(PROOF_HEADER) if PROOF_HEADER in cells else None
-        elif len(cells) > column:
-            found.extend((lineno, name) for name in re.findall(r"`([^`]+)`", cells[column])
-                         if name not in STATUS)
+            column = cells.index(header) if header in cells else None
+        elif len(cells) > column and not GROUP_ROW.match(cells[0]) and set(cells[0]) != {"-"}:
+            found.append((lineno, cells[column]))
+    return found
+
+
+def proof_names(text):
+    """(line number, name) for every backticked name in the Proof column,
+    status words left out."""
+    return [(lineno, name) for lineno, cell in column_cells(text, PROOF_HEADER)
+            for name in re.findall(r"`([^`]+)`", cell) if name not in STATUS]
+
+
+def contract_rules(text):
+    """({skill: its highest rule number}, the file names its Shared rules table
+    says a shared rule's wording lives in) of a contract document. A skill's
+    section is headed by its backticked name."""
+    rules, shared, skill, in_shared = {}, set(), None, False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            match = re.fullmatch(r"## `([^`]+)`", line.strip())
+            skill, in_shared = (match.group(1) if match else None), line.strip() == SHARED_HEADING
+            if skill:
+                rules[skill] = 0
+        elif in_shared and line.startswith("|"):
+            cells = re.split(r"(?<!\\)\|", line.strip().strip("|"))
+            if len(cells) > 1:
+                shared.update(path.rsplit("/", 1)[-1] for path in re.findall(r"`([^`]+)`", cells[1]))
+        elif skill and re.match(r"\d+\. ", line):
+            rules[skill] = max(rules[skill], int(line.split(".")[0]))
+    return rules, shared
+
+
+def unresolved_contract(text, rules, shared):
+    """(line number, what) for every Contract cell that names nothing the
+    contract has. A cell is `–`, which says on purpose that no contract rule
+    states the promise, or backticked names: a skill followed by its rule
+    numbers and line names, comma-separated, or a shared rule's file. Text
+    after `;` or `(` belongs to no name."""
+    found = []
+    for lineno, cell in column_cells(text, CONTRACT_HEADER):
+        names = re.findall(r"`([^`]+)`([^`]*)", cell)
+        if not names and cell != NO_RULE:
+            found.append((lineno, cell or "empty"))
+        for name, tail in names:
+            if name not in rules:
+                if name not in shared:
+                    found.append((lineno, name))
+                continue
+            parts = [part.strip() for part in re.split(r"[;(]", tail)[0].split(",")]
+            for part in parts:
+                if not (part in CONTRACT_LINES or part.isdigit() and 1 <= int(part) <= rules[name]):
+                    found.append((lineno, ("%s %s" % (name, part)).strip()))
     return found
 
 
@@ -65,8 +125,8 @@ class PromiseTableTest(unittest.TestCase):
     KNOWN = {"clarify-brief", "now-what-active-plan", "BRIEF_ASKS_BEFORE_WRITING"}
 
     def table(self, proof):
-        return ("%s\n\n| Promise | `plugin/README.md` | Proof |\n|---|---|---|\n"
-                "| An interview confirms before it writes | § clarify | %s |\n"
+        return ("%s\n\n| Promise | Contract | Proof |\n|---|---|---|\n"
+                "| An interview confirms before it writes | `clarify` 1 | %s |\n"
                 "\n## Live GitHub Check\n\n| Target | Mode | `NOT_IN_THE_SECTION` |\n"
                 % (HEADING, proof))
 
@@ -88,8 +148,8 @@ class PromiseTableTest(unittest.TestCase):
     def test_the_proof_column_is_found_by_its_header(self):
         """A column added before Proof, or an escaped pipe in an earlier cell,
         must not move the scan onto another cell."""
-        text = ("%s\n\n| Promise | Since | `plugin/README.md` | Proof |\n|---|---|---|---|\n"
-                "| Confirms `a \\| b` first | `1.6.0` | § clarify | `BRIEF_ASKS_FIRST` |\n"
+        text = ("%s\n\n| Promise | Since | Contract | Proof |\n|---|---|---|---|\n"
+                "| Confirms `a \\| b` first | `1.6.0` | `clarify` 1 | `BRIEF_ASKS_FIRST` |\n"
                 % HEADING)
         self.assertEqual([(5, "BRIEF_ASKS_FIRST")], unresolved(text, self.KNOWN))
 
@@ -98,6 +158,48 @@ class PromiseTableTest(unittest.TestCase):
         # A scan that finds no names would pass on a table it cannot read.
         self.assertGreater(len(proof_names(text)), 20)
         self.assertEqual([], unresolved(text, known_names()))
+
+    CONTRACT = ("## Shared rules\n\n| Shared rule | Where its wording lives |\n|---|---|\n"
+                "| A report names each check | `plugin/references/verification-evidence.md` |\n"
+                "\n## `clarify`\n\n**Owns** – the PRD.\n\n1. It interviews.\n2. It cites.\n"
+                "\n## `ship`\n\n1. Each thing it publishes has approval.\n")
+
+    def contract_table(self, cell):
+        return ("%s\n\n| Promise | Contract | Proof |\n|---|---|---|\n"
+                "| **Start in your own words** | | |\n"
+                "| An interview confirms before it writes | %s | `unverified` |\n" % (HEADING, cell))
+
+    def test_a_contract_cell_naming_nothing_fires(self):
+        rules, shared = contract_rules(self.CONTRACT)
+        for cell, missing in (
+                ("`clarify` 3", "clarify 3"),
+                ("`clarify` 1; `ship` 1, 2", "ship 2"),
+                ("`plan` 1", "plan"),
+                ("`clarify`", "clarify"),
+                ("`clarify` Scope", "clarify Scope"),
+                ("shared: `fis-mutability.md`", "fis-mutability.md"),
+                ("shared: `md`", "md"),
+                ("clarify 1", "clarify 1"),
+                ("", "empty")):
+            with self.subTest(cell=cell):
+                self.assertEqual([(6, missing)],
+                                 unresolved_contract(self.contract_table(cell), rules, shared))
+
+    def test_a_resolving_contract_cell_stays_silent(self):
+        rules, shared = contract_rules(self.CONTRACT)
+        for cell in ("`clarify` 1, 2", "`clarify` Owns, 2; `ship` 1", "–",
+                     "shared: `verification-evidence.md`",
+                     "`clarify` 2 (not stated before 1.6.0)"):
+            with self.subTest(cell=cell):
+                self.assertEqual([], unresolved_contract(self.contract_table(cell), rules, shared))
+
+    def test_the_live_contract_column_resolves(self):
+        rules, shared = contract_rules(CONTRACTS.read_text(encoding="utf-8"))
+        text = STRATEGY.read_text(encoding="utf-8")
+        # A scan that reads no rules or no cells would pass on anything.
+        self.assertGreater(len(rules), 15)
+        self.assertGreater(len(column_cells(text, CONTRACT_HEADER)), 20)
+        self.assertEqual([], unresolved_contract(text, rules, shared))
 
 
 if __name__ == "__main__":

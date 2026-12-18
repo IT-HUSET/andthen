@@ -23,6 +23,7 @@ Read the working tree as it stands, because that is what the next commit ships.
 
 - Read [`SKILL-AUTHORING-GUIDELINES.md`](../../../docs/SKILL-AUTHORING-GUIDELINES.md) (the guideline) whole before the review.
   It is the rubric, and every finding cites its rule.
+- When the scope holds a shipped skill or a shared reference, read [`SKILL-CONTRACTS.md`](../../../docs/SKILL-CONTRACTS.md) (the contracts) whole.
 - The loaded path is the files one load pays for: a bundle's `SKILL.md`, every reference it names, and `agents/openai.yaml`, or a file plus what it pulls in on the same turn.
 - Findings and the ledger cover the scope, judged in its loaded path.
   For a change, the scope is the changed text, removed lines included.
@@ -45,11 +46,16 @@ Audit conflicts across the loaded path, the project instruction file, and the ho
 Attack the scope against the guideline.
 Search the shipped surface and the project's docs for each rule the scope states, because a paraphrase of a rule stated elsewhere is Duplication however well each copy reads.
 Each finding names the span (file and line), the guideline rule it fails, and what the model does differently because of it.
+A two-readings finding names both readings and the result of each.
 
 ### 3. Branch ledger
 
 One row per branch and aspect in scope: the span, its aspect, its skeleton section on a bundle, and the verdict its allowance sets.
 For every cut, record the characters it frees and what preserves the behaviour on every affected path (its keeper), or mark it `decision`.
+Give every instruction a change adds its own row, as the guideline's § Branch ledger lists it, and mark it `no cause` where it has none.
+Where the contracts cover the file, mark `design change` an instruction that waits for one, and `–` one that serves no line.
+Name in the row any requirement or finding that asks for a `no cause` instruction.
+Where that requirement's source records that the user kept the instruction against the Decision Rule, the mark is `decision`.
 Grade text past its allowance as a finding only when a change adds it, it is a truism, or the guideline's `What no longer belongs` catalogue names it.
 
 ### 4. Leading-word probe
@@ -63,21 +69,37 @@ A term its loaded instructions or skill descriptions name cannot be probed cold 
 ### 5. Filter
 
 Run the Findings Filter as Devil's Advocate over the scope: does the span fail the rule, does the model do worse because of it, and is the severity the one below?
+Withdraw a finding whose fix would add an instruction without a cause, because the guideline holds a review finding's sentence to the test of any added one.
 For a finding that a change's cut lost behaviour, name the keeper the cut relies on and the run path where it fails, because a cut whose commit message names no decision claims a keeper.
 Report the `Filter summary` line and each withdrawal's falsifier.
 
 ### Severity and readiness
 
 - CRITICAL – an instruction conflict, or a parsed contract dropped, broken, or contradicted: a dispatch naming a skill or argument that does not exist, a parsed token misspelt.
-- HIGH – text a change adds past its allowance, a trigger-surface defect, a phase without a gate, a procedure at a dispatch site.
-- MEDIUM – a rule paraphrased across files, a rule against the model's default without its reason, a truism or catalogue span no change adds, data in running prose, a step or rule whose three or more instructions run as one paragraph, a task-start document entry no longer true.
+- HIGH – in what a change adds: text past its allowance, an instruction marked `no cause` or `design change`, a paraphrase of a rule stated elsewhere, an instruction with two readings, an instruction in a shared reference that only some of its skills need.
+  Anywhere: a skill that disagrees with its contract, a trigger-surface defect, a phase without a gate, a procedure at a dispatch site.
+- MEDIUM – in text no change adds: a rule paraphrased across files, a truism or catalogue span, an instruction with two readings, text in the wrong file by the file rule.
+  Anywhere: a rule against the model's default without its reason, data in running prose, a step or rule whose three or more instructions run as one paragraph, a task-start document entry no longer true.
 - LOW – a paragraph carrying several concerns, a packed sentence, a source line holding more than one sentence, a leading word not reused, a missing table of contents, an unqualified tool name.
 
 The readiness line is `Blocked` on any CRITICAL, else `Needs Fixes` on any HIGH or three or more MEDIUM, else `Ready`.
 It names the host validator the target still has to pass (`claude plugin validate` inside a Claude Code plugin, the loose-skill installer when the project ships one) or says none applies.
 
-**Gate**: every loaded file is in the size ledger, the conflict audit has a result, every branch and aspect in scope has its row, every leading-word cut carries its probe result, and every surviving finding carries `Class:` and `Routing:`.
-A change to a parsed contract, or a move that changes a registration, routes `Note` with its fix written as `SURFACED: <what> – <what would resolve it>`.
+**Gate**:
+
+- every loaded file is in the size ledger;
+- the conflict audit has a result;
+- every branch and aspect in scope, and every instruction a change adds, has its row;
+- the size ledger names, for each file a change grew, the rows or the reshape behind the growth;
+- every leading-word cut carries its probe result;
+- every surviving finding carries `Class:` and `Routing:`.
+
+The following always route `Note`, each with its fix written as `SURFACED: <what> – <what would resolve it>`:
+
+- A change to a parsed contract.
+- A move that changes a registration.
+- A skill that disagrees with its contract, or an instruction marked `design change`.
+- A `no cause` instruction a requirement asks for, because cutting it fails that requirement.
 
 ## Output
 

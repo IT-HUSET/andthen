@@ -1,6 +1,6 @@
 # AndThen Plugin Architecture
 
-How the AndThen plugin is structured: the skill loading model, how shared content is propagated at install time, which documents the skills own, what each main skill is responsible for, and where the pipeline crosses a conversation boundary. Read this when working on changes that touch skill structure, a skill's responsibility, shared references, the install pipeline, or how skills consume project context.
+How the AndThen plugin is structured: the skill loading model, how shared content is propagated at install time, which documents the skills own, and where the pipeline crosses a conversation boundary. Read this when working on changes that touch skill structure, shared references, the install pipeline, or how skills consume project context.
 
 For everyday rules and routing, see `CLAUDE.md` instead.
 
@@ -34,28 +34,8 @@ The per-story commit `exec-plan` makes, staged by path, is a subject plus the `S
 
 ## Skill Responsibilities
 
-Each skill below owns one kind of decision, and the artifacts it writes, if any.
-A change that moves a decision or an artifact between skills is a design change.
-Such a change updates the row here, and is never made as a wording fix inside one skill.
-The table records only boundaries the shipped text already states, so a skill's `SKILL.md` stays the authority on its behaviour.
-`plugin/README.md` states what each skill promises its user, and § Conversation Boundaries states where one skill hands over to the next.
-
-Work that gets a spec runs `[clarify] → [decide] → [ui-ux-design] → plan → exec-plan → review → ship`, the bracketed steps optional.
-`implement-fix` and `triage` change code without a spec, and `now-what` chooses where a request starts.
-
-| Skill | Decides and writes | Leaves to |
-|---|---|---|
-| `now-what` | Which action a request means, and which work in progress it continues | Project edits and external writes, to the skill it starts on the user's order or yes |
-| `init` | The root instruction file, the Project Document Index, and a missing document's first write (`seed`) | Existing content, which it preserves; `Product`'s content, to `clarify` and, for Proportionality, the first proposal skill |
-| `clarify` | What is required and why: the PRD, `intent.md`, `Roadmap` lines, the `Product` document at product scope, its Non-Goals at feature scope | Every technical choice, which the interview leaves open for `decide` and `plan` |
-| `decide` | A technical choice brought to it that binds beyond one story or is costly to reverse: ADRs and `Decisions` lines | A requirement, to `clarify`; a choice local to one story, to `plan`; all code |
-| `plan` | One story or several, each story's how and proof, and a needed decision nothing settles: `plan.json`'s planning fields, FIS prose until execution starts | All code; a requirement-level answer, to `clarify`; execution, to `exec-plan`; an ADR for its decision, offered to `decide` |
-| `exec-plan` | How the stories run, and that a story is done on executed proof: the code, the story's commit, its `plan.json` row | A missing plan or row, to `plan`; a scope change, to `clarify`'s amendment; a pivot's ADR, to `decide` |
-| `review` | Findings, each routed `Fix` or `Note`, and the verdict: the review report | The target, read-only without `--fix`; a full review's repairs, to `implement-fix` |
-| `implement-fix` | The smallest verified change for a request or for authorized `Fix` findings: the report's annotation, `Tech Debt` and `Learnings` entries | `plan.json`; work beyond a small change, to `plan`; work an active plan covers, to `now-what` |
-| `triage` | A failure's root cause and its fix under a failing test: `Learnings` and `Tech Debt` entries | Labelling tracker items, to `tracker`; a feature-sized discovery, offered to `clarify` |
-| `ship` | What the branch leaves behind and publishes: `Learnings` bullets, bundle cleanup, the commit, the PR | Each external publish, to the user's approval; decisions and upstream documents, as recommendations |
-| `tracker` | The tracker's content, written only through its verbs (`clarify` and `ship` invoke `publish`), the `Issue Tracker` document, and a ratified `wontfix` as a `Product` Non-Goal | `plan.json`; an edit worth keeping, to its source: `prd.md` through `clarify`, or the FIS |
+`docs/SKILL-CONTRACTS.md` states what each skill owns and leaves to others.
+§ Conversation Boundaries states where one skill hands over to the next.
 
 
 ---

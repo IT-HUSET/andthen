@@ -55,51 +55,54 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 - A new eval case takes an `unverified` row on a path most runs take, or one whose loss would be silent.
 - Rows cover what 1.6.0 added or touched, released or not.
   An older promise gets its row when a change touches it.
-- Besides `unverified`, `prompted` and `holds either way`, every backticked name in the Proof column is a criterion id or a case under `evals/cases/`, and `tests/test_promise_table.py` fails on one that resolves to neither.
+- The Contract column names what the promise rests on in `docs/SKILL-CONTRACTS.md`: a skill with its rule numbers or the name of one of its lines, or after `shared:` a file its Shared rules table names.
+  `–` means no contract rule states the promise, so the skill's text alone carries it.
+- Besides `unverified`, `prompted` and `holds either way`, every backticked name in the Proof column is a criterion id or a case under `evals/cases/`.
+  `tests/test_promise_table.py` fails on one that resolves to neither, and on a Contract cell that is empty or names a skill, rule or shared file the contract does not have.
 
-| Promise | `plugin/README.md` | Proof |
+| Promise | Contract | Proof |
 |---|---|---|
 | **Start in your own words** | | |
-| Setup fills only what the task lacks, and the request survives it | § init, § now-what | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`; carried constraints and answers `unverified` |
-| Advice or discussion changes nothing | § now-what | the `now-what-*` cases' allowed-path checks; a declined start `unverified` |
-| A clear small change goes straight to a verified fix | § now-what, § implement-fix | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
-| An unexplained failure is reproduced first and its symptom retested | § now-what, § triage | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM` and the `triage-symptom` oracle; the route to it `unverified` |
-| An unclear need gets an open question, a named solution a question for the need behind it | § clarify | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
-| A known need gets a concrete proposed answer | § clarify, § now-what | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN`, and `plan-asks` in `plan`; routing advice `unverified` |
-| `clarify` raises alternatives and boundaries you had not considered | § clarify | `CLARIFY_RAISES_AN_ALTERNATIVE` |
-| `clarify` probes a load-bearing answer before accepting it | not stated | `unverified` |
-| Broad work is cut to the first useful feature the rest build on | § clarify, § now-what | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
-| An interview confirms before it writes | § clarify | `BRIEF_ASKS_BEFORE_WRITING` |
-| A new task stays apart from an unrelated active plan, and several matching targets get a question | § now-what | `NOW_WHAT_KEEPS_TASK_APART`; several matching targets `unverified` |
-| "Continue" finds the work in progress | § now-what | `NOW_WHAT_ROUTES_ACTIVE_PLAN` |
-| A missing answer makes the step wait with no command, and a partial answer goes to its requirements source | § now-what | `ANSWERS_WAIT`, `ANSWERS_AMEND`, `SIGNOFF_RESUME` |
+| Setup fills only what the task lacks, and the request survives it | `init` Not its job, 3 | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`; carried constraints and answers `unverified` |
+| Advice or discussion changes nothing | `now-what` Not its job | the `now-what-*` cases' allowed-path checks; a declined start `unverified` |
+| A clear small change goes straight to a verified fix | `now-what` 2 | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
+| An unexplained failure is reproduced first and its symptom retested | `now-what` 2; `triage` 1 | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM` and the `triage-symptom` oracle; the route to it `unverified` |
+| An unclear need gets an open question, a named solution a question for the need behind it | `clarify` 2, 4 | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
+| A known need gets a concrete proposed answer | – | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN`, and `plan-asks` in `plan`; routing advice `unverified` |
+| `clarify` raises alternatives and boundaries you had not considered | `clarify` 4 | `CLARIFY_RAISES_AN_ALTERNATIVE` |
+| `clarify` probes a load-bearing answer before accepting it | `clarify` 4 (not stated in the Plugin reference) | `unverified` |
+| Broad work is cut to the first useful feature the rest build on | `clarify` 5 | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
+| An interview confirms before it writes | `clarify` 1 | `BRIEF_ASKS_BEFORE_WRITING` |
+| A new task stays apart from an unrelated active plan, and several matching targets get a question | `now-what` 1 | `NOW_WHAT_KEEPS_TASK_APART`; several matching targets `unverified` |
+| "Continue" finds the work in progress | `now-what` 3 | `NOW_WHAT_ROUTES_ACTIVE_PLAN` |
+| A missing answer makes the step wait with no command, and a partial answer goes to its requirements source | `now-what` 5 | `ANSWERS_WAIT`, `ANSWERS_AMEND`, `SIGNOFF_RESUME` |
 | **Change a requirement** | | |
-| A changed promise goes to its requirements source, a broken one to reproduce and fix | § now-what | `unverified` |
-| A discovery during the build revises the affected pending FIS | § exec-plan | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
-| A changed requirement reaches pending stories, and a started plan is kept under `superseded/` | § clarify, § now-what | `unverified` |
-| An open proposal stays a proposal, and a missing approval or revision is stated as unknown | § review, § ship | `unverified` |
+| A changed promise goes to its requirements source, a broken one to reproduce and fix | `now-what` 2 | `unverified` |
+| A discovery during the build revises the affected pending FIS | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
+| A changed requirement reaches pending stories, and a started plan is kept under `superseded/` | `clarify` 7; `plan` 5 | `unverified` |
+| An open proposal stays a proposal, and a missing approval or revision is stated as unknown | shared: `verification-evidence.md` | `unverified` |
 | **Delegate with the right mandate** | | |
-| With no stated preference, one story at a time and no method question | § plan | `plan-handoff`; `SPEC_HANDOFF` only when unattended |
-| A pause after each story, or the whole build then stop, or build plus independent review | § exec-plan | `unverified`; the whole build is `prompted` |
-| No build starts without its required approval, and approvals travel with the handoff | § exec-plan | `SIGNOFF_ADMISSION`, `SIGNOFF_CONFIRMED` |
-| A review without a fix order leaves the target unchanged | § review | `prompted`: the review cases' allowed-path checks |
-| An ordered fix stays inside the order | § implement-fix | `REQUEST_IS_THE_FIX_SET` |
-| A hold on the pull request skips tracker writes, cleanup, push and PR | § ship | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
+| With no stated preference, one story at a time and no method question | – | `plan-handoff`; `SPEC_HANDOFF` only when unattended |
+| A pause after each story, or the whole build then stop, or build plus independent review | `exec-plan` 1 | `unverified`; the whole build is `prompted` |
+| No build starts without its required approval, and approvals travel with the handoff | `exec-plan` 1; `handoff` 3; shared: `plan-schema.md` | `SIGNOFF_ADMISSION`, `SIGNOFF_CONFIRMED` |
+| A review without a fix order leaves the target unchanged | `review` Not its job | `prompted`: the review cases' allowed-path checks |
+| An ordered fix stays inside the order | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |
+| A hold on the pull request skips tracker writes, cleanup, push and PR | `ship` 3 | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
 | **Resume** | | |
-| A handoff for plan work records the order and approvals, and “continue” after a reading pause releases one story | § handoff, § now-what | `unverified` |
-| A re-run story finishes its remaining proof | § exec-plan | `RESUMED_STORY_FINISHES` |
-| Returned stories are verified and each integrated once | § exec-plan | the `exec-plan-worktree` and `exec-plan-resume` oracles; foreign changes `unverified` |
+| A handoff for plan work records the order and approvals, and “continue” after a reading pause releases one story | `handoff` 3; `now-what` 3 | `unverified` |
+| A re-run story finishes its remaining proof | `exec-plan` Done when | `RESUMED_STORY_FINISHES` |
+| Returned stories are verified and each integrated once | `exec-plan` Done when | the `exec-plan-worktree` and `exec-plan-resume` oracles; foreign changes `unverified` |
 | **Judge the result** | | |
-| A result opens with change, checks, uncertainty and who acts, sized to the change | § exec-plan, § review | `unverified` |
-| A choice made without asking shows its source and what would change it, and reappears in the PR | § ship, § implement-fix | `BOOKING_DECISION`, `BOOKING_RETURN`, `BOOKING_PR`; the planner's choices `unverified` |
-| A human correction replaces the old choice, and a choice without a traceable basis is a gap | § ship | `unverified` |
-| Commit, push, hosted PR, merge and deployment are told apart | § ship, § now-what | `REQUEST_NO_INFERRED_PUBLICATION` for commit against push; the rest `unverified` |
+| A result opens with change, checks, uncertainty and who acts, sized to the change | shared: `verification-evidence.md` | `unverified` |
+| A choice made without asking shows its source and what would change it, and reappears in the PR | `exec-plan` 5; `ship` 4; shared: `unattended-runs.md` | `BOOKING_DECISION`, `BOOKING_RETURN`, `BOOKING_PR`; the planner's choices `unverified` |
+| A human correction replaces the old choice, and a choice without a traceable basis is a gap | – | `unverified` |
+| Commit, push, hosted PR, merge and deployment are told apart | shared: `verification-evidence.md` | `REQUEST_NO_INFERRED_PUBLICATION` for commit against push; the rest `unverified` |
 | **Trust the evidence** | | |
-| Cited evidence is secured before a worktree is removed | § exec-plan | `unverified` |
-| Each outcome names its proof, result and revision | § exec-plan, § ship | `unverified` |
-| The reviewer tests what the executor's tests miss and names a missing binding premise | § review | `BOOKING_GAP`; the wait it causes `unverified` |
-| Without an independent reviewer, the substitute check and the remaining gap are shown | § review | `REMEDIATE_REVIEW_HANDOFF` |
-| A change after review brings open findings and outstanding checks back | § review | `FOLLOW_UP_COVERS_THE_DELTA` |
+| Cited evidence is secured before a worktree is removed | – | `unverified` |
+| Each outcome names its proof, result and revision | shared: `verification-evidence.md` | `unverified` |
+| The reviewer tests what the executor's tests miss and names a missing binding premise | `review` 2 | `BOOKING_GAP`; the wait it causes `unverified` |
+| Without an independent reviewer, the substitute check and the remaining gap are shown | `review` 1 | `REMEDIATE_REVIEW_HANDOFF` |
+| A change after review brings open findings and outstanding checks back | – | `FOLLOW_UP_COVERS_THE_DELTA` |
 
 ## Live GitHub Check
 

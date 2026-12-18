@@ -124,6 +124,7 @@
 | story | Product requirements | User story in a PRD or Intent Document | Plan bundle | A `stories[]` entry, specified by one FIS once it is written |
 | review | Skill | The unified workflow run by the `andthen:review` skill | Report content | Findings, verdict, and evidence produced by a lens or chain |
 | agent | User environment | An AI coding agent such as Claude Code, Codex, Aider, or Cursor | AndThen delegation | A named role or generic subagent spawned by a skill |
+| contract | Skill text | Parsed contract – a token, shape, path, or line another skill, script, hook, or test reads | Skill design | Skill contract – what a change to one skill must keep, in `docs/SKILL-CONTRACTS.md` |
 | Intent | FIS field | The one-sentence `Intent` under `## Feature Overview and Goal` – why this feature exists | Artifact | `intent.md`, the Intent Document that precedes the PRD |
 | Intent | Review loader | `Intent Context` – the governing-artifact bundle collected as falsifiers per `intent-and-rules-context.md` | Artifact | `intent.md` is at most one member of that bundle, never the bundle itself |
 | context | Prompt/runtime | Model context or fresh-session context | FIS | The Required Context section carrying upstream intent |

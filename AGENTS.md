@@ -24,7 +24,7 @@ AndThen's own requirements stand in four Project Document Index documents, one q
 
 - **Product** § User Needs – what a user must be able to do, whichever skills serve it.
 - **Plugin reference** – what each skill promises its user.
-- **Architecture** § Skill Responsibilities – which skill decides what, and what it leaves to another skill or to the user.
+- **Skill contracts** – which skill decides what, what it leaves to another skill or to the user, and the main-path rules a change must keep.
 - **Testing Strategy** § Promises and Their Proof – which eval criterion proves each promise, grouped by the Product needs.
 
 **Decisions** records why a choice was made.
@@ -43,7 +43,8 @@ Skills cite entries by name, so keep names stable.
 Create a missing document or folder and its entry here from `project-document-templates.md` when that file is loaded, else through a subagent that invokes the `andthen:init` skill with `seed <name>`.
 
 - **Product** – `docs/PRODUCT.md`: vision, user needs, principles, non-goals, and the Proportionality facts that assess added machinery. Read before proposing or changing product scope, skills, workflows, or architecture, or triaging an issue or feature request; update when goals, needs, non-goals, or scale facts change.
-- **Architecture** – `docs/ARCHITECTURE.md`: how the plugin is built (skill loading, shared references, install-time propagation, conversation boundaries). Read for a change to skill structure, shared references, or install-time propagation, or one that moves a decision or an artifact between skills; update the Skill Responsibilities row such a change touches.
+- **Architecture** – `docs/ARCHITECTURE.md`: how the plugin is built (skill loading, shared references, install-time propagation, conversation boundaries). Read for a change to skill structure, shared references, or install-time propagation.
+- **Skill contracts** – `docs/SKILL-CONTRACTS.md`: what each skill owns, leaves to others, and must keep. Read before changing what a skill does or moving a decision or artifact between skills; change it only as a design change or to correct a misstatement.
 - **Specs & Plans** – `docs/temp/specs/<feature>/`: gitignored PRD, `plan.json`, and one FIS per story, written by the `clarify` and `plan` skills. Read the governing FIS before implementing a story, and update the plan and FIS as execution proceeds, never the PRD. `plan.json` has one writer per copy at a time: the session executing a story writes its row, and a `plan` breakdown's story subagents never write it. An oversized FIS is a story too big: decompose it (`OVERSIZE:`), never trim it.
 - **Key Dev Commands** – `DEVELOPMENT.md`: test tiers, live evals, the shipped-surface word count, release and version-bump steps, install-script cautions. Read before running any check, run its rows verbatim, and update it when a command changes.
 - **Testing Strategy** – `docs/TESTING-STRATEGY.md`: test levels and conventions. Read before authoring a test, or cutting or rewriting shipped skill text; update when a convention, a promise, or a criterion changes.
@@ -52,7 +53,7 @@ Create a missing document or folder and its entry here from `project-document-te
   Skip doc wording, figures, layout, and internal refactors, and rework the existing bullet when the release already lists the thing changed.
   A bullet is a bold lead plus one or two sentences.
   On a `feat/<version>` branch, write under `## [<version>]`, never `[Unreleased]`.
-- **Plugin reference** – `plugin/README.md`: the canonical user-facing reference per shipped skill. Read the skill's section and every line naming it before changing or describing its behavior; update when a flag, mode, or edge case changes.
+- **Plugin reference** – `plugin/README.md`: the canonical user-facing reference per shipped skill. Read the skill's section and every line naming it before changing or describing its behavior; update when a flag or mode changes, or an edge case it already states.
 - **Public intro** – `README.md`, the front door at about 3k words, with anything deeper one link away in the Cookbook. When a user-invocable skill is added, renamed, or removed, update the shipped skill count, and its row if it is one of the nine core skills, then regenerate the figures with `python3 scripts/skills-overview.py`.
 - **Cookbook** – `COOKBOOK.md`: task recipes and the worked example. Read the recipes for a workflow before describing it to users; update when a skill, option, or artifact a recipe names changes (`scripts/audit-cookbook.py` fails CI on a stale reference).
 - **Migration guide** – `MIGRATING-FROM-0.x.md`: the 0.x → 1.0 prompt and retired-name mapping; delete it once 0.x is out of circulation. Read and update when a 1.0 skill in its table is renamed or moved; `scripts/audit-cookbook.py` covers it.
@@ -78,8 +79,9 @@ Create a missing document or folder and its entry here from `project-document-te
 
 ### Skill, Prompt and Intent Engineering Rules
 
-- Justify each new `plugin/` instruction by its value to users under the **Product** Decision Rule.
-  If only the eval judge needs it, fix the eval.
+- Each new `plugin/` instruction needs what **Skill-authoring guidelines** § Changing a skill asks of an added instruction, and if only the eval judge needs it, fix the eval.
+  In AndThen's own PRD, test each behaviour an acceptance criterion asks of a skill against the **Product** Decision Rule before the user confirms the PRD, because the `plan` skill builds what the requirements say and a requirement is no cause for skill text.
+  Recommend leaving out a behaviour that fails, and record the user's choice to keep one in the PRD's Decisions Log.
 - Shipped skills and references cite nothing outside `plugin/` (this repo's `docs/`, ADRs, `AGENTS.md`), because only `plugin/` ships; state what a skill needs in the skill or a shared reference. A file in the user's project, such as a default `docs/PRODUCT.md`, is fine. No external URLs unless asked.
 - Review a changed prompt-like file with the project-level `skill-review` skill (`.claude/skills/skill-review/`, symlinked at `.agents/skills/` for Codex, ADR-021).
   It outranks the `andthen:review` skill for those files, so a mixed change leaves only scripts and tests to `andthen:review`.
