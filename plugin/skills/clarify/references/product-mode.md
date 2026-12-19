@@ -8,7 +8,7 @@ Deltas to the `andthen:clarify` skill's steps at product scope; everything the b
 The playback round recommends cutting the first unbuilt theme into features in build order, in place of the body's which-feature-first question.
 
 **Step 3** – write the product template in product-template.md at the resolved `Product` path, in place of a `prd.md`.
-Then write the `Roadmap` document, unless one exists: one line per feature of that theme, then one line per later theme.
+For a missing local `Roadmap`, write one line per feature of that theme, then one per later theme.
 
 **Step 4** – validates the saved document as the body states, minus the checks that are PRD-shaped (user stories, Success Metrics rows, problem-solution fit, Executive Summary). It is this mode's only validation.
 
@@ -18,7 +18,10 @@ Then write the `Roadmap` document, unless one exists: one line per feature of th
 
 **Step 7 does not run.**
 
-**Follow-up** – an Open Question marked `For:` closes on the `andthen:clarify` skill on `"<Product document> – <their answers, or where they are>"`, run once they answer. Otherwise, when the next feature is known, close on the `andthen:clarify` skill in `--mode feature` on the first local `Roadmap` entry, else the first feature confirmed in playback. For a tracker Roadmap, use the selected issue URL or tell the user to pick an issue there and pass its URL to `clarify`.
+**Follow-up** – an Open Question marked `For:` closes on the `andthen:clarify` skill on `"<Product document> – <their answers, or where they are>"`, run once they answer.
+Otherwise offer the `andthen:clarify` skill in `--mode feature` on the first local `Roadmap` entry, else the first feature confirmed in playback, if known.
+For a tracker queue use the body's `Roadmap` rule instead.
+
 After the feature handoff or tracker pick instruction, add one `Or, to map who owns which part first:` line with the `andthen:domain` command in `--mode subdomains,contexts` where the interview named several teams.
 Where the `Product` document leaves open a technical choice every feature builds on, also add the body's `Or:` line, with the `andthen:decide` command on the `Product` document naming the choice.
 For a feature outside the local queue, add its description or selected URL to either command as context for the next interview.

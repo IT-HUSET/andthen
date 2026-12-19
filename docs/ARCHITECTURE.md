@@ -99,7 +99,7 @@ The canonical assets live at `plugin/references/` – a single canonical locatio
 | `lens-adversarial.md` | review |
 | `plan-schema.md` | clarify, decide, plan, exec-plan, review, implement-fix, ship, now-what |
 | `plan.schema.json` | plan |
-| `project-document-templates.md` | describe, init |
+| `project-document-templates.md` | clarify, decide, describe, domain, init |
 | `review-calibration.md` | review, architecture, domain, decide, implement-fix |
 | `self-review.md` | clarify, plan |
 | `unattended-runs.md` | clarify, plan, exec-plan, review, implement-fix, ship, triage, architecture, domain, decide, ui-ux-design, simplify-code, tracker |

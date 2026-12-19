@@ -36,10 +36,10 @@ Step 1 resolves which.
     - A file its `Source` names – what it states of this feature.
   - `Architecture` and `Decisions` – structural constraints the requirements must not contradict.
   - `Roadmap` – the other features queued.
+    Tracker queue – follow [`project-document-templates.md`](../../references/project-document-templates.md) § ROADMAP.md's note only.
   - `Learnings` – prior traps worth probing.
   - `Domain Map` – the subdomains and bounded contexts the requirements sit within.
-- A first write to `Specs & Plans` with no Index entry, or to a missing `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
-  A `Roadmap` Index entry that names a place in the tracker gets no `Roadmap` document.
+- A first write to `Specs & Plans` with no Index entry, or to a missing local `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 - **Delegate research read-only**, one concrete question each, to a `worker` for a fact lookup or an `implementer` where sources must be weighed, returning distilled findings with sources.
   Research gathers and weighs evidence; it never chooses a technical option or sets criteria weights.
 - Every dispatch is a fresh subagent: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
@@ -217,7 +217,7 @@ Narrow a bullet this PRD adopts, and each other `Product` line stating that reje
 
 A deferral is not a rejection: it stays in `Scope > Out of Scope`, or becomes a `Tech Debt` entry when it is a fix being put off. Only a change traceable to explicit user input lands here.
 
-Remove the `Roadmap` line this PRD starts, and add one for each part the user deferred as a feature of its own.
+Remove the local `Roadmap` line this PRD starts, and add one for each part the user deferred as a feature of its own.
 
 **Gate**: the `Product` document's Non-Goals, and each such line, state what the user still rejects, every change traceable to their input.
 
@@ -244,9 +244,7 @@ A run another skill invoked returns the PRD path, anchored decisions and evidenc
 Choose the first matching handoff.
 
 - **Answers someone else holds** – a required answer still due from a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
-- **The active plan needs a different story list, revised pending stories or a change to started work** – follow § Story revision with the amendment.
-  If the open design fork or design-first case below applies, offer the first applicable step on the PRD before planning.
-  Include the complete revision request as follow-up context in that handoff.
+- **The active plan needs revision** – follow § Story revision with the amendment.
 - **The active plan's affected FIS files already state the amended decision**, as for a Preflight answer – apply § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
 - **An open design fork** – an explicit request here or in the PRD to compare technical options, or a reversal of an accepted technical decision in `Decisions` – the `andthen:decide` skill on `<prd-dir>` with the fork and full request.
 - **Design first** – the `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.

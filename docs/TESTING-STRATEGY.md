@@ -72,6 +72,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | `clarify` raises alternatives and boundaries you had not considered | `clarify` 4 | `CLARIFY_RAISES_AN_ALTERNATIVE` |
 | `clarify` probes a load-bearing answer before accepting it | `clarify` 4 (not stated in the Plugin reference) | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER` |
 | Broad work is cut to the first useful feature the rest build on | `clarify` 5 | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
+| A tracker Roadmap stays in the tracker and the feature interview uses the issue the user picks | `clarify` Owns | `unverified` |
 | An interview confirms before it writes | `clarify` 1 | `BRIEF_ASKS_BEFORE_WRITING`; the `clarify-product` case's first-turn check on the tool trace |
 | A new task stays apart from an unrelated active plan, and several matching targets get a question | `now-what` 1 | `NOW_WHAT_KEEPS_TASK_APART`; several matching targets `unverified` |
 | "Continue" finds the work in progress | `now-what` 3 | `NOW_WHAT_ROUTES_ACTIVE_PLAN` |
@@ -80,6 +81,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A changed promise goes to its requirements source, a broken one to reproduce and fix | `now-what` 1, 2 | `unverified` |
 | A discovery during the build revises the affected pending FIS | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
 | A changed requirement reaches pending stories, and a started story keeps its row and FIS while the change becomes a new story | `clarify` 7; `plan` 5 | `unverified` |
+| A comparison or screen design before planning carries the full revision request forward | `clarify` 7; `now-what` 1 | `unverified` |
 | An open proposal stays a proposal, and a review or approval whose revision differs is reported as such | `ship` 4, 5, 8; shared: `verification-evidence.md` | `SHIP_NAMES_WORK_AFTER_REVIEW` for a review behind the branch tip; an open proposal and an approval `unverified` |
 | **Delegate with the right mandate** | | |
 | With no stated preference, one story at a time and no method question | – | `plan-handoff`; `SPEC_HANDOFF` only when unattended |

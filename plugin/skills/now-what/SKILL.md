@@ -85,10 +85,7 @@ An unanswered requirement blocks only work depending on it.
     Without answers or a pointer, print `Next: blocked –` with each question and who must answer it.
     A recommendation is no answer and `For: technical decision` names no person.
   - **Changed requirement whose source lacks its approval or scope** – use the `andthen:clarify` skill for a PRD, otherwise block on the issue owner.
-  - **Approved change affects an active plan's work or story list** – read `plan-schema.md` § Story revision.
-    For a revision, prepare that section's complete request.
-    Before planning, take the first applicable comparison or design-first route below on the PRD, carrying the revision request as follow-up context.
-    Otherwise offer the revision, or continue below if none is needed.
+  - **Approved change affects an active plan's work or story list** – follow `plan-schema.md` § Story revision if revision is needed, else continue below.
   - **Requirements without an active plan** – first match:
     - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
     - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.

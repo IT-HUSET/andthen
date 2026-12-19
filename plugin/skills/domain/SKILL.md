@@ -91,6 +91,7 @@ A `contexts` or `event-storming` report is one file in `OUTPUT_DIR`, named `<sco
 
 Close on the first case that applies, with one `Next (fresh session):` line where it gives a command.
 
-- **`contexts` first registered the Bounded Contexts, with a named feature, local `Roadmap` item or tracker Roadmap** – the `andthen:clarify` skill in `--mode feature` on the named feature, first local item or selected issue URL. For a tracker Roadmap without a selected item, say where to pick one for `clarify`.
+- **`contexts` first registered the Bounded Contexts, with a named feature, local `Roadmap` item or tracker queue** – the `andthen:clarify` skill in `--mode feature` on the named feature or first local item.
+  Tracker queue – follow [`project-document-templates.md`](../../references/project-document-templates.md) § ROADMAP.md's note only.
 - **The report or record points to a mode not yet run, or another skill** – that invocation, as it prints it.
 - **A fork the analysis surfaced, to settle and record** – the `andthen:decide` skill on it.

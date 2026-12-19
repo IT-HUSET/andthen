@@ -124,7 +124,7 @@ It is what the started session cannot read from the project files: the user's or
 
 ## Story revision
 
-Choose the `andthen:plan` skill's input:
+Use the supplied revision request or prepare one:
 
 - Changes confined to existing pending stories – read the first FIS needing revision and use `"story <id> of <plan.json> – <change and retained obligations>. Revise its FIS."`
 - Stories added or removed, or started work changed – use the active plan's directory.
@@ -137,6 +137,9 @@ Include in the request what the planner cannot recover from its inputs:
 - the Description and Interpretation of each applicable Discovered Requirement, in full
 - retained requirements and proof obligations, including the assertions and any bound test selectors
 - what to test again.
+
+For a PRD, apply the skill's comparison and design-first cases as for a PRD without an active plan.
+Pass the complete revision request to the first match on that PRD, otherwise to the `andthen:plan` skill with any settled decisions.
 
 ## Canonical serialization
 

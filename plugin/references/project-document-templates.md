@@ -70,7 +70,9 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 
 ## ROADMAP.md
 
-> Features not started, in build order.
+> A `Roadmap` Index entry pointing into the tracker gets no local document.
+> A tracker feature goes to the `andthen:clarify` skill in `--mode feature` on the selected issue URL.
+> If none is selected, name the queue to pick from and the requirements to pass with that URL.
 
 ```markdown
 # Roadmap
