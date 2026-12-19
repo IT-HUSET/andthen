@@ -10,7 +10,7 @@ Write the project's `Visual Validation` document at its Project Document Index l
 
 ### 1. Establish coverage
 
-Trace the project's user journeys through its routes, requirements, design inventories, and any existing `Visual Validation Workflow`.
+Trace the project's user journeys through its routes, requirements, and design inventories.
 Identify the layouts that actually change across supported viewports and content, including non-default states users reach along the way.
 
 **Gate**: every identified journey maps to the views under **Routes and states**, including any with no known capture path.
@@ -30,8 +30,6 @@ A first setup needs at least one working path to write the document.
 
 Use the applicable headings under Output.
 On a rerun update the procedures checked, mark any that failed, and preserve unrelated hand-written sections verbatim.
-
-A `Visual Validation Workflow` section's content belongs in this document. Remove the section only after the user confirms the document carries it: it is hand-written project policy in a file this skill does not own.
 
 A new document gets its Index entry per the Index preamble.
 

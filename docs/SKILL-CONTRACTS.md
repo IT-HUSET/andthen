@@ -49,7 +49,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 
 | Shared rule | Where its wording lives | Decided in |
 |---|---|---|
-| A missing project document or folder is created from its template, with its line in the Project Document Index | `plugin/skills/init/templates/CLAUDE.template.md`, the Index's opening sentences | ADR-022 |
+| A missing project document or folder is created from its template, with its line in the Project Document Index | `plugin/skills/init/templates/CLAUDE.template.md`, the Index's first-write sentences | ADR-022 |
 | Before writing, a skill checks its target, folder and branch against the project's rules and any handoff | "Before writing, verify the target" | – |
 | A run is unattended only when started with `--auto`; it then asks nothing and writes down each choice it made in place of an answer | `plugin/references/unattended-runs.md` | `Decisions` § Execution |
 | A report leads with the result, names each check that ran, its result and the revision checked, and lists each choice made without asking with what would change it | `plugin/references/verification-evidence.md` | – |
@@ -87,7 +87,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 - **Not its job** – what goes into a document (the Product document's content belongs to `clarify`); the request that started the setup, which goes on once the gaps the user approved are filled; anything optional, which it offers and writes only when the user takes it up.
 - **Decided in** – ADR-022 (Owns, rule 2).
 
-1. It keeps what the user wrote; the one thing it rewrites unasked is the Index's opening sentences, to match its template.
+1. It keeps what the user wrote; the one thing it rewrites unasked is the Index's first-write sentences, to match its template.
 2. It asks only what it cannot work out from the project.
 3. It creates only the documents every skill relies on (`Product`, `Decisions`, `Learnings`, and the build and test commands when the project has them), and nothing else unasked.
 4. It adds the scratch folder and review reports to `.gitignore`.
@@ -133,7 +133,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 - **Decided in** – ADR-020 (rule 1); `Decisions` § Workflow and skills (Owns), § Authoring (rules 3, 4, 6).
 
 1. A story is sized to fit one fresh session, and one that outgrows it is flagged for splitting.
-2. What the work is for and what it must achieve are settled before the detailed scenarios, and each scenario names a check that can be run to prove it.
+2. What the work is for and what it must achieve are settled before the detailed scenarios, and each scenario is proved by a check that can be run.
 3. The spec gives users no less and no more than the requirements: a narrower reading goes back to whoever owns the requirement, and an addition nobody asked for is flagged.
 4. A decision the work needs and nothing settles is put to the user, and a reading the planner settles alone is written into the spec as an assumption.
 5. Only stories that have not started are rewritten.
@@ -198,7 +198,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 2. It establishes the cause with evidence that rules out the other explanations.
 3. A bug it can reproduce gets a failing test before the fix.
 4. It looks for the same cause elsewhere, and fixes or lists those places.
-5. After three failed fixes it asks for a second opinion once, tries again only on an untested cause that opinion names, then stops and reports what it tried.
+5. After three failed fixes it asks the installed `oracle` role agent, when one is, for a second opinion once, tries again only on an untested cause that opinion names, then stops and reports what it tried.
 
 ## `ship`
 
@@ -267,7 +267,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 - **Not its job** – making or recording the decision (`decide`); modelling the business (`domain`); documenting the existing code (`describe`); changing code.
 - **Decided in** – ADR-025 (Owns); ADR-029 (Not its job).
 
-1. Every finding and recommendation rests on measured numbers or a named design principle, and says what it gains, what it costs, and when it would not hold.
+1. Every finding and recommendation rests on measured numbers or a named design principle, and design advice says what it gains, what it costs, and when it would not hold.
 2. A decision already made is reopened only when the recommendation names it and the new evidence.
 
 ## `domain`
@@ -305,7 +305,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 
 1. Every screen and state the requirements call for gets its own design, and none is skipped for resembling another.
 2. Detailed mockups are drawn only once a design system exists.
-3. Its output is a reference for every platform, not code for one.
+3. What it writes is a reference for every platform, and it never edits the product's code.
 
 ## `visual-validation`
 
@@ -340,7 +340,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 
 1. It answers one question, and agrees first on what observation will settle it.
 2. It works in a separate copy of the repository and never touches the user's working files.
-3. Its code is never merged or reused.
+3. Its code is never merged, and never reused directly.
 
 ## `simplify-code`
 

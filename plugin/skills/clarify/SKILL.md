@@ -37,7 +37,7 @@ Step 1 resolves which.
   - `Architecture` and `Decisions` – structural constraints the requirements must not contradict.
   - `Roadmap` – the other features queued.
   - `Learnings` – prior traps worth probing.
-  - `Domain Map` – the subdomains and bounded contexts the requirements sit within. An Index entry still named `Context Map` is read as the `Domain Map`.
+  - `Domain Map` – the subdomains and bounded contexts the requirements sit within.
 - A first write to `Specs & Plans` with no Index entry, or to a missing `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
   A `Roadmap` Index entry that names a place in the tracker gets no `Roadmap` document.
 - **Delegate research read-only**, one concrete question each, to a `worker` for a fact lookup or an `implementer` where sources must be weighed, returning distilled findings with sources.

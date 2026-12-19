@@ -19,13 +19,7 @@ Show both in the attended question or the unattended report:
   Give evidence for material exclusions and state what any conditional contender needs to meet the constraints.
 - The weighting table for the criteria that could change the choice, each weight with its reason.
 
-## Step 2 – Design It Twice _(optional)_
-
-Only when the design space is still fuzzy or heavily contested.
-
-Pick 3+ contrasting constraint lenses, one of them the floor option. Spawn parallel generic inherited subagents, each running the `andthen:architecture` skill in `advise` mode fully committed to one lens and returning only an interface sketch, what the design hides and exposes, its trade-offs, and where it breaks down. Synthesize in prose: convergences, tensions, and which design dimensions are most sensitive to constraints.
-
-## Step 3 – Parallel Deep Research
+## Step 2 – Parallel Deep Research
 
 Investigate the differences and uncertainties that could change which option wins.
 
@@ -42,12 +36,12 @@ Run spikes for decisive unknowns serially from the orchestrating context, which 
 Give each spike the deciding observation so it can run unattended.
 Record any evidence still missing and choose among the options the evidence supports.
 
-## Step 4 – Analysis
+## Step 3 – Analysis
 
 Score each criterion across the shortlist, citing the evidence behind each score, because a subagent that saw one option cannot place it on the scale the others share.
 Then write a compact comparison: strengths, weaknesses, and best-fit scenario per option, the weighted scores, major risks and mitigations, clear dealbreakers or context-dependent trade-offs, and any hybrid worth considering.
 
-## Step 5 – Recommendation _(gate – opens only after the Findings Filter)_
+## Step 4 – Recommendation _(gate – opens only after the Findings Filter)_
 
 Spawn a fresh reviewer subagent that runs `review-calibration.md` § Findings Filter, whose path its prompt names, as `Findings Filter reviewing decision recommendations`.
 Its prompt carries the decision, the scored comparison with the research evidence it cites, the project's description, scale, stage, and primary language, and these questions:
@@ -62,17 +56,17 @@ Name the decisive criteria and tie-breakers with their evidence, implementation 
 
 Attended, show movable weights where supported and ask whether to accept, refine, or analyze an option further.
 
-## Step 6 – Artifacts
+## Step 5 – Artifacts
 
 Store `design-tree.md` (multi-dimensional decisions), `research.md`, `tradeoff-matrix.md`, and `recommendation.md` under `OUTPUT_DIR/[topic-slug]/`.
 
-`recommendation.md` is the report. It opens with an Executive Summary (the recommendation in one paragraph) and How to Read This Report (legend for any weighting or criteria notation used), then carries the Step 1–5 artifacts in order, linking the other files.
+`recommendation.md` is the report. It opens with an Executive Summary (the recommendation in one paragraph) and How to Read This Report (legend for any weighting or criteria notation used), then carries the Step 1–4 artifacts in order, linking the other files.
 
 The ADR draws on them:
 
 - *Context* – the decision context and weighted criteria.
 - *Consequences* – from the matrix for the chosen option.
 - *Alternatives Considered* – keep the floor row even for an unscored baseline, marking it `chosen` only when the floor won as a contender.
-- *Implementation Notes* – Step 5's path, risks, and mitigations.
+- *Implementation Notes* – Step 4's path, risks, and mitigations.
 - *Project Compliance* – alignment with the project's guideline files and `Architecture` document, `N/A` when it has none.
 - *References* – the artifact files.

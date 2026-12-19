@@ -26,6 +26,11 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
   `ship`, `now-what` and `review` no longer treat a `superseded/` folder specially, so if a plan in progress has one, copy what its FIS Implementation Observations should teach into Learnings and delete it, or move its files back where no replacement plan exists yet.
 - **See what changed and who acts next.** Results lead with checks and risks, and delivery reports name the confirmed branch and revision. The PR gives the planner’s and fixer’s choices, reasons and consequences and lists your corrections separately.
 
+### Removed
+- **0.x document migrations.** Skills no longer read an Index entry named `Context Map` as the `Domain Map`, `domain` no longer imports `context-map.json`, and `visual-validation --mode setup` no longer moves a `Visual Validation Workflow` section. Rename and move them by hand as [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md) says.
+- **`decide`'s Design It Twice step.** A contested decision goes straight from the shortlist to research on each option.
+- **`testing`'s recorded strategy assumptions.** `--mode strategy` waits for an answer to each question it asks rather than writing an `ASSUMPTION:` line.
+
 ## [1.5.0] – 2026-12-15
 
 ### Added

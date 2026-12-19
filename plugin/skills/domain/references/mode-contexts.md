@@ -1,6 +1,6 @@
 # Domain – Contexts Mode
 
-Discover or audit the software half of the domain: bounded contexts, the subdomains each owns, and the integration patterns between them. Outputs a textual report with the current and target maps as tables, and registers the accepted map in the `Domain Map`. It writes no JSON.
+Discover or audit the software half of the domain: bounded contexts, the subdomains each owns, and the integration patterns between them. Outputs a textual report with the current and target maps as tables, and registers the accepted map in the `Domain Map`.
 
 ## Workflow
 

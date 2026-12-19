@@ -15,7 +15,6 @@ Build one target map:
 
 **Earlier reports and narrowed follow-ups.**
 Read the latest earlier report on this target, including `## Remediation Status`, beside the named follow-up report or otherwise at the Output destination.
-When a repair plan replaced the named report's target, take that report as the earlier review and keep its implemented surfaces and uncovered callers in scope.
 Read each governing FIS's open `## Implementation Observations`, including quick-review findings and `NOTICED BUT NOT TOUCHING`.
 
 Narrow a follow-up only with all three, naming any failure on the scope line:

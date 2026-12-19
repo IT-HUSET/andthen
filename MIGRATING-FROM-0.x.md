@@ -218,7 +218,7 @@ The `ops` skill and its script are gone. The session running a plan edits `plan.
 | Index row `Stack` and `docs/STACK.md` | Retired; nothing reads the file. Its content belongs in the `Architecture` document (System Overview, Integration Points), `Decisions`, and the manifest and lockfile. |
 | Index row `Diagram Style Guide` | Drop the row; it retired with `excalidraw-diagram`. |
 | Index rows `Architecture Model` and `Domain Model` (`.agent_temp/models/*.json`) | Replace both with one `Models` entry, default `docs/models/`, where `/andthen:describe --model` writes committed projections. The domain model has no successor. `validate-model` is retired; the model reference is the contract. The old transient files are stale and unread. |
-| Index row `Context Map` and `docs/CONTEXT-MAP.md` | Still read as the Domain Map. Rename the row to `Domain Map` and the file to `docs/DOMAIN-MAP.md`. With a context map JSON under `Models`, run `/andthen:domain --mode contexts` first so its subdomain types, teams, and rationales reach the Domain Map, then delete the JSON. |
+| Index row `Context Map` and `docs/CONTEXT-MAP.md` | No longer read. Rename the row to `Domain Map` and the file to `docs/DOMAIN-MAP.md`. A context map JSON under `Models` is no longer read either: carry its subdomain types, teams and rationales into the Domain Map by hand, or let `/andthen:domain --mode contexts` rebuild them with you, then delete the JSON. |
 
 
 ## Installation cleanup (loose installs only)

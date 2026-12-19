@@ -12,7 +12,7 @@ behind it load with it: read unconditionally, they changed attended behaviour in
 both directions. `implement-fix` began stopping to ask whether `shout("stop!")`
 returns `STOP!` or `STOP!!`, a question it had answered itself in six prior runs
 of the same eval, and `spec` stopped asking the `plan` case's PRD conflict at
-all. A skill reading the file for one named section - `testing` for § Recording
+all. A skill reading the file for one named section - `exec-plan` for § Recording
 an assumption - carries no load line and is not a loader.
 
 **No skill settles questions its own text asks.** `unattended-runs.md` used to
@@ -119,7 +119,7 @@ class FlagSurfaceTest(unittest.TestCase):
         self.assertEqual(missing_load({"synthetic": {"SKILL.md": hint + LOAD}}), [])
 
     def test_a_skill_without_the_flag_is_not_required_to_load(self):
-        # `testing` reads one named section, so it is not a loader.
+        # A skill citing one named section, as `exec-plan` does, is not a loader.
         self.assertEqual(missing_load({"synthetic": {"SKILL.md": 'argument-hint: "[scope]"\n'}}), [])
 
     def test_no_skill_reads_the_reference_outside_the_flag(self):

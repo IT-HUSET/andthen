@@ -57,7 +57,7 @@ _skill_assets_architecture="review-calibration.md unattended-runs.md"
 _skill_assets_domain="review-calibration.md unattended-runs.md"
 _skill_assets_decide="design-tree.md plan-schema.md review-calibration.md unattended-runs.md"
 _skill_assets_clarify="design-tree.md plan-schema.md self-review.md unattended-runs.md"
-_skill_assets_testing="unattended-runs.md verification-evidence.md"
+_skill_assets_testing="verification-evidence.md"
 _skill_assets_triage="unattended-runs.md verification-evidence.md"
 _skill_assets_init="project-document-templates.md"
 # describe merges what map-codebase and ubiquitous-language each consumed.

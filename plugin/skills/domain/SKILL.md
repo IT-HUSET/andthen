@@ -30,7 +30,7 @@ Loads beyond the mode's reference:
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-- `Domain Map` (default `docs/DOMAIN-MAP.md`), `Ubiquitous Language` (default `docs/UBIQUITOUS_LANGUAGE.md`) and `Roadmap` are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`.
+- `Domain Map` (default `docs/DOMAIN-MAP.md`), `Ubiquitous Language` (default `docs/UBIQUITOUS_LANGUAGE.md`) and `Roadmap` are Project Document Index entries.
 - **Gates.** At each gate the mode reference names, present the proposal back: recommendation first, a one-line rationale, the real alternatives, and room for free-form input.
   - The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
   - Never proceed on an unanswered gate. A suggested or preselected answer or detailed `INPUT` is not confirmation.
@@ -52,7 +52,6 @@ Loads beyond the mode's reference:
      A recommendation that reopens one names it and says what new evidence reopens it.
    - `Architecture` when present.
    - `Domain Map` and `Ubiquitous Language` when present.
-   - `context-map.json` under `Models` when present, as migration input: each context's `subdomainType` seeds `subdomains`, its `team` and `codeLocation` the `contexts` Team and Code location columns, and each relationship's `direction` and `rationale` the peer orientation and Notes of its Integration Patterns row. Once `contexts` registers, the completion summary says the file may now be deleted. Never delete it.
    - **Anchor on the `Product` document's Proportionality facts**, in `subdomains` and `contexts`. Drop or flag every subdomain classification and context sizing they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
 
    For `subdomains` and `contexts`, **greenfield** drives from a PRD, a hand-written `intent.md`, or the user's narrative. **Brownfield** drives from observed structure: the `Architecture` document, module boundaries, persisted entities, and cross-module API calls. On either path the `Product` document's value propositions ground the classification, and an event-storm board for the scope under `event-storms/` in the `Models` location seeds the run.

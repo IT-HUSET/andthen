@@ -17,7 +17,7 @@ Prove each behavior where its caller acts, with no more tests than the proof nee
 
 Read and follow:
 
-- `strategy`: [`levels-and-strategy.md`](references/levels-and-strategy.md), and for a question it asked that no one answered, [`unattended-runs.md`](../../references/unattended-runs.md) § Recording an assumption.
+- `strategy`: [`levels-and-strategy.md`](references/levels-and-strategy.md).
 - `prove-it`: [`prove-it-pattern.md`](references/prove-it-pattern.md).
 - Every mode, before choosing or binding a test command: [`verification-evidence.md`](../../references/verification-evidence.md).
 

@@ -102,7 +102,7 @@ The canonical assets live at `plugin/references/` – a single canonical locatio
 | `project-document-templates.md` | describe, init |
 | `review-calibration.md` | review, architecture, domain, decide, implement-fix |
 | `self-review.md` | clarify, plan |
-| `unattended-runs.md` | clarify, plan, exec-plan, review, implement-fix, ship, triage, architecture, domain, decide, ui-ux-design, simplify-code, tracker, testing |
+| `unattended-runs.md` | clarify, plan, exec-plan, review, implement-fix, ship, triage, architecture, domain, decide, ui-ux-design, simplify-code, tracker |
 | `verification-evidence.md` | plan, exec-plan, implement-fix, review, testing, triage, simplify-code, ship, visual-validation |
 
 A single-consumer canonical lives in that skill's own `references/` instead (`docs/SKILL-AUTHORING-GUIDELINES.md` § Repository constraints). A schema lives beside its prose reference, so `plan.schema.json` stays here with `plan-schema.md`, which has several consumers, and the model schemas live in `describe` and `domain` beside theirs.

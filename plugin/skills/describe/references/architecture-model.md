@@ -33,7 +33,6 @@ Derive nodes and edges from dependency tools or imports plus git change-coupling
 Without an import graph, use structured declarations in project documents and manifests.
 Reserve judgment for clustering, naming, summaries and tours.
 Use the indexed `Architecture` and `Domain Map` for clustering.
-An Index entry still named `Context Map` is read as the `Domain Map`.
 
 Every context and edge states where its claim came from, so a reader can weigh it:
 

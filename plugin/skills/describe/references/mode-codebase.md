@@ -61,7 +61,7 @@ Output `OUTPUT_DIR/requirements-discovered.md`, compatible with the `andthen:pla
 ## Implicit Business Rules
 - **RULE-D01**: [rule] – Evidence: [where enforced]
 ## External Integration Contracts
-- **INT-D01**: [system] – Contract: [what the code expects]
+- **INT-D01**: [system] – Contract: [what the code expects] – Evidence: [where it is called]
 ## Non-Functional Characteristics
 ## Gaps & Uncertainties
 ```

@@ -14,7 +14,7 @@ Interview the user over the technical decisions a solution needs until each is m
 - `--output-dir` sets `OUTPUT_DIR` for trade-off artifacts. Absent, it is the **Project Document Index** `Research` location, else `docs/research/`.
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
-`Decisions`, `ADRs`, `Product`, `Roadmap`, `Learnings`, `Architecture`, and `Domain Map` are Project Document Index entries. An Index entry still named `Context Map` is read as the `Domain Map`.
+`Decisions`, `ADRs`, `Product`, `Roadmap`, `Learnings`, `Architecture`, and `Domain Map` are Project Document Index entries.
 
 ## Rules
 

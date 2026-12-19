@@ -28,7 +28,7 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 > A first writer uses the path below unless the project keeps its document elsewhere, and adds the actual path to the Index.
 > Resolve `Key Dev Commands` by its **Project Document Index** entry, else commands under the instruction file's § Key Development Commands, else existing `docs/KEY_DEVELOPMENT_COMMANDS.md`, else `DEVELOPMENT.md`.
 > `Contributing` has no writer, so its entry is added only where the file exists.
-> `Agent Temp` ships in the `init` template. An Index that already has a `Context Map` entry keeps it, read as the `Domain Map`, so the skill seeding the `Domain Map` adds no second line.
+> `Agent Temp` ships in the `init` template.
 
 ```markdown
 - **Product** – `docs/PRODUCT.md`: vision, personas, principles, non-goals, Proportionality facts. Read before proposing a feature, a design, or new machinery, or triaging an issue or feature request: its stage and scale size what gets built.

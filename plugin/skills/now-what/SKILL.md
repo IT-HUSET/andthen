@@ -62,7 +62,7 @@ Where two fit, choose the one whose job is what the request still leaves uncerta
 - Open requirements, a whole product or several independently useful features go to the `andthen:clarify` skill.
   For broad work, pass the source with a recommendation for the first useful feature and why.
 - A single larger feature with sufficient requirements goes to the `andthen:plan` skill, even across several stories.
-- For a request specifically about business boundaries without a `Domain Map` (formerly `Context Map`), offer the `andthen:domain` skill first outside libraries and CRUD tools.
+- For a request specifically about business boundaries without a `Domain Map`, offer the `andthen:domain` skill first outside libraries and CRUD tools.
 - Compare technical options through the `andthen:decide` skill or, when only measurement can settle them, the `andthen:spike` skill.
 
 ### 3. Continue or reconcile

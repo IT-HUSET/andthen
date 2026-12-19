@@ -40,7 +40,7 @@ Architecture advice and structural analysis, in one mode or a chain of modes. No
    - `Learnings`.
    - `Decisions` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at. A recommendation that reopens one names it and says what new evidence reopens it.
    - `Architecture` when present.
-   - `Domain Map` when present. An Index entry still named `Context Map` is read as the `Domain Map`.
+   - `Domain Map` when present.
    - **Anchor on the `Product` document's Proportionality facts.** Drop or flag every component the design proposes that they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
 
    Then read each selected mode's reference from the Mode table and what it needs below:
