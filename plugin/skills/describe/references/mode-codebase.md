@@ -28,7 +28,14 @@ With `MODEL`, give the architecture writer both model files from Input to emit t
 
 #### Conventions
 
-Document the conventions the code follows.
+Document the conventions the code follows in these areas.
+
+- Naming conventions
+- File organization patterns
+- Error handling
+- Logging
+- Testing patterns
+- Code style (formatting, imports, exports)
 
 Append `## Conventions` to the root `CLAUDE.md` and `AGENTS.md` that exist, keeping both aligned.
 With neither, report the section for the `andthen:init` skill to insert.
@@ -44,7 +51,12 @@ Output: `Key Dev Commands`, resolved per `project-document-templates.md` § Inde
 
 ### 2. Requirements and decisions discovery
 
-Spawn a generic subagent with the DECISIONS template and both output contracts below to reverse-engineer a discovered requirements document.
+Spawn a generic subagent with the DECISIONS template and both output contracts below to reverse-engineer requirements from these areas.
+
+- **What the system does** – user-facing features and workflows (routes, UI, API), admin and operator features, background processes.
+- **Implicit requirements** – validation rules, business logic, access control, data integrity rules.
+- **External dependencies** – third-party API contracts, infrastructure and environment requirements.
+- **Non-functional characteristics** – caching, rate limiting, error handling, logging, performance optimizations.
 
 The same subagent identifies the **load-bearing implicit decisions** visible in the code – framework choice, persistence shape, boundary lines between modules, build and test tooling, deployment topology – and any ADRs already under `ADRs`. They constrain future work even when no ADR was ever written.
 

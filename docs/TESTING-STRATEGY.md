@@ -63,6 +63,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Promise | Contract | Proof |
 |---|---|---|
 | **Start in your own words** | | |
+| `describe` documents the codebase's conventions and discovers features, implicit rules, external dependencies and non-functional characteristics | `describe` Owns, 1, 2 | `unverified` |
 | Setup fills only what the task lacks, and the request survives it | `init` Not its job, 3; `now-what` 2 | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`; carried constraints and answers `unverified` |
 | Advice or discussion changes nothing | `now-what` Not its job | the `now-what-*` cases' allowed-path checks; a declined start `unverified` |
 | A clear small change goes straight to a verified fix | `now-what` 2 | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
