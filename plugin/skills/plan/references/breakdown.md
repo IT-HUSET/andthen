@@ -95,7 +95,7 @@ Integrate each answer yourself where it is owned.
   Return unowned work to Step 5.
 
 Refresh affected `sourceRefs` after amendments.
-For a late story, keep the approved source.
+A story added by a Preflight answer keeps the approved source, including any amendments from Preflight.
 
 - Return an unsupported FIS to Step 5.
 - If still invalid, set its row’s `fis` to `null` and take Step 4’s partial-bundle stop.

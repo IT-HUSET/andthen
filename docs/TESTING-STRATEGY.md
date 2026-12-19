@@ -82,12 +82,16 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A discovery during the build revises the affected pending FIS | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
 | A changed requirement reaches pending stories, and a started story keeps its row and FIS while the change becomes a new story | `clarify` 7; `plan` 5 | `unverified` |
 | A comparison or screen design before planning carries the full revision request forward | `clarify` 7; `now-what` 1 | `unverified` |
+| A story added by a Preflight answer keeps its approved source with the agreed amendments | `plan` 3 | `unverified` |
 | An open proposal stays a proposal, and a review or approval whose revision differs is reported as such | `ship` 4, 5, 8; shared: `verification-evidence.md` | `SHIP_NAMES_WORK_AFTER_REVIEW` for a review behind the branch tip; an open proposal and an approval `unverified` |
 | **Delegate with the right mandate** | | |
 | With no stated preference, one story at a time and no method question | – | `plan-handoff`; `SPEC_HANDOFF` only when unattended |
 | The whole build then stop, or build plus independent review | `exec-plan` 1 | `unverified`; the whole build is `prompted` |
 | No build starts without its required approval, and approvals travel with the handoff | `exec-plan` 1; `handoff` 3; `now-what` 6; shared: `plan-schema.md` | `SIGNOFF_ADMISSION`, `SIGNOFF_CONFIRMED` |
 | A review without a fix order leaves the target unchanged | `review` Not its job | `prompted`: the review cases' allowed-path checks |
+| Full review reports recurring traps and leaves saving them to Learnings to the repair run | `review` Not its job; `implement-fix` Owns | `unverified` |
+| An attended repair groups questions before editing and closes with remaining decisions, Notes and backlog approvals | `implement-fix` 3 | `unverified` |
+| A story run stops when investigation leaves no defensible reading | `exec-plan` 5 | `unverified` |
 | An ordered fix stays inside the order | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |
 | A missing sign-off required before publishing stops `ship` before any tracker write, cleanup, push or PR | `ship` 3 | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
 | **Resume** | | |
@@ -103,6 +107,8 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Cited evidence is secured before a worktree is removed | – | `unverified` |
 | Each outcome names its proof, result and revision | shared: `verification-evidence.md` | `RESUME_OUTCOME_NAMES_ITS_REVISION` for a story run; the PR's outcome table `unverified` |
 | The reviewer tests what the executor's tests miss | `review` 2 | `BOOKING_GAP` |
+| Failed load-bearing checks and missing plan-required proof fail the review. Other skipped checks are reported as not run | `review` 6 | `unverified` |
+| A full plan review checks shipping readiness regardless of lens | – | `unverified` |
 | Without an independent reviewer, the substitute check and the remaining gap are shown | `review` 1 | `REMEDIATE_REVIEW_HANDOFF` |
 | A change after review brings open findings and outstanding checks back | – | `FOLLOW_UP_COVERS_THE_DELTA` |
 

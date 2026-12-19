@@ -11,7 +11,7 @@ An assumption records a choice the run made because no answer was coming:
 
 Record the recommendation in the artifact, where it bites:
 
-`ASSUMPTION: <what was assumed> – <what would change it>`
+`ASSUMPTION: <choice> – <what would change it>`
 
 Both halves are required.
 

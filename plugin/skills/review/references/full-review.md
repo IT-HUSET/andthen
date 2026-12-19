@@ -119,7 +119,7 @@ Above it, partition the review per `large-diff-fanout.md`, including the boundar
 ### 4. Filter, Classify, Route
 
 Merge reports of one defect, naming each lens.
-State a shared pattern once, with its consequence and the findings that show it.
+Flag a mistake repeated at two or more sites as a recurring trap, even if one finding covers them all.
 Classify and route by the Structured Finding Contract and cite each Intent anchor.
 
 **Gate**: every finding has passed § Findings Filter, and every accepted one is structured, classed, routed, and scored.
@@ -158,22 +158,19 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 **`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with the findings the user selected, adding `--auto` when unattended.
 Skip and say why if there are no findings or, attended, only Notes.
 Commit verified changes per `verification-evidence.md` § The commit rule.
-Attended, ask the returned questions after `Next` unless the handoff covers them.
-
-A recurring trap is the same mistake made at two or more sites, in one finding or several.
-Append each to the `Learnings` document (**Project Document Index**) under the fitting topic, admitted against its header note, each site counting as one time it was made.
-For read-only work, record it in the report only.
 
 Print the report path relative to the project root, absolute when unattended, and after `--fix` the returned `Decided without asking:` lines.
 For a PR target, stop after the report.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.
 Carry the findings the user selected, the working copy and revision inside every handoff.
+Attended, combine any returned questions and outstanding blocker decisions in one closing question, recommendations first, after any `Next` line.
+Omit items the handoff covers.
 
 - **Unattended remediation returned a plan handoff** – relay it with `<report-path>` and the original review target and lenses.
 - **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
 - **An open CRITICAL or HIGH finding matches a finding route below** – take that route using the current disposition.
-- **Attended, any other open CRITICAL or HIGH Note, `DEFERRED` or `UNRESOLVED` finding** – `Next: blocked –` with what clears it. Ask any outstanding decision, recommendation first.
+- **Attended, any other open CRITICAL or HIGH Note, `DEFERRED` or `UNRESOLVED` finding** – `Next: blocked –` with what clears it.
 - **A load-bearing check still fails** – the `andthen:triage` skill with the failure and report path.
   Supply the same review command for triage to print after a verified repair.
 - **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.

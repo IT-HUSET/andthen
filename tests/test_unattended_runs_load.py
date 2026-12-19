@@ -12,8 +12,7 @@ behind it load with it: read unconditionally, they changed attended behaviour in
 both directions. `implement-fix` began stopping to ask whether `shout("stop!")`
 returns `STOP!` or `STOP!!`, a question it had answered itself in six prior runs
 of the same eval, and `spec` stopped asking the `plan` case's PRD conflict at
-all. A skill reading the file for one named section - `exec-plan` for § Recording
-an assumption - carries no load line and is not a loader.
+all. A bare mention of a section carries no load line.
 
 **No skill settles questions its own text asks.** `unattended-runs.md` used to
 carry a § Headless-First that had four skills - `spec`, `exec-spec`, `triage`,
@@ -37,10 +36,9 @@ reachable only from a question that was asked. Codex reached it without asking -
 old wording keyed the fallback on a question "nobody answered", which the run
 certifies about itself. Asked-then-unanswered is a fact about the transcript.
 
-The gate binds a question a skill's text says to ask, not every choice an
-`ASSUMPTION:` can record: an executor choosing the narrowest defensible reading
-of its brief is `exec-plan` never stopping on FIS detail, a decision of its own,
-and a rule that made it ask would contradict `exec-plan`'s `story.md`."""
+The gate binds a question a skill's text says to ask. An executor can record a
+defensible reading of its brief without asking, as `exec-plan`'s Resolution
+Ladder allows."""
 import re
 import tempfile
 import unittest
@@ -119,7 +117,6 @@ class FlagSurfaceTest(unittest.TestCase):
         self.assertEqual(missing_load({"synthetic": {"SKILL.md": hint + LOAD}}), [])
 
     def test_a_skill_without_the_flag_is_not_required_to_load(self):
-        # A skill citing one named section, as `exec-plan` does, is not a loader.
         self.assertEqual(missing_load({"synthetic": {"SKILL.md": 'argument-hint: "[scope]"\n'}}), [])
 
     def test_no_skill_reads_the_reference_outside_the_flag(self):

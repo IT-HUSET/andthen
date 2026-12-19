@@ -1,6 +1,8 @@
 # Story Run
 
-- **The FIS is the source of truth – execute its intent.** Implement the whole of it. Where its detail falls short, take the best reading rather than stopping, and record it under `## Implementation Observations` as `ASSUMPTION: <what was assumed> – <what would change it>`, or as a Discovered Requirement where the reading adds one.
+- **The FIS is the source of truth – execute its whole intent.**
+  Where detail falls short, take the best defensible reading subject to the Resolution Ladder.
+  Record it as an `ASSUMPTION:` under `## Implementation Observations`, or as a Discovered Requirement if it adds one.
 - **Surgical scope.** Every changed line traces to a FIS task, an accepted finding, the story's simplification, or a Boy Scout tidy.
   A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it.
   In an edited function, an obvious small bug fixed under a test that fails first is a tidy too.

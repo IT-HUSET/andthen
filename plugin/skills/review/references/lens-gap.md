@@ -30,7 +30,8 @@ The lens succeeds by proving coverage, not by summarizing requirements: in the r
 
 Re-attack Acceptance Scenarios against their `[OC<NN>]` outcomes and Intent; a claimed test or register proof that lacks the relevant falsifier is itself a gap, and external task progress proves effort, not conformance.
 
-Verification evidence strengthens the matrix – build/package checks, tests, lint/types, the substance and wiring scans in `verification-evidence.md`, refactor-invariants when triggered, security tooling when applicable – run or reused; a failed or skipped load-bearing check is a finding.
+Verification evidence strengthens the matrix – build/package checks, tests, lint/types, the substance and wiring scans in `verification-evidence.md`, refactor-invariants when triggered, security tooling when applicable – run or reused.
+A load-bearing check that failed on the reviewed change is a finding.
 
 
 ## Gap Failure Modes

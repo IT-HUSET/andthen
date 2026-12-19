@@ -29,7 +29,8 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
   1. **Re-read** the intent anchor, story sources and any Required Context, which confirms a reading but adds no evidence.
   2. **Widen** to the governing PRD, ADRs, decisions, and code. Authority and trust decide first; specificity and recency break ties only among peers. A cross-authority conflict needs an amendment or a user decision.
   3. **Delegate** reconnaissance or a documentation lookup to a worker subagent, a design question to the `andthen:architecture` skill, or a feasibility question to an empirical `andthen:spike` skill. Skip a spike during parallel work on a shared checkout.
-  4. **Work around** through a sanctioned amendment path, else on the narrowest defensible reading, never as the cheap way past a gate. Record a code↔FIS divergence as a Drift Note, and an outcome-neutral reading as an `ASSUMPTION:` line (`unattended-runs.md` § Recording an assumption) or a Discovered Requirement.
+  4. **Work around** through a sanctioned amendment path, else on the narrowest defensible reading, never as the cheap way past a gate.
+     Record a code↔FIS divergence as a Drift Note, and an outcome-neutral reading as an `ASSUMPTION:` line or a Discovered Requirement.
   5. **Stop** when no rung answered and no reading is defensible, naming the rungs tried.
 - **Every dispatch is a fresh subagent**: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt. Keep failed or partial evidence.
 

@@ -151,7 +151,8 @@ A skill follows a shared rule only if it carries that wording or loads that file
 2. A failing check is work to finish, never something to report and move past.
 3. A test the spec names is changed only to match the spec's wording, never to make it pass.
 4. Before a story counts as done, its changes are simplified once and reviewed once by a fresh reviewer.
-5. Where the spec leaves something open the run takes the most reasonable reading and writes it down, as it does any departure from the spec.
+5. Where the spec leaves something open, the run records its best defensible reading and any departure from the spec.
+   It stops if investigation leaves no defensible reading.
 6. Something discovered during the build is carried into the stories not yet started that it affects.
 7. The report says how the change works, where to read closely, and what the review found and left open.
 8. Changes it did not make are never reverted, stashed or staged.
@@ -161,7 +162,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 - **Purpose** – a person can trust a change without reading all of it.
 - **Done when** – the findings and a verdict are delivered, stating what was checked and what was not.
 - **Owns** – the findings, each marked `Fix` or `Note`, and the verdict: the review report.
-- **Not its job** – repairing what a full review found (`implement-fix`); changing the reviewed code at all unless a fix was ordered.
+- **Not its job** – repairing what a full review found or saving recurring traps to `Learnings` (`implement-fix`), or changing reviewed code unless a fix was ordered.
 - **Decided in** – `Decisions` § Execution (Not its job, rule 1).
 
 1. The reviewer has not worked on the change, or says what independence is missing.
@@ -183,6 +184,7 @@ A skill follows a shared rule only if it carries that wording or loads that file
 1. Every changed line belongs to a requested item, or is a small clean-up in code it touches anyway.
 2. From a review report it fixes the findings marked `Fix`; a `Note` waits for the user's word, except in an unattended run, which repairs the valid ones inside its authorized scope.
 3. Before fixing a finding it checks that the finding is still true and still wanted.
+   An attended run groups repair questions before editing and leaves remaining Notes, decisions and backlog approvals for the closing question.
 4. A fix that adds behaviour is proved by a test written before the fix.
 5. Before it reports, it reviews its own change against the request, and calls a fresh reviewer when the change could hide a defect.
 

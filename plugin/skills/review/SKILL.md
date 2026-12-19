@@ -40,13 +40,14 @@ Stop on invalid flags.
   When you delegate the lens pass, read from those rows only what scope, escalation, filtering and scoring need.
 - For `--fix` (checks and commits): [`verification-evidence.md`](../../references/verification-evidence.md).
 - Without `--quick`: [`full-review.md`](references/full-review.md), with [`report-template.md`](references/report-template.md), [`review-verdict.md`](references/review-verdict.md), and [`fis-mutability.md`](../../references/fis-mutability.md).
+- For a full review of a `plan.json` target: [`plan-schema.md`](../../references/plan-schema.md) § Shipping for Follow-up.
 - Above the full review's fan-out trigger: [`large-diff-fanout.md`](references/large-diff-fanout.md).
 - When a full review's refactor trigger fires: [`refactor-invariants.md`](references/refactor-invariants.md).
 
 | Lens | Rubric | Severity calibration | Full review also loads |
 |---|---|---|---|
 | code | [`lens-code.md`](references/lens-code.md) | [`code-review-calibration.md`](references/code-review-calibration.md) | `verification-evidence.md` |
-| gap | [`lens-gap.md`](references/lens-gap.md) | `code-review-calibration.md` | [`plan-schema.md`](../../references/plan-schema.md), [`fis-contract.md`](../../references/fis-contract.md), `verification-evidence.md` |
+| gap | [`lens-gap.md`](references/lens-gap.md) | `code-review-calibration.md` | `plan-schema.md`, [`fis-contract.md`](../../references/fis-contract.md), `verification-evidence.md` |
 | security | [`lens-security.md`](references/lens-security.md) | the lens's own exposure tiers | – |
 | outcome | [`lens-outcome.md`](references/lens-outcome.md) | the lens's own § Severity | – |
 

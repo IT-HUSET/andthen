@@ -68,7 +68,7 @@ Ask `clarify` or `decide` for the complete set of questions to pass on, to a col
 Paste the answers back, or point the run at the issue, to continue ([recipe](../COOKBOOK.md#questions-for-someone-else-to-answer)).
 
 **Unattended runs (`--auto`).** The flag makes a run settle in-scope decisions and continue without questions.
-It records each choice as `ASSUMPTION: <what> – <what would change it>` with its rationale, skips incidental actions without consent, and reports what it could not complete when a necessary prerequisite is unavailable.
+It records each choice as `ASSUMPTION: <choice> – <what would change it>` with its rationale, skips incidental actions without consent, and reports what it could not complete when a necessary prerequisite is unavailable.
 `ship --auto` supplies consent for its publication, less the push and the PR under `--no-push`.
 Only the flag does this, never how the run was launched, and the run passes it on to every skill it invokes.
 `clarify --auto` amends an existing PRD for named gaps or decisions. New discovery uses the interview.
@@ -320,7 +320,8 @@ On a plan directory, `exec-plan` schedules ready stories and runs the full tier 
     If a dependency is not yet `done` and nothing else blocks the story, it asks whether to run anyway, recommending no. An unattended run stops.
   - A FIS that no `plan.json` holds, such as one copied from an issue, stops before any edit and names `plan` on that issue, else on the FIS, to write the plan. The run never writes one itself.
   - A discovery that affects a story still to run is appended to that story's FIS under `## Discovered Requirements` and committed before the next story starts. The later story proves it, and it outranks any FIS text it contradicts. A contradiction, or a scope change (never written into a FIS), is asked about first: on yes, the `Next (fresh session):` line names the `plan` revision of that FIS or the `clarify` PRD amendment, and an attended plan run stops there. `--auto` decides and records its reading in the appended requirement, and so does your answer to continue without a revision. The report names each FIS it changed.
-  - A gap in a FIS (a broken anchor, an unbound proof) never stops the run: it takes the best reading and records it as an `ASSUMPTION:` line.
+  - For missing FIS detail, `exec-plan` records its best reading as an `ASSUMPTION:` or a Discovered Requirement.
+    If investigation leaves no defensible reading, it stops and reports what it tried.
   - `exec-plan` keeps references to a FIS and its local IDs out of code, tests, and lasting docs.
     Where a durable ADR or requirement explains a non-obvious implementation choice, its reason and source belong beside the choice.
   - Plan run: stories run one at a time in the shared tree.
@@ -369,7 +370,8 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
     Within a story, the story commits them.
     On a shared branch it first asks whether to start a feature branch.
     A direct request such as "review this and fix what you find" counts as the flag.
-    Review alone leaves the target unchanged and lists open findings and outstanding checks.
+    Review alone leaves the target unchanged and reports recurring traps, open findings and outstanding checks.
+    During repairs, `implement-fix` can save recurring traps to `Learnings`.
     A later repair order can limit fixes to named findings.
   - `--quick` returns one pass's findings inline: no report file, coverage matrix, or verdict. `exec-plan` uses it for the per-story review.
   - `--output-dir <path>` overrides the report directory.
@@ -444,13 +446,17 @@ A request to write a plan, PRD or FIS goes to planning or requirements discovery
   `Reviewed:` names the review and `Decided without asking:` includes choices made by delegated fixers.
   A writable report keeps them under `## Remediation Status`.
 - **Good to know**:
-  - A repair request is its own finding list. Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check. A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`. An ambiguity is asked once.
+  - A repair request is its own finding list.
+    Beyond it, only Boy Scout tidies are edited, each named in the report: behavior-preserving fixes in the functions or doc sections the change edits, minor ones elsewhere, and the minimum fix to an issue elsewhere that blocks a required check.
+    A larger issue you did not ask for is reported as `NOTICED BUT NOT TOUCHING:`.
   - From a report, an attended run edits only `Routing: Fix` findings, plus Boy Scout tidies. `Note` findings stay untouched unless you direct otherwise; under `--auto`, eligible Notes can be promoted to Fix by the disposition below.
   - Name individual findings to limit revalidation and repairs. The report keeps the others and outstanding checks.
   - It is one round: re-validate, fix, verify once, re-check each selected finding. What stays open is escalated with evidence.
   - Run on a report, it applies the [same blocker priority and review coverage requirements as `review --fix`](#review).
     A follow-up review command keeps the original lenses and carries `--auto` when unattended.
-  - Attended, you answer once for open Notes, decisions, and proposed `Tech Debt` writes. "Go" takes every recommendation.
+  - Attended, you get the questions needed for this round's repairs together before editing.
+    The closing question covers remaining Notes, decisions and proposed `Tech Debt` writes.
+    "Go" takes every recommendation.
   - Unattended, it resolves in-scope findings, including Notes. Local choices go in the report, binding technical choices go through `decide --auto`, and a CRITICAL or HIGH gap in an existing PRD goes through `clarify --auto`; a lower one is surfaced with a recommended amendment. Larger repairs go to `plan --auto` with those decisions.
   - It never edits `plan.json`.
 
