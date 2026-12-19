@@ -147,7 +147,9 @@ No script parses an agent-read document (FIS, Index, Key Dev Commands, Learnings
 
 ## `exec-plan` carries minimal resume text
 
-The lines that stay: a re-run's own edits are not foreign; a failed worktree story keeps its branch and worktree, and a rerun resumes on them; a resumed `story/{id}` may be a descendant of the base; under `--worktree` the review and fix run in the preserved worktree (2026-09-29).
+The lines that stay: a re-run's own edits are not foreign, because finishing an interrupted story is the Resume need's main path and `RESUMED_STORY_FINISHES` grades it; a failed worktree story keeps its branch and worktree, and a rerun resumes on them, because a new worktree beside them can lose the story's work (2026-09-29, narrowed 2026-12-19 at the maintainer's word).
+Withdrawn 2026-12-19, as recovery text whose absence is visible rather than destructive: the review and fix of a failed worktree story running in its preserved worktree.
+The line that a resumed `story/{id}` may be a descendant of the base had already left the skill text.
 
 1.6.0's story S03 added recovery steps for an interrupted run (matching worktrees, the stopped writer, lost returns) from a spec outcome, though no recorded re-run had lost or duplicated work; they were withdrawn before release under this decision, and the Cookbook carries the user's recipe (2026-12-17).
 

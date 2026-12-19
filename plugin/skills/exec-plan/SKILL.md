@@ -71,7 +71,6 @@ A plan run closes per `plan-run.md` Step 4.
 In a direct story run, a missing prerequisite at admission or before the `Next` line ends the run on the blocker, with no `## Failed Story Report` and no command.
 
 A failed story's route out is the `andthen:review` skill with `--fix` over the story's changed paths, for correctness and against its FIS, `<absolute FIS path>`, then this skill again on the same input.
-Under `--worktree` the review runs in the story's preserved worktree, and this skill runs again from the plan root.
 
 For other admission stops, `done` or a `## Failed Story Report`, print one `Next (fresh session):` line for the first match.
 Never run it or offer a menu or question.

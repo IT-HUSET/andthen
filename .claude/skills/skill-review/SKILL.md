@@ -51,9 +51,10 @@ A two-readings finding names both readings and the result of each.
 ### 3. Branch ledger
 
 One row per branch and aspect in scope: the span, its aspect, its skeleton section on a bundle, and the verdict its allowance sets.
+One row per concept in scope, as the guideline's § Branch ledger lists it.
 For every cut, record the characters it frees and what preserves the behaviour on every affected path (its keeper), or mark it `decision`.
 Give every instruction a change adds its own row, as the guideline's § Branch ledger lists it, and mark it `no cause` where it has none.
-Where the contracts cover the file, mark `design change` an instruction that waits for one, and `–` one that serves no line.
+Where the contracts cover the file, mark `design change` an instruction that waits for one and a concept a change adds without the maintainer's yes in the request or a recorded decision, and `–` an instruction that serves no line.
 Name in the row any requirement or finding that asks for a `no cause` instruction.
 Where that requirement's source records that the user kept the instruction against the Decision Rule, the mark is `decision`.
 Grade text past its allowance as a finding only when a change adds it, it is a truism, or the guideline's `What no longer belongs` catalogue names it.
@@ -76,9 +77,9 @@ Report the `Filter summary` line and each withdrawal's falsifier.
 ### Severity and readiness
 
 - CRITICAL – an instruction conflict, or a parsed contract dropped, broken, or contradicted: a dispatch naming a skill or argument that does not exist, a parsed token misspelt.
-- HIGH – in what a change adds: text past its allowance, an instruction marked `no cause` or `design change`, a paraphrase of a rule stated elsewhere, an instruction with two readings, an instruction in a shared reference that only some of its skills need.
+- HIGH – in what a change adds: text past its allowance, an instruction marked `no cause`, an instruction or concept marked `design change`, a paraphrase of a rule stated elsewhere, an instruction with two readings, an instruction in a shared reference that only some of its skills need.
   Anywhere: a skill that disagrees with its contract, a trigger-surface defect, a phase without a gate, a procedure at a dispatch site.
-- MEDIUM – in text no change adds: a rule paraphrased across files, a truism or catalogue span, an instruction with two readings, text in the wrong file by the file rule.
+- MEDIUM – in text no change adds: a concept the skill meets its purpose without, a rule paraphrased across files, a truism or catalogue span, an instruction with two readings, text in the wrong file by the file rule.
   Anywhere: a rule against the model's default without its reason, data in running prose, a step or rule whose three or more instructions run as one paragraph, a task-start document entry no longer true.
 - LOW – a paragraph carrying several concerns, a packed sentence, a source line holding more than one sentence, a leading word not reused, a missing table of contents, an unqualified tool name.
 
@@ -89,7 +90,7 @@ It names the host validator the target still has to pass (`claude plugin validat
 
 - every loaded file is in the size ledger;
 - the conflict audit has a result;
-- every branch and aspect in scope, and every instruction a change adds, has its row;
+- every branch, aspect and concept in scope, and every instruction a change adds, has its row;
 - the size ledger names, for each file a change grew, the rows or the reshape behind the growth;
 - every leading-word cut carries its probe result;
 - every surviving finding carries `Class:` and `Routing:`.
@@ -98,7 +99,7 @@ The following always route `Note`, each with its fix written as `SURFACED: <what
 
 - A change to a parsed contract.
 - A move that changes a registration.
-- A skill that disagrees with its contract, or an instruction marked `design change`.
+- A skill that disagrees with its contract, or an instruction or concept marked `design change`.
 - A `no cause` instruction a requirement asks for, because cutting it fails that requirement.
 
 ## Output

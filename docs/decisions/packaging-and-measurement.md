@@ -21,3 +21,10 @@ Reopens if the Agent Skills spec standardizes a path variable; upstream `openai/
 ## Leanness is measured per consuming path, and dedup never creates a reference file
 
 One 40-word sentence copied into five skills costs less than five links to an 850-word canonical.
+
+## An added instruction needs a cause, and a requirement is none
+
+Of the 36 additions to 1.6.0 that passed the Decision Rule, 18 sat off the main path and passed as silent, most on runs from research sessions staged on 2026-12-15, and five rule systems built from passing units were rewritten whole afterwards (2026-12-19).
+The same day the maintainer dropped counting runs: a silent failure on the main path lost its exemption from evidence, and the evidence is that the model likely needs the text, not a number of runs.
+
+Reopens if skill text cut as off the main path is missed in real use more than once.

@@ -13,9 +13,9 @@ A line without one rests on the skill's text alone.
   If you find a disagreement you did not cause, report it, because which side is intended is the maintainer's call.
 - **An instruction added to a skill serves a rule or line here, or `–` for none.**
   The `skill-review` ledger records which, and whether the instruction has a cause, by `docs/SKILL-AUTHORING-GUIDELINES.md` § Changing a skill, because serving a line never earns an instruction its place.
-- **A new rule, or a decision or file moved from one skill to another, is a design change**: it gets a second opinion and a review (`AGENTS.md` § General Principles), and is never made as a wording fix inside one skill.
+- **A new rule or concept, or a decision or file moved from one skill to another, is a design change**: it gets a second opinion and a review (`AGENTS.md` § General Principles), a concept also the maintainer's yes, and is never made as a wording fix inside one skill.
   A rule says what the skill does on its main path, in one sentence.
-  A flag, a mode, a file format, or a case a user can state in their prompt gets no rule.
+  A flag, a mode, a file format, or a case a user can state in their prompt gets no rule, though a flag or mode is a concept, as the Product document's Decision Rule defines one.
 - **Numbers are never reused.**
   A removed rule keeps its number, as `N. *(retired)*`, so a citation never points at a different rule.
 - **Cuts are not decided here.**
@@ -37,7 +37,7 @@ Work that gets a spec runs `[clarify] → [decide] → [ui-ux-design] → plan �
 - **Finding** – a problem a review reports, marked `Fix` (repair it now) or `Note` (the user decides).
 - **Unattended** – started with `--auto`: the skill asks nothing and records its choices.
 - **ADR** – a recorded technical decision, with its alternatives and consequences.
-- **Main path** – what most runs of a skill do; a rare input, a flag or a recovery is off it.
+- **Main path** – as the Product document's Decision Rule defines it; a rare input or a recovery is off it.
 - **Fresh** – a reviewer or subagent started for the task, which did not do the work it checks.
 
 ## Shared rules

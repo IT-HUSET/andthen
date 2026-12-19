@@ -28,7 +28,14 @@ A need outlives the skills that meet it today, so a change that merges, splits, 
 
 ## Product Principles
 
-- **Decision Rule:** Choose the smallest approach that meets the requirement and its verification bar; extending what exists, or changing nothing, is always a candidate. Every addition – a step, artifact, dependency, configuration, agent call, instruction, rule, or check – names the outcome it enables or the failure it prevents. A new instruction or check also covers a path most runs take or a failure that is destructive or silent. Analysis establishes the need when the text omits a step, gives an output no home, or directs the wrong behaviour; a claim that the model goes wrong where the text says nothing needs the run where it did, unless the failure would be destructive or silent as the **Skill-authoring guidelines** define them, because without that run the instruction may change nothing (**Intent-driven**).
+- **Decision Rule:** Choose the smallest approach that meets the requirement and its verification bar; extending what exists, or changing nothing, is always a candidate.
+  Every addition – a step, artifact, dependency, configuration, agent call, concept, instruction, rule, or check – names the outcome it enables or the failure it prevents.
+  Skill text serves the **main path**: the cases most real runs of a skill meet, and the inputs its users type often.
+  A flag's or mode's own text is measured on the runs that give it.
+  A session staged to test AndThen, an eval cell, or a reviewer's hypothesis puts no case on the main path.
+  Off it the user's prompt carries the case, and only a destructive failure, as the **Skill-authoring guidelines** define one, gets text.
+  A new check outside skill text covers the main path or a destructive failure.
+  A **concept** – a coined term, a named state, a flag, a mode, or anything one skill writes for another to read – is judged whole: whether the skill meets its purpose without it.
 
   The rule covers existing design in scope, not only proposals: simplify or remove machinery whose benefit no longer covers its cost. That is judgment, not another approval step or document.
 - **Lean:** one source of truth per fact; rework it rather than layering duplicates, exceptions, and bookkeeping on top.

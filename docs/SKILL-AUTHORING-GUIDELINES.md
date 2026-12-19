@@ -5,7 +5,7 @@ Model and effort choice is `docs/MODEL-EFFORT-SELECTION-GUIDE.md`'s.
 
 ## The one test
 
-Before you write a line, and again when you review one, ask: **would the reading agent do the right thing without it?** Right means an outcome that serves the file's purpose, not the steps you would take. If it would, the line is not written, and an existing one is cut. When unsure, assume it would, unless the failure would be destructive or silent.
+Before you write a line, and again when you review one, ask: **would the reading agent do the right thing without it?** Right means an outcome that serves the file's purpose, not the steps you would take. If it would, the line is not written, and an existing one is cut. When unsure about a new line, assume it would, unless the failure would be destructive.
 
 The agent cannot get right what only the author knows, so keep it: the product and audience, environment facts, the quality bar, contracts and their mechanics, the hard judgment calls, and the reason behind a rule that runs against the model's default.
 That is context, and context is never cruft.
@@ -111,7 +111,10 @@ The only text seen before the skill fires, loaded every turn. Codex trims descri
 
 ### The body
 
-**The prompt handles the edge case.** A skill covers the path most runs take. An edge case the user can steer with a line of input gets no text: revising the skill's own output, a narrower scope, another destination, a non-default choice. Every branch is read on every run and invites the model to take it where it does not apply, and the Cookbook carries the user's recipe instead. A destructive or silent failure is the exception, and gets a one-sentence guard.
+**The prompt handles the edge case.** A skill covers its main path, as the **Product** Decision Rule defines it.
+A case off it gets no text: revising the skill's own output, a narrower scope, another destination, a non-default choice.
+Every branch is read on every run and invites the model to take it where it does not apply, and the Cookbook carries the user's recipe instead.
+A destructive failure off it is the exception, and gets a one-sentence guard.
 
 **Text allowance by aspect.** Every line serves one aspect, and text past its aspect's allowance is cut, however true. A line the one test removes is unprompted behaviour, even where it reads as a guard or a rubric item. It goes whole, because a one-line version still gives the instruction.
 
@@ -121,8 +124,8 @@ The only text seen before the skill fires, loaded every turn. Codex trims descri
 | Input | One sentence placing `$ARGUMENTS`; a line per flag, and per input shape only where it loads a different file |
 | Main flow | One short step per phase: what it achieves, and the gate that shows it done |
 | Common variation | One sentence, at the step it changes |
-| Guard against a destructive or silent failure | One sentence, at the step it guards |
-| Edge case the user can prompt: rare input, re-entry, recovery, legacy state | None |
+| Guard against a destructive failure | One sentence, at the step it guards |
+| Case off the main path: rare input, re-entry, recovery, legacy state | None |
 | Parsed contract | Exact and once, in a template or data list |
 | Project fact the model cannot know | One line |
 | Reason for a rule | One clause, only where the rule runs against the model's default |
@@ -130,9 +133,10 @@ The only text seen before the skill fires, loaded every turn. Codex trims descri
 | Another skill's or file's behaviour | A mention, never a restatement |
 | One host's quirk | None; a Learning, unless a one-line fix is proven on that host |
 
-- **Common** means most runs, or an input users type often. A case whose only evidence is one eval cell is rare.
+- **Common** means on the main path.
 - **Parsed contract** means a token, shape, path, or line another skill, script, hook, or test reads, and a skill's description. In an instruction file it includes every rule other skills, hooks, or the user's own instructions rely on, and each index entry resolved by name. In an agent definition it includes the frontmatter and the tier contract the role carries.
-- **Destructive** means lost or reverted work someone else made, or an irreversible action. **Silent** means no gate, test, or reviewer downstream would catch it.
+- **Destructive** means lost or reverted work someone else made, or an irreversible action.
+  **Silent** means a failure on the main path that no gate, test, or reviewer downstream would catch.
 - Input gets one sentence because nothing parses it: `$ARGUMENTS` is raw substitution, and `argument-hint` validates nothing.
 
 **Skeleton.** Every body uses these sections in run order, leaving out any it does not need, and a reference uses the same headings for the part it continues.
@@ -183,15 +187,16 @@ Most changes are a few lines in an existing file, and most bloat arrives that wa
   A reason, a project fact, or purpose text is no instruction, and its row takes its aspect's allowance.
   - What it serves is a numbered rule or a named line in the contract of a skill that loads the text (`docs/SKILL-CONTRACTS.md`), or a shared rule there, or `–` for none.
     An instruction that does what the contract leaves to another skill or to the user, or gives the skill a main-path rule no line states, waits for a design change to that contract.
-    A one-sentence guard against a destructive or silent failure needs no line.
+    A one-sentence guard against a destructive failure needs no line.
   - Its cause comes from the **Product** document's Decision Rule: the outcome it enables or the failure it prevents, or the parsed contract it carries.
     Serving a contract line is no cause, because nearly any sentence can be read as serving one.
-    A requirement, a spec, or a review finding that asks for the instruction is no cause either, because it says what is wanted and not whether the reading agent needs text for it.
+    A requirement, a spec, a research or review finding, or a second opinion that asks for the instruction is no cause either, because it says what is wanted and not whether the reading agent needs text for it.
   - Analysis establishes the cause when the text omits a step, gives an output no home, or directs the wrong behaviour.
-  - A claim that the model goes wrong where the text says nothing names the run where it did, unless the failure would be destructive or silent.
-  - Rerun that run one effort level higher first, because depth is an effort setting.
+  - A claim that the model goes wrong where the text says nothing shows that it likely would: a run where it did, or a reason its default leads elsewhere.
+    For a destructive failure, a plausible path to it is enough.
+  - Rerun a failing run one effort level higher first, because depth is an effort setting.
     A failure that higher effort fixes is evidence for the role's effort pin (`docs/MODEL-EFFORT-SELECTION-GUIDE.md`), not for skill text.
-  - A sentence for a rare path, a review finding's included, is only a one-sentence guard against a destructive or silent failure.
+  - A sentence for a case off the main path, a review finding's included, is only a one-sentence guard against a destructive failure.
 - **A rule several skills need** is one sentence built on its leading word, identical in each, plus only that skill's own exception. Search the shipped surface for the concept before writing it, because a paraphrase drifts from its siblings on the first edit.
 - **Preserve behaviour the request does not change**, and keep cleanup inside the files the change touches.
 - **The shipped surface has one word budget** (`tests/surface-budget.json`, ADR-018): a round ceiling a few percent above the count, so an ordinary fix fits under it.
@@ -219,17 +224,17 @@ Walk the load sites of the whole invoked path, every unconditional step of the i
 ### Branch ledger
 
 List every branch and aspect in scope with the verdict its allowance sets: keep, one line, move, or cut.
+List every concept in scope once, as the **Product** Decision Rule defines one, with the files that carry it and whether each skill that carries it meets its purpose without it.
 For a change, add one row per instruction the diff removes or replaces, taken from its removed lines, because a ledger read off the result misses omissions.
 A change also gets one row per instruction it adds, taken from its added lines, because a row that marks a whole step keep hides what was added inside it.
 An added instruction's row names every file that carries it, its aspect, what it serves, and its cause (§ Changing a skill).
 Then count the live instructions left on the loaded path against the 150–200 threshold.
 `plugin/README.md` stating a behaviour settles that a user would notice its loss.
 
-- An edge case the user can prompt is cut, however well tested.
+- A case off the main path is cut, however well tested, unless the failure would be destructive.
   A test or rubric grading a sentence is no reason to keep it, and the eval of a withdrawn behaviour changes or retires in the same commit.
-- Doubt about a rare case cuts it, unless the failure would be destructive or silent, as § The one test rules.
-  Behaviour a release shipped that a user would notice is silent while no criterion grades it unprompted and no gate or reviewer downstream would catch its loss.
-  A failure on a common path brings it back as one sentence.
+- Main-path behaviour a release shipped that a user would notice is silent while no criterion grades it unprompted and no gate or reviewer downstream would catch its loss, so doubt keeps it.
+  A cut comes back as one sentence on the evidence § Changing a skill asks of an added instruction.
 - A cut names its keeper: where the behaviour still comes from on the loaded path, such as a kept row, a loaded reference, the host prompt, or the model's own default.
   A keeper is text the running agent will have loaded on every run path that loaded the cut text (mode, flag, attended or unattended, fresh or re-run, dispatched), so a dispatched skill's body, an unshipped note, a project document, or a README is none.
   A cut without a keeper withdraws the behaviour, a decision named in the commit message.

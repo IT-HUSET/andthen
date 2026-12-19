@@ -52,7 +52,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
   `prompted` means its only criterion grades what the case's prompt orders, which proves nothing about the skill.
 - A passing criterion shows the promise holds, not that the text carries it.
   `holds either way` marks a criterion an `eval compare` passed equally with and without the text, so its case is too easy to measure a cut of that text on.
-- A new eval case takes an `unverified` row on a path most runs take, or one whose loss would be silent.
+- A new eval case takes an `unverified` row on the main path, or one whose loss would be destructive.
 - Rows cover what 1.6.0 added or touched, released or not.
   An older promise gets its row when a change touches it.
 - The Contract column names what the promise rests on in `docs/SKILL-CONTRACTS.md`: a skill with its rule numbers or the name of one of its lines, or after `shared:` a file its Shared rules table names.
