@@ -14,9 +14,7 @@ Judge the requested UI from rendered evidence, accounting for every required vie
 - `--mode setup` writes the project's capture strategy without judging the UI.
   Read [`setup.md`](references/setup.md) and [`verification-evidence.md`](../../references/verification-evidence.md) § Where the commands come from.
 
-## Rules
-
-- `Visual Validation`, `Mockups`, `Wireframes`, `Design System`, and `Key Dev Commands` are Project Document Index entries.
+`Visual Validation`, `Mockups`, `Wireframes`, `Design System`, and `Key Dev Commands` are Project Document Index entries.
 
 ## Workflow
 
@@ -80,4 +78,3 @@ After a fix, recapture the affected views and retain both verdicts and their evi
 - **Summary** – verdict, coverage gaps, and whether the project document or the host's tooling supplied the procedure.
 - **Detailed Findings** – by screen, state, viewport, and region, give each finding or pass with its capture path, or `not judged` with the reason.
 - **Recommended Fixes** – specific changes in priority order, each tied to evidence from the capture, the design reference, or the accessibility guideline it fails.
-- **Next Steps** – remaining gaps or retest needs.

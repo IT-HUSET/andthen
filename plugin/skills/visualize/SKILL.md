@@ -19,11 +19,24 @@ Draw one AndThen artifact as a self-contained HTML page whose figures are inline
 
 ## Workflow
 
-1. **Read the artifact.** For JSON whose `kind` is `architecture-model` or `event-storm`, or a `plan.json`, read [`json-artifacts.md`](references/json-artifacts.md) for the field meanings the names do not carry. The Domain Map is Markdown and lists no terms, so show a subdomain's terms from its owning context's glossary cluster, or from its own cluster before the map has contexts. **Gate**: each figure the page will carry is chosen, with the fields it draws.
+### 1. Read the artifact
 
-2. **Write the page** as `visualize/<artifact-stem>.html` under the location the `Agent Temp` Index entry names, default `.agent_temp/`. Keep it out of the committed docs, because it is a derived copy that drifts from its source.
+For JSON whose `kind` is `architecture-model` or `event-storm`, or a `plan.json`, read [`json-artifacts.md`](references/json-artifacts.md) for the field meanings the names do not carry.
+The Domain Map is Markdown and lists no terms, so show a subdomain's terms from its owning context's glossary cluster, or from its own cluster before the map has contexts.
 
-3. **Render and look.** Render the page in a headless browser where one is available, otherwise in any browser you can reach, and look at the result. Fix overlapping shapes or labels, clipped text, arrows whose ends or direction cannot be read, and interactions that do nothing, then render again. Read the browser console too, because one script error disables every control on a page that still looks right. **Gate**: a render showing none of these defects, or no browser reached.
+**Gate**: each figure the page will carry is chosen, with the fields it draws.
+
+### 2. Write the page
+
+Write the page as `visualize/<artifact-stem>.html` under the location the `Agent Temp` Index entry names, default `.agent_temp/`.
+
+### 3. Render and look
+
+Render the page in a headless browser where one is available, otherwise in any browser you can reach, and look at the result.
+Fix overlapping shapes or labels, clipped text, arrows whose ends or direction cannot be read, and interactions that do nothing, then render again.
+Read the browser console too, because one script error disables every control on a page that still looks right.
+
+**Gate**: a render showing none of these defects, or no browser reached.
 
 ## Output
 

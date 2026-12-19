@@ -44,7 +44,8 @@ Run fast on each merged batch before branching again and repair failures per pla
 
 After the merge, check that the worktree is the one you created and that its tip is the merged `story/{id}` tip.
 For a worktree already merged, retry only its cleanup, never the merge.
-Apply `verification-evidence.md` § Local evidence to story returns and observations.
-Before removal, commit the integrated FIS with the references § Local evidence changed.
+Before removal, copy each file in the worktree that a story return or FIS cites as evidence, gitignored files included, to a local path the removal does not touch.
+Point each citation at its copy and commit the integrated FIS with the changed references.
 Keep a worktree that holds uncommitted, untracked or ignored files the story did not write, or files a report or FIS still cites.
+Report a kept worktree's path and what blocks its removal.
 Otherwise use `git worktree remove {path}` then `git branch -d story/{id}`.

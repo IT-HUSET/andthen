@@ -36,7 +36,7 @@ Detect a monorepo or workspace.
 When you find one, set `IS_MONOREPO` and list its workspace tool and sub-projects.
 
 - `MODEL_ONLY` – produce and check the whole model yourself.
-  Delegate only analyses too broad for this context to fresh read-only generic subagents.
+  Delegate only analyses too broad for this context to generic subagents.
   Have each subagent return dependencies and evidence grouped by sub-project.
   Print only the model's project-relative path on success.
 - Otherwise follow [`mode-codebase.md`](references/mode-codebase.md) through Output.

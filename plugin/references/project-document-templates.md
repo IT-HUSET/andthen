@@ -65,7 +65,6 @@ Everything inside a fenced block, except a row or bullet holding only `...`, is 
 > - **An existing document at the target path** is **merged, never overwritten**. Regenerate the sections its template note marks _derived_ from the current analysis. Preserve the sections marked _judgment_, because rationale is the one thing code cannot re-derive, and append genuinely new items marked `(new)`.
 > - **A row whose subject can no longer be located** is flagged in place, never deleted: it may have moved rather than gone.
 > - **Template headings not locatable at all**, unless its template note says how to merge, mean the document was hand-written to a different structure, so no merge is attempted. Leave the file untouched, write the analysis beside it as `<NAME>.discovered.md` under a `> Status: Discovered – requires validation by team` header, and name the pair for reconciliation.
-> - **An absent target** is written fresh from the template.
 
 ---
 
@@ -404,7 +403,7 @@ Commands: see the `Key Dev Commands` document § Testing (`fast`, `full`, run on
 
 ## UBIQUITOUS_LANGUAGE.md
 
-> Domain glossary – scaffolded by the `andthen:init` skill on confirm; extracted and maintained by the `andthen:domain` skill in `--mode glossary`, clustering terms by the Domain Map's bounded contexts when it has them, else by its subdomains, else by domain theme.
+> Domain glossary – scaffolded by the `andthen:init` skill on confirm; extracted and maintained by the `andthen:domain` skill in `--mode glossary`.
 
 ```markdown
 # Ubiquitous Language
@@ -431,7 +430,7 @@ Commands: see the `Key Dev Commands` document § Testing (`fast`, `full`, run on
 
 ## ISSUE-TRACKER.md
 
-> Maps the issue-tracker backend agent workflows read from and publish to. Resolved before any issue operation via **Tracker resolution**. Any backend other than GitHub fills the Operation Table so skills substitute each transport call. Body shapes, label names, and footer tokens stay identical: the document maps transport, not contract. The first skill that needs it offers to create it from here.
+> Maps the issue-tracker backend agent workflows read from and publish to. Body shapes, label names, and footer tokens stay identical: the document maps transport, not contract.
 
 ```markdown
 # Issue Tracker
@@ -495,7 +494,7 @@ Record: repo
 
 ## DOMAIN-MAP.md
 
-> The parts of the business, how much each matters, and which software boundary owns each. Written by the `andthen:domain` skill: `--mode subdomains` owns Subdomains, Relationships, Worked Example, and Open Questions, and `--mode contexts` owns Bounded Contexts and Integration Patterns. Neither mode rewrites the other's sections, except that `--mode contexts` records a reclassification, an accepted one into Subdomains and a declined one under Open Questions, and rows are idempotent and never deleted. It lists no terms: the glossary holds each once.
+> The parts of the business, how much each matters, and which software boundary owns each. Written by the `andthen:domain` skill. It lists no terms: the glossary holds each once.
 
 ```markdown
 # Domain Map

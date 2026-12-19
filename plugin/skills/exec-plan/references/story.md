@@ -1,7 +1,12 @@
 # Story Run
 
 - **The FIS is the source of truth – execute its intent.** Implement the whole of it. Where its detail falls short, take the best reading rather than stopping, and record it under `## Implementation Observations` as `ASSUMPTION: <what was assumed> – <what would change it>`, or as a Discovered Requirement where the reading adds one.
-- **Surgical scope.** Every changed line traces to a FIS task, an accepted finding, the story's simplification, or a Boy Scout tidy. A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it. In an edited function, an obvious small bug fixed under a test that fails first is a tidy too. The minimum fix to an issue elsewhere that blocks a required check is also a tidy. Make every tidy you find. What no tidy can fix and someone should act on goes under `## Implementation Observations` as `NOTICED BUT NOT TOUCHING`.
+- **Surgical scope.** Every changed line traces to a FIS task, an accepted finding, the story's simplification, or a Boy Scout tidy.
+  A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it.
+  In an edited function, an obvious small bug fixed under a test that fails first is a tidy too.
+  The minimum fix to an issue elsewhere that blocks a required check is also a tidy.
+  Make every tidy you find.
+  What no tidy can fix and someone should act on goes under `## Implementation Observations` as `NOTICED BUT NOT TOUCHING`.
 
 `Learnings` and `Tech Debt` are Project Document Index entries.
 
@@ -10,7 +15,7 @@
 1. **Provenance.** Resolve `PLAN_FILE_PATH` and `STORY_ID` from the FIS's `**Plan**:` / `**Story-ID**:` header – the path project-root-relative, never from the working directory.
 2. **Plan check.** Stop unless `PLAN_FILE_PATH` holds that story and its `fis` names this file; writing a missing plan or row, or repointing a row's `fis`, is the `andthen:plan` skill's.
    Resolve this story's sources per `fis-contract.md` § Consuming Upstream Context.
-   Apply `plan-schema.md` § Story prerequisites to this story before any edit or status change, even on a direct FIS run.
+   Apply `plan-schema.md` § Story prerequisites to this story.
 3. **Dependencies.** Check § Story prerequisites through the unfinished `dependsOn` chain without starting those stories.
    A skipped dependency or unmet prerequisite blocks this story.
    If a `dependsOn` story is not yet `done` and nothing else blocks this one, ask whether to run anyway, recommending no.
@@ -50,34 +55,28 @@ Set a pending row `in-progress` before task edits.
   - leaving its edits uncommitted.
 
   Where no subagent can be spawned, run it yourself.
-- **Direct Checks before Step 3**: the substance and wiring scans of `verification-evidence.md`, and test integrity. **Falsifiability** – removing the protected behavior makes its owning test fail. A suppression this diff adds needs a recorded reason. A deleted test whose behavior still ships is a red objective gate.
+- **Direct Checks before Step 3**: the substance and wiring scans of `verification-evidence.md`, and test integrity:
+  - **Falsifiability** – removing the protected behavior makes its owning test fail.
+  - A suppression this diff adds needs a recorded reason.
+  - A deleted test whose behavior still ships is a red objective gate.
 
 Close with the **Chain Attestation**: one sentence per Expected Outcome over its `[OC<NN>]`-tagged scenarios and the tasks whose `SATISFIES` name them, and one per Discovered Requirement it did not append itself, over its proof.
 A missing link in that chain is unfinished work.
 
 ## Step 3: Verify and review
 
-Before any repair, including during self-review, recheck § Story prerequisites against what the review uncovered.
-A missing or conflicting binding condition stops the affected work immediately.
-
 1. **Run the proofs yourself** per Step 2 and `fis-contract.md` § Runnable Proof Forms.
    Run full once (fast under `--no-full-tier`), then every `Proof`, `Verify` and Final Validation Checklist item.
    In `## Implementation Observations` link each outcome to its proof lines per `verification-evidence.md`.
    Keep the tier result and one line per ID and checklist item with command, exit and runner result or observation.
 2. **One fresh reviewer.** Spawn a reviewer subagent invoking the `andthen:review` skill with `--quick --fix` (add `--auto` unattended).
-   When the user's order names the findings to fix, limit `--fix` to those.
-   When the user ordered a read-only review, omit `--fix`.
    Pass:
    - the story diff, root, revision and absolute FIS path;
-   - the original requirements and any changes to them;
-   - binding conditions and approvals, each with a source the reviewer can open, including evidence only the handoff carried;
+   - the original requirements and any changes to them, including what only the handoff carried;
    - the Chain Attestation to falsify and each intended tidy and simplification;
    - instructions to return every finding and leave fixes uncommitted.
 
-   Where no subagent can be spawned, your own diff pass against the FIS is the review.
-   After the prerequisite check, apply that review's `Fix`-routed findings in the same round, or only those the user's order names when it names any.
-   When the user ordered a read-only review, apply none.
-   Report your checks.
+   Where no subagent can be spawned, your own diff pass against the FIS is the review, and you apply its `Fix`-routed findings.
    In the `Reviewed:` line, say that you reviewed the diff yourself and that independent review is still due.
 3. **UI work** spawns a fresh reviewer subagent that invokes the `andthen:visual-validation` skill with the screens and states this story touched, the project's `Visual Validation` document, and the design contract.
    It captures for itself because your measurements, summaries, and earlier verdicts frame it toward a pass.

@@ -31,7 +31,7 @@ Three fields are added:
 - `connascence` (when applicable): {type} – Strength: {N}, Degree: {N}, Locality: {N} -> Severity: {score}
 - `fitness_function`: the automated check that prevents recurrence, with its governance level – 1 every commit, 2 every PR, 3 nightly, 4 continual in production. A qualitative finding with no automatable check takes a **manual review checkpoint** instead, phrased as the exact question to answer on re-review.
 
-Severity follows the calibration's contrastive pairs; the fitness function enforcing a finding breaks the build for CRITICAL, fails the pipeline for HIGH, warns for MEDIUM, and logs LOW and INFO.
+The fitness function enforcing a finding breaks the build for CRITICAL, fails the pipeline for HIGH, warns for MEDIUM, and logs LOW and INFO.
 
 ## Report Structure
 

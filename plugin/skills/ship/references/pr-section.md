@@ -16,7 +16,7 @@
 > Link surviving accessible sources in prose.
 > In Choice, give the origin and access limits of local or deleted evidence.
 > Flag missing attribution or grounds without guessing.
-> In Where, keep story IDs after deletion and use `-` for missing or private paths.
+> In Where, use `-` for a private path.
 > The section is its heading and, directly under it, the table with one row per choice.
 > With none, the line `None recorded.` replaces the table.
 
@@ -60,7 +60,7 @@ PRD: {{the requirements file's path at the pull request's head, its tracker issu
 |---|---|---|
 | {{most-harm / no-check / unchecked / after-review}} | {{`path`, comma-separated}} | {{one sentence}} |
 
-> One row per item the body's "Where to read closely" names, its token the bullet it comes from: `most-harm` the files where an error does the most harm, `no-check` a choice no check can judge, `unchecked` a check, lens, or surface skipped, unavailable, or `not reviewed`, and `after-review` work after the latest report's `**Revision**`.
+> One row per item the body's "Where to read closely" names, its token the bullet it comes from, in that list's order: `most-harm`, `no-check`, `unchecked`, `after-review`.
 > A review narrowed to stories or paths gets an `unchecked` row naming what it left out.
 
 Undo: {{what undoes the change and what no revert restores, or revert the merge}}

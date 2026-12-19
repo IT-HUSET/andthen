@@ -6,8 +6,14 @@
 
 ### 1. Resolve Scope
 
-Build one target map: review target, implementation scope, requirements baseline, and user intent; the resolved lens set and why; the Intent Context source or `none discoverable`; and any recorded Drift Notes from the governing FIS's `## Implementation Observations`.
+Build one target map:
 
+- review target, implementation scope, requirements baseline, and user intent;
+- the resolved lens set and why;
+- the Intent Context source or `none discoverable`;
+- any recorded Drift Notes from the governing FIS's `## Implementation Observations`.
+
+**Earlier reports and narrowed follow-ups.**
 Read the latest earlier report on this target, including `## Remediation Status`, beside the named follow-up report or otherwise at the Output destination.
 When a repair plan replaced the named report's target, take that report as the earlier review and keep its implemented surfaces and uncovered callers in scope.
 Read each governing FIS's open `## Implementation Observations`, including quick-review findings and `NOTICED BUT NOT TOUCHING`.
@@ -19,8 +25,8 @@ Narrow a follow-up only with all three, naming any failure on the scope line:
 - its Revision, minus any `-dirty` suffix, is in HEAD's history, and any uncommitted patch it reviewed can be identified.
 
 When narrowing, the scope is the work since that Revision, untracked files included.
-Cover changes, affected callers, open findings, outstanding checks and surfaces missing valid prior coverage.
-Review the whole target if a condition fails or the narrowed scope is uncertain.
+Cover changes, affected callers, open findings and outstanding checks.
+Review the whole target when the narrowed scope is uncertain.
 Step 2's fan-out trigger and the `security` escalation read the scope this step settled.
 
 For each earlier finding or open FIS observation:
@@ -30,6 +36,18 @@ For each earlier finding or open FIS observation:
 - Send open or regressed findings to Step 4, except MEDIUM or LOW ones marked `SURFACED` or `DEFERRED` in the earlier report's `## Remediation Status` or summary.
   Keep their Coverage Matrix rows and list them in the summary with their mark, without blocking readiness or triggering another fix round.
 
+On a narrowed follow-up, limit Coverage Matrix rows to Step 1's scope.
+Give each its own row, grouping equivalent callers.
+Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
+
+On a narrowed follow-up, credit independent evidence from the earlier round only when both hold:
+
+- its lens, requirements, surface and callers are the ones under review;
+- its revision, proof and attempted falsifier still apply to the current patch.
+
+Cite it in applicable matrix rows and assign fresh attacks to the rest of Step 1's scope.
+
+**Lens set.**
 Resolve the lenses by the first rule that applies:
 
 - **Explicit `--mode`**: run those lenses, a chain in declared order for reporting. `mixed` is a resolved lens set, never an explicit value: `code`, `gap`, `security` when its trigger fires, and `outcome` with a PRD baseline (`lens-outcome.md` § Baseline).
@@ -42,9 +60,10 @@ Resolve the lenses by the first rule that applies:
   A concern names what to *check*. A topic noun naming what the target is *about* is not one ("review the docs for the auth feature" → `code`, not `security`).
 - **No `--mode` and no named concern**: requirements-vs-implementation fit or a broad audit → `mixed`; a PR, code, or implementation audit with no baseline, a docs-only change set included → `code`. Neighboring requirements docs are context, not a baseline – only the fit question makes them one.
 
-Only the `--mode` flag is explicit. A concern- or signal-derived lens set still gains `security` when a `lens-security.md` escalation trigger fires; under the flag, the code lens flags missed security coverage as a HIGH finding instead.
+Only the `--mode` flag is explicit. A concern- or signal-derived lens set still gains `security` when a `lens-security.md` escalation trigger fires.
 
-A requirements document is reviewed where it is written – the `andthen:clarify` and `andthen:plan` skills each close on a self-review – and here only as the baseline `gap` and `outcome` read. A bare PRD, plan, or FIS with nothing implemented against it is routed there.
+Route a bare PRD, plan, or FIS with nothing implemented against it to the self-review of the `andthen:clarify` or `andthen:plan` skill.
+Here a requirements document is only the baseline `gap` and `outcome` read.
 
 Stop only when no declared lens can resolve a required target or baseline, an unsafe external action is required, or publication cannot proceed.
 
@@ -52,10 +71,6 @@ Stop only when no declared lens can resolve a required target or baseline, an un
 
 
 ### 2. Plan Coverage
-
-On a narrowed follow-up, limit Coverage Matrix rows to Step 1's scope.
-Give each its own row, grouping equivalent callers.
-Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
 
 For each active lens, check these surfaces within the scope set in Step 1:
 
@@ -76,12 +91,6 @@ Distinct defects can break the same invariant, so a shared symptom alone does no
 Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
 Otherwise give it one bounded inspection, then route it `Note`.
 
-On a narrowed follow-up, credit independent evidence from the earlier round only when both hold:
-
-- its lens, requirements, surface and callers are the ones under review;
-- its revision, proof and attempted falsifier still apply to the current patch.
-
-Cite it in applicable matrix rows and assign fresh attacks for gaps, changes, affected callers, open findings and outstanding checks.
 For a `plan.json` target, test the integrated result of all its stories, even on a narrowed follow-up.
 
 Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out trigger fires, because each partition costs about one full review:
@@ -98,7 +107,7 @@ A caller who asks to keep it inline suppresses it, and the report line is contra
 
 The **lens pass** is the unit of work, and one pass carries every resolved lens. Inside the pass:
 
-1. **The Guardrails check** runs first, once, against diff-verifiable Project Rules Context. Each violation counts toward `Guardrails Coverage: N checked, M findings`; a missing or zeroed line means the check did not run, not that nothing was checked. A **Review Policy** document in that bundle supplies the project's own calibration, per `intent-and-rules-context.md`.
+1. **The Guardrails check** runs first, once, against diff-verifiable Project Rules Context. Each violation counts toward `Guardrails Coverage: N checked, M findings`. A missing or zeroed line means the check did not run.
 2. **Each lens** runs against the coverage plan, in the Critic posture.
 3. **`refactor-invariants.md`** runs its triggered checks when a deletion, rename, relocation, cache, codegen, schema, or parameter-threading trigger fires.
 
@@ -113,7 +122,6 @@ Above it, partition the review per `large-diff-fanout.md`, including the boundar
 Merge reports of one defect, naming each lens.
 State a shared pattern once, with its consequence and the findings that show it.
 Classify and route by the Structured Finding Contract and cite each Intent anchor.
-Severity alone never authorizes repair.
 
 **Gate**: every finding has passed § Findings Filter, and every accepted one is structured, classed, routed, and scored.
 
@@ -148,11 +156,7 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-Before remediation or any handoff, exclude work blocked by missing or disputed binding conditions.
-Name the evidence and owner needed to resume.
-Route only independent authorized work below, or end on `Next: blocked –` if none remains.
-
-**`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with the findings the user selected and the binding conditions that apply, adding `--auto` when unattended.
+**`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with the findings the user selected, adding `--auto` when unattended.
 Skip and say why if there are no findings or, attended, only Notes.
 Commit verified changes per `verification-evidence.md` § The commit rule.
 Attended, ask the returned questions after `Next` unless the handoff covers them.
@@ -162,11 +166,10 @@ Append each to the `Learnings` document (**Project Document Index**) under the f
 For read-only work, record it in the report only.
 
 Print the report path relative to the project root, absolute when unattended, and after `--fix` the returned `Decided without asking:` lines.
-For a PR target, or when the user asked for a report only, stop after the report.
-A publication hold excludes the whole shipping step, including tracker writes and cleanup, even with a prepared PR.
+For a PR target, stop after the report.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.
-Carry the findings the user selected, the working copy, revision and any publication hold inside every handoff.
+Carry the findings the user selected, the working copy and revision inside every handoff.
 
 - **Unattended remediation returned a plan handoff** – relay it with `<report-path>` and the original review target and lenses.
 - **Unattended, report-only review leaves an open CRITICAL or HIGH finding** – the `andthen:implement-fix` skill on `<report-path>` with `--auto` as its own remediation invocation.
@@ -176,7 +179,6 @@ Carry the findings the user selected, the working copy, revision and any publica
   Supply the same review command for triage to print after a verified repair.
 - **Remediation returned a route other than `andthen:ship`** – relay it. After a technical failure, keep any review debt in the report.
 - **Another open finding matches a finding route below** – take that route.
-- **Publication on hold** – no shipping step.
 - **A `plan.json` target ready under `plan-schema.md` § Shipping** – the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
 

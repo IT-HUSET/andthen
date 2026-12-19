@@ -4,7 +4,7 @@ Thresholds, selection criteria, and misfire traps for the architecture modes, ap
 
 ## Metrics and Thresholds
 
-- **Package** – **Ca** afferent, **Ce** efferent, **I** = `Ce / (Ca + Ce)`, **A** = abstract types / total types (abstract classes, interfaces, and mixins count as abstract), **D** = `|A + I - 1|`.
+- **Package** – Martin's **Ca**, **Ce**, **I**, **A**, and **D**, with mixins counted as abstract types.
 - **Graph**, computable from any dependency graph – CD = nodes reachable from a node including itself (blast radius), CCD = sum of CD, ACD = CCD / N, NCCD = CCD relative to a balanced binary tree of N; below 1.0 beats that baseline.
 
 | Metric | Healthy | Warning | Critical |
@@ -13,7 +13,7 @@ Thresholds, selection criteria, and misfire traps for the architecture modes, ap
 | NCCD | < 1.0 | 1.0 – 2.0 | > 2.0 |
 | Ce (efferent) | < 8 | 8 – 10 | > 10 (God Module signal) |
 | Ca with A < 0.1 | < 5 | 5 – 10 | > 10 (concrete hotspot) |
-| Cycles | 0 | any 2-node | > 3-node cycle |
+| Cycles | 0 | any 2-node | 3+ node cycle |
 | Package LOC | < 3000 | 3000 – 10000 | > 10000 |
 | Consumer waste | < 30% | 30 – 50% | > 50% (split signal) |
 
@@ -35,7 +35,11 @@ Thresholds, selection criteria, and misfire traps for the architecture modes, ap
 
 Dynamic forms outrank every static form because static analysis cannot see them and review usually misses them. Per Weirich's Rule of Locality, high connascence *inside* a boundary is cohesion, not a finding.
 
-Boundary reading: cross-boundary coupling that is all CoN/CoT means a healthy boundary; any CoM/CoP/CoA crossing is MEDIUM and names refactoring targets before the boundary counts as stable; any dynamic form crossing is HIGH or CRITICAL and a strong merge signal.
+Boundary reading:
+
+- all CoN/CoT across the boundary – a healthy boundary;
+- any CoM/CoP/CoA crossing – MEDIUM, naming refactoring targets before the boundary counts as stable;
+- any dynamic form crossing – HIGH or CRITICAL, and a strong merge signal.
 
 ## Severity Calibration
 

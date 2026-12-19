@@ -28,13 +28,13 @@ Tokens have two homes that stay in sync. The **canonical**, machine-readable sou
 - Typography: `--font-{property}` and `--text-{size}` (`--font-sans`, `--font-normal: 400`, `--text-xs` through `--text-3xl`)
 - Spacing: `--space-{n}` on an 8px base grid (`--space-1` through `--space-8`)
 - Layout: `--container`, `--mobile: 640px`, `--tablet: 768px`, `--desktop: 1024px`
-- Effects: `--shadow-{level}` (3 levels), `--radius[-{variant}]`, `--transition`
+- Effects: `--shadow-{level}` (3 levels), `--radius[-{variant}]` (3 variants), `--transition`
 
-Give the system an intentional visual direction – typography with character, color with a dominant direction and clear accents – never generic AI aesthetics or default stacks. Semantic colors (success, error, warning) only when needed. Three shadow levels and three border-radius variants suffice for most projects.
+Give the system an intentional visual direction – typography with character, color with a dominant direction and clear accents – never generic AI aesthetics or default stacks. Semantic colors (success, error, warning) only when needed.
 
 ### Phase 4: Component styles
 
-From Phase 1's requirements, list only the components actually needed. Each component's base and variant styles reference design tokens; components stay minimal and composable.
+Each component's base and variant styles reference design tokens.
 
 **Gate**: no hardcoded value remains in `components.css`.
 

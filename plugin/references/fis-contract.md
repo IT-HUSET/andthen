@@ -19,8 +19,7 @@ Read the row's `sourceRefs` alongside applicable `bindingConstraints`, `assetRef
 Resolve paths from the project root, trying the FIS directory second for `Required Context`.
 Trace each Expected Outcome to the defining source and FR anchor where one exists.
 An Accepted ADR recording an attested design change governs the clause it revises.
-Treat a missing or disputed binding condition as an unmet story prerequisite.
-For any other detail, mark an unresolved reference, or one conflicting with Intent or Expected Outcomes, `spec-stale` and follow the FIS.
+Otherwise mark an unresolved reference, or one conflicting with Intent or Expected Outcomes, `spec-stale` and follow the FIS.
 
 ## Acceptance Scenario Shape
 

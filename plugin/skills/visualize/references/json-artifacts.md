@@ -4,7 +4,7 @@ What the three JSON artifacts mean where their field names do not say. The model
 
 ## `architecture-model`
 
-Written by the `andthen:describe` skill. `contexts` are clusters, and each node's `contextId` places it in one.
+`contexts` are clusters, and each node's `contextId` places it in one.
 
 - `evidence`, on contexts and edges, says where the claim came from: `imports` and `git-coupling` were measured by a tool (co-change is the weaker signal), `declared` is stated in project documentation, and `inferred` is the producing agent's judgment. Draw measured and judged claims so a reader can tell them apart.
 - Node kinds `service`, `entrypoint`, `store`, and `external` are the system's runtime shape: a service runs as its own process, an entrypoint is where a process starts, a store is a datastore read or written at runtime, and an external is a system outside the repository the code talks to.
@@ -14,7 +14,7 @@ Written by the `andthen:describe` skill. `contexts` are clusters, and each node'
 
 ## `event-storm`
 
-Written by the `andthen:domain` skill in event-storming mode. Each sticky sits in its `lane` at column `order` of one timeline all lanes share, with the sticky colours of event storming. A `pivotal` event's column divides every lane, and a `hotspot` hangs on the sticky it is `attachedTo`. `candidates` are the subdomains, workflow boundaries, or aggregates the session found, each grouping its `members`. `meta.level` bounds which sticky kinds appear.
+Each sticky sits in its `lane` at column `order` of one timeline all lanes share, with the sticky colours of event storming. A `pivotal` event's column divides every lane, and a `hotspot` hangs on the sticky it is `attachedTo`. `candidates` are the subdomains, workflow boundaries, or aggregates the session found, each grouping its `members`. `meta.level` bounds which sticky kinds appear.
 
 ## `plan`
 

@@ -14,34 +14,42 @@ Propose bounded contexts. For each context: name, purpose (one sentence), the su
 
 Fill the Bounded Context Canvas (DDD Crew, Tune) as a per-context appendix for a context the report's Bounded Contexts table cannot carry.
 
-For brownfield: name observed contexts (modules, services, packages) and note the gap to the target context list – what is currently merged but should split, what is currently scattered but should consolidate.
+For brownfield: name observed contexts (modules, services, packages) and note the gap to the target context list.
 
 When the context analysis contradicts a classification, propose the reclassification alongside the context list. Step 7 writes it, and under `--auto` it stays in the report.
 
 **Gate**: the context list and any proposed reclassification, confirmed or corrected by the user before Step 3 builds on them, because the classification and the boundaries are the user's knowledge, which the code does not carry.
 
 ### Step 3 – Integration Patterns
-Build the map as a table: every ordered pair of contexts that exchange data, the named pattern from the calibration's nine, and a one-line rationale ("upstream is external SaaS; we cannot negotiate the model" → Conformist; "upstream model is hostile + legacy" → ACL). When the same pair has multiple integration channels with different patterns, list them as separate rows, each naming its channel. A symmetric pattern (Partnership, Shared Kernel, Separate Ways) is one row naming its peers.
+Build the map as a table: every ordered pair of contexts that exchange data, the named pattern from the calibration's nine, and a one-line rationale. When the same pair has multiple integration channels with different patterns, list them as separate rows, each naming its channel. A symmetric pattern (Partnership, Shared Kernel, Separate Ways) is one row naming its peers.
 
 For brownfield, produce two tables: **Current** (what exists in code today) and **Target** (what it should look like). The delta drives the Drift Findings section.
 
 ### Step 4 – Ubiquitous-Language Touchpoints
-For each context, name the 3–8 vocabulary items whose meaning is contested or load-bearing – terms that mean different things across contexts, terms that have drifted between business and engineering use, and terms with no agreed-on definition yet. The list is a hand-off note for Step 6.
+For each context, name the 3–8 vocabulary items whose meaning is contested or load-bearing – terms that mean different things across contexts, terms that have drifted between business and engineering use, and terms with no agreed-on definition yet.
 
 ### Step 5 – Drift Findings _(brownfield only)_
 For each delta across three inputs – the code-observed Current table, the registered `Domain Map` document (when one exists), and the proposed Target table – name the gap, the likely root cause (vocabulary collision, Conway's-Law mismatch, premature decomposition, accidental coupling, or drift from the registered map), and the smallest move that would close it.
 
 ### Step 6 – Recommendations
-Synthesize: which subdomains warrant immediate investment (core), which generic mechanisms to extract from a core context (Evans' distillation), which integration patterns need to change (and toward what), which contexts are sized wrong, and which UL touchpoints are blocking communication. Each recommendation names a framework or principle (Evans, Khononov, Tune, the 9-pattern catalog) and a concrete next step – typically a hand-off to another mode or skill. Hand-off catalog:
+Synthesize:
+
+- which subdomains warrant immediate investment (core);
+- which generic mechanisms to extract from a core context (Evans' distillation);
+- which integration patterns need to change (and toward what);
+- which contexts are sized wrong;
+- which UL touchpoints are blocking communication.
+
+Each recommendation names a framework or principle (Evans, Khononov, Tune, the 9-pattern catalog) and a concrete next step – typically a hand-off to another mode or skill. Hand-off catalog:
 
 - Bounded-context boundary contested, or a generic mechanism to extract from a core context → the `andthen:architecture` skill in `--mode decompose`.
 - Strategic decisions need fitness-function enforcement → the `andthen:architecture` skill in `--mode fitness`.
 - Per-context UL extraction → this skill in `--mode glossary`, with Step 4's touchpoint names as its seed list.
 - The domain is unfamiliar → this skill in `--mode event-storming` first, then back into `--mode contexts`.
 
-### Step 7 – Register in the Domain Map _(gated on user acceptance)_
+### Step 7 – Register in the Domain Map
 
-Distil the accepted map into the `Domain Map` document – the durable record later runs and other skills read first. Registration graduates the **accepted Target** map (or **Current**, when a brownfield audit confirms it is the intended shape) into the document.
+Register the **accepted Target** map, or **Current** when a brownfield audit confirms it is the intended shape, in the `Domain Map` document, the record later runs and other skills read first.
 
 Gate on explicit user acceptance, because the map has organizational implications the user owns. An unattended run skips this step, and its completion summary carries `domain map not registered – needs acceptance`.
 

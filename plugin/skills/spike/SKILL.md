@@ -41,7 +41,7 @@ An orchestrating skill's pre-named question needs no confirmation without `--del
 ### 2. Open the spike worktree
 
 1. Derive a kebab-case `<slug>` from the question.
-2. Create it: `git worktree add <caller-root>/.agent_temp/spike/<slug> -b spike/<slug>`. The directory is untracked, and the caller's own `.agent_temp/` ignore already covers it. Any failure stops the run with the verbatim git error before a byte is written.
+2. Create it: `git worktree add <caller-root>/.agent_temp/spike/<slug> -b spike/<slug>`. Any failure stops the run with the verbatim git error before a byte is written.
 3. Bind every tool to that root with the host's worktree mechanism when it has one (Claude Code's `EnterWorktree`); without one, write through absolute paths under the spike root. Confirm with `git rev-parse --show-toplevel` from inside that every write lands there.
 
 **Gate**: `spike/<slug>` is checked out in its own worktree, every file-writing tool resolves paths under it, and the caller checkout is untouched.
@@ -55,13 +55,16 @@ Commit the files the spike owns by path, bypassing repo hooks, since throwaway c
 Run `git add <spike paths>`, then, as its own command, `git commit --no-verify -m "spike: <question>" -- <spike paths>`, so an approval prompt shows one action.
 
 **Gate**: the experiment ran and any spike code is committed on `spike/<slug>`.
-Report the deciding observation, leaving any judgment that requires the caller to try the prototype to them.
 
 ### 4. Return and report
 
 Remove the worktree and keep the branch: `git worktree remove <spike root>`, with `--force` only for build artifacts and scratch output that reproduce nothing. Report a removal failure; never work around it with a clean or checkout in the caller checkout.
 
-**Gate**: the worktree is removed or its removal failure reported; `spike/<slug>` still exists, unmerged, carrying everything the Verdict's Evidence cites; the Spike Verdict is emitted.
+**Gate**:
+
+- The worktree is removed or its removal failure reported.
+- `spike/<slug>` still exists, unmerged, carrying everything the Verdict's Evidence cites.
+- The Spike Verdict is emitted.
 
 ## Output
 

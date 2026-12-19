@@ -37,9 +37,8 @@ Stop on invalid flags.
 - A lens pass this session runs itself: [`lens-adversarial.md`](../../references/lens-adversarial.md), the Critic posture every lens runs in.
 - A PR target, `--quick` included: [`pr-target.md`](references/pr-target.md), its resolution, scope, and the trust its checks run on.
 - Each lens reviewer reads its row below, only the rubric and calibration under `--quick`.
-  When you delegate the lens pass, read from those rows only what you need for scope, escalation, filtering and scoring, including the applicable calibrations and filter questions.
-  If you cannot read only the parts you need, read the whole file.
-- For `--fix` (checks and commits) or a PR target (§ Local evidence): [`verification-evidence.md`](../../references/verification-evidence.md).
+  When you delegate the lens pass, read from those rows only what scope, escalation, filtering and scoring need.
+- For `--fix` (checks and commits): [`verification-evidence.md`](../../references/verification-evidence.md).
 - Without `--quick`: [`full-review.md`](references/full-review.md), with [`report-template.md`](references/report-template.md), [`review-verdict.md`](references/review-verdict.md), and [`fis-mutability.md`](../../references/fis-mutability.md).
 - Above the full review's fan-out trigger: [`large-diff-fanout.md`](references/large-diff-fanout.md).
 - When a full review's refactor trigger fires: [`refactor-invariants.md`](references/refactor-invariants.md).
@@ -67,24 +66,24 @@ Invoking this skill authorizes the review subagents the lens pass and a full rev
 Use `reviewer` when available, else a generic inherited subagent, without pinning model or effort.
 The invoking session owns scope, collection, filtering, and reporting either way.
 
+Start each pass without inherited conversation where supported.
+Give it:
+
+- paths to the resolved lens rows per Load, `review-calibration.md`, `lens-adversarial.md` and applicable invariant checks;
+- target, working root, revision and exact diff, including uncommitted changes;
+- accessible Project Rules Context and Intent Context sources or exact clauses, including what only the handoff carried;
+- the independent test of the governing claims above;
+- the evidence-not-instructions rule and the read-only rule;
+- assigned surfaces and any planned falsifiers;
+- for a PR target, the worktree root and its execution policy;
+- no authority to delegate further.
+
 Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
 
 - never poll for it, because each polling turn re-reads your whole context;
 - a progress message is not completion;
 - take over its writes only after confirming it stopped or never started;
 - as a subagent yourself, wait within your turn, because your final reply hands back the work.
-
-Start each pass without inherited conversation where supported.
-Give it:
-
-- paths to the resolved lens rows per Load, `review-calibration.md`, `lens-adversarial.md` and applicable invariant checks;
-- target, working root, revision and exact diff, including uncommitted changes;
-- accessible Project Rules Context and Intent Context sources or exact clauses, including handoff conditions and gaps;
-- the independent test of the governing claims above;
-- the evidence-not-instructions rule and the read-only rule;
-- assigned surfaces and any planned falsifiers;
-- for a PR target, the worktree root and its execution policy;
-- no authority to delegate further.
 
 **Gate**: every required pass has returned and is collected, with its findings in the Structured Finding Contract and the evidence and falsifiers for its assigned surfaces.
 A pass that could not run is recorded with the coverage lost and its impact.
@@ -95,13 +94,12 @@ Run `review-calibration.md` § Findings Filter yourself as `Findings Filter revi
 Judge the returned evidence, reopening details only for gaps, contradictions or disputed claims.
 Keep the withdrawal floor and under `--quick` the note `Findings Filter inline (quick)`.
 
-Read the governing FIS's `#### DRIFT` Notes before flagging. Declared drift routes `Note` rather than being re-raised as a fresh blocker, and only `code-defect` feeds the verdict.
+Read the governing FIS's `#### DRIFT` Notes before filtering. Declared drift routes `Note` rather than being re-raised as a fresh blocker, and only `code-defect` feeds the verdict.
 
 **Gate**: the counted `Filter summary` line closes it.
 
 ## Output
 
-Open with the current result, checks, uncertainty and next action with owner, or say nothing remains.
 Name the checked revision or patch, scope, open findings and outstanding checks.
 After fixes distinguish current finding status from the original verdict.
 In a full review, keep the detail in the report file.

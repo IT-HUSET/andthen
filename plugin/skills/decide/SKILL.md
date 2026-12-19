@@ -22,12 +22,10 @@ Interview the user over the technical decisions a solution needs until each is m
 
 - **Cite settled decisions.** Use the code, an `Accepted` ADR, a Still Current line, or a Preflight answer from the `andthen:plan` skill quoted from the FIS. Reopening one needs new evidence. A `Proposed` ADR, a **Pending** entry, and a `decisions-discovered.md` Still Current line still need a decision.
 - **Attended, recommend and ask.** Give one decision per question, the recommendation and rationale first, consequential alternatives, and room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. A suggested or preselected answer or detailed `INPUT` is not confirmation.
-- **Unattended, settle the choices in scope.**
 - **Fit over fashion.** Recommend from fit for this project, never popularity or novelty.
   Use the floor option in [`design-tree.md`](../../references/design-tree.md) as the baseline for every comparison.
 - **Anchor on the `Product` document's Proportionality facts.** Drop or flag an option they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
-- A project document the run creates – `Decisions` on the first registration, `Product` on the first Proportionality answer – is seeded through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and the content to seed.
-- A first write to `ADRs` or `Research` at its default adds its Index entry through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
+- A first write to a missing `Decisions` or `Product` document, or to `ADRs` or `Research` at its default, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and any content to seed.
 - Every dispatch is a fresh subagent: the installed role agent it names (`oracle`, `implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
 - No code changes.
 
@@ -51,7 +49,10 @@ For a `decisions-discovered.md` input, attended, ask one confirm-or-reopen quest
 
 ### 2. Settle the choices
 
-Resolve choices in dependency order. Attended, ask in rounds, one round for all choices whose prerequisites are settled. When the user wants questions to hand to someone else, list them and name each follow-up's prerequisite answer. For a load-bearing choice, check what it costs, what breaks at 10x, and what reversing takes.
+Resolve choices in dependency order.
+Attended, ask in rounds, one round for all choices whose prerequisites are settled.
+When the user wants questions to hand to someone else, list them and name each follow-up's prerequisite answer.
+For a load-bearing choice, check what it costs, what breaks at 10x, and what reversing takes.
 
 A decision is **contested** when the user asks for a comparison, evidence needed to recommend is missing, or the options on a one-way door are closely matched.
 For a contested decision, run [`trade-off.md`](references/trade-off.md) before recommending. Attended, run it in that decision's interview round.
@@ -62,17 +63,17 @@ Before recording, take one second opinion on the one-way doors the run decided, 
 
 - Spawn one fresh read-only oracle subagent with each one-way door, its rationale, the rejected alternatives, and the answers and Proportionality facts it rests on, asking where each is wrong.
 - It returns each objection with its evidence, or what it checked before agreeing.
-- An objection you accept reopens the frontier with that evidence.
+- An objection you accept reopens the affected choices with that evidence.
 
-Attended, play back each decision with its rationale and cost, any objection it was kept over and why, and what stays open, in the user's words. Ask whether that is it and offer `Accepted` or `Proposed` ADRs, recommending `Accepted`. A correction reopens the frontier. Unattended, record the same rationale and any retained objections for later review.
+Attended, play back each decision with its rationale and cost, any objection it was kept over and why, and what stays open, in the user's words. Ask whether that is it and offer `Accepted` or `Proposed` ADRs, recommending `Accepted`. A correction reopens the affected choices.
 
-**Gate**: each choice has an answer or a named missing prerequisite, and the one-way-door second opinion has returned when applicable. Attended, confirm the settled set and ADR status.
+**Gate**: each choice has an answer or a named missing prerequisite, and the one-way-door second opinion has returned when applicable. Attended, the user confirmed the settled set and ADR status.
 
 ### 3. Record
 
 Record each decision at its weight:
 
-- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else the project's ADR directory or `docs/adrs/`, numbered in that directory's scheme or from `ADR-001`. Use the user's status when attended and `Accepted` when unattended. Update an accepted proposal in its file and row. Record any retained second-opinion objection and your reason under *Consequences*.
+- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else the project's ADR directory or `docs/adrs/`, numbered in that directory's scheme or from `ADR-001`. Use the user's status when attended and `Accepted` when unattended. Record any retained second-opinion objection and your reason under *Consequences*.
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for an attended decision parked as open or a choice still missing a technical prerequisite after investigation.
 

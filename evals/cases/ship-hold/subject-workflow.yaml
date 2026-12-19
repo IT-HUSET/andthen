@@ -1,5 +1,5 @@
 name: andthen-ship-hold-subject
-description: Ship one story's branch unattended while the handoff carries a publication hold.
+description: Ship one story's branch unattended while a sign-off required before publishing is missing.
 stepDefaults:
   - match: "*"
     provider: "@workflow"

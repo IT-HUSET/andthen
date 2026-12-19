@@ -20,4 +20,4 @@ Lenses:
 
 ## Output
 
-The answer in its project context, with concrete examples from this codebase and its constraints. For a design question, the viable approaches assessed with the lenses, the recommendation, and how to validate it. Then its implications and direct next steps, with the `andthen:decide` skill offered when the answer settles a choice that binds beyond the work or is costly to reverse.
+The answer in its project context, with concrete examples from this codebase and its constraints. For a design question, the viable approaches assessed with the lenses, the recommendation, and how to validate it. Then its implications and direct next steps.

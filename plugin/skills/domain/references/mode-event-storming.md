@@ -4,22 +4,7 @@ Run a Brandolini event-storming session as a discovery technique. The mode produ
 
 ## Rules
 
-Step 1 (scope + level) and Step 2 (event harvest) are the gates. Ask focused questions when vocabulary or causality is unclear. An unattended run bypasses the gates and records each assumption as a hotspot whose label is its `ASSUMPTION:` line.
-
-Brandolini's color palette – keep colors stable across the report so readers can visually parse the board.
-
-| Color | Element |
-|---|---|
-| **orange** | Domain event (past tense) |
-| **blue** | Command |
-| **yellow** | Actor |
-| **lilac** | Policy |
-| **green** | Read model |
-| **pale yellow** | Aggregate _(Design Level)_ |
-| **pink** | External system |
-| **purple** | Hotspot |
-
-External systems earn a sticky when the integration is itself a step on the timeline (Brandolini's Big Picture convention). At Process Modeling and Design Level an actor or policy usually carries the integration, so a pink sticky there is rare, never wrong.
+Step 1 (scope + level) and Step 2 (event harvest) are the gates. An unattended run bypasses the gates and records each assumption as a hotspot whose label is its `ASSUMPTION:` line.
 
 ## Workflow
 
@@ -35,7 +20,7 @@ A board already under `Models` for the scope holds the user's earlier answers, s
 Walk the domain chronologically, listing orange events in past tense, one per line. An unexplained gap in the timeline is a question to the user. An unanswered one is a purple hotspot, never a guess.
 
 ### Step 3 – Reverse the Narrative _(Process Modeling and Design Level only)_
-For each event, name the command that caused it (blue) and the actor that issued the command (yellow). When a command has no clear actor, that is a hotspot – flag it.
+For each event, name the command that caused it (blue) and the actor that issued the command (yellow). When a command has no clear actor, that is a hotspot.
 
 ### Step 4 – Policies and Read Models _(Process Modeling and Design Level only)_
 For each pivotal event, name the policy that reacts to it (lilac) and the read model the deciding actor consults (green).
@@ -50,17 +35,11 @@ Produce the level-appropriate output:
 - **Design Level** → aggregate candidates with the invariants that would force their state into one transaction, and each one's root entity, the other entities inside it, and its value objects.
 
 ### Step 7 – Emit the Board
-Project the session into the `event-storm` model from `board-models.md`, with `meta.level`, `scope`, and `source` matching the report:
+Project the session into the `event-storm` model from `board-models.md`, every sticky, flow and Step 6 candidate included, with `meta.level`, `scope`, and `source` matching the report.
 
-- every sticky with its `kind`, verbatim `label`, and timeline `order`;
-- lanes where the timeline splits by process or actor;
-- flows for the command → aggregate → event → policy chains at Process Modeling and Design Level;
-- the Step 6 candidates with their `members`, aggregates carrying their invariants, root, entities, and value objects;
-- unanswered questions as hotspots `attachedTo` the sticky they question.
+Check the board against `event-storm.schema.json` and `board-models.md`, and write it only when it holds, to the resumed board's file, else `event-storms/<slug>.json` under the `Models` location (see **Project Document Index**; default `docs/models/`), `<slug>` the kebab of the report's scope. A failing board is not written: print the violations and fix the board, never the level.
 
-Check the candidate against `event-storm.schema.json` and `board-models.md`, and write it only when it holds, to the resumed board's file, else `event-storms/<slug>.json` under the `Models` location (see **Project Document Index**; default `docs/models/`), `<slug>` the kebab of the report's scope. A failing board is not written: print the violations and fix the board, never the level.
-
-Rewriting the file after each round lets a watching viewer show the board live.
+Rewrite the file after each round whose board holds, so a watching viewer shows the board live.
 
 ## Output
 
@@ -68,6 +47,22 @@ Event-storming-mode report must include:
 
 1. **Executive Summary** – level run, scope, and the one or two findings that change the conversation
 2. **How to Read This Report** – sticky-note color legend, level explanation, pivotal-event marker convention
+
+   Brandolini's color palette, stable across the report:
+
+   | Color | Element |
+   |---|---|
+   | **orange** | Domain event (past tense) |
+   | **blue** | Command |
+   | **yellow** | Actor |
+   | **lilac** | Policy |
+   | **green** | Read model |
+   | **pale yellow** | Aggregate _(Design Level)_ |
+   | **pink** | External system |
+   | **purple** | Hotspot |
+
+   External systems earn a sticky when the integration is itself a step on the timeline (Brandolini's Big Picture convention). At Process Modeling and Design Level an actor or policy usually carries the integration, so a pink sticky there is rare, never wrong.
+
 3. **Event Timeline** – chronological, pivotal events marked; at Big Picture, each event with the actors involved
 4. **Commands and Actors** _(Process Modeling and Design Level only)_ – unattributed commands flagged
 5. **Policies and Read Models** _(Process Modeling and Design Level only)_

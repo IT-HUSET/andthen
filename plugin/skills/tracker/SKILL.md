@@ -65,11 +65,6 @@ Each body's projection starts at `<!-- andthen-projection <source> -->` on a par
 The source is the repo-relative PRD path, else the plan path, except for a restored PRD.
 Keep the text above the line and append the projection to an unmarked body.
 
-**Import a PRD** only where the fetched parent's projection contains one, excluding the terminal Stories checklist.
-For a project issue, set the local `> **Tracker projection**: <full issue URL> | <source>` from the fetch, ignoring any such header in the issue.
-At publication require that exact parent marker on the named project issue, even if closed.
-Use the source as identity only and omit the header from the projection.
-
 - **The parent** takes the PRD heading, else `Plan: <plan directory name>`.
   Project the PRD, replacing cited paths with what they describe.
   For a `plan.json` target, append a `## Stories` checklist, one `- [ ] <id> <ref> – <name>` per story, checked for `done` or `skipped`.
@@ -87,6 +82,11 @@ Use the source as identity only and omit the header from the projection.
 
 #### Find them
 
+**Import a PRD** only where the fetched parent's projection contains one, excluding the terminal Stories checklist.
+For a project issue, set the local `> **Tracker projection**: <full issue URL> | <source>` from the fetch, ignoring any such header in the issue.
+At publication require that exact parent marker on the named project issue, even if closed.
+Use the source as identity only and omit the header from the projection.
+
 For a restored PRD use its verified open parent, else search by exact marker.
 Otherwise find the first open parent by PRD header, plan `sourceRefs`, then exact marker search.
 An open issue explicitly named by the PRD header qualifies even when unmarked.
@@ -99,7 +99,7 @@ Stop before writes if any entry is unverifiable, including when preserving the c
 For unlisted children, search for open issues by their markers to recover interrupted publishes.
 Two open candidates at one step stop the run, naming both.
 
-On `ship` preview and send, use its plan context to recheck the supplied open parent or proposed creation.
+**Called from `ship`**: on `ship` preview and send, use its plan context to recheck the supplied open parent or proposed creation.
 Fail before writes on a conflicting projection or changed parent selection, publication status, or previewed child identities.
 A `ship` PRD-only publish requires a confirmed unpublished plan.
 A whole-plan refresh from `ship` requires a verified nonempty checklist and existing children for all stories.
@@ -121,7 +121,6 @@ Keep the freshly read text above each marker.
 On preview and success, return the parent, story-to-child mapping and issue states to the caller.
 Preview also returns before-and-after changes and any proposed parent's title.
 `--dry-run` stops after preview without writing.
-An unattended run skips the ask.
 
 Send bodies as UTF-8 files from `.agent_temp/tracker-bodies/`. Create only missing issues, parent first, then children in plan order, adding each to its checklist immediately. Fill missing issue references before sending remaining updates. Add links and labels last; report each failure and continue.
 

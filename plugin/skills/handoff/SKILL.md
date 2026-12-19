@@ -22,16 +22,20 @@ Route the session's durable fragments to their homes, then write the document a 
 
 ## Workflow
 
-**1. Triage by durability.** Bin each substantive fragment.
+### 1. Triage by durability
+
+Bin each substantive fragment.
 
 | Bin | Examples | Where it goes |
 |---|---|---|
 | **Defensive knowledge** | "Watch out for X", error → root cause patterns, tooling gotchas with clear scope | One bullet under the fitting topic of the `Learnings` document, admitted against its header note; uncertain entries stay as recommendations |
-| **Settled load-bearing choice** | A decision taken with no real alternative – no trade-off left to weigh, no ADR warranted | Recommend one bullet under the `Decisions` document's **Still Current** – do not auto-write |
-| **Structural decision needing rationale** | "We chose X over Y because…" with real trade-offs and consequences | Recommend the `andthen:decide` skill – do not auto-create the ADR |
+| **Settled load-bearing choice** | A decision taken with no real alternative – no trade-off left to weigh, no ADR warranted | Recommend one bullet under the `Decisions` document's **Still Current** |
+| **Structural decision needing rationale** | "We chose X over Y because…" with real trade-offs and consequences | Recommend the `andthen:decide` skill |
 | **Transient context** | Open questions, hypotheses, things tried, failed approaches, a story blocked or stopped mid-way, next-session priming | The handoff doc itself |
 
-**2. Apply durable mutations.** Write the `Learnings` bullets Step 1 admitted, creating the document per the Index preamble if needed.
+### 2. Apply durable mutations
+
+Write the `Learnings` bullets Step 1 admitted, creating the document per the Index preamble if needed.
 
 ## Output
 
@@ -52,8 +56,7 @@ Omit empty sections and index only paths not already cited.
 <for plan work, the user's order and stopping point, approvals with source and scope, working root, branch and tip>
 
 ## Where we are
-<active feature, artifact and phase by path; each uncommitted file; current choices; each person's correction with its source, listed apart from the choices>
-<for delivery, confirmed stage, branches, reviewed and current revisions, changes since review, missing checks and approval scope>
+<active feature, artifact and phase by path; each uncommitted file; current choices>
 
 ## Open questions
 - <each tied to a concrete next action where possible>

@@ -33,9 +33,11 @@ Every dispatch is a fresh subagent: the installed role agent it names (`implemen
 | **wireframes** | "wireframes", "sketch the screens", "page layouts", "low-fi" | `REQUIREMENTS` |
 | **mockups** | "mockups", "hi-fi", "clickable", a prototype of screens or flows | `REQUIREMENTS` |
 
-Validating a built UI is not a mode here: route "UX review", "validate this UI", or "design compliance check" to the `andthen:visual-validation` skill.
-
 When exactly one mode's triggers match `ARGUMENTS`, in any language, proceed in that mode.
+
+Otherwise, ask only when neither a trigger nor the **Level** rules below pick a mode, when two or more match with no dominant intent, or when the detected mode's required input is missing.
+
+Say in one line which mode or modes run and why, so the user can redirect.
 
 **Level**: a design system is present when `DESIGN.md` sits at the `Design System` location or an earlier mode of this run writes it.
 
@@ -43,12 +45,7 @@ When exactly one mode's triggers match `ARGUMENTS`, in any language, proceed in 
 - Mockups asked for with no design system run wireframes, and the mode line says mockups need the design-system mode first.
 - A "prototype" that may mean working code, not screens, is asked about, because that prototype is the `andthen:spike` skill's.
 
-Otherwise, ask only when no mode matches, when two or more match with no dominant intent, or when the detected mode's required input is missing.
-A missing input scopes the ask to that input, not the full menu.
-
-Say in one line which mode or modes run and why, so the user can redirect.
-
-**Multi-mode**: a request naming several modes in order ("research, then a design system, then mockups") runs them in that order, sharing context. Research insights feed design-system decisions, and the design-system mode's `OUTPUT_DIR` binds the mockups mode's `DESIGN_DIR`, so the Mockups use the tokens just written.
+**Multi-mode**: a request naming several modes in order ("research, then a design system, then mockups") runs them in that order, each feeding the next.
 
 **Gate**: the mode or modes and their inputs are settled.
 
@@ -69,7 +66,7 @@ Read the mode's reference and follow it; each declares its own phases and output
 - **Constraints** – accessibility (tap targets, contrast, focus, safe areas), platform, performance, localization length.
 - **Open questions** – the few decisions design cannot proceed without, or `none`.
 
-**Gate**: all five outputs are written, Open questions possibly `none`.
+**Gate**: all five outputs are written.
 
 ## Output
 

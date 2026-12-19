@@ -10,14 +10,14 @@ Write only `pull-request.json` and its attachments to the output folder.
 
 - `headSha` is the full lowercase hexadecimal ID of the prepared commit. `head` and `base` name the PR branches.
 - End `body` with the Ship summary. Above it reference each kept capture or SVG as `![<alt text>](<path>)` so upload rewrites the link.
-- List those files in `attachments`, or `[]` for none. Use files inside the handoff folder, with relative paths free of spaces and `#`. Honor the host’s count, size and format limits; report any omitted capture. For recordings use the filename in the body and `null` for `alt`.
+- List those files in `attachments`, or `[]` for none.
+- Use files inside the handoff folder, with relative paths free of spaces and `#`.
+- Honor the host’s count, size and format limits, and report any omitted capture.
+- For a recording, use its filename in the body and `null` for `alt`.
 
 ### What the host does
 
-Never report a push or PR from the local draft alone.
-Before retrying a push or PR creation, check what the host already has.
-Report the branch pair and revision each confirmed stage reached: push, hosted draft, open PR or merge.
-Report unconfirmed stages and deployment as unknown.
+Before retrying a push or PR creation, check what the Git host already has.
 
 Before any initial commit, push or PR creation, require all of the following:
 

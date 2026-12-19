@@ -16,7 +16,6 @@ Its Testing section declares two tiers plus one single-test row:
 When the document or either Testing tier is missing, derive the commands from project configuration and report the gap and source, because an undocumented fallback can report green for different checks.
 
 A writing run creates a missing `Key Dev Commands` at the resolved location from its template, per the Index preamble, with the derived commands.
-A read-only run writes nothing.
 
 ## Substance and wiring scans
 
@@ -26,20 +25,7 @@ A read-only run writes nothing.
 
 ## What the report names
 
-Lead with the change, checks, uncertainty and next action with owner, if any.
-Say when no action remains.
-Leave out an optional heading that would be empty, and state each detail once.
-Keep every field the template requires.
-List only the `ASSUMPTION:` choices no person has since overruled, and show each person's correction apart from them, with its source.
-
-For each choice you or a subagent made without asking that affects behavior, risk or review, write `ASSUMPTION: <choice> – <what would change it>`.
-In `<choice>`, name who chose, from which source, why, and the concrete effect.
-Return these lines in the first reply or report that leaves the session or subagent that made them.
-Save them in the FIS or review report the work belongs to.
-For a standalone fix with neither, save them in the commit message when the run commits.
-Say so when a choice shows in the result but has no `ASSUMPTION:` line or source.
-
-When the revision a review or approval covered differs from the current one, or is unknown, say so and name the checks and review still due.
+Lead with the result: the change, its checks, what is uncertain, and the next action with its owner, if any.
 
 Completion reports name each check and its numbers:
 
@@ -54,19 +40,10 @@ Skills may add fields, never drop an applicable one.
 
 For each Expected Outcome, give the check that proves it, its result and the revision it ran on, or say that no check proves it.
 When that check ran on uncommitted changes, name those changes.
-A rerun proves only the revision it ran on.
+Where the current revision differs from the one a review or approval covered, say so and name the checks and review still due.
 
-## Local evidence
-
-When citing a file at risk from cleanup, record its content hash and mark it local.
-Copying a file to preserve it does not permit sharing it.
-
-Before an authorized removal, protect only the cited files it would delete, gitignored files included:
-
-- Verify origin, content and project permissions before copying to fresh, collision-free local paths outside the deletion scope.
-- Point each remaining reference at its copy, then open each copy and check it against the original hash without reading the original file.
-  Append superseding references where records are append-only.
-- On any uncertainty, keep the affected source protected under project rules and report what blocks cleanup and how to resume.
+Write each choice you or a subagent made without asking that affects behavior, risk or review as `ASSUMPTION: <choice> – <what would change it>`, saying in `<choice>` who chose, from which source, why and with what effect.
+Report those lines, and save them in the FIS or review report the work belongs to, or in the commit message of a standalone fix.
 
 ## The commit rule
 

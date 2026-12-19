@@ -1,7 +1,6 @@
 # Plan Run
 
 Schedule stories and verify the combined revision.
-Each story owns its row except for this run's pre-branch `in-progress` writes under `--worktree`.
 `PLAN_PATH` is absolute `PLAN_DIR/plan.json`.
 
 ## Step 1: Parse the plan
@@ -15,9 +14,6 @@ Each story owns its row except for this run's pre-branch `in-progress` writes un
    For other setup in `sharedDecisions` that no story or task produces, such as a cut branch or pinned version, check `BASE_BRANCH`.
    Block the stories whose setup is unmet and name what would supply it.
    Report setup the tree cannot show as unchecked.
-   Exclude blocked stories and the checks they own.
-   When no eligible story remains and some work was completed this run, proceed to Steps 3–4 for that work, listing blocked checks as outstanding.
-   With neither eligible nor completed work, return the blockers alone.
 4. **Permissions.** Warn here and in Step 4 if subagents may stall on permission prompts for git or checks.
 
 ## Step 2: Waves
@@ -30,7 +26,7 @@ When candidates remain but none is ready, stop with the unsatisfied dependency o
   Integrate successful returns before branching the next batch.
 
 **Dispatch** a fresh implementer subagent that invokes the `andthen:exec-plan` skill with `--auto --no-full-tier {FIS_PATH}`, telling it it is a story subagent of an `andthen:exec-plan` plan run.
-Pass it the handoff context `plan-schema.md` § Story prerequisites lists.
+Pass it the handoff context per `plan-schema.md` § Story prerequisites.
 The subagent owns the story whole, so add no second review.
 
 **Return.** A completion counts only once a re-read of `plan.json` shows the story's row `done`.
@@ -51,18 +47,22 @@ Verify the combined revision whenever any story is `done`, because each story ra
 1. Collect the obligations: build, lint/types, cross-story integration, the full tier, the plan-final checklist items, and the deferred commands in each `done` FIS's Implementation Observations.
    Name the story for each missing or unreadable `done` FIS and leave its obligations outstanding.
 2. Run each available check once from the integrated project root.
-   After a repair round changes code, re-check the callers it affects and the open findings it touches.
    Under `--no-full-tier`, run fast; what only full covers stays outstanding for the caller.
-3. Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
+
+Each repair round of a red gate is a fresh implementer subagent that invokes the `andthen:triage` skill with `--auto` and a scope naming the failing checks – the commands and what they returned – and the affected FIS paths.
+The assigned checks bound the work, so no original task is replayed.
+Require its changed paths, left uncommitted for this run, and check evidence, then re-run what the repair invalidated, the callers it affects and the open findings it touches included.
+
+A round that turns nothing green, changes anything outside the repository, or returns malformed output fails the run with the open checks and the affected stories.
+A repair writes no `plan.json` row: a red run gate blocks the run's success claim, not evidence already executed.
+
+Commit a repair per `verification-evidence.md` § The commit rule, under the owning story's trailers, or only the `Plan:` trailer when no single story owns it.
+Report any other change by path, as pending the user's commit.
+
+Report the checked revision and each obligation's command and result or reason outstanding per `verification-evidence.md`, then two lines:
 
 - `Scope: complete` or `Scope: incomplete – {failed/skipped/waiting ids}`;
 - `Verification: passed` only when every obligation passed on that revision, `failed – {evidence}` for any red gate, otherwise `not run – {outstanding checks and reason}`.
-
-Each repair round of a red gate is a fresh implementer subagent that invokes the `andthen:triage` skill with `--auto` and a scope naming the failing checks – the commands and what they returned – and the affected FIS paths. The assigned checks bound the work, so no original task is replayed. Require its changed paths, left uncommitted for this run, and check evidence, then re-run what the repair invalidated.
-
-A round that turns nothing green, changes anything outside the repository, or returns malformed output fails the run with the open checks and the affected stories. A repair writes no `plan.json` row: a red run gate blocks the run's success claim, not evidence already executed.
-
-Commit a repair per `verification-evidence.md` § The commit rule, under the owning story's trailers, or only the `Plan:` trailer when no single story owns it. Report any other change by path, as pending the user's commit.
 
 ## Step 4: Aggregate report
 
@@ -74,9 +74,7 @@ Group story details by ID:
 - **Decided without asking** – every line a story's report carries under that label, under its story ID, plus each `ASSUMPTION:` line or triage resolution this run or a subagent it dispatched recorded, or `none`.
 
 Include batches, tree state, commands, changes pending the user's commit and `PLAN_PATH`.
-Build success requires this run's green checks on the final tree.
-Report each independent review still due apart from build success, with the diff and revision the plan-level review must cover.
-One is due for a story whose `Reviewed:` line says it reviewed its own diff, and for code a repair round changed after its story's review.
+Name the code a repair round changed after its story's review, because no independent review has covered it.
 
 Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and `Blocked by` sections: story ids, FIS paths, failure evidence, report paths, preserved worktrees. Each failed story gets its route out.
 

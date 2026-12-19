@@ -6,7 +6,7 @@ There is no correct granularity – the recommendation is the least worst combin
 
 ### Step 1 – Map the Boundary
 
-Identify what is being split or merged. Map all coupling points crossing the proposed boundary.
+Map all coupling points crossing the proposed boundary.
 
 ### Step 2 – Score Drivers
 
@@ -26,7 +26,7 @@ Classify the connascence type of each cross-boundary coupling point and compute 
 
 ### Step 4 – Consumer Analysis _(libraries and SDKs)_
 
-Define 3-5 concrete consumer profiles – real use cases with code – and trace each profile's dependency tree to compute **forced LOC waste** (imported but unused) and the true shared kernel across profiles. Report per profile as `Profile | Use case | LOC needed | LOC forced | Waste %`, graded on the calibration's consumer-waste thresholds – past the split threshold the median consumer carries more dead weight than useful code.
+Define 3-5 concrete consumer profiles – real use cases with code – and trace each profile's dependency tree to compute **forced LOC waste** (imported but unused) and the true shared kernel across profiles. Report per profile as `Profile | Use case | LOC needed | LOC forced | Waste %`, graded on the calibration's consumer-waste thresholds.
 
 ### Step 5 – Evaluation Matrix
 
@@ -48,7 +48,11 @@ Produce one of **Split** / **Merge** / **Keep** / **Defer** with a confidence le
 - **Split signals** – the module description needs "and"; subsets with different change frequencies; consumers using disjoint subsets; consumer waste or barrel size past the calibration's thresholds; instability says stable while the contents are volatile.
 - **Merge signals** – two packages that always change together; packages in a cycle; one reachable only transitively through the other; very high Ca on a tiny package (over-extracted).
 
-Once a split is decided, name the migration path: component-based decomposition where a modular structure already exists (verify quantum independence and SDP-correct direction in the new graph), tactical forking for a big ball of mud (each service starts as a full copy and deletes what it does not use), and Strangler Fig or Branch by Abstraction over big-bang extraction whenever the old path must keep serving traffic.
+Once a split is decided, name the migration path:
+
+- component-based decomposition where a modular structure already exists, verifying quantum independence and SDP-correct direction in the new graph;
+- tactical forking for a big ball of mud, each service starting as a full copy and deleting what it does not use;
+- Strangler Fig or Branch by Abstraction over big-bang extraction whenever the old path must keep serving traffic.
 
 A **Defer** verdict is only complete with its decomposition triggers – the conditions that reopen it: a third consumer with different needs, an external contributor maintaining a subsystem, a barrel or a profile's consumer waste past the calibration's split threshold, a subsystem reused outside the original project, or a pre-1.0 review.
 

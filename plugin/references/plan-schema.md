@@ -5,13 +5,12 @@
 **Shipping.** The plan's branch is ready only when all hold:
 
 - Every story is `done` or `skipped` (cut from scope).
-- Every binding condition for completion is satisfied.
 - Plan-level review of completed work leaves no CRITICAL or HIGH finding open.
   A `DEFERRED` finding is still open, because a deferral names a blocker and does not accept the risk.
 - The integrated revision has no load-bearing check failing or lacking evidence of a pass.
 - Where the plan requires independent review, that review covers the final patch, including the callers the patch affects and open findings.
 
-**Machine form.** `plan.schema.json` (JSON Schema draft 2020-12) owns the shape invariants. The skill that authors a plan checks its candidate by reading it against the schema before writing.
+**Machine form.** `plan.schema.json` (JSON Schema draft 2020-12) owns the shape invariants.
 
 ## Document Shape
 
@@ -78,7 +77,12 @@ The **project root** is the nearest directory above the plan bundle whose instru
 
 `andthen:plan` owns durable planning fields and `fis`: it initializes new stories to `pending`, `fis: null`, and `completedTaskIds: []`, and sets `fis` when it writes the story's FIS.
 
-Runtime state is `status`, `verified`, and `completedTaskIds`. **The session executing a story writes its row** – a direct `andthen:exec-plan` story run, or the dispatched story run of a plan run. A plan run writes only under `--worktree`: the batch's rows as `in-progress`, committed before the batch branches, while no story worktree exists yet. Authoring keeps one writer: the `andthen:plan` breakdown session writes the plan, and its story subagents report and never write it. Never put two writers on one copy of the file at once: racing writers lose a row.
+Runtime state is `status`, `verified`, and `completedTaskIds`.
+Never put two writers on one copy of the file at once, because racing writers lose a row:
+
+- **The session executing a story writes its row** – a direct `andthen:exec-plan` story run, or the dispatched story run of a plan run.
+- A plan run writes only under `--worktree`: the batch's rows as `in-progress`, committed before the batch branches, while no story worktree exists yet.
+- During authoring the `andthen:plan` breakdown session writes the plan, and its story subagents report and never write it.
 
 Statuses: `pending` until execution starts, with `fis` recording whether the FIS exists; `in-progress` once execution starts, and still after a failure, which lives in the run report; `done`, written with `verified`; `skipped`, set only by hand. `done` and `skipped` are terminal for execution.
 
@@ -89,6 +93,34 @@ A story is dependency-ready when it is `pending` with a FIS, or `in-progress`, a
 An older plan runs as it stands: `spec-ready` and `blocked` read as `pending`, and a field this schema lacks, such as `owner`, is ignored. A story with any other status stays unstarted, and the run report names it.
 
 `verified.summary` is one line quoted from executed output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`). An exit code alone records that something ran, not what it found, and "looks right" is never a verification.
+
+## Story prerequisites
+
+A **required sign-off** is an approval a named person must give before a story starts.
+A **whole-plan build the user ordered** is the user's order to build every story without a yes between them.
+A suggestion to read a result is no sign-off and imposes no stop.
+
+During planning, record each required sign-off in `sharedDecisions`, even for one story: `title` for the sign-off, `description` for who must confirm what with which evidence, and `stories` for the affected IDs.
+For a sign-off between two stories, make the later story depend on the earlier one with `dependsOn`, and list the later story in the entry's `stories`.
+
+Before you offer, start or resume a story, and before you change its row's status, run its tests or edit a file, check that none of these is outstanding:
+
+- **Answers** – an Open Question that a requirement of this story needs, in the plan's `prd` or a PRD the story cites, still awaiting a person or team named by `For:`.
+  Their answer reaches that PRD through the `andthen:clarify` skill first.
+- **Sign-offs** – each one `sharedDecisions` sets for the story, checked against current evidence from the person it names, or their explicit confirmation where no source is prescribed.
+  Scheduling a sign-off, a run request and `--auto` grant none.
+
+Where one is outstanding, print `Next: blocked –` (unattended `BLOCKED:`) in place of that story's command, naming the story, what is missing, who owes it and what waits.
+Withhold that story and its dependents, and continue the other stories the user ordered.
+
+Offer one dependency-ready FIS at a time, without asking how to run.
+For a whole-plan build the user ordered, give one command on the plan directory.
+That build ends after the full-tier checks on the combined revision, unless the order includes an independent review.
+
+Print each next step as one paste-ready `Next (fresh session):` command.
+Where the user ordered it to run without another yes and the host can start a fresh session, start it there instead.
+Put the **handoff context** in the command's code block, or in the subagent prompt.
+It is what the started session cannot read from the project files: the user's order and stopping point, each answer and approval given only in this conversation with who gave it, and the absolute working copy and branch, which that session checks before it writes.
 
 ## Story revision
 
@@ -105,47 +137,6 @@ Include in the request what the planner cannot recover from its inputs:
 - the Description and Interpretation of each applicable Discovered Requirement, in full
 - retained requirements and proof obligations, including the assertions and any bound test selectors
 - what to test again.
-
-## Story prerequisites
-
-A **required sign-off** is an approval a named person must give before a story starts.
-A **whole-plan build the user ordered** is the user's order to build every story without a yes between them.
-
-During planning, record required sign-offs in `sharedDecisions`, even for one story.
-Use `title` for the sign-off, `description` for who must confirm what with which evidence, and `stories` for the affected IDs.
-For a sign-off between two stories, make the later story depend on the earlier one with `dependsOn`, and list the later story in the entry's `stories`.
-
-When you present the plan, and whenever a run finds an answer or sign-off missing, name who owes what before which action.
-Before you offer, start or resume a story, and before you change its row's status, run its tests or edit a file, check its prerequisites:
-
-- Collect the story's binding conditions: the plan's `sharedDecisions` entries for it, `bindingConstraints`, and the FIS's sources.
-  A cited file or heading may have moved, so search for the clause before you treat a source as missing.
-- Read Open Questions in the plan's `prd` and in each governing PRD the story cites.
-  Route the answer of a person or team named by `For:`, even a partial one, through the `andthen:clarify` skill into that PRD.
-  Block each story whose requirement awaits that answer until the answer is in the PRD.
-- Check each required sign-off `sharedDecisions` sets for this story against current evidence from the person it names.
-  Accept explicit confirmation where no source is prescribed.
-  Scheduling a sign-off, a run request and `--auto` grant no sign-off.
-- If evidence is missing, or a binding condition is missing or disputed, withhold the command and the work it affects, dependents included.
-  Report `Next: blocked –` (unattended `BLOCKED:`) with the missing input, its owner, the evidence to inspect and what waits.
-  Continue the other stories the user ordered that the missing input does not affect and that depend on no withheld story.
-
-For each next step the user's order allows:
-
-- Default to offering one dependency-ready FIS at a time without asking how to run.
-  A suggestion to read a result imposes no stop.
-- For a whole-plan build the user ordered, give one command on the plan directory, which ends the build after the full-tier checks on the combined revision.
-  Stop there unless the order includes independent review.
-- Where the user ordered the next step to start without another yes, start it in a fresh session if the host can.
-  In every other case, including a host that cannot start one, print one paste-ready `Next (fresh session):` command for each next step the order allows.
-  Keep the path and its handoff context together in one code block, or in one subagent prompt.
-  The **handoff context** is:
-
-  - goal, source, answers, limits, stopping point, and remaining work and checks
-  - absolute target and working root, branch and revision, uncommitted changes, and each check result with the revision or uncommitted changes it ran on
-  - each current approval: who gave which sign-off for which stories, or where the receiver can read it.
-
-  The session that receives this context verifies it before writing and stops on mismatch.
 
 ## Canonical serialization
 

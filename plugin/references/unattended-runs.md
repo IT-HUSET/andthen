@@ -26,7 +26,8 @@ An unattended run:
 - skips an action that needs consent and is incidental to the call, and names it;
 - offers no follow-ups beyond the hand-off line and template sections its skill requires;
 - passes `--auto` to every nested `andthen:*` skill invocation that accepts it, so the mode survives delegation;
-- prints `--auto` on a hand-off line whose skill accepts it for that call, unless its own skill limits it, and never on `ship`, whose `--auto` is consent to publish that only the run starting it gives;
+- prints `--auto` on a hand-off line whose skill accepts it for that call, unless its own skill limits it;
+- never prints `--auto` on a `ship` hand-off, because only the run starting `ship` can consent to publish;
 - closes on its artifact paths and status, or on `BLOCKED: <what is needed>` for an unusable call.
 
 A call is unusable when required input is missing or invalid, when credentials or tooling are missing, when the working tree carries changes the run does not own and its skill gives no rule for, or when its own purpose is an action that needs consent its arguments do not give.

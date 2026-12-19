@@ -1,6 +1,6 @@
 # Levels and Strategy – Writing the Testing Strategy Document
 
-Canon: Dodds' Testing Trophy, Farley's feedback economics, Fowler's pyramid critique, *Software Engineering at Google* on coverage and flaky tests.
+Canon: Farley's feedback economics, Fowler's pyramid critique, *Software Engineering at Google* on coverage and flaky tests.
 
 ## Workflow
 
@@ -9,7 +9,7 @@ Canon: Dodds' Testing Trophy, Farley's feedback economics, Fowler's pyramid crit
    - the areas and user journeys whose silent failure costs most – they get named tests and the few E2E journeys;
    - whether test-first is required;
    - a coverage gate on changed lines, or none; and a mutation gate on changed files – none unless the project already runs a mutation tool, because a full run is slow;
-   - the flaky-test quarantine policy – who approves, and for how long (never an agent's own call, per the Anti-Cheat Invariant);
+   - the flaky-test quarantine policy – who approves, and for how long;
    - which of two conflicting conventions wins;
    - the framework, when there are no tests yet.
 
@@ -19,11 +19,11 @@ Canon: Dodds' Testing Trophy, Farley's feedback economics, Fowler's pyramid crit
 
 ## Level budgets
 
-| Level | Crosses | Time budget |
-|---|---|---|
-| **Unit** | No trust boundary, no real IO. | Milliseconds; thousands in seconds. |
-| **Integration** | One trust boundary at a time. | 100ms to a few seconds; hundreds in a minute or two. |
-| **E2E** | Many boundaries, often a real browser. | Seconds each; dozens take minutes. |
+| Level | Time budget |
+|---|---|
+| **Unit** | Milliseconds; thousands in seconds. |
+| **Integration** | 100ms to a few seconds; hundreds in a minute or two. |
+| **E2E** | Seconds each; dozens take minutes. |
 
 **Farley's caveat**: integration slower than a couple of minutes stops developers running it locally – parallelize, or demote some to unit.
 

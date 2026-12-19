@@ -9,7 +9,7 @@ Simplify the scope for clarity, reuse, and leanness, with behavior preserved exa
 
 ## Input
 
-`$ARGUMENTS` minus flags is the scope – paths, a description, or both; `PATH_SCOPE` is the paths it names, when it names any.
+`$ARGUMENTS` minus flags is the scope: paths, a description, or both.
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 
@@ -18,26 +18,26 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-
-- **Scope stays the user's** – this is Boy Scout cleanup inside the requested scope. Widening to an adjacent module mid-flow is the named failure mode; that module is a separate run.
+- **Scope stays the user's.** Widening to an adjacent module mid-flow is the named failure mode; that module is a separate run.
 - Observable or exported removals are `behavior-affecting`: propose them, require explicit approval.
-- **Architecture.** A cleanup that would move code across a component boundary – checked against the `Architecture` document (**Project Document Index**) only when a candidate would – belongs in the `andthen:architecture` skill first, not in this run.
+- **Architecture.** A cleanup that would move code across a component boundary the `Architecture` document draws belongs in the `andthen:architecture` skill first, not in this run.
 - **Intent anchor.** When Step 1 read an Intent anchor, drop any cleanup it rejects – one contradicting a Non-Goal, implementing an outcome the artifact defers to a later story, or restructuring code the artifact chose a shape for – and record each in the completion summary as `dropped: <anchor> in <FIS path>`.
+- Every dispatch is a fresh subagent: the installed role agent it names (`implementer`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
 
 ## Workflow
 
 ### 1. Scope & Baseline
 
 1. Resolve scope in precedence order:
-   1. `PATH_SCOPE`.
+   1. The paths the arguments name.
    2. Described files – analyze the codebase to identify matches.
    3. The current branch diff against its base/upstream (fall back to `git diff HEAD`).
    4. Files named or edited earlier in this conversation.
 
-   In an unattended run, the diff/conversation fallback is defensible only when it yields a non-empty, cohesive set; otherwise stop rather than simplifying against noise.
+   In an unattended run, stop when the diff or conversation fallback yields an empty or incoherent set, rather than simplifying against noise.
 2. Use the check commands the invocation supplies, else resolve them per `verification-evidence.md`, for this baseline and Step 4.
    A green result supplied for this tree is the baseline; otherwise run them and record the result.
-3. The governing FIS is the Intent anchor: the one the arguments name, each FIS of a plan they name, else the one discoverable for the scope's paths. Read its `What We're NOT Doing` and `Architecture Decision` sections, and the PRD or `Product` document only where it cites them: the FIS already carries what binds from them. With none, record `Intent Context: none discoverable` in the completion summary.
+3. The governing FIS is the Intent anchor: the one the arguments name, each FIS of a plan they name, else the one discoverable for the scope's paths. Read its `What We're NOT Doing` and `Architecture Decision` sections, and the PRD or `Product` document only where it cites them: the FIS already carries what binds from them.
 
 **Gate**: scope defined, baseline recorded, Intent anchor read or recorded as absent.
 
@@ -47,7 +47,7 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
 
 **Quality** – stringly-typed code where a domain type exists. Dead code and unused exports count only when the project's analyzer or a structural search proves them unused – a text grep does not.
 
-**Efficiency** – the ones the model under-weights: recurring no-op state updates that still notify consumers, existence pre-checks where operate-and-handle-the-error is safer, unbounded structures, uncleaned listeners, and overly broad reads or loads.
+**Efficiency** – recurring no-op state updates that still notify consumers, existence pre-checks where operate-and-handle-the-error is safer, unbounded structures, uncleaned listeners, and overly broad reads or loads.
 
 **Necessity (YAGNI)**
 
@@ -78,7 +78,7 @@ A Comments item changes no code that runs, so it waits on no check.
 Execute improvements from the prioritized list:
 
 - Apply removals before refinements: code another finding deletes isn't worth polishing.
-- For large or separable scopes, use parallel implementer subagents by lens or path: the installed `implementer` role agent when available, else a generic inherited subagent; never pin model or effort in a prompt. Each returns its changed paths and the items it deferred.
+- For large or separable scopes, use parallel implementer subagents by lens or path, each returning its changed paths and the items it deferred.
 
 **Gate**: every applied item maps to a list entry, and approved `behavior-affecting` removals have their tests and callers updated.
 
@@ -97,4 +97,4 @@ The completion summary names the commit, what was applied and deferred, each `dr
 
 ## Follow-up
 
-Code review: invoked by another skill, leave it to that skill. Standalone, a substantial change ends on a `Next (fresh session):` line invoking the `andthen:review` skill over the changed paths, for correctness, because this session is the change's author.
+Run standalone, a substantial change ends on a `Next (fresh session):` line invoking the `andthen:review` skill over the changed paths, because this session is the change's author.

@@ -2,7 +2,7 @@
 
 Canonical schema for the typed board the `andthen:domain` skill emits in `--mode event-storming`: the session's board – stickies on a timeline, the flows between them, and the candidates the level harvests. The committed board is the session's record, the report is its write-up, and a board view draws the JSON.
 
-The board follows the architecture model's conventions (`architecture-model.md`): 2-space indent, schema-document key order, POSIX repo-relative paths.
+The board uses 2-space indent, schema-document key order, and POSIX repo-relative paths.
 
 `event-storm.schema.json` beside this file (JSON Schema draft 2020-12) is the shape contract; this reference carries the semantics no schema can state.
 
@@ -43,7 +43,7 @@ The board follows the architecture model's conventions (`architecture-model.md`)
 
 | Collection | Field | Required | Notes |
 |---|---|---|---|
-| `meta` | `project`, `generatedBy`, `date`, `revision` | yes | As the architecture model. `generatedBy` is `andthen:domain`. |
+| `meta` | `project`, `generatedBy`, `date`, `revision` | yes | `generatedBy` is `andthen:domain`. |
 | `meta` | `level` | yes | Brandolini's level the session ran at. |
 | `meta` | `scope` | yes | One line, the report's scope. |
 | `meta` | `source` | yes | The PRD or intent path the session was driven from, or `brownfield`. |

@@ -17,7 +17,6 @@ Unified severity scale and per-mode verdict/readiness definitions for every lens
 
 These mean **FAIL** for each affected lens, regardless of score:
 
-- a missing or disputed binding condition;
 - a load-bearing check that failed on the reviewed change;
 - a check or independent review that the target's `plan.json` requires and the reviewed change still lacks.
 
@@ -45,7 +44,7 @@ Severity counts plus a readiness verdict:
 
 ### Security mode (`--mode security`)
 
-The code-mode scale: LOW/MEDIUM items are hardening and defense-in-depth opportunities, and a failing load-bearing security scanner is `FAIL`.
+The code-mode scale: LOW/MEDIUM items are hardening and defense-in-depth opportunities.
 
 ### Outcome mode (`--mode outcome`)
 

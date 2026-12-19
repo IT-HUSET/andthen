@@ -9,7 +9,7 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
 ## Input
 
-`$ARGUMENTS`, minus flags and handoff context including sign-off evidence, is a FIS (`FIS_FILE_PATH`), or a plan directory or its `plan.json` (`PLAN_DIR` is the directory).
+`$ARGUMENTS`, minus flags and any accompanying sign-off evidence, is a FIS (`FIS_FILE_PATH`), or a plan directory or its `plan.json` (`PLAN_DIR` is the directory).
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
 - `--worktree` runs a plan run's ready stories in parallel worktrees.
@@ -66,7 +66,6 @@ Read every file marked for your mode, then follow its procedure to the end.
 ## Follow-up
 
 A dispatched story returns to its caller without `Next`.
-Apply `plan-schema.md` § Story prerequisites before offering the next story or printing any `Next` line.
 A plan run closes per `plan-run.md` Step 4.
 In a direct story run, a missing prerequisite at admission or before the `Next` line ends the run on the blocker, with no `## Failed Story Report` and no command.
 

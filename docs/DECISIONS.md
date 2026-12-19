@@ -101,7 +101,8 @@ Rationale and reopen conditions: [decisions/execution.md](decisions/execution.md
   After complete, green verification, a requested review starts in fresh independent context, without fixes unless ordered.
   The usual `review --fix <plan.json>` is an offer.
   Carry the order and approvals through host starts or one manual command per transition.
-  A required sign-off blocks only affected work and a publication hold excludes shipping altogether.
+  A required sign-off blocks only affected work, and `ship` stops while a sign-off required before publishing is missing.
+  Binding conditions and the publication hold were withdrawn before release (2026-12-19, at the maintainer's word), because the sign-off and answer checks already stop the work a missing approval gates.
 - **Each story is simplified before the next builds on it**: each story runs `simplify-code` on its own lines before its proofs and review, inside its one commit, so later stories and the reader between them meet tidied, reviewed code (2026-12-08). Not in `implement-fix`, whose patch stays the smallest a finding needs.
 - **The `Product` document is read where scope is chosen or the result validated, never where code is transformed**: `simplify-code` and `implement-fix` on a report anchor on the governing FIS or PRD, which already distilled what binds. `implement-fix` on an inline request adds the Non-Goals.
 - **A fresh-session hand-off says so in the line it prints**. A runnable handoff uses one `Next (fresh session): <command>` line in the host's syntax because a bare command reads as "continue here".

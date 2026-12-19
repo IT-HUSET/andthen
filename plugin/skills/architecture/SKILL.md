@@ -30,22 +30,22 @@ Architecture advice and structural analysis, in one mode or a chain of modes. No
 
 ## Workflow
 
-1. **Select the mode.** Resolve it from the Mode table and name it in one line so the user can redirect, because selection is reversible. Ask only when intent is genuinely ambiguous (no match, or several with no dominant one) or a **Required input** is missing, and only for that. An empty invocation asks, and never assumes a mode or reviews the whole project.
+1. **Select the mode.** Resolve it from the Mode table and name it in one line so the user can redirect, because selection is reversible.
+   - Ask only when intent is genuinely ambiguous (no match, or several with no dominant one) or a **Required input** is missing, and only for that.
+   - An empty invocation asks, and never assumes a mode or reviews the whole project.
 
    **Gate**: each selected mode and its **Required input** settled, confirmed by the user where it was asked.
 
 2. **Read the context.** The project's documents, all per the **Project Document Index**:
    - `Learnings`.
    - `Decisions` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at. A recommendation that reopens one names it and says what new evidence reopens it.
-   - `Architecture` when present – the system-shape baseline for `review` / `decompose` / `fitness`.
-   - `Domain Map` when present – read before any boundary or integration judgment. An Index entry still named `Context Map` is read as the `Domain Map`.
+   - `Architecture` when present.
+   - `Domain Map` when present. An Index entry still named `Context Map` is read as the `Domain Map`.
    - **Anchor on the `Product` document's Proportionality facts.** Drop or flag every component the design proposes that they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
 
-   Then read each selected mode's reference from the Mode table and what it needs below – the deduplicated union for a chain, nothing beyond it:
+   Then read each selected mode's reference from the Mode table and what it needs below:
    - Every mode: [`architecture-calibration.md`](references/architecture-calibration.md).
    - `review`, `decompose`, `fitness`: [`review-calibration.md`](../../references/review-calibration.md) and [`review-output.md`](references/review-output.md).
-
-   **Gate**: each selected mode's reference and its loads read.
 
 3. **Run the modes.** Follow each selected mode's reference end to end. A chain runs in declared order and reuses what an earlier mode computed. `advise` runs once, last when listed with analysis modes, on their findings.
 
@@ -65,11 +65,9 @@ Architecture advice and structural analysis, in one mode or a chain of modes. No
 
 5. **Report.** Follow the mode reference's Output, and write per **Output** below.
 
-   **Gate**: the report presented, and for an analysis mode written to its file with the path printed.
+   **Gate**: the report presented, and for an analysis mode written to its file.
 
 6. **Record learnings.** After `decompose`, append emerging traps or anti-patterns to the `Learnings` document, admitting each against its header note.
-
-   **Gate**: each appended trap admitted against the header note, or none.
 
 ## Output
 

@@ -13,9 +13,9 @@ Write the root agent instruction file(s) and the defaults the AndThen skills rel
 Infer a missing project name from the directory or package config.
 
 Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
-For a seed, read only these parts of `project-document-templates.md`: the lines above its Contents, the § Index entries note and the entry's line, the entry's template with its note, and the Regeneration contract when that note applies it.
-Read the whole file if you cannot read parts of it.
 
+- `setup gaps and request` is a scoped setup: when the request asks to resume other work after setup, fill only the setup gaps the user approved, using the parts of Step 2 that fill them, in place of the full setup's questions, offers and follow-up.
+  It runs Step 1's detection, then ends at **Scoped setup**.
 - `seed <Index entry>` is a first write, run by a subagent.
   When the document is missing and has a template there, create it from that template with any content the prompt carries.
   When it exists and its template note says how to merge, merge into it as that note says.
@@ -26,9 +26,7 @@ Read the whole file if you cannot read parts of it.
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-
 - Until the closing summary, ask only the applicable Step 1 questions, so runs on one repository reach the same files, questions and offers.
-
 - **Non-destructive** – preserve existing content; beyond the defaults Step 2b applies, replace only what the user asks to replace.
 
 ## Workflow
@@ -39,20 +37,14 @@ Scan the project for:
 
 - **The existing setup** – root agent instruction files (`CLAUDE.md`, `AGENTS.md`), `docs/` and its documents, each non-empty folder at its default path in `project-document-templates.md` § Index entries, guidelines in `docs/guidelines/`, and the package manifest for the project name and tech stack.
   The `*discovered.md` drafts the `andthen:describe` skill writes are unvalidated, never an AndThen document, so they get no Index entry.
-  ADRs kept elsewhere count as the `ADRs` folder: the folder `.adr-dir` names, else one whose files are decision records, judged by their content, because a `decisions/` folder may hold other notes.
+  ADRs kept elsewhere count as the `ADRs` folder: the folder `.adr-dir` names, else one whose files are decision records, because a `decisions/` folder may hold other notes.
   `CONTRIBUTING.md` at the root, in `.github/` or in `docs/` counts as `Contributing`.
-  Resolve `Key Dev Commands` per § Index entries.
 - **A monorepo or workspace** – note the workspace tool and list the sub-projects.
 - **A test suite and a served UI** – a test directory or a manifest test script; a UI framework dependency, HTML templates, or a dev or serve script.
 - **The hosts in play** – the host running this skill, each host the request names, and each host the project already configures: `.claude/` for Claude Code, `.codex/` for Codex, `.github/agents/` or `.github/copilot-instructions.md` for Copilot.
 
-**Scoped setup.** When the request asks to resume other work after setup, fill only the setup gaps the user approved, using the parts of Step 2 that fill them, whether or not an instruction file exists.
-This replaces the full setup gates, optional questions, offers and default follow-up.
-Before writing, confirm any missing consent and ask only for facts still needed.
-Report what changed, then resume the selected skill as a standalone run, limited to the stopping point and approvals of the original request.
-When the work resumes in a fresh session, print the original invocation with its handoff context: source, constraints, answers, approvals, stopping point, absolute working copy and branch.
-Tell that session to check the working copy, branch and target before it writes, and to stop on a mismatch.
-When the user declines mapping the codebase, keep the original request unchanged.
+**Scoped setup.** On a scoped setup, fill the approved gaps as Input says.
+Report what changed, then resume the selected skill as far as the original request ordered, or print its original invocation for a fresh session with what that session cannot read from the project files.
 End here.
 
 For full setup, ask in one turn before writing:
@@ -70,9 +62,10 @@ Generate the root agent instruction file(s) from [`CLAUDE.template.md`](template
 
 - **Claude Code alone** – one full `CLAUDE.md`.
 - **Without Claude Code** – one full `AGENTS.md`.
-- **Claude Code plus another host** – `AGENTS.md` carries the full template content and `CLAUDE.md` is a thin import: `@AGENTS.md` as the first line, Claude-specific additions (if any) below it under a `## Claude Code` heading. Codex never reads `CLAUDE.md` and Copilot reads the import as one inert line, so the `@` sigil is safe on both.
+- **Claude Code plus another host** – `AGENTS.md` carries the full template content and `CLAUDE.md` is a thin import: `@AGENTS.md` as the first line, Claude-specific additions (if any) below it under a `## Claude Code` heading.
 
-Keep the Project Document Index and the Project-Specific Guidelines and Rules sections intact. Append the line from `project-document-templates.md` § Index entries for each AndThen document or folder Step 1 found, at the path where it was found.
+Keep the Project Document Index and the Project-Specific Guidelines and Rules sections intact.
+Append the line from `project-document-templates.md` § Index entries for each AndThen document or folder Step 1 found, at the path where it was found.
 
 Leave no `TODO` placeholder behind: resolve each from the project context or delete its section, since an instruction file is read on every turn of every session.
 
@@ -89,7 +82,7 @@ The subagent is the installed `worker` role agent when available, else a generic
 - `Key Dev Commands`, with the commands above, when Step 1 found a manifest, merged into an existing one that declares no tiers;
 - each optional document the user chose.
 
-**Gate**: The instruction file(s) carry the preamble's first-write sentences, the `Agent Temp` entry, an Index entry for each other AndThen document or folder Step 1 found or this run seeded and none for one that does not exist, and no `TODO`; `.gitignore` carries both entries; each document above that applies exists, and with a manifest `Key Dev Commands` declares the tiers; nothing else was created – then Step 3.
+**Gate**: Beside the `Agent Temp` entry, the Index lists each AndThen document or folder that exists and none that does not, and nothing beyond the files above was created – then Step 3.
 
 ### 2b. An instruction file exists
 
@@ -123,9 +116,10 @@ A host-file offer from Step 2b taken up follows `partial-setup.md`.
 
 ## Output
 
-The closing summary lists only what this run created or changed, one line per file with its purpose, then the offers. Write project paths relative to the project root and host paths with `~`.
+The closing summary lists only what this run created or changed, one line per file with its purpose, then the offers.
+Write project paths relative to the project root and host paths with `~`.
 
-Run `git remote` separately. Before the first feature, recommend committing those files for story worktrees and, if a remote is listed, pushing them for branch discovery.
+Before the first feature, recommend committing those files, for story worktrees, and pushing them, for branch discovery, where `git remote`, run alone, lists a remote.
 
 Say how to commit review reports instead: delete the `*-andthen-*-review-*.md` line from `.gitignore`.
 

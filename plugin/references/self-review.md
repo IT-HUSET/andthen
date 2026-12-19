@@ -8,7 +8,13 @@ The rubric for the fresh reader an authoring skill spawns over the document it j
 
 **Fix bar.** Edit only what is mechanical, uniquely determined, and inside the document's stated intent: wording, a broken anchor, a summary line disagreeing with its source row, a missing tag, a conformance slip. Never edit a requirement, decision, scope line, threshold, scenario value, or anything a Note would ask the owner about, however plainly its source settles the fix, because the author may hold an answer the source lacks.
 
-**Intent anchors.** A finding that an anchor or the document's own record settles or knowingly parks – a Non-Goal, a deferral, an Out-of-Scope line, a `Decisions` entry, the PRD's `Decisions Log`, `Constraints & Assumptions` or `Open Questions` – is closed by citing that line. The citation closes the choice, never a claim about how code or a tool behaves, since recording a claim does not test it. Nor does it close a needed state with no owner (§ FIS), because stating a state does not produce it. A claim a decision or scenario takes as given is a `blocks: empirical` Note unless a test, run or code line shows it on the path the claim describes. A finding against a stated outcome is a Note whatever its size.
+**Intent anchors.** A finding that an anchor or the document's own record settles or knowingly parks – a Non-Goal, a deferral, an Out-of-Scope line, a `Decisions` entry, the PRD's `Decisions Log`, `Constraints & Assumptions` or `Open Questions` – is closed by citing that line, with these limits:
+
+- The citation closes a choice, never a claim about how code or a tool behaves, since recording a claim does not test it.
+- It never closes a needed state with no owner (§ FIS), because stating a state does not produce it.
+- A claim a decision or scenario takes as given is a `blocks: empirical` Note unless a test, run or code line shows it on the path the claim describes.
+
+A finding against a stated outcome is a Note whatever its size.
 
 **Traps**: absent sections the project's scale does not need, and brevity read as incompleteness.
 
@@ -48,11 +54,10 @@ A plan bundle is reviewed as one document set: apply § FIS to each FIS, then th
 
 - **Inter-story coherence** – overlapping scope, contradictory ADR choices, inconsistent naming, and dependency gaps between `plan.json`'s `dependsOn` and FIS task order.
 - **Seams and chains** – an output one story needs that another's spec never produces.
-  For each multi-step flow in the source (only the flows an explicit amendment affects, when the request is one), compose every scenario's title and GWT in flow order and check that each leg's output satisfies the next precondition, naming handoff artifacts and flagging orphan outputs or unsourced inputs.
+  For each multi-step flow in the source, compose every scenario's title and GWT in flow order and check that each leg's output satisfies the next precondition, naming handoff artifacts and flagging orphan outputs or unsourced inputs.
   Inspect Proof only to verify an articulated leg, never to fill a semantic gap.
   A leg existing code carries counts: read its input from that code and check it against each change the bundle makes upstream of it.
 - **Source → FIS traceability** – cover every story scope and Binding Constraint with ≥1 scenario or criterion.
-  Cover every source acceptance criterion.
-  For an explicit amendment, cover only the criteria it changes and the kept criteria it affects.
+  Cover every source acceptance criterion in the requested scope.
 
 The return is the bundle's coverage proof. To the blocks above it adds a **per-FIS roster**: one line per FIS naming fixes applied, Notes open, and any `PHANTOM_SCOPE`. The cross-cutting `Notes:`, `Scope trades:`, and `Attacked:` each name the stories they hold.

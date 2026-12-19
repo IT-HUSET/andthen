@@ -7,8 +7,6 @@ Bound from `ARGUMENTS`:
 - `REQUIREMENTS` – required: an inline description, a file path, or a PRD reference.
 - `OUTPUT_DIR` – `<Wireframes location>/<feature>/` (default location `docs/wireframes`), the feature named as `REQUIREMENTS` names it.
 
-**100% page coverage**: an un-wireframed page becomes an un-designed surface downstream, so every distinct page and state in the inventory gets its own wireframe.
-
 ## Workflow
 
 ### Phase 1: Requirements analysis
@@ -42,7 +40,7 @@ Each gets its page only and never re-enters this mode: a child re-entering the m
 Give each one 2.1's HTML structure and the inventory's Shared Navigation and Page Chrome verbatim, its `OUTPUT_DIR/[page-name].html` target, the page's name and purpose, its key content and sections, and its responsive requirements.
 It writes that page's HTML and returns the path.
 
-**Gate**: every page in the inventory has a wireframe, none skipped for seeming "similar" to another.
+**Gate**: every page and state in the inventory has its own wireframe, none skipped for seeming "similar" to another, because an un-wireframed page becomes an un-designed surface downstream.
 
 ### Phase 3: Validation
 
@@ -63,7 +61,7 @@ Screenshots land at `OUTPUT_DIR/screenshots/[page]-[viewport].png`, overriding i
 
 #### 3.2 Refinement
 
-Fix hidden or overlapping content, missing navigation, and horizontal scroll on mobile first. Note spacing and decorative overlap and continue. Then make the pages consistent.
+Fix each P1 and P2 finding and re-validate what the fix touched, then make the pages consistent.
 
 **Gate**: the report holds no P1 or P2 finding and no `not judged` region for any page and viewport, or validation is reported as not run.
 
@@ -79,12 +77,7 @@ Mark every wireframe complete in `OUTPUT_DIR/page-inventory.md`. Create `OUTPUT_
 OUTPUT_DIR/
 ├── index.html              # Navigation hub for all wireframes
 ├── page-inventory.md       # Checklist of all pages
-├── home.html               # Individual wireframes...
-├── dashboard.html
-├── [page-name].html
-├── screenshots/            # Visual validation captures
-│   ├── home-mobile.png
-│   ├── home-desktop.png
-│   └── ...
+├── [page-name].html        # Individual wireframes
+├── screenshots/            # [page]-[viewport].png
 └── validation-report.md    # Automated validation results
 ```

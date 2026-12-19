@@ -40,10 +40,7 @@ Write the pull request before any approved cleanup, so its body keeps the intent
 
 Before writing, verify the target, actual working copy and branch against project rules and any handoff.
 Stop on mismatch.
-On entry and on resume, check each binding condition before the action it governs.
-Where a condition is missing or disputed, hold that action, even under `--auto`, and name the evidence it needs and who owes it.
-A **publication hold** is a binding condition that forbids publishing yet.
-While one stands, make no push, tracker write, cleanup or PR handoff.
+While a sign-off that the plan, the request or a handoff requires before publishing is missing, stop here too, even under `--auto`, and name it and who owes it (unattended `BLOCKED:`).
 
 The pull request's **base** is the first of:
 
@@ -58,18 +55,13 @@ Open work is:
 
 - a covered story neither `done` nor `skipped`, unless every covered story is `pending`;
 - once every story is `done` or `skipped`, on a pull request into the remote's default branch or a base with no `plan.json`, what else keeps the plan from ready under § Shipping;
-- on any branch, an open CRITICAL or HIGH finding, unresolved binding condition or outstanding required verification for the covered change.
+- on any branch, an open CRITICAL or HIGH finding or outstanding required verification for the covered change.
 
 Name the open work and ask once whether to ship anyway, recommending finishing first.
 With open work unattended, end on `BLOCKED:` naming it.
-Consent to ship unfinished work supplies no missing approval and lifts no publication hold.
-A tracked bundle qualifies for deletion only when the plan is ready and every open proposal, a change nobody has approved yet, survives in the PRD or a linked issue.
-Name any missing source and owner.
-Where this step asks, its question recommends keeping the bundle.
-Offer deleting the bundle only in step 5.
 The commit rule's feature-branch ask joins that question, or is the question when nothing is open.
 
-**Gate**: binding conditions met for the action and any open-work or branch question answered.
+**Gate**: any open-work or branch question answered.
 
 ### 2. Land the observations
 
@@ -93,7 +85,7 @@ Put the sections below from Intent and outcomes through Pictures first, in order
 Collapse per-story detail, including Acceptance Scenarios without Proof lines, where the host renders `<details>`, with a blank line after `</summary>` so the markdown inside renders.
 - **Intent and outcomes.**
   Use each FIS's Intent and Expected Outcomes.
-  Before cleanup, trace each outcome to its source and FR anchor through the plan's `prd`, story `sourceRefs`, applicable constraints and any Required Context.
+  Trace each outcome to its source and FR anchor through the plan's `prd`, story `sourceRefs`, applicable constraints and any Required Context.
   Attribute an FR only to the source that defines it.
   Without a plan, use the commits and request.
   A ready plan qualifies its open parent, or the parent the publish preview proposes creating, for closure.
@@ -131,7 +123,7 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   - render it and look at it before use.
 - **Ship summary** per `pr-section.md`.
 
-**Gate** – title and complete body with intent, outcomes, proof, door, blast radius, reading advice and choices before story detail, Ship summary last.
+**Gate**: a title, and a body with intent, outcomes, proof, door, blast radius, reading advice and choices before story detail, Ship summary last.
 
 ### 4. Commit
 
@@ -145,15 +137,20 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
 
 ### 5. Publish
 
+**Preview**
 - Preview through the `andthen:tracker` skill, invoked in this session with `--dry-run` on the target below, supplying the plan context and resolved parent or proposed creation:
   - `publish <plan.json>` for a published plan;
   - `publish <prd.md>` for a confirmed unpublished plan under `Record: tracker` when the PRD exists.
-- A failed lookup, preview or publish keeps the bundle despite earlier delete consent and withholds affected closing links.
+- Record the head, base and tip when you preview, under `--auto` too, and publish only those.
+  Where one no longer matches, apart from this run's approved cleanup and `shipped` marker commits, restart the preview.
+- A tracked bundle qualifies for deletion only when the plan is ready, no tracker lookup, preview or publish failed, and every open proposal, a change nobody has approved yet, survives in the PRD or a linked issue.
+  Keep one that does not qualify, even with consent or `--auto`, and name any missing source and owner.
+  A failed lookup, preview or publish also withholds affected closing links.
   If a required preview or publish fails during ordinary remote delivery, stop before push and report the retry command (`BLOCKED:` under `--auto`).
   Under `--no-push` still deliver the handoff.
-- Record the branch and tip at preview time, plus the PR base for push or handoff.
-  If the head or base differs from the pair step 1 checked, rerun step 1 and redraft the pull request before the preview.
 - If publishing issues, show the tracker changes and closing links, naming any new parent to be closed by title.
+
+**Ask**
 - Outside `--auto`, if any choice applies, end the turn with one approval question:
   - Under `--no-push`, ask whether to hand off the PR, even without a remote.
     Otherwise, with a remote, ask whether to push and open the PR.
@@ -161,16 +158,14 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   - For either delivery with visible UI changes and no capture request, offer screenshots, recommending them where the `Visual Validation` document exists.
     Recommend a recording too where its **Recording** section covers the change.
   - Without either delivery, ask only about applicable cleanup and tracker changes.
-  - Offer and recommend deletion only if the bundle qualifies after previewed changes and no tracker lookup or preview failed.
+  - Offer and recommend deletion only if the bundle qualifies after previewed changes.
   - Name each feature folder under `Wireframes` or `Mockups` that the branch added or the plan cites (`assetRefs`, its FIS files) and offer to delete it, never the location itself.
     Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
-- On consent or under `--auto`, recheck the previewed branch, base for delivery and tip before writes.
-  On mismatch, restart the preview.
+
+**Write**
 - For approved tracker writes, send the previewed inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, put the verified parent URL on the `PRD:` line for the PRD that parent issue carries, and in each PRD and Where cell naming that PRD.
-- Before deletion, recheck step 1's conditions after any tracker refresh and apply `verification-evidence.md` § Local evidence.
-  Keep ineligible bundles even with consent or `--auto`.
 - Delete, stamp `> **Shipped**:` or mark `shipped` only when delivery goes ahead or neither push nor handoff applies.
 - Commit approved deletions before pushing: `plan.json`, its FIS files and any `intent.md` beside them go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
@@ -183,9 +178,9 @@ Collapse per-story detail, including Acceptance Scenarios without Proof lines, w
   - Untracked – write once the PR opens, else at run's end with `pr` null.
     Leave uncommitted.
   - Under `--no-push`, `pr` stays null for the caller to set.
-- Deliver only to the previewed branch pair at the reviewed tip plus this run's approved cleanup commits, each directly following the last.
-  On divergence, restart the preview.
-- Take requested or accepted captures at that revision per `Visual Validation`.
+
+**Deliver**
+- Take requested or accepted captures at the revision being delivered, per `Visual Validation`.
   - Keep captures that show the named flow, inspecting recording frames.
   - Reference each above the Ship summary as `![<alt text>](<relative path>)` for upload.
   - Use a recording's flow as its filename and describe it above the reference.
@@ -199,11 +194,8 @@ Under `--auto` with a remote and without `--no-push`, end on `BLOCKED:` if the p
 
 ## Output
 
-Lead with confirmed delivery.
-Name the actual branches and revision at each confirmed stage.
-Report each delivery stage reached as a separate state: local edits, commit, prepared work, local PR draft, push, hosted PR (a draft counts), and merge into the branch it actually merged into.
-Report deployment only on its own evidence.
-Compare the delivered revision with the reviewed revision, naming the approved cleanup and marker commits between them.
+Lead with each confirmed delivery stage (commit, push, pull request, merge), with its branch and revision.
+Report a deployment only on its own evidence.
 
 - Give the PR URL or handoff path and point to risks, proof and open work.
   With neither, give base, title, verbatim body and outstanding commands unless blocked.

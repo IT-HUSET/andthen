@@ -26,7 +26,7 @@ External-data trust is a data flow, not an awareness check. For each source in s
 
 ## Critic Posture
 
-Assume the attacker, not just the careless developer. Walk each entry point with malicious input, partial trust, replay, race, and resource-exhaustion intent, attacking what an upstream layer is assumed to guarantee – that is where exploitable gaps hide, each finding filed under its OWASP/trust-boundary category.
+Assume the attacker, not just the careless developer. Walk each entry point with malicious input, partial trust, replay, race, and resource-exhaustion intent, attacking what an upstream layer is assumed to guarantee, where exploitable gaps hide.
 
 
 ## Verification Evidence

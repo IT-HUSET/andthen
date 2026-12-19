@@ -10,7 +10,7 @@ Only then write the PRD, or the `Product` document at product scope.
 
 ## Input
 
-`$ARGUMENTS` minus flags and any handoff context is the requirements source (`INPUT`), required.
+`$ARGUMENTS` minus flags is the requirements source (`INPUT`), required.
 Feature scope is one feature, the smallest part of the product that gives its users something on its own, and writes `prd.md`.
 Product scope is the product as a whole.
 Step 1 resolves which.
@@ -70,7 +70,9 @@ A local PRD matching `SOURCE_ID` or the requested parent issue is the amendment 
 
 - **Directory holding `prd.md`, or that `prd.md` itself** – use it as the amendment baseline.
   `OUTPUT_DIR`: the PRD's directory.
-- **Directory or file holding an `intent.md`** – a baseline stating what its author knew, not a finished artifact: Step 3 folds its sections into the PRD, and the interview still runs. Read `intent-template.md` for its shape. `OUTPUT_DIR`: that directory.
+- **Directory or file holding an `intent.md`** – a baseline of what its author knew, and the interview still runs.
+  Read [`intent-template.md`](references/intent-template.md) for its shape.
+  `OUTPUT_DIR`: that directory.
 - **Other directory** – `OUTPUT_DIR`: that directory.
 - **Other file path** – `OUTPUT_DIR`: root + lowercase kebab-case stem.
 - **Tracker item URL** – fetch it per the `andthen:tracker` skill's Rules and Tracker resolution, or use its GitHub fetch on an explicit GitHub URL.
@@ -103,6 +105,12 @@ Otherwise use the source, prior answers and existing behavior to recommend a con
 For broad work, recommend which feature to build first: the smallest useful one the others build on.
 Settle the feature's outcome, end state and how to observe them before cutting scope.
 
+**Ask what is load-bearing, not what is technical**: would the answer change user-visible behavior, scope, or acceptance criteria? Offline support, data residency, and user-facing limits are requirements. Library choice, caching strategy, and internal API shape are not. Record significant technical constraints in `Constraints & Assumptions`, and a *how* the user settles anyway in the `Decisions Log`.
+
+**Technical choices come after the requirements.** Never weigh or choose an implementation in the interview, even when asked to pick one.
+Keep the open choice and the user's full request, including any delegation, in Open Questions so it survives an amendment.
+Write the outcome and constraints the options must meet, even when they favour one option.
+
 **Anchor on the `Product` document's Proportionality facts.**
 Drop or flag every proposed capability the facts do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`).
 When facts are absent, ask for all three together before sizing a proposal.
@@ -112,7 +120,9 @@ Never assume scale from missing or `unknown` facts.
 **The `Product` document's Non-Goals hold firmly rejected concepts.**
 Surface one matching the `INPUT`, and each other `Product` line stating that rejection as current, rather than silently re-litigating it.
 
-**Ask what is load-bearing, not what is technical**: would the answer change user-visible behavior, scope, or acceptance criteria? Offline support, data residency, and user-facing limits are requirements. Library choice, caching strategy, and internal API shape are not. Record significant technical constraints in `Constraints & Assumptions`, and a *how* the user settles anyway in the `Decisions Log`.
+**Settled terms.** Check the `Ubiquitous Language` document before settling a name to avoid banned synonyms.
+After the user confirms the playback, record the user's term and reason in the existing glossary, else in the output's `Decisions Log`.
+Where the vocabulary warrants a glossary the project does not have, offer the `andthen:domain` skill in `--mode glossary`.
 
 **Ask in rounds.** In each round, ask every remaining question whose prerequisites are settled.
 Wait for the answers before asking dependent questions.
@@ -120,13 +130,13 @@ A small feature can settle in one round, when its answers open nothing new.
 On a baseline, scope questions and confirmation to new or still-open gaps.
 A question the user knowingly parks as an Open Question is not an assumption.
 
-**Answers someone else holds.** When the user cannot answer a question – a customer, stakeholder, or colleague holds it – note who does, keep asking what the user can answer, and never fill it with a guess.
-Such a question travels as an Open Question marked `For: <who answers>`, and the closing reply lists every one, grouped by who answers it, worded so that person needs no context from this interview, each with a recommended answer and each follow-up starting with the earlier answer it assumes.
-When the user asks for the questions to pass on before anything is written, end the turn on every open question, listed the same way.
-
 **Recommend, don't decide.** Except for the open question about the need, one gap per question, the first option the recommendation with a one-line rationale, the remaining options real alternatives, and always room for free-form input.
 
 The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. Give each candidate its own option, since alternatives encoded in the question prose defeat the option UI, and take user-originated ones through its free-text mechanism.
+
+**Answers someone else holds.** When the user cannot answer a question – a customer, stakeholder, or colleague holds it – note who does, keep asking what the user can answer, and never fill it with a guess.
+Such a question travels as an Open Question marked `For: <who answers>`, and the closing reply lists every one, grouped by who answers it, worded so that person needs no context from this interview, each with a recommended answer and each follow-up starting with the earlier answer it assumes.
+When the user asks for the questions to pass on before anything is written, end the turn on every open question, listed the same way.
 
 **Probe a load-bearing answer given in the interview before accepting it**, with the technique it calls for:
 
@@ -145,14 +155,6 @@ The asking turn ends on the question, never on a report of what was produced: us
 - offer adjacent capability spaces
 
 **Answer-by-building.** A load-bearing question hinging on an empirical unknown that only runnable code settles (feasibility, performance, integration shape) goes to the `andthen:spike` skill, rather than ratifying a guess.
-
-**Technical choices come after the requirements.** Never weigh or choose an implementation in the interview, even when asked to pick one.
-Keep the open choice and the user's full request, including any delegation, in Open Questions so it survives an amendment.
-Write the outcome and constraints the options must meet, even when they favour one option.
-
-**Settled terms.** Check the `Ubiquitous Language` document before settling a name to avoid banned synonyms.
-After the user confirms the playback, record the user's term and reason in the existing glossary, else in the output's `Decisions Log`.
-Where the vocabulary warrants a glossary the project does not have, offer the `andthen:domain` skill in `--mode glossary`.
 
 **Confirm before writing.**
 Play back the problem, scope, outcome, end state, decisions, assumptions and Open Questions in the user's words, as a summary they can confirm at a glance, and ask for confirmation.
@@ -173,13 +175,14 @@ Structure every finding into `OUTPUT_DIR/prd.md` from [`prd-template.md`](refere
 An intent doc folds in whole: carry a section its author invented verbatim after `Open Questions`.
 
 For a new PRD, set `> **Source**:` to `SOURCE_ID`.
-When amending, edit only what changed and preserve `Source` and the working copy's location.
-In the PRD, record who approved each change and the scope it covers.
-Flag a change whose approval has no evidence.
-Fold each supplied answer into its requirement and retire just that question, keeping unanswered questions with their owners.
-Remove any `**Shipped**` line because the amendment is unshipped work.
-Save a fetched baseline here as the working copy, with its issue reference in the header.
-On an amendment, skip Step 7 when the `andthen:plan` skill invoked this run or an active plan uses this PRD, because the plan owns publication.
+When amending:
+
+- edit only what changed, and preserve `Source` and the working copy's location;
+- record in the PRD who approved each change and the scope it covers, and flag a change whose approval has no evidence;
+- fold each supplied answer into its requirement and retire just that question, keeping unanswered questions with their owners;
+- remove any `**Shipped**` line, because the amendment is unshipped work;
+- save a fetched baseline here as the working copy, with its issue reference in the header;
+- skip Step 7 when the `andthen:plan` skill invoked this run or an active plan uses this PRD, because the plan owns publication.
 
 **Open Questions pass the sharpness test** – precision, not answerability. Phrase one as a question only where a later amendment, planning, or a decision can close it as written. Otherwise emit exactly `Area to revisit: <area> – <what would sharpen it>`.
 
@@ -189,7 +192,7 @@ On an amendment, skip Step 7 when the `andthen:plan` skill invoked this run or a
 
 On a baseline, validate the *merged* document rather than the delta alone, so delta-vs-baseline contradictions get caught here.
 
-- [ ] Every applicable template section present, complete, and self-consistent: no contradictions, no undefined vague terms, criteria testable.
+- [ ] Every applicable template section present, complete, and self-consistent: no contradictions, no undefined vague terms.
 - [ ] `> **Source**:` names the resolved requirements source.
 - [ ] Every user story has testable acceptance criteria; every feature's Acceptance Criteria take the template's EARS shape, its `If` rules included; every non-functional requirement has a threshold.
 - [ ] **Success Metrics are outcomes, not outputs**: every row has a baseline (or `unknown`), a target, and how it is observed.
@@ -224,16 +227,19 @@ With `Record: tracker` in the `Issue Tracker` document, invoke the `andthen:trac
 
 **Gate**: the issue's URL, or the user's no.
 
-## Follow-up
-
-Close on one `Next (fresh session):` line when a command applies.
-Under a `Next` from the last two cases, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.
-A run another skill invoked returns the PRD path, anchored decisions and evidence, and any blocker or next action to its caller without printing `Next`.
+### 8. Reconcile the active plan
 
 Reconcile even partial answers with the active plan naming this PRD, excluding `shipped` history.
 For an active plan read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
-For changes confined to existing pending stories, first identify which FIS files need revision.
-Append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
+For changes confined to existing pending stories, append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
+
+**Gate**: for a change confined to pending stories, each affected FIS carries the Discovered Requirement.
+
+## Follow-up
+
+Close on one `Next (fresh session):` line when a command applies.
+Under a `Next` for the design-first or plan case, when the PRD leaves open a technical choice that binds beyond this work or is costly to reverse, print one `Or, to compare the options for <choice> first:` line with the `andthen:decide` command.
+A run another skill invoked returns the PRD path, anchored decisions and evidence, and any blocker or next action to its caller without printing `Next`.
 
 Choose the first matching handoff.
 

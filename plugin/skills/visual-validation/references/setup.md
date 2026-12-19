@@ -4,7 +4,7 @@ Write the project's `Visual Validation` document at its Project Document Index l
 
 ## Rules
 
-- Keep severity, verdict rules, and report format in the skill.
+- Leave severity, verdict rules, and report format out of the document, because the skill owns them.
 
 ## Workflow
 

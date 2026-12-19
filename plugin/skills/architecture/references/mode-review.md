@@ -13,4 +13,4 @@ Full architecture health assessment, graded against the calibration.
 
 ## Output
 
-`review-output.md`'s Report Structure, all seven sections in its order.
+`review-output.md`'s Report Structure, in its order.

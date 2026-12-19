@@ -6,9 +6,14 @@ Turn a written source into `plan.json` per `plan-schema.md` and one reviewed, pr
 
 ### 1. Read the source
 
-`OUTPUT_DIR` is the directory the skill's Output names for the source. Route each asset the stories build on – beside the source, or at the `Decisions`, `Design System`, `Mockups` and `Wireframes` entries – to the `assetRefs` of the stories that need it, so no story's spec re-reads every ADR. Module and context boundaries are in the `Models` Index entry's `architecture-model.json` and the `Domain Map` document, where present. An Index entry still named `Context Map` is read as the `Domain Map`.
+`OUTPUT_DIR` is the directory the skill's Output names for the source.
 
-Ask every gap the cut or a story's intent turns on, at requirements altitude – the outcome or user-visible end state, an actor, a threshold, an unhappy path – in one round per `preflight.md`'s sitting before any story is authored, since story subagents cannot ask. An answer is a requirement the stories are cut from: it goes into `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else into `sharedDecisions` or the story's brief, since those are all a story subagent reads.
+- Route each asset the stories build on – beside the source, or at the `Decisions`, `Design System`, `Mockups` and `Wireframes` entries – to the `assetRefs` of the stories that need it, so no story's spec re-reads every ADR.
+- Module and context boundaries are in the `Models` Index entry's `architecture-model.json` and the `Domain Map` document, where present.
+  An Index entry still named `Context Map` is read as the `Domain Map`.
+
+Ask every gap the cut or a story's intent turns on, at requirements altitude – the outcome or user-visible end state, an actor, a threshold, an unhappy path – in one round per `preflight.md`'s sitting before any story is authored, since story subagents cannot ask.
+An answer is a requirement the stories are cut from: land it as Step 6 lands a requirement-level answer, or in the story's brief, since those are all a story subagent reads.
 
 ### 2. Cut the stories
 
@@ -16,7 +21,6 @@ Cut the fewest non-overlapping vertical slices, each independently demonstrable 
 Check each slice against step 3 of the skill for session fit.
 
 - Record required sign-offs per `plan-schema.md` § Story prerequisites before dispatching authors.
-  Separate work that can proceed without the sign-off from work that needs it.
 - **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton.
   It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
   Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
@@ -33,7 +37,7 @@ Check each slice against step 3 of the skill for session fit.
 
 ### 3. Write `plan.json`
 
-Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
+Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, checked against `plan.schema.json`, with its two optional arrays:
 
 - `sharedDecisions`: each required sign-off from Step 2, and one entry per cross-story contract.
   An invented entry binds every story downstream.
@@ -46,13 +50,14 @@ Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, with its two optional arrays:
 ### 4. Author the FIS
 
 - Spawn each author as a fresh implementer subagent invoking the `andthen:plan` skill with `--auto --batch story {story_id} of {OUTPUT_DIR}/plan.json`.
-  Pass each author the Discovered Requirements and proof obligations the skill's step 3 assigned to its story, each requirement with its Interpretation.
+  Pass each author the Discovered Requirements and proof obligations the request carries for its story.
 - When this pass includes the walking skeleton, author it first and write its row, as below, before dispatching the others, which read its FIS.
 - Dispatch every other author in one parallel batch.
 
 **Size signal**: an `OVERSIZE:` story is too broad. Re-cut it at Step 2, or trade the requirement its Architecture Decision names at Step 6, and author the resulting stories in its place.
 
-A reported path is model output. With every return in hand, check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header, and write the batch's rows in one pass, `status` staying `pending`: `fis` the basename, or literal `null` for invalid or missing output.
+A reported path is model output, so once every return is in hand, check each against the story's canonical target (`plan-schema.md` § FIS identity) and the FIS's `**Plan**:` / `**Story-ID**:` header.
+Then write the batch's rows in one pass, `status` staying `pending` and `fis` the basename, or literal `null` for invalid or missing output.
 
 **Gate**: every story has a FIS, and every `OVERSIZE:` story is re-cut or a Step 6 trade item. A story left without one stops the run before Step 5 on a partial-bundle summary naming each story ID and its evidence.
 
@@ -87,15 +92,12 @@ Integrate each answer yourself where it is owned.
 - Requirement-level → `prd.md` through the `andthen:clarify` skill's amendment for a `prd.md` source, else `sharedDecisions`; and each FIS it changes.
 - Cross-story contract → `sharedDecisions`.
 - Story-local → its FIS.
-- Required sign-off → record it for the affected stories per `plan-schema.md` § Story prerequisites.
 - A prerequisite another story produces → name the producing task in the `sharedDecisions` entry stating it, and add a `dependsOn` edge to that story from each story needing it.
   Return unowned work to Step 5.
 
 Refresh affected `sourceRefs` after amendments.
 For a late story, keep the approved source.
 
-- Keep only `blocks: no` assumptions, excluding scope trades.
-- Apply Preflight’s evidence rule to blockers.
 - Return an unsupported FIS to Step 5.
 - If still invalid, set its row’s `fis` to `null` and take Step 4’s partial-bundle stop.
 - Report outstanding items and trades.

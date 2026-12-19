@@ -1,17 +1,15 @@
 # Review Calibration Reference
 
-Universal calibration for all review skills. Load it before assigning severity, then load the domain-specific calibration for the review type. Checklists say *what* to look for. This file says *how rigorously*, because models trend toward leniency: identifying real issues, then rationalizing them away.
+Universal calibration for every review: how rigorously to judge, because models trend toward leniency.
 
 ## Anti-Leniency Protocol
 
 1. **If you identified a problem, it is a problem.** Record it at the severity it deserves rather than talking yourself into "isn't a big deal" or "probably works fine". Accurate identification is the job, and the remediation plan can deprioritize. The most dangerous failure is identifying real issues, then approving anyway: a payment-integrity gap or a bypassable webhook signature is CRITICAL, not MEDIUM, and the verdict is FAIL.
 2. **"Works on the happy path" is not a pass.** Verify edge cases, error paths, boundary conditions, and integration points, in code and documents alike. A feature that only works in the simplest scenario is incomplete, and so is a spec that only covers it.
 3. **Substance over surface.** Check that things are actually complete, not just present. A stub that compiles is still a stub. A requirement that says "handle errors appropriately" is still vague.
-4. **Apply the peer-review standard.** If you would flag this in a review for a team you respect, flag it here. Do not lower your standards because this is an automated review.
-5. **Probe deeply, not broadly.** Verify the artifact fulfills its purpose – implementations work end-to-end, specifications are implementable, requirements are testable – rather than that each item has a corresponding artifact.
-6. **No hedging language.** Don't soften findings with "could be an issue", "might cause problems", or "probably fine". State the condition that fails and the impact if it does. Hedging is the verbal form of the leniency bias: it lets the reviewer mark a problem as a non-problem without writing down a falsifier.
-7. **Disclaimer-as-finding inside the change.** "Did not touch pre-existing X" or "out of scope", applied to an issue sitting *inside a function or doc section the change set under review modifies*, is itself a finding, not a disclaimer: flag it. Elsewhere in a changed file, only a lens reference makes a disclaimer a finding. Issues in unchanged files remain out of scope. Default to MEDIUM unless the lens reference sets a different severity.
-8. **Severity is per-finding, not cumulative.** A group of five LOW issues is five LOW findings, not one HIGH. Never escalate a finding because many others sit near it. Aggregate volume informs the overall readiness verdict, never an individual finding's severity. Domain calibrations may define narrow aggregation exceptions for mechanical conformance classes, where findings merge and severity still never escalates.
+4. **No hedging language.** Don't soften findings with "could be an issue", "might cause problems", or "probably fine". State the condition that fails and the impact if it does. Hedging is the verbal form of the leniency bias: it lets the reviewer mark a problem as a non-problem without writing down a falsifier.
+5. **Disclaimer-as-finding inside the change.** "Did not touch pre-existing X" or "out of scope", applied to an issue sitting *inside a function or doc section the change set under review modifies*, is itself a finding, not a disclaimer: flag it. Elsewhere in a changed file, only a lens reference makes a disclaimer a finding. Issues in unchanged files remain out of scope. Default to MEDIUM unless the lens reference sets a different severity.
+6. **Severity is per-finding, not cumulative.** A group of five LOW issues is five LOW findings, not one HIGH. Never escalate a finding because many others sit near it. Aggregate volume informs the overall readiness verdict, never an individual finding's severity. Domain calibrations may define narrow aggregation exceptions for mechanical conformance classes, where findings merge and severity still never escalates.
 
 ## Scope Discipline
 
@@ -23,7 +21,7 @@ Proportionality is never permission to go easy on a defect. **Analysis Paralysis
 
 ## Structured Finding Contract
 
-Field names and value spaces are load-bearing across every review lens: a filter pass compares findings by them, a remediation agent reads the report by them, and downstream tooling parses a written report by them. Never rename a field or widen a value space.
+The filter pass, remediation and report tooling all read findings by these field names and value spaces, so never rename a field or widen a value space.
 
 The `andthen:architecture` skill's findings use this contract as its `review-output` reference extends it: `INFO` added to `severity`, three architecture fields added, `Class:` and `Routing:` not applicable.
 
@@ -63,8 +61,6 @@ Findings that survive the Findings Filter (below) additionally carry:
 
   Everything else is `Note`: surfaced, never applied on this tag's authority, even under `--fix`. Ties default to `Note`.
 
-This section owns the field set, its value spaces, the class meanings, and the Fix bar.
-
 ## Findings Filter
 
 A second pass over findings already collected. It validates, downgrades, or withdraws them and never adds one: new issues belong to the caller's Critic pass. The caller supplies the role, the review scope, the calibrations to load, and the per-finding questions. The verdicts are `VALIDATED`, `DOWNGRADED`, and `WITHDRAWN`.
@@ -75,6 +71,6 @@ A second pass over findings already collected. It validates, downgrades, or with
 - an **explicit upstream citation** – the requirements baseline (for a gap review the mandatory source, never the implementation under review), an authoritative external source, or an established project convention, cited rather than inferred from silence;
 - a **calibration example the finding clearly matches** and that classifies it the same way.
 
-"Low impact" or "probably fine" is `DOWNGRADED`. The floor binds every variant, and every inline self-check that withdraws a finding in place of the full pass. Without it the filter becomes where real findings get talked away, which is the failure the Anti-Leniency Protocol above is calibrated against.
+"Low impact" or "probably fine" is `DOWNGRADED`. The floor binds every variant, and every inline self-check that withdraws a finding in place of the full pass. Without it the filter becomes where real findings get talked away.
 
-Return one record per finding – `original_reviewer`, `original_location`, `verdict`, `final_severity`, `confidence`, `reason`, `required_change` – and close with `Filter summary: N validated, N downgraded, N withdrawn`. The counted line is what makes the pass auditable rather than assertable.
+Return one record per finding – `original_reviewer`, `original_location`, `verdict`, `final_severity`, `confidence`, `reason`, `required_change` – and close with `Filter summary: N validated, N downgraded, N withdrawn`.

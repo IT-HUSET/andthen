@@ -11,14 +11,31 @@ The calling skill names where each answer lands.
   Report the stop and record it per `plan-schema.md` § Story prerequisites.
 - A mechanical defect, such as a broken anchor or a form-less proof, is fixed, never asked.
 
-**Cite, then ask** – a fork closes on evidence only where you cite, per item, the line in the code, the source or the `Decisions` document that settles it, a `blocks: empirical` item only on a test, a run or a code line on the path the claim describes, and a scope trade only on a line that weighed its floor and rejected it.
-A reading you drew is your recommendation, never the source's: ask it, or state it as yours. Ask what survives once, in one sitting, one item per question: where it bites, the recommendation first as the preselected choice with its reason, then the real alternatives with their observable consequence. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. Never offer a defer, skip or later option, nor say what happens without an answer. Offer a deeper skill to a user who wants its record, per the Note's `blocks:` value: an ADR (the `andthen:decide` skill, recommended when the choice binds beyond this work or is costly to reverse), a spike (the `andthen:spike` skill), or a PRD amendment (the `andthen:clarify` skill); an accepted one goes under `Decided:` with its command, which quotes the answer it records. It is a record, not the next step: the run does not stop for it. An accepted scope trade is a requirements answer; otherwise it writes nothing.
+**Cite, then ask** – a fork closes on evidence only where you cite, per item, the line that settles it:
+
+- a line in the code, the source or the `Decisions` document;
+- for a `blocks: empirical` item, only a test, a run or a code line on the path the claim describes;
+- for a scope trade, only a line that weighed its floor and rejected it.
+
+A reading you drew is your recommendation, never the source's: ask it, or state it as yours.
+Ask what survives once, in one sitting:
+
+- Before asking, clear any `ASSUMPTION:` lines for the items you ask.
+- Ask one item per question: where it bites, the recommendation first as the preselected choice with its reason, then the real alternatives with their observable consequence.
+- The asking turn ends on the question, never on a report of what was produced.
+  The reply that asks ends on its last question and answers none of it, because a question behind its own recorded answer reads as settled.
+- Use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
+  Questions past the tool's per-call limit go in consecutive calls, with nothing done between them.
+- Never offer a defer, skip or later option, nor say what happens without an answer.
+- Offer a deeper skill to a user who wants its record, per the Note's `blocks:` value: an ADR (the `andthen:decide` skill, recommended when the choice binds beyond this work or is costly to reverse), a spike (the `andthen:spike` skill), or a PRD amendment (the `andthen:clarify` skill).
+  An accepted one goes under `Decided:` with its command, which quotes the answer it records, and the run does not stop for it.
+- A scope trade writes nothing unless accepted, and an accepted one is a requirements answer.
 
 **Integrate once** – each answer into the prose that owns it, with no patch transcript, decision-history section or re-review.
 
 - Replace answered `ASSUMPTION:` lines with the decision, its source and what it corrects.
   Ratification counts as an answer.
-- Record the recommendation for a question left unanswered after the run stopped to ask as an `ASSUMPTION:` line – one it continued past was not asked, however the question was sent.
+- When the run stopped to ask and a question stayed unanswered, record its recommendation as an `ASSUMPTION:` line – one it continued past was not asked, however the question was sent.
 - An item never put to the user has no assumption without `--auto` or a route the caller names.
 - Never assume scope trades.
   Keep the source's scope unless a narrower reading is approved.
@@ -31,6 +48,4 @@ A reading you drew is your recommendation, never the source's: ask it, or state 
 - `Assumed:` – every reading left to the run, including story authors' own choices.
   Omit empty decision blocks.
 
-Before asking, clear any `ASSUMPTION:` lines for the items you ask.
-The reply that asks ends on its last question and answers none of it, because a question behind its own recorded answer reads as settled.
 No verdict line and no status of Preflight's own: every story it closes stays `pending` with its FIS.

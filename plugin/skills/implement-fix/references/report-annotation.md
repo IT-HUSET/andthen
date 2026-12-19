@@ -18,5 +18,3 @@ The two marks Phase 5 writes into the input report: the `## Remediation Status` 
   ```markdown
   **Remediated**: fixes applied after this verdict – see `## Remediation Status`
   ```
-
-  It carries no counts and no verdict: a count goes stale on the next pass, and only a review issues a verdict.
