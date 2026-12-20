@@ -134,6 +134,17 @@ Surface one matching the `INPUT`, and each other `Product` line stating that rej
 After the user confirms the playback, record the user's term and reason in the existing glossary, else in the output's `Decisions Log`.
 Where the vocabulary warrants a glossary the project does not have, offer the `andthen:domain` skill in `--mode glossary`.
 
+**Challenge a load-bearing interview answer before accepting it.**
+Ask what justifies it or whether the user accepts a realistic case where following it still leaves their problem unsolved.
+Choose the technique that fits:
+
+- the Five Whys
+- Laddering
+- Scenario Testing
+- Extremes and Boundaries (the smallest version that still delivers value, what breaks at 10x, what survives if the user has 30 seconds)
+- Trade-off Forcing
+- Perspective Shift
+
 **Ask in rounds.** In each round, ask every remaining question whose prerequisites are settled.
 Wait for the answers before asking dependent questions.
 A small feature can settle in one round, when its answers open nothing new.
@@ -156,15 +167,6 @@ In the closing reply, list all questions for others.
 - Start each follow-up with the earlier answer it assumes.
 
 If the user asks for questions to pass on before writing, end the turn with every open question in that format.
-
-**Probe a load-bearing answer given in the interview before accepting it**, with the technique it calls for:
-
-- the Five Whys
-- Laddering
-- Scenario Testing
-- Extremes and Boundaries (the smallest version that still delivers value, what breaks at 10x, what survives if the user has 30 seconds)
-- Trade-off Forcing
-- Perspective Shift
 
 **Ideation moves** are additive to Discovery once the need is known, so boundaries get confirmed explicitly:
 

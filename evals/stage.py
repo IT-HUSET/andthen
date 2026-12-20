@@ -325,9 +325,29 @@ def candidate_digest(path):
     return digest.hexdigest()
 
 
-def stage_workflows(run, case_dir):
+def _tail(judge_provider, regrade=False):
+    tail = read_text(cases.TAIL_WORKFLOW)
+    start = tail.index("  - id: judge\n")
+    if regrade:
+        tail = tail[start:tail.index("\nvariables:")]
+        start = 0
+    if judge_provider != "codex":
+        return tail
+    # Codex lacks a standalone Read tool. Substitute the request after YAML
+    # parsing so evidence, including literal {{...}}, stays data.
+    intro = tail.index("    prompt: >-", start)
+    body = tail.index("      Its rubric", intro)
+    inputs = read_text(cases.TAIL_WORKFLOW.with_name("codex-input.yaml"))
+    return (tail[:start] + inputs + tail[start:intro]
+            + "    prompt: >-\n"
+              "      Answer through structured output without tools. Read this JSON.\n\n"
+              "      {{context.judge_request}}\n\n"
+            + tail[body:])
+
+
+def stage_workflows(run, case_dir, judge_provider="claude"):
     """The case's workflow and the harness tail as one definition, which is what
-    makes a cell one DartClaw run. The tail is appended verbatim - the harness has
+    makes a cell one DartClaw run. The tail is appended as text - the harness has
     no YAML parser and must not become one - and the only edit to the case's own
     text is SELF_REPORT_TOLERANCE on agent steps. Failed setup must stop before
     the next paid step. cases.validate has already
@@ -343,14 +363,13 @@ def stage_workflows(run, case_dir):
         if cases.STEP_ITEM.match(block) and not re.search(r"(?m)^    type:\s+bash\b", block):
             parts[i] = block.replace("\n", "\n" + SELF_REPORT_TOLERANCE + "\n", 1)
     subject = "".join(parts)
-    write(custom / "subject-workflow.yaml", subject + read_text(cases.TAIL_WORKFLOW))
+    write(custom / "subject-workflow.yaml", subject + _tail(judge_provider))
 
 
-def stage_regrade_workflow(run):
+def stage_regrade_workflow(run, judge_provider):
     """Reuse the judge in the live tail with only its run_dir input."""
     name = "andthen-regrade"
-    tail = read_text(cases.TAIL_WORKFLOW)
-    judge = tail[tail.index("  - id: judge\n"):tail.index("\nvariables:")]
+    judge = _tail(judge_provider, regrade=True)
     variables = "\nvariables:\n  run_dir:\n    description: Run directory holding the frozen request.\n"
     write(run / "data" / "workflows" / "custom" / "regrade.yaml",
           "name: %s\ndescription: Judge a retained eval without rerunning its subject.\nsteps:\n"

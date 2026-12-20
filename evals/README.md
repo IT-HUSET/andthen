@@ -4,7 +4,7 @@ Live evals of AndThen skills on Claude Code and Codex. Commands: `DEVELOPMENT.md
 
 ## A cell
 
-A cell is one case on one provider, run as one `dartclaw-workflow run` over its own workspace. `workflows/tail.yaml` appends two steps to the case's subject workflow: `checks` (`step.py` over `checks.evaluate`) and `judge`. A cell passes only when both do. Its `result.json` carries DartClaw's token accounting for subject and judge, and under `dartclaw` the `path` and `--version` of the `dartclaw-workflow` the tier resolved once, with `version` null and `error` set when it could not be read.
+A cell is one case on one provider, run as one `dartclaw-workflow run` over its own workspace. `workflows/tail.yaml` appends `checks` (`step.py` over `checks.evaluate`) and `judge`. A cell passes only when both do. Its `result.json` carries DartClaw's token accounting for subject and judge, and under `dartclaw` the `path` and `--version` of the `dartclaw-workflow` the tier resolved once, with `version` null and `error` set when it could not be read.
 
 A subject workflow that sets `prompt: "prompt.md"` makes the subject read that file, so a prompt fix is one edit. An inline `prompt:` is duplicated in `prompt.md` for the judge (`step.py`), so a fix edits both.
 
@@ -29,6 +29,12 @@ Two named sets in `cases.py`, run `--jobs N` cells at a time:
 - `full` – every case, Claude only beyond smoke.
 
 The release profile (`default`) uses the bundled roles. For diagnostics, `eval lean` runs the same cases and judge with both subjects at medium effort and the workspace copies of Claude’s oracle and implementer on Opus at medium effort. The result records these overrides under `subject.roles`. Use `default` for release decisions.
+
+For a Codex subject and judge, use `--provider codex --profile codex-only` on a run or comparison.
+For a judge-only regrade, use `--profile codex-only`.
+The default and lean profiles use a Claude judge even on a Codex subject.
+Codex lacks a standalone Read tool, so `workflows/codex-input.yaml` passes the frozen request to the judge as text after the checks.
+A request over DartClaw’s 64 KiB bash output limit stops with ERROR and stays available for regrade.
 
 With multiple jobs, commands naming only tiers start the longest estimated cells first. The estimate uses the median of up to three recent PASS or FAIL attempts for the case, host, and profile. A profile with no estimate for a cell uses that cell's default timing for scheduling only. Unseen cells use the median across the available estimates. A tier with no history, an explicit case list, or a single job uses the original order. The final table always follows the requested order.
 

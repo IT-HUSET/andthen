@@ -21,11 +21,13 @@ import math
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import unittest
@@ -2929,6 +2931,50 @@ class RunnerTest(unittest.TestCase):
             if line.strip().startswith("script:"):
                 self.assertNotIn('"{{', line)
                 self.assertNotIn("'{{", line)
+
+    def test_codex_judge_receives_frozen_json_in_live_and_regrade(self):
+        profile = cases.load_profile("codex-only")
+        self.assertEqual({"codex"}, set(profile["subject"]))
+        provider = profile["judge"]["provider"]
+        self.assertEqual("codex", provider)
+        live, replay = self.run_dir(), self.run_dir()
+        stage.stage_workflows(live, self.make_case({}), provider)
+        stage.stage_regrade_workflow(replay, provider)
+        tail = cases.read_text(replay / "data/workflows/custom/regrade.yaml")
+        shared = tail[tail.index("  - id: "):tail.index("\nvariables:")]
+        workflow = cases.read_text(live / "data/workflows/custom/subject-workflow.yaml")
+        self.assertIn(shared, workflow)
+        self.assertNotIn("  - id: checks", tail)
+        self.assertIn("{{context.judge_request}}", shared)
+        self.assertNotIn("Your one tool is Read", shared)
+        self.assertIn("allowedTools: [file_read]", shared)
+        self.assertIn("judge_request: {format: text}", shared)
+        script = shared.split("    script: |\n")[1].split("    outputs:")[0]
+        request = replay / stage.REQUEST
+        script = textwrap.dedent(script).replace("{{run_dir}}", shlex.quote(str(replay)))
+        for size in (65536, 65537):
+            text = "{{run_dir}}" + "Å" * 32000
+            data = json.dumps({"text": text}, ensure_ascii=False)
+            data += " " * (size - len(data.encode()))
+            stage.write(request, data)
+            result = subprocess.run(["bash", "-c", script], capture_output=True)
+            if size == 65536:
+                self.assertEqual(result.stdout, data.encode())
+                self.assertEqual(result.returncode, 0)
+            else:
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"64 KiB", result.stderr)
+
+    def test_judge_input_failure_reports_the_cause_and_keeps_the_checks(self):
+        message = "Codex judge request exceeds the DartClaw 64 KiB limit"
+        cell, run = self.drive({"commands": ["exit 3"]},
+                               outputs={"summary": "done", "judge_input.status": "failed",
+                                        "judge_input.stderr": message + "\n"})
+        self.assertEqual("ERROR", cell["outcome"])
+        self.assertIn(message, cell["error"])
+        self.assertEqual("fail", cell["checks"][0]["status"])
+        self.assertTrue((run / stage.REQUEST).exists())
 
     def test_a_checks_step_that_writes_no_results_is_error_not_a_crash(self):
         """The runtime failure this guards: the checks step's command never ran

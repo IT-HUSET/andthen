@@ -19,10 +19,10 @@ CASES_DIR = ROOT / "cases"
 PROFILES = ROOT / "profiles.json"
 
 # Appended to every case's subject workflow so a cell is one DartClaw run: the
-# checks and the judge are the definition's last two steps, written once here
+# checks and the judge are shared steps, written once here
 # rather than copied into every case.
 TAIL_WORKFLOW = ROOT / "workflows" / "tail.yaml"
-TAIL_STEPS = ("checks", "judge")
+TAIL_STEPS = ("checks", "judge_input", "judge")
 
 PROVIDERS = ("claude", "codex")
 PROVIDER_CHOICES = PROVIDERS + ("both",)

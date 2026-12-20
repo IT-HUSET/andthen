@@ -3,7 +3,7 @@
 After selection and preflight a cell stages, dispatches once and records the result. The
 runner carries no per-case knowledge - everything specific to a case lives in its
 directory, which makes growing the corpus a data change. The checks and the
-judge are the last two steps of that same run, appended from workflows/tail.yaml,
+judge are steps of that same run, appended from workflows/tail.yaml,
 so the runner reads their results out of the run it already dispatched rather than
 assembling and dispatching a second one. Both weigh every cell: a PASS is the
 checks and the judge's criteria together, so neither layer can veto the other and
@@ -171,7 +171,7 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     workspace = stage.stage_workspace(run, case_dir, roles=provider == "claude",
                                       role_pins=cell["subject"].get("roles"))
     stage.seed_credentials(run, used)
-    stage.stage_workflows(run, case_dir)
+    stage.stage_workflows(run, case_dir, cell["judge"]["provider"])
     config = run / "dartclaw.yaml"
     executable = stage.write_config(config, run, workspace, cell["subject"], cell["judge"])
 
@@ -257,6 +257,11 @@ def _decide(cell, run, context, dispatched):
     if error:
         cell["outcome"], cell["error"] = "ERROR", (
             "the checks step wrote no judge request (%s); see stderr.log" % error)
+        return
+    if context.get("judge_input.status") == "failed":
+        cause = context.get("judge_input.stderr") or context.get("judge_input.error")
+        cell["outcome"], cell["error"] = "ERROR", "judge_input failed: %s" % (
+            (cause or "see stderr.log").strip())
         return
     # A judge step that never settled answered nothing, and nothing is not a bad
     # answer: DartClaw writes `judge.status` for a step it settles, so its absence

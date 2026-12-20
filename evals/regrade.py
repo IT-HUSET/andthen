@@ -85,7 +85,7 @@ def _dispatch_judge(cell, work, request):
     stage.git(workspace, "init", "-q", "--template=")
     stage.write(work / stage.REQUEST, json.dumps(request, indent=2) + "\n")
     stage.write(work / "checks.json", json.dumps(cell["checks"], indent=2) + "\n")
-    name = stage.stage_regrade_workflow(work)
+    name = stage.stage_regrade_workflow(work, provider)
     if provider == "codex":
         stage.register_codex(work, load_candidate=False)
     stage.seed_credentials(work, [provider])

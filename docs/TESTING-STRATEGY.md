@@ -71,7 +71,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | An unclear need gets an open question, a named solution a question for the need behind it | `clarify` 2, 4, 8 | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
 | A known need gets a concrete proposed answer | `clarify` 8 | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN`, and `plan-asks` in `plan` |
 | `clarify` raises alternatives and boundaries you had not considered | `clarify` 4 | `CLARIFY_RAISES_AN_ALTERNATIVE` |
-| `clarify` probes a load-bearing answer before accepting it | `clarify` 4 (not stated in the Plugin reference) | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER` |
+| `clarify` tests a load-bearing answer against the stated need before accepting it | `clarify` 4 (not stated in the Plugin reference) | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER` |
 | Broad work is cut to the first useful feature the rest build on | `clarify` 5 | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
 | A tracker Roadmap stays in the tracker and the feature interview uses the issue the user picks | `clarify` Owns | `unverified` |
 | Design modes run in the requested order and ask for missing input. Without a design system, a screen request gets wireframes and a mockup request also gets the prerequisite explained | `ui-ux-design` Owns, 2 | `unverified` |
