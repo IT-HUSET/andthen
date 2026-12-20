@@ -16,7 +16,7 @@ Extract from `REQUIREMENTS` the components needed, the visual hierarchy, and the
 ### Phase 2: Design research
 
 Run parallel implementer subagents for research unless `CONCEPT_DIR` gives sufficient direction.
-Each returns a findings summary per topic.
+Give each its topic and relevant Phase 1 requirements and ask for a findings summary.
 Save substantial research only, under `<project_root>/.agent_temp/research/design/`.
 
 **Gate**: the component list and visual direction are settled.

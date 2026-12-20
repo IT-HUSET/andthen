@@ -50,7 +50,10 @@ Each was written for models that needed it, and on current ones at best dilutes 
   - Keep only what the project adds to its common meaning, settled by asking the cheapest model cold.
   - Coin a term only where plain words fail, and keep one term per concept.
 - **Gates over steps** – a phase ends on an observable that shows it done ("every modified model accounted for"), and a gate restating its step is cut. Visible later phases pull toward premature completion. Sharpen the current gate first, and hide later phases behind a fresh subagent only when runs show rushing.
-- **Dispatch sites** – a delegating step names the skill the subagent invokes, fresh or in-session context, the values it cannot derive as that skill's arguments, and the return shape the caller parses. It names the target in words and passes only switches such as `--fix`, `--quick`, and `--auto` as flags, never a mode or lens the invoked skill resolves from its target. The loaded skill is the **Single Authority**, and a hand-rolled prompt is a second copy that drifts. GPT models delegate in parallel only when told to.
+- **Dispatch sites** – a delegating step names the skill the subagent invokes, the values it cannot derive as that skill's arguments, and the return shape the caller parses.
+  It names the target in words and passes only switches such as `--fix`, `--quick`, and `--auto` as flags, never a mode or lens the invoked skill resolves from its target.
+  The loaded skill is the **Single Authority**, and a hand-rolled prompt is a second copy that drifts.
+  GPT models delegate in parallel only when told to.
 - **Prose for one rule, a list for several**:
   - A rule is one sentence with its reason.
   - A step or rule carrying three or more instructions or parallel items is a lead line plus one bullet per item, numbered where order matters, because a paragraph hides each one.
@@ -262,9 +265,11 @@ The `skill-review` skill's `--fix` runs this.
 
 - A reference in `plugin/references/` needs two consuming skills, and with one it moves into that skill.
 - No plugin agent auto-loads. The `andthen:init` skill bundles four optional roles for Claude Code, Codex and Copilot (`oracle`, `implementer`, `reviewer`, `worker`), and an installed definition owns its tier's model and effort.
-- Name the role at each dispatch, or specify a generic inherited subagent for a judgment task.
+- Name the role at each dispatch, or specify a generic subagent for a judgment task.
   State the skill’s generic fallback once where it applies, and mark a dispatch that requires an installed role at its call site.
-  The generic shape is a generic inherited subagent whose prompt invokes the `andthen:<name>` skill or loads the named reference, with the task, any persona or reference instructions, and read-only constraints, never a role-specific pin.
+  Use the fresh dispatch rule in Skill contracts § Shared rules.
+  A generic subagent inherits the session’s model and effort.
+  Its prompt invokes the `andthen:<name>` skill or loads the named reference, with the task, any persona or reference instructions, and read-only constraints, never a role-specific pin.
 - In prose, every `andthen:<name>` reference has the type noun adjacent – "the `andthen:<name>` skill" or "the `andthen:<name>` agent".
   - Mandatory wherever the name follows an invocation or delegation verb (spawn, invoke, dispatch, delegate to), because verb plus bare name is the shape behind the known-bad "Spawn `andthen:<skill-name>` subagent", which passes skill names as agent types.
   - Machine-contract identifiers, headings, command examples, argument surfaces, and assertional text that does not instruct invocation may use the bare form.

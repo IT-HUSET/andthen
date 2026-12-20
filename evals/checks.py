@@ -7,6 +7,7 @@ apart: a command that ran and failed is about the subject, one that could not st
 is about the machine, and conflating them blames the wrong thing.
 """
 
+from collections import Counter
 import fnmatch
 import json
 import os
@@ -98,7 +99,105 @@ def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=Non
                                "%s's first turn wrote %s before any answer" % (step, written)
                                if written else "%s's first turn wrote no file in the "
                                "workspace (%d tool calls)" % (step, calls)))
+    for index, (step, roles) in enumerate(check.get("freshSubagents", {}).items()):
+        try:
+            # A later prompt collecting evidence can't supply a missing review.
+            _, traces = stage.step_traces(workspace.parent, step)
+            trace = traces[0]
+            calls = trace["toolCalls"]
+            truncated = trace["toolCallsTruncated"]
+            if not trace["endedAt"] or (len(calls) != trace["toolCallCount"] and not truncated):
+                raise ValueError("incomplete tool trace")
+            fresh = fresh_roles(workspace.parent, trace["provider"], calls)
+            missing = Counter(roles) - Counter(fresh)
+            # DartClaw keeps 64 calls. The prefix proves a minimum, never absence.
+            if None in fresh:
+                ok, evidence = False, "inherited or reused a conversation"
+            elif missing:
+                ok = None if truncated else False
+                evidence = "missing fresh " + ", ".join(missing.elements())
+                if truncated:
+                    evidence += " in truncated trace"
+            else:
+                ok, evidence = True, "started fresh " + ", ".join(fresh)
+        except stage.TRACE_ERRORS as exc:
+            ok, evidence = None, "dispatch evidence unavailable: %s" % exc
+        results.append(_result("freshSubagents", index, ok, "%s %s" % (step, evidence)))
     return results
+
+
+def fresh_roles(run, provider, calls):
+    """One role per distinct launch, None for inherited or resumed history."""
+    if provider == "claude":
+        # Named Claude agents start clean. A fork or a resumed agent does not.
+        agents = {c["id"]: json.loads(c["arguments"]) for c in calls
+                  if c["name"] == "Agent" and c["success"]}
+        return [None if a.get("resume") or a.get("fork") or a.get("subagent_type") == "fork"
+                else a.get("subagent_type", "generic") for a in agents.values()]
+    if provider != "codex":
+        raise ValueError("unknown agent trace provider %s" % provider)
+    # DartClaw retains 64 calls. Anchor the full turn by one recorded launch,
+    # then check the other children even if they started past that limit.
+    starts = {}
+    for c in calls:
+        if c["name"] == "codex:subAgentActivity" and c["success"]:
+            activity = json.loads(c["arguments"])
+            if activity["kind"] == "started":
+                starts[activity["agentThreadId"]] = c["id"]
+    if not starts:
+        return []
+    sessions = run / "data/codex-sessions"
+    if not sessions.is_dir():  # clear_credentials moves them after the checks
+        sessions = run / "data/credentials/codex/sessions"
+    logs = {}
+    for path in sessions.rglob("rollout-*.jsonl"):
+        # A fork contains a second session_meta copied from its parent.
+        with path.open(encoding="utf-8") as stream:
+            header = json.loads(stream.readline())
+        if header["type"] != "session_meta":
+            raise ValueError("missing session header")
+        meta = header["payload"]
+        logs[meta["id"]] = meta, path
+    parent = logs[next(iter(starts))][0]["parent_thread_id"]
+    turn, spawns = None, {}
+    for item in rollout(logs[parent][1]):
+        if item.get("type") == "task_started":
+            turn = item["turn_id"]
+        elif item.get("type") == "task_complete":
+            break
+        elif item.get("name") == "spawn_agent":
+            spawns[item["call_id"]] = json.loads(item["arguments"])
+    else:
+        raise ValueError("missing parent turn completion")
+    if not turn or not starts.keys() <= logs.keys() or not set(starts.values()) <= spawns.keys():
+        raise ValueError("unmatched launch or missing child rollout")
+
+    fresh = []
+    for meta, path in logs.values():
+        if meta.get("parent_thread_id") != parent:
+            continue
+        events = {item["type"] for item in rollout(path)
+                  if item.get("type") in ("task_started", "task_complete") and item["root_turn_id"] == turn}
+        if "task_started" not in events:
+            continue
+        if meta.get("forked_from_id"):
+            return [None]
+        role = meta["agent_role"]
+        name = meta["agent_path"].rsplit("/", 1)[-1]
+        args, = [a for a in spawns.values() if a.get("task_name") == name and a.get("agent_type") == role]
+        if args.get("fork_turns") != "none":
+            return [None]
+        if "task_complete" in events:
+            fresh.append(role)
+    return fresh
+
+
+def rollout(path):
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            item = json.loads(line)
+            if item["type"] in ("response_item", "event_msg"):
+                yield item["payload"]
 
 
 # The file tools and the argument naming what each writes. A write made through a

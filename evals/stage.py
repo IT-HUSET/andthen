@@ -526,7 +526,7 @@ def _claude_wrapper(run, restore_home, load_candidate):
     return path
 
 
-def write_config(path, run, workspace, subject, judge, load_candidate=True):
+def write_config(path, run, workspace, subject, judge, load_candidate=True, *, rollouts=False):
     """The Gate 0 run config with this run's paths substituted; `subject` and
     `judge` are {provider, model, effort} and the return is the subject's
     executable, which a failed dispatch has to name. One run carries both steps,
@@ -551,6 +551,8 @@ def write_config(path, run, workspace, subject, judge, load_candidate=True):
         wrapped = name == "claude" and provider == "codex"
         exe = (_claude_wrapper(run, wrapped, load_candidate) if name == "claude"
                else shutil.which(name) or name)
+        if name == provider == "codex" and rollouts:
+            exe = REPO_ROOT / "evals/codex_rollouts.py"
         text += "  %s:\n    executable: %s\n" % (name, exe)
         if wrapped:
             # DartClaw's own auth gate reads the dartclaw-workflow process's HOME
@@ -855,14 +857,8 @@ def run_context(run, run_id=None):
 TRACE_ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
-def step_turns(run, step):
-    """(session id, [[tool call] per turn]) for one Claude step, from DartClaw's
-    execution record. DartClaw keeps one trace per prompt it sends the session,
-    so turn 0 is the step's first prompt and ends on the subject's first reply,
-    the declared-outputs turn, where there is one, last. Raises one of
-    TRACE_ERRORS unless every trace of the step's session is finished, complete
-    and Claude's, so a call the record does not hold is never read as a call the
-    subject did not make."""
+def step_traces(run, step):
+    """One trace per prompt, in order, from this step's session only."""
     session = run_context(run)["%s.sessionId" % step]
     if not isinstance(session, str) or not session:
         raise ValueError("%s has no session ID" % step)
@@ -870,8 +866,14 @@ def step_turns(run, step):
     matching = [trace for trace in record["traces"].values() if trace["sessionId"] == session]
     if not matching:
         raise ValueError("%s session has no trace" % step)
+    return session, sorted(matching, key=lambda trace: trace["startedAt"])
+
+
+def step_turns(run, step):
+    """Claude tools only. Absence and order require complete records."""
+    session, traces = step_traces(run, step)
     turns = []
-    for trace in sorted(matching, key=lambda trace: trace["startedAt"]):
+    for trace in traces:
         if trace["provider"] != "claude":
             raise ValueError("%s needs Claude tool traces, found %s" % (step, trace["provider"]))
         recorded = trace["toolCalls"]

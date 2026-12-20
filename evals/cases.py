@@ -51,7 +51,7 @@ def tier(name, provider):
 # ignored line, because a check nobody runs reads exactly like a check that passed.
 CHECK_KEYS = ("requiredArtifacts", "forbiddenArtifacts", "allowedPaths",
               "commands", "requiredText", "forbiddenText", "oracle", "outputArrayLengths",
-              "asksBeforeWriting")
+              "asksBeforeWriting", "freshSubagents")
 
 REQUIRED_FILES = ("prompt.md", "subject-workflow.yaml", "check.json", "rubric.json")
 
@@ -251,14 +251,21 @@ def _check_errors(case_dir):
             declared = _declared_outputs(workflow)
             errors.extend("check.json: outputArrayLengths names undeclared output %r" % name
                           for name in counts if name not in declared)
-    if "asksBeforeWriting" in check:
-        if not _strings(check["asksBeforeWriting"]):
+    for key in ("asksBeforeWriting", "freshSubagents"):
+        if key not in check:
+            continue
+        value = check[key]
+        if key == "freshSubagents":
+            if not isinstance(value, dict) or not value or not all(_strings(v) for v in value.values()):
+                errors.append("check.json: freshSubagents must map steps to non-empty lists of roles")
+                continue
+        elif not _strings(value):
             errors.append("check.json: asksBeforeWriting must be a list of non-empty strings")
-        else:
-            steps = set(m.group(2) for m in map(
-                STEP_ITEM.match, read_text(case_dir / "subject-workflow.yaml").splitlines()) if m)
-            errors.extend("check.json: asksBeforeWriting names no subject step %r" % step
-                          for step in check["asksBeforeWriting"] if step not in steps)
+            continue
+        steps = {m.group(2) for m in map(
+            STEP_ITEM.match, read_text(case_dir / "subject-workflow.yaml").splitlines()) if m}
+        errors.extend("check.json: %s names no subject step %r" % (key, step)
+                      for step in value if step not in steps)
     oracle = check.get("oracle")
     if oracle is not None:
         target = (case_dir / oracle) if isinstance(oracle, str) else None

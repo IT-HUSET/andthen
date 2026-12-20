@@ -21,6 +21,7 @@ Read the working tree as it stands, because that is what the next commit ships.
 
 ## Rules
 
+- Start each subagent with no inherited conversation history.
 - Read [`SKILL-AUTHORING-GUIDELINES.md`](../../../docs/SKILL-AUTHORING-GUIDELINES.md) (the guideline) whole before the review.
   It is the rubric, and every finding cites its rule.
 - When the scope holds a shipped skill or a shared reference, read [`SKILL-CONTRACTS.md`](../../../docs/SKILL-CONTRACTS.md) (the contracts) whole.
@@ -64,7 +65,7 @@ Grade text past its allowance as a finding only when a change adds it, it is a t
 Probe every cut to a leading word in one run of `python3 scripts/cold-probe.py <prompt-file>`, the prompt under `.agent_temp/`, carrying none of the target's text and asking per term `recognised: yes | partly | no` and the behaviour it implies.
 The script loads no instruction file, so the answer is not borrowed from rules that already define the term.
 A recognised term replaces the span, keeping what the project adds beyond the probe's answer; otherwise the span stays.
-Without the `claude` CLI, probe with a no-tools subagent (the installed `worker` role agent when available, else a generic inherited one).
+Without the `claude` CLI, probe with a no-tools subagent (the installed `worker` role agent when available, else a generic subagent on the session's model and effort).
 A term its loaded instructions or skill descriptions name cannot be probed cold there and keeps its definition.
 
 ### 5. Filter

@@ -43,7 +43,9 @@ Product scope covers the whole product.
 - A first write to `Specs & Plans` with no Index entry, or to a missing local `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
 - **Delegate research read-only**, one concrete question each, to a `worker` for a fact lookup or an `implementer` where sources must be weighed, returning distilled findings with sources.
   Research gathers and weighs evidence; it never chooses a technical option or sets criteria weights.
-- Every dispatch is a fresh subagent: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
+- Start each subagent with no inherited conversation history.
+  Use the named role if installed, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
 
 ## Workflow
 

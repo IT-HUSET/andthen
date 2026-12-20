@@ -364,10 +364,8 @@ class OutputArrayCheckTest(unittest.TestCase):
                 self.assertEqual(data, request["outputs"])
 
 
-class AsksBeforeWritingTest(unittest.TestCase):
-    """The cases whose promise is "asks before it writes anything" read the order
-    from the tool trace, because the judge sees only the reply and a subject that
-    wrote silently and then asked passed it."""
+class ToolTraceTest(unittest.TestCase):
+    """Check actions that the judge cannot verify from a reply."""
 
     CASES = ("init", "init-empty", "init-partial", "clarify-product")
 
@@ -455,6 +453,75 @@ class AsksBeforeWritingTest(unittest.TestCase):
                     self.assertEqual(("error", True),
                                      (status, "tool trace is unavailable" in evidence), label)
 
+    def test_freshness_uses_the_subject_dispatch_even_when_it_reports_success(self):
+        def result(label, *, history=False, fork="none", record=True, finished=True, turns=None, **trace):
+            activity = self.call("codex:subAgentActivity", kind="started", agentThreadId="child")
+            events = [[dict(activity, id="launch")]]
+            run = self.recording(label, "spec", turns or events, provider="codex", **trace)
+            stage.write(run / "workspace/review-evidence.json", '{"freshContext":true,"remediated":true}')
+            if record:
+                sessions = run / "data/credentials/codex/sessions/2026/12/20"
+                def log(name, metadata, *events):
+                    rows = [dict(type="session_meta", payload=dict(id=name, **metadata))]
+                    rows.extend(dict(type="response_item" if e["type"] == "function_call" else "event_msg",
+                                     payload=e) for e in events)
+                    stage.write(sessions / f"rollout-date-{name}.jsonl",
+                                "".join(json.dumps(row) + "\n" for row in rows))
+
+                child = dict(agent_role="reviewer", agent_path="/root/review", parent_thread_id="author")
+                if history:
+                    log("other", dict(child, forked_from_id="author"),
+                        dict(type="task_started", root_turn_id="turn"))
+                events = [dict(type="task_started", root_turn_id="turn")]
+                if finished:
+                    events.append(dict(type="task_complete", root_turn_id="turn"))
+                log("child", child, *events)
+                args = dict(agent_type="reviewer", task_name="review")
+                if fork:
+                    args["fork_turns"] = fork
+                log("author", {}, dict(type="task_started", turn_id="turn"),
+                    dict(type="function_call", name="spawn_agent", call_id="launch",
+                         arguments=json.dumps(args)), dict(type="task_complete"))
+            return self.fresh_result(run, "spec")
+
+        self.assertEqual("pass", result("fresh"))
+        self.assertEqual("fail", result("copied", history=True))
+        self.assertEqual("fail", result("default", fork=None))
+        self.assertEqual("fail", result("inherited", fork="all"))
+        self.assertEqual("fail", result("late", turns=[[], [self.call("codex:subAgentActivity")]]))
+        self.assertEqual("fail", result("no-review", turns=[[]]))
+        self.assertEqual("fail", result("unfinished", finished=False))
+        self.assertEqual("error", result("missing", record=False))
+        self.assertEqual("error", result("truncated", turns=[[]], toolCallsTruncated=True,
+                                         toolCallCount=70))
+
+    def fresh_result(self, run, case):
+        check = json.loads((cases.CASES_DIR / case / "check.json").read_text())
+        result, = checks.evaluate({"freshSubagents": check["freshSubagents"]},
+                                  run / "workspace", [], cases.CASES_DIR / case)
+        return result["status"]
+
+    def test_named_agents_and_distinct_story_authors(self):
+        def agent(identifier, role, **args):
+            return dict(self.call("Agent", subagent_type=role, **args), id=identifier)
+
+        def result(label, calls, case="spec", **trace):
+            return self.fresh_result(self.recording(label, "spec", [calls], **trace), case)
+
+        reviewer = agent("r", "reviewer")
+        self.assertEqual("pass", result("review", [reviewer]))
+        self.assertEqual("fail", result("failed", [dict(reviewer, success=False)]))
+        self.assertEqual("fail", result("fork", [reviewer, agent("f", "fork")]))
+        self.assertEqual("fail", result("resumed", [agent("r", "reviewer", resume="existing")]))
+        bundle = "spec-two-stories"
+        calls = [agent("a", "implementer"), reviewer, agent("o", "oracle")]
+        truncated = dict(toolCallsTruncated=True, toolCallCount=70)
+        self.assertEqual("fail", result("duplicate", calls + calls[:1], bundle))
+        self.assertEqual("error", result("partial", calls, bundle, **truncated))
+        calls.append(agent("b", "implementer"))
+        self.assertEqual("pass", result("bundle", calls, bundle))
+        self.assertEqual("pass", result("visible", calls, bundle, **truncated))
+
     def test_declaration_names_a_subject_step(self):
         case = self.root / "asks"
         write_tree(case, {"fixture/README.md": "# Subject\n", "prompt.md": "Set up.\n",
@@ -469,6 +536,14 @@ class AsksBeforeWritingTest(unittest.TestCase):
                     self.assertIn(expected, errors)
                 else:
                     self.assertEqual("", errors)
+
+
+    def test_fresh_roles_name_subject_steps(self):
+        case = self.root / "roles"
+        write_tree(case, {"subject-workflow.yaml": SUBJECT_WORKFLOW})
+        for roles in ({}, {"s1": []}, {"s1": "reviewer"}, {"absent": ["reviewer"]}):
+            write_tree(case, {"check.json": json.dumps({"freshSubagents": roles})})
+            self.assertTrue(any("freshSubagents" in e for e in cases.validate(case)), roles)
 
 
 class EvaluatorTest(unittest.TestCase):
@@ -906,9 +981,7 @@ class ValidationTest(unittest.TestCase):
         next(s for s in plan["stories"] if s["id"] == story_id).update(fields)
         plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
 
-    def spec_end_state(self, workspace, fresh=True, body=CURRENT_FIS, **story):
-        """The state a clean `andthen:plan` run leaves: the FIS, the one-story
-        plan beside it (ADR-003), and the self-review's evidence."""
+    def spec_end_state(self, workspace, body=CURRENT_FIS, **story):
         spec = workspace / "docs" / "specs" / "label-slug"
         stage.write(spec / "s01-slugify-label.md",
                     "# Slugify Label\n\n**Plan**: docs/specs/label-slug/plan.json\n"
@@ -916,13 +989,8 @@ class ValidationTest(unittest.TestCase):
         stage.write(spec / "plan.json", json.dumps({"schemaVersion": "2", "stories": [dict(
             {"id": "S01", "status": "pending", "completedTaskIds": [],
              "fis": "s01-slugify-label.md"}, **story)]}, indent=2) + "\n")
-        stage.write(workspace / "review-evidence.json", json.dumps(
-            {"freshContext": fresh, "remediated": False}) + "\n")
 
-    def test_spec_oracle_reads_the_end_state_and_the_fresh_review(self):
-        """The run ends on its next command, not a grade, so the oracle binds what
-        the next skill reads - the FIS and its pending story - plus evidence
-        that a fresh-context reviewer, not the author, read the FIS."""
+    def test_spec_oracle_reads_the_fis_and_pending_story(self):
         workspace = self.stage_case("spec")
         done = self.run_oracle("spec", workspace)
         self.assertEqual(1, done.returncode)
@@ -931,12 +999,6 @@ class ValidationTest(unittest.TestCase):
         self.spec_end_state(workspace)
         done = self.run_oracle("spec", workspace)
         self.assertEqual(0, done.returncode, done.stderr)
-
-        # The author reviewing its own output is no review.
-        self.spec_end_state(workspace, fresh=False)
-        done = self.run_oracle("spec", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("freshContext is False", done.stderr)
 
         # Nothing writes the retired `blocked` status; a spec that does fails.
         self.spec_end_state(workspace, status="blocked")

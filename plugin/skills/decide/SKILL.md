@@ -26,7 +26,9 @@ Interview the user over the technical decisions a solution needs until each is m
   Use the floor option in [`design-tree.md`](../../references/design-tree.md) as the baseline for every comparison.
 - **Anchor on the `Product` document's Proportionality facts.** Drop or flag an option they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
 - A first write to a missing `Decisions` or `Product` document, or to `ADRs` or `Research` at its default, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and any content to seed.
-- Every dispatch is a fresh subagent: the installed role agent it names (`oracle`, `implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
+- Start each subagent with no inherited conversation history.
+  Use the named role if installed, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
 - No code changes.
 
 ## Workflow

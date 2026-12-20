@@ -22,6 +22,9 @@ Carry the named findings, the working copy and revision inside every handoff.
 
 ## Rules
 
+- Start each subagent with no inherited conversation history.
+  Use the named role if installed, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
 - Read [`verification-evidence.md`](../../references/verification-evidence.md) for checks, reporting and commits.
 - Before writing, verify the target, actual working copy and branch against project rules and any handoff.
   Stop on mismatch.
@@ -128,8 +131,8 @@ Acknowledge an observational finding, where the reviewer confirmed something pas
 
 ### Phase 4: Implement and Re-Check
 
-**Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to a fresh subagent in this tree that applies them per steps 2 and 3 and verifies its group.
-It is the installed `implementer` role agent when available, else a generic inherited subagent, and never invokes this skill, which would re-dispatch and overwrite the report's `## Remediation Status`.
+**Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to an `implementer` subagent in this tree.
+Pass it steps 2 and 3 to apply and verify its group, without invoking this skill again, which would re-dispatch and overwrite the report's `## Remediation Status`.
 At dispatch, require paths, checks and each material `ASSUMPTION:` in the group's return per `verification-evidence.md`.
 Copy each `ASSUMPTION:` the subagent returns, with who made it, into the evidence of the finding it concerns.
 
@@ -147,7 +150,7 @@ Then run steps 1 and 3–6 yourself over the combined diff.
 2. **Test first where a fix adds a branch**, through the `andthen:testing` skill: a failing test that proves what the finding asks for precedes the change, Prove-It for a defect. Tests alongside are for structural changes only, such as renames, reorganization, and declarations. Test-after is forbidden, because it proves what the code does, not what the finding asked for.
 3. **Verify once** over the union of the round's touched areas, per `verification-evidence.md`. Check a document or workflow-artifact fix against its source of truth and cross-references.
 4. **Review** your diff against the input.
-   Only when the diff could hide a defect, have a fresh `reviewer` subagent (else a generic inherited subagent) invoke the `andthen:review` skill for correctness without pinning model or effort.
+   Only when the diff could hide a defect, have a `reviewer` subagent invoke the `andthen:review` skill for correctness.
    Pass the original requirements and any changes to them, including what only the handoff carried.
    Include the final patch, revision, affected callers, open findings and outstanding checks.
    Without a fresh reviewer, report your own checks and leave independent review outstanding.

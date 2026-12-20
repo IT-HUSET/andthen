@@ -49,6 +49,7 @@ Gate: every hunk this run made is a pin line, a guide method line, the record, o
 
 ### 5. Verify
 
+Start each subagent with no inherited conversation history.
 Dispatch the `reviewer` role, else a generic subagent, with the shortlist and this run's hunks, to re-read each deciding number from its source page and check every edit against the shortlist; it returns discrepancies with locations.
 Then run the `skill-review` skill over the changed templates and the `fast` tier from `Key Dev Commands`.
 Gate: no unresolved discrepancy, and the fast tier passes.

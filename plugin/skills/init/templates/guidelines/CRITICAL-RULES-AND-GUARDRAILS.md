@@ -97,7 +97,7 @@ Route by the task, never a model name, because names go stale.
 - Spawn an installed role as the subagent type of that name so its definition selects the model and effort, even when its model is more capable than the session's.
   When the role is absent and the task permits a fallback, spawn a generic subagent on the session's model and effort.
 - Pin the scope, output contract, and done-criterion in every subagent's prompt.
-- Start an independent review or second opinion without the caller’s conversation history (on Codex, `fork_turns="none"`).
+- Start each subagent with no inherited conversation history.
 - For a second opinion on a decision, give the decision, its reasoning, and the rejected alternatives, and ask where it is wrong.
 - When the task’s escalation conditions are met, its owner asks `oracle` for a diagnosis, stating what was tried, what every attempt assumed, and what stays unexplained.
   The owner acts on the diagnosis under the task’s retry and stop conditions.

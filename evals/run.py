@@ -173,7 +173,9 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     stage.seed_credentials(run, used)
     stage.stage_workflows(run, case_dir, cell["judge"]["provider"])
     config = run / "dartclaw.yaml"
-    executable = stage.write_config(config, run, workspace, cell["subject"], cell["judge"])
+    check, _ = cases.load_json(case_dir / "check.json")
+    executable = stage.write_config(config, run, workspace, cell["subject"], cell["judge"],
+                                    rollouts="freshSubagents" in check)
 
     dispatched = stage.dispatch(
         run, provider, config, cases.workflow_name(case_dir / "subject-workflow.yaml"),

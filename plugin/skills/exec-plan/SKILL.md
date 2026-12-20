@@ -32,7 +32,10 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
   4. **Work around** through a sanctioned amendment path, else on the narrowest defensible reading, never as the cheap way past a gate.
      Record a code↔FIS divergence as a Drift Note, and an outcome-neutral reading as an `ASSUMPTION:` line or a Discovered Requirement.
   5. **Stop** when no rung answered and no reading is defensible, naming the rungs tried.
-- **Every dispatch is a fresh subagent**: the installed role agent it names (`implementer`, `reviewer`, `worker`) when available, else a generic inherited subagent. Never pin model or effort in a prompt. Keep failed or partial evidence.
+- Start each subagent with no inherited conversation history.
+  Use the named role if installed, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
+  Keep failed or partial evidence.
 
 Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
 

@@ -19,8 +19,9 @@ Map the whole project without modifying its code.
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 - Read the `Learnings` document (**Project Document Index**) when it exists, before starting.
-- Every dispatch is a fresh subagent: the installed role agent it names (`worker`) when available, else a generic inherited subagent.
-  Never pin model or effort in a prompt.
+- Start each subagent with no inherited conversation history.
+  Use the named role if installed, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
   Supply the task, named outputs, boundaries, decisions, constraints and evidence.
   Limit writes to named outputs and keep source read-only.
 

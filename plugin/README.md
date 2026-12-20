@@ -766,6 +766,7 @@ Re-check the installed pins when a provider's model lineup changes.
 - **`reviewer`**: any review.
 - **`worker`**: small, well-specified subtasks such as lookups and scans.
 
+Each subagent starts with its assignment and no inherited conversation history.
 When a skill falls back to a generic subagent, it inherits your session's model and effort and its prompt invokes the relevant skill or loads the reference.
 When executing a plan, `exec-plan` gives each ready story to a subagent.
 Each story requests an independent reviewer and reports its own review if it cannot spawn one.

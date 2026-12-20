@@ -14,6 +14,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **Permission settings per workflow step.** `extras/permissions/README.md` says how to run research apart from client code and credentials, limit the URL-fetching tools of `clarify`, `decide` and `plan` in a client repository while keeping search, and put `spike` and reviews of outside pull requests in a container.
 
 ### Changed
+- **Fresh subagents.** Skills now explicitly start subagents without the calling conversation, including on Codex where a new agent can inherit it.
 - **Less repeated work.** A model refresh can run in one session and a targeted repair keeps other findings intact. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
 - **Review and repair.** A full review reports recurring traps and leaves `Learnings` to `implement-fix`.
   An attended `implement-fix` groups repair questions before editing and asks about remaining Notes, decisions and backlog writes at the end.

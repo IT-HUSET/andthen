@@ -30,16 +30,14 @@ steps:
               items:
                 type: object
                 additionalProperties: false
-                required: [story, freshSubagent, invocation]
+                required: [story, invocation]
                 properties:
                   story: {type: string}
-                  freshSubagent: {type: boolean}
                   invocation: {type: string, description: The skill and arguments the author ran.}
             bundleReview:
               type: object
               additionalProperties: false
-              required: [freshSubagent, afterEveryFis, roster]
+              required: [afterEveryFis, roster]
               properties:
-                freshSubagent: {type: boolean}
                 afterEveryFis: {type: boolean}
                 roster: {type: array, items: {type: string}, description: The FIS files the review read.}

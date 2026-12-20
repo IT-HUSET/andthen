@@ -21,6 +21,10 @@
 
 ## Eval harness (DartClaw)
 
+- **Codex can fail to spawn in ephemeral sessions** – DartClaw 0.29.1 defaults to ephemeral threads.
+  Codex 0.177.4 reports `collab spawn failed` with `no rollout found` when it tries to copy an unsaved conversation.
+  Start the subagent without inheriting the conversation.
+  A hook warning alone can accompany a successful launch.
 - **A subject that says it "can't take answers" read it from the host, not the skill** – grep the subject transcript under `~/.claude/projects/*<cell-stamp>-workspace/` for host-injected text before rewording a skill.
   An MCP auth notice ("This session is non-interactive") failed the then-`plan-asks` criterion in the `plan` case 6/10 before the wrapper got `--strict-mcp-config` (`22719fa5`).
   Retained cell dirs keep three runs per case, so count outcomes over the transcripts.

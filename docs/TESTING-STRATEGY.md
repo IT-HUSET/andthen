@@ -102,6 +102,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | With no stated preference, one story at a time and no method question | – | `plan-handoff`; `SPEC_HANDOFF` only when unattended |
 | The whole build then stop, or build plus independent review | `exec-plan` 1 | `unverified`; the whole build is `prompted` |
 | No build starts without its required approval, and approvals travel with the handoff | `exec-plan` 1; `handoff` 3; `now-what` 6; shared: `plan-schema.md` | `SIGNOFF_ADMISSION`, `SIGNOFF_CONFIRMED` |
+| A reviewer checks the standalone FIS without inheriting the author’s conversation. Each bundle author, reviewer and second opinion also starts fresh | `plan` Done when | `spec` and `spec-two-stories` dispatch traces, `TWO_STORIES_ONE_AUTHOR_PER_STORY`, `TWO_STORIES_ONE_BUNDLE_REVIEW` |
 | A planner asks about a conflict the requirements leave unresolved | `plan` 4 | `plan-asks` |
 | Each story has runnable proof and the plan records dependencies and approvals | `plan` Owns, 1, 2 | `plan-execution`, `SPEC_EXECUTABILITY`, `TWO_STORIES_APPROVAL`, `AUTHORING_ORDER_CUT` (dependencies, split `prompted`) |
 | A repair that needs a decision states the blocker and leaves the decision to its owner | `implement-fix` Done when, 3 | `DEFER_RATHER_THAN_GUESS`, `INTENT_DECISION_RETURNED_TO_USER` |

@@ -19,8 +19,9 @@ A first write to one of them at its default adds its Index entry through a `work
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-
-Every dispatch is a fresh subagent: the installed role agent it names (`implementer`, `reviewer`) when available, else a generic inherited subagent. Never pin model or effort in a prompt.
+- Start each subagent with no inherited conversation history.
+  Use the named role if installed, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
 
 ## Workflow
 

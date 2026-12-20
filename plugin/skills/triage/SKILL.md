@@ -16,6 +16,9 @@ Investigate an issue to a root cause, fix it under a failing test, and close on 
 
 ## Rules
 
+- Start each subagent with no inherited conversation history.
+  Use the installed `reviewer` for reviews, else a generic subagent on the session's model and effort.
+  Never pin either in the prompt.
 - Read [`verification-evidence.md`](../../references/verification-evidence.md) every run.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
@@ -69,7 +72,7 @@ Work in dependency order, validating each fix before moving on:
 For a reported symptom, repeat the original reproduction after repair and report the attempt and result.
 Run the checks Step 1 resolved, plus the critical user flows and security/performance validation where relevant.
 
-- **Review**: re-read the diff against the root cause yourself. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill to review the diff for correctness only when a defect would not be visible in that diff, because a fresh reviewer over a three-line fix costs more than it finds. It is the installed `reviewer` role agent when available, else a generic inherited subagent; never pin model or effort in a prompt.
+- **Review**: re-read the diff against the root cause yourself. Spawn a fresh reviewer subagent that invokes the `andthen:review` skill to review the diff for correctness only when a defect would not be visible in that diff, because a fresh reviewer over a three-line fix costs more than it finds.
 - **Diagnosis beyond the code**: invoke the `andthen:architecture` skill at architecture level, and the `andthen:visual-validation` skill at UI level.
 
 **Gate**: every check Step 1 resolved is green or named as skipped.

@@ -10,7 +10,7 @@ After the review, with `--fix`:
      Justify each increase in the ledger.
 4. Apply a cut behaviour, or a move that changes a registration (an asset list, a manifest entry, a Project Document Index entry, an `@import`, a frontmatter `name`), only when the request approves it. Otherwise keep the text and list it under `Decisions` as proposed. An applied one goes under `Decisions` for the commit message, with `SURFACED:` for any document outside the scope that still states it.
 5. Run a mechanical set diff of the copy against the rewrite by command, over code spans, flags, paths, numbers, and named output strings. Every parsed contract survives byte-exact, and every other absence answers to a cut row.
-6. Give a fresh reviewer subagent (the installed `reviewer` role when available, else a generic inherited subagent) the guideline's § Branch ledger, the copy, the rewrite, and the ledger.
+6. Give a fresh reviewer subagent (the installed `reviewer` role when available, else a generic subagent on the session's model and effort) the guideline's § Branch ledger, the copy, the rewrite, and the ledger.
    Omit this skill from the dispatch because it would start a second review.
    The reviewer reports
    - Each kept row, found or missing.

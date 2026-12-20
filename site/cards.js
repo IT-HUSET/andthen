@@ -321,7 +321,7 @@ window.skillCards = [
     id: "review",
     group: "Verification",
     purpose: "Review code quality, spec conformance, security, or whether the change solves the user’s problem.",
-    agents: "A reviewer pass carries its assigned lenses together. Each lens uses the Critic posture inside that pass. The invoking session owns scope, collects the results, filters findings, and writes the report. If the reviewer role is unavailable, the review uses a generic inherited subagent. For a full local review with --fix, implement-fix can also delegate groups of fixes to fresh implementers and request a reviewer when the diff alone would hide a defect.",
+    agents: "A reviewer pass carries its assigned lenses together. Each lens uses the Critic posture inside that pass. The invoking session owns scope, collects the results, filters findings, and writes the report. If the reviewer role is unavailable, a fresh generic subagent reviews on the session’s model and effort. For a full local review with --fix, implement-fix can also delegate groups of fixes to fresh implementers and request a reviewer when the diff alone would hide a defect.",
     modes: [
       {
         name: "Full review",
@@ -592,7 +592,7 @@ window.skillCards = [
           [["Survey the project","Session","Identify the project boundaries and which existing documents need to be merged into."]],
           [
             ["Map the structure", "Session", "One generic subagent documents architecture and testing and also writes the model when requested. A separate generic subagent documents project conventions in parallel.", [["Subagent", "Map architecture and test strategy"], ["Subagent", "Document conventions in parallel"]]],
-            ["Find dev commands", "Worker or subagent", "Use a worker for a tightly scoped command inventory. A wider inventory goes to a generic inherited subagent."],
+            ["Find dev commands", "Worker or subagent", "Use a worker for a tightly scoped command inventory. A wider inventory goes to a fresh generic subagent on the session’s model and effort."],
           ],
           [["Discover intent","Subagent","Read the current behavior, implicit requirements, and load-bearing decisions from the code. Give each record evidence and a single writer."]],
           [["Summarize records","Session","Check the output paths and record sub-project conventions where needed. Existing architecture and command documents are merged with discoveries."]],

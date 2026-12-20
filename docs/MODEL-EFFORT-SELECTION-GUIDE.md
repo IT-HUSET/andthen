@@ -27,7 +27,9 @@ The generic fallback for an absent role inherits the session's model and effort 
 
 ### Overriding the default
 
-A project's own agent definitions win over the installed roles; a project or user that wants different routing edits the Subagent Model Policy in its own rules copy, and the nearest definition wins. Skill prompts name the role for each dispatch's **task shape** (`worker`, `implementer`, `reviewer`, `oracle` at its gates and `triage`'s hand-over, or a generic inherited subagent for judgment), never a model or effort; the roles select those. The never-version-pin invariant governs AndThen's shipped content; a project's own copies are the project's to maintain.
+A project's own agent definitions win over the installed roles; a project or user that wants different routing edits the Subagent Model Policy in its own rules copy, and the nearest definition wins.
+Skill prompts name the role for each dispatch's **task shape** (`worker`, `implementer`, `reviewer`, `oracle` at its gates and `triage`'s hand-over, or a generic subagent for judgment), never a model or effort; the roles select those.
+The never-version-pin invariant governs AndThen's shipped content; a project's own copies are the project's to maintain.
 
 ---
 

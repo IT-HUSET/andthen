@@ -64,11 +64,12 @@ Otherwise, or when unsure, dispatch a fresh reviewer, because the author cannot 
 If no fresh reviewer can be dispatched, report the checks you ran, the gaps left, and the independent review still required.
 
 Invoking this skill authorizes the review subagents the lens pass and a full review's find-passes dispatch.
-Use `reviewer` when available, else a generic inherited subagent, without pinning model or effort.
+Start each subagent with no inherited conversation history.
+Use `reviewer` if installed, else a generic subagent on the session's model and effort.
+Never pin either in the prompt.
 The invoking session owns scope, collection, filtering, and reporting either way.
 
-Start each pass without inherited conversation where supported.
-Give it:
+Give each reviewer:
 
 - paths to the resolved lens rows per Load, `review-calibration.md`, `lens-adversarial.md` and applicable invariant checks;
 - target, working root, revision and exact diff, including uncommitted changes;
