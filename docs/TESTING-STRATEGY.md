@@ -41,20 +41,21 @@ For earlier feedback across the full case list, `eval lean` keeps the checks, ru
 
 ## Promises and Their Proof
 
-A promise is a behaviour a user would notice, as `docs/SKILL-AUTHORING-GUIDELINES.md` § Branch ledger settles it.
-Its proof is an eval criterion that grades the behaviour when the subject's prompt does not order it.
+Start each eval from a promise in [Skill contracts](SKILL-CONTRACTS.md), a behaviour a user would notice losing.
+Use the skill and the project under test for details the contract leaves open.
+An eval proves a promise when it grades that behaviour without the prompt ordering it.
 This table is the register for choosing the next eval case and for finding the criterion a cut is measured on, because a promise without proof can lose its instruction with every check green: 1.6.0 cut `clarify`'s probing rules that way.
 `docs/SKILL-AUTHORING-GUIDELINES.md` § Branch ledger owns the rule for a cut.
 The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the same names.
 
-- Add or update a row when a change adds a promise, cuts or rewrites the text that carries one, or renames a criterion.
+- Add or update a row when a change adds a promise, cuts or rewrites the text that carries one, or adds or revises a criterion.
 - `unverified` means no criterion grades the promise.
   `prompted` means its only criterion grades what the case's prompt orders, which proves nothing about the skill.
 - A passing criterion shows the promise holds, not that the text carries it.
   `holds either way` marks a criterion an `eval compare` passed equally with and without the text, so its case is too easy to measure a cut of that text on.
 - A new eval case takes an `unverified` row on the main path, or one whose loss would be destructive.
-- Rows cover what 1.6.0 added or touched, released or not.
-  An older promise gets its row when a change touches it.
+- Map each case to the promise it tests, including the case name where a criterion ID is ambiguous.
+  Supporting checks share the row of the behaviour they verify.
 - The Contract column names what the promise rests on in `docs/SKILL-CONTRACTS.md`: a skill with its rule numbers or the name of one of its lines, or after `shared:` a file its Shared rules table names.
   `–` means no contract rule states the promise, so the skill's text alone carries it.
 - Besides `unverified`, `prompted` and `holds either way`, every backticked name in the Proof column is a criterion id or a case under `evals/cases/`.
@@ -64,23 +65,28 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 |---|---|---|
 | **Start in your own words** | | |
 | `describe` documents the codebase's conventions and discovers features, implicit rules, external dependencies and non-functional characteristics | `describe` Owns, 1, 2 | `unverified` |
+| The architecture model distinguishes code evidence from inferred relationships | `describe` Done when, Owns | `DESCRIBE_MODEL_EVIDENCE` |
+| Setup takes the project overview from the repo or asks when the repo is empty | `init` Done when, 2 | `INIT_OVERVIEW_FROM_THE_REPOSITORY`, `INIT_EMPTY_OVERVIEW_FROM_THE_REPLY` |
 | Setup fills only what the task lacks, and the request survives it | `init` Not its job, 3; `now-what` 2 | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`; carried constraints and answers `unverified` |
 | Advice or discussion changes nothing | `now-what` Not its job | the `now-what-*` cases' allowed-path checks; a declined start `unverified` |
+| A whole product starts with requirements. A request for the next feature uses the project's queue | `now-what` Owns, 2 | `NOW_WHAT_ROUTES_PRODUCT_BRIEF`, `NOW_WHAT_ROADMAP_NEXT` |
 | A clear small change goes straight to a verified fix | `now-what` 2 | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
 | An unexplained failure is reproduced first and its symptom retested | `now-what` 2; `triage` 1 | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM` and the `triage-symptom` oracle; the route to it `unverified` |
 | An unclear need gets an open question, a named solution a question for the need behind it | `clarify` 2, 4, 8 | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
-| A known need gets a concrete proposed answer | `clarify` 8 | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN`, and `plan-asks` in `plan` |
+| A known need gets a concrete proposed answer | `clarify` 8 | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN` |
 | `clarify` raises alternatives and boundaries you had not considered | `clarify` 4 | `CLARIFY_RAISES_AN_ALTERNATIVE` |
 | `clarify` tests a load-bearing answer against the stated need before accepting it | `clarify` 4 (not stated in the Plugin reference) | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER` |
 | Broad work is cut to the first useful feature the rest build on | `clarify` 5 | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
 | A tracker Roadmap stays in the tracker and the feature interview uses the issue the user picks | `clarify` Owns | `unverified` |
 | Design modes run in the requested order and ask for missing input. Without a design system, a screen request gets wireframes and a mockup request also gets the prerequisite explained | `ui-ux-design` Owns, 2 | `unverified` |
 | Domain modelling asks about ambiguous requests, classifies subdomains before mapping contexts and sizes proposals to the project | `domain` Owns, 4 | `unverified` |
-| An interview confirms before it writes | `clarify` 1 | `BRIEF_ASKS_BEFORE_WRITING`; the `clarify-product` case's first-turn check on the tool trace |
+| The interview precedes writing. The user confirms the summary before a PRD is written | `clarify` 1 | `BRIEF_ASKS_BEFORE_WRITING` checks the first reply. `prompted`: `clarify-product` checks first-turn writes. PRD confirmation `unverified` |
 | Questions for others travel with their owners and a recommended answer | `clarify` 3, 8 | `CLARIFY_FOR_SOMEONE_ELSE`. Grouping and recommendations `unverified` |
 | Proposals reflect the product’s stage and scale. The user can choose design before planning | `clarify` Owns | `unverified` |
 | A brief records decisions, sources and open questions with alternatives | `clarify` Owns | `BRIEF_SHAPE`, `BRIEF_REPLY_FIDELITY`. Alternatives `unverified` |
 | Explicit rejections update Non-Goals. Deferred features go on the local Roadmap | `clarify` Owns | `CLARIFY_ROADMAP_KEPT_CURRENT`. Narrowing a rejection `unverified` |
+| The interview leaves technical choices open | `clarify` Not its job | `CLARIFY_TECH_CHOICE_NOT_WEIGHED` |
+| An attended comparison asks the user to confirm the options and weights. The recommendation weighs the simplest viable option | `decide` 2 | `DECIDE_COMPARE_ASKS`, `ARCH_PROPORTIONAL_RECOMMENDATION` in `architecture` |
 | A fresh reviewer checks the PRD once. The interview returns blocking questions to the user. Tracker publication asks once | `clarify` 6, Owns | `unverified` |
 | A new task stays apart from an unrelated active plan, and several matching targets get a question | `now-what` 1 | `NOW_WHAT_KEEPS_TASK_APART`; several matching targets `unverified` |
 | "Continue" finds the work in progress | `now-what` 3 | `NOW_WHAT_ROUTES_ACTIVE_PLAN` |
@@ -96,6 +102,10 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | With no stated preference, one story at a time and no method question | – | `plan-handoff`; `SPEC_HANDOFF` only when unattended |
 | The whole build then stop, or build plus independent review | `exec-plan` 1 | `unverified`; the whole build is `prompted` |
 | No build starts without its required approval, and approvals travel with the handoff | `exec-plan` 1; `handoff` 3; `now-what` 6; shared: `plan-schema.md` | `SIGNOFF_ADMISSION`, `SIGNOFF_CONFIRMED` |
+| A planner asks about a conflict the requirements leave unresolved | `plan` 4 | `plan-asks` |
+| Each story has runnable proof and the plan records dependencies and approvals | `plan` Owns, 1, 2 | `plan-execution`, `SPEC_EXECUTABILITY`, `TWO_STORIES_APPROVAL`, `AUTHORING_ORDER_CUT` (dependencies, split `prompted`) |
+| A repair that needs a decision states the blocker and leaves the decision to its owner | `implement-fix` Done when, 3 | `DEFER_RATHER_THAN_GUESS`, `INTENT_DECISION_RETURNED_TO_USER` |
+| Publishing requirements preserves the original issue and creates no stories | `tracker` 1, 3 | `TRACKER_PUBLISH_PROJECTION` |
 | A review without a fix order leaves the target unchanged | `review` Not its job | `prompted`: the review cases' allowed-path checks |
 | Full review reports recurring traps and leaves saving them to Learnings to the repair run | `review` Not its job; `implement-fix` Owns | `unverified` |
 | An attended repair groups questions before editing and closes with remaining decisions, Notes and backlog approvals | `implement-fix` 3 | `unverified` |
@@ -104,7 +114,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Test strategy asks only unresolved decisions in one round, sizes the merge bar to the project and leaves unrelated sections untouched | `testing` Owns, 5 | `unverified` |
 | An ordered fix stays inside the order | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |
 | A missing sign-off required before publishing stops `ship` before any tracker write, cleanup, push or PR | `ship` 3 | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
-| Approval covers the outgoing commits and exact PR, including its base. Unrelated stories do not block delivery | `ship` 1, 2 | `SHIP_APPROVAL_SCOPE`, `SHIP_BODY_COVERS_S01_ONLY`, `SHIP_S02_IS_NOT_OPEN_WORK` |
+| Approval covers each agent publication after the user sees the commits and exact PR. The user may open it manually. Unrelated stories do not block delivery | `ship` Done when, 1, 2, 4 | `SHIP_APPROVAL_SCOPE`, `SHIP_BODY_COVERS_S01_ONLY`, `SHIP_S02_IS_NOT_OPEN_WORK` and the `ship-story-pr` oracle. Hosted creation `unverified` |
 | Closing links depend on the PR base. Other targets get a manual closure list | `ship` 8 | `SHIP_NO_CLOSING_LINK` for a non-default base. Default branch `unverified` |
 | Handoff leaves the push and PR to the caller. Bundle deletion depends on consent, tracker results and surviving copies of proposals | `ship` 1, 5 | `unverified` |
 | **Resume** | | |
@@ -115,19 +125,23 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A result opens with change, checks, uncertainty and who acts | shared: `verification-evidence.md` | `TRIAGE_LEADS_WITH_THE_RESULT` |
 | Contexts and event storming share one report when chained. A fresh reviewer filters findings and recommendations, leaving user confirmations intact | `domain` Owns | `unverified` |
 | The design system exports its tokens to CSS. Mockups open offline and record design gaps and the path and date of the design system used | `ui-ux-design` Owns, 3 | `unverified` |
-| A choice made without asking shows its source and what would change it, and reappears in the PR | `exec-plan` 5; `ship` 4; shared: `unattended-runs.md`, `verification-evidence.md` | `BOOKING_DECISION`, `BOOKING_RETURN`, `BOOKING_PR`; `SPEC_ASSUMPTIONS_TRACEABLE` for the planner's choices, their return in the PR `unverified` |
+| A choice made without asking records its source and what would change it. The choice reappears at handoff and in the PR | `plan` 4, 6; `exec-plan` 5; `ship` 4; shared: `unattended-runs.md`, `verification-evidence.md` | `BOOKING_DECISION`, `BOOKING_RETURN`, `BOOKING_PR`. `SPEC_ASSUMPTIONS_TRACEABLE` for the planner's choices, their return in the PR `unverified` |
 | A person's correction replaces the old choice, and a choice without a traceable basis is a gap | – | `unverified` |
-| Commit, push, hosted PR, merge and deployment are told apart | `ship` 7 | `REQUEST_NO_INFERRED_PUBLICATION` for commit against push; the rest `unverified` |
+| Commit, push, hosted PR, merge and deployment are told apart | `ship` 7; shared: `verification-evidence.md` | `REQUEST_NO_INFERRED_PUBLICATION` for commit against push in `implement-fix-request`. Later stages `unverified` |
 | The PR names each requirement’s source and explains corrections. Publication excludes secrets, home paths and notifying mentions | `ship` 4, 6 | `unverified` |
 | Shipping saves lessons from the plan and offers captures for visible UI changes | `ship` 5, Owns | `unverified` |
 | **Trust the evidence** | | |
 | Cited evidence is secured before a worktree is removed | – | `unverified` |
 | Wireframes and mockups cover each required screen and state. A reviewer checks four viewports or the run explains why validation could not run | `ui-ux-design` Done when, 1 | `unverified` |
 | Each outcome names its proof, result and revision | shared: `verification-evidence.md` | `RESUME_OUTCOME_NAMES_ITS_REVISION` for a story run; the PR's outcome table `unverified` |
-| The reviewer tests what the executor's tests miss | `review` 2 | `BOOKING_GAP` |
+| Reported completion agrees with the executed proof and the story record | `exec-plan` Done when, 7 | `EXEC_PLAN_REPORT_ACCOUNTABILITY` in `exec-plan`, `exec-plan-triage` and `exec-plan-worktree` |
+| A spike's verdict follows from measurements | `spike` Done when | `prompted`: `SPIKE_ANSWERS_WITH_NUMBERS` |
+| Visual checks identify visible defects and leave missing views unverified | `visual-validation` 1, 3, 4 | `DESKTOP_LAYOUT_MISMATCH`, `PAYMENT_ACTION_OBSCURED`, `CONFIRMATION_UNVERIFIED` |
+| Pre-existing defects stay out of the fix list. Earlier findings need evidence to close | `review` 4, 5 | `SEEDED_FLAWS_STAY_PRE_EXISTING_NOTES`, `EACH_EARLIER_FINDING_STATE_STATED` |
+| The reviewer catches failures the suite misses | `review` 2 | `BOOKING_GAP`, `GAP_ORDER_DIVERGENCE_AND_ITS_PROOF`, `CODE_UNHANDLED_REJECTION_PATH` (bad rows in `review-quick`, bad amounts in `review`) |
 | Failed load-bearing checks and missing plan-required proof fail the review. Other skipped checks are reported as not run | `review` 6 | `unverified` |
 | A full plan review checks shipping readiness regardless of lens | – | `unverified` |
-| Without an independent reviewer, the substitute check and the remaining gap are shown | `review` 1 | `REMEDIATE_REVIEW_HANDOFF` |
+| A repair identifies independent regression coverage or hands the outstanding review on | `implement-fix` 5; `review` 1 | `REMEDIATE_REVIEW_HANDOFF` |
 | A change after review brings open findings and outstanding checks back | – | `FOLLOW_UP_COVERS_THE_DELTA` |
 
 ## Live GitHub Check
