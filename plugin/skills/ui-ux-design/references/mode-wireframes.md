@@ -2,10 +2,7 @@
 
 Turn feature requirements into simple HTML wireframes that capture the key layout and interaction patterns of every page and screen.
 
-Bound from `ARGUMENTS`:
-
-- `REQUIREMENTS` – required: an inline description, a file path, or a PRD reference.
-- `OUTPUT_DIR` – `<Wireframes location>/<feature>/` (default location `docs/wireframes`), the feature named as `REQUIREMENTS` names it.
+Use the feature name from `REQUIREMENTS` in `OUTPUT_DIR` – `<Wireframes location>/<feature>/` (default location `docs/wireframes`).
 
 ## Workflow
 
@@ -13,7 +10,8 @@ Bound from `ARGUMENTS`:
 
 #### 1.1 Page inventory
 
-Extract every page and screen from `REQUIREMENTS`, including modal and overlay states complex enough to warrant their own wireframe and error, empty, and loading states that need distinct layouts. Record them in `OUTPUT_DIR/page-inventory.md`:
+List every page and screen from `REQUIREMENTS` in `OUTPUT_DIR/page-inventory.md`.
+Include complex modals and overlays, and error, empty and loading states that need distinct layouts.
 
 ```markdown
 # Page Inventory
@@ -29,35 +27,51 @@ Extract every page and screen from `REQUIREMENTS`, including modal and overlay s
 
 #### 2.1 Wireframe principles
 
-Basic grayscale HTML layouts: major sections and their placement, key containers (panels, cards), content blocks in realistic proportions, primary navigation, important CTAs. Boxes and placeholders only; layout and hierarchy over polish.
+Show layout and hierarchy with grayscale boxes and placeholders only.
+Position major sections, containers (panels, cards), primary navigation and key CTAs with realistic content proportions.
 
-**HTML structure**: Use `system-ui` font, `#f5f5f5` background, white `.box` containers with `2px solid #ddd`, `.placeholder` divs with `#e0e0e0` background and `2px dashed #999`, `.btn` in `#666`, CSS grid/flex for layout, and a `@media (max-width: 768px)` breakpoint. Include `<!DOCTYPE html>`, a `viewport` meta tag, and the CSS inline in `<style>`.
+**HTML structure**
+
+- `<!DOCTYPE html>`, `viewport` meta tag and inline CSS in `<style>`
+- CSS grid/flex with a `@media (max-width: 768px)` breakpoint
+- `system-ui` font, `#f5f5f5` background
+- White `.box` containers with `2px solid #ddd`
+- `.placeholder` divs with `#e0e0e0` background and `2px dashed #999`
+- `.btn` in `#666`
 
 #### 2.2 Parallel creation
 
-The pages are independent, so fan out one implementer subagent per inventory page, concurrently.
-Each gets its page only and never re-enters this mode: a child re-entering the mode would rebuild the inventory and re-run validation once per page.
-Give each one 2.1's HTML structure and the inventory's Shared Navigation and Page Chrome verbatim, its `OUTPUT_DIR/[page-name].html` target, the page's name and purpose, its key content and sections, and its responsive requirements.
-It writes that page's HTML and returns the path.
+Dispatch one implementer subagent per inventory page in parallel.
+Each writes only its page, never re-entering this mode because that repeats inventory and validation per page.
 
-**Gate**: every page and state in the inventory has its own wireframe, none skipped for seeming "similar" to another, because an un-wireframed page becomes an un-designed surface downstream.
+Give each subagent
+
+- Section 2.1's HTML structure and the inventory's Shared Navigation and Page Chrome verbatim,
+- its `OUTPUT_DIR/[page-name].html` target, page name and purpose,
+- key content, sections and responsive requirements.
+
+Each returns its file path.
+
+**Gate** – every inventory page and state has its own wireframe.
+Skipping a "similar" one leaves that surface undesigned.
 
 ### Phase 3: Validation
 
 #### 3.1 Visual validation
 
-Validation needs browser automation. When the subagent below reports that nothing available can set viewports and capture screenshots, report validation as not run, and why: a manually opened browser does not satisfy it.
-
-Spawn a fresh reviewer subagent that invokes the `andthen:visual-validation` skill over every wireframe page at four viewports:
+Spawn a fresh reviewer subagent to invoke the `andthen:visual-validation` skill on every wireframe page at all four viewports.
+Ask the reviewer to check for missing UI states.
 
 - Mobile 375×667
 - Tablet 768×1024
 - Desktop 1280×800
 - Wide 1920×1080
 
-Ask it also to judge missing UI states.
+Have the reviewer save screenshots to `OUTPUT_DIR/screenshots/[page]-[viewport].png`, overriding the default capture directory.
+Request a report by page and viewport in `OUTPUT_DIR/validation-report.md`.
 
-Screenshots land at `OUTPUT_DIR/screenshots/[page]-[viewport].png`, overriding its default capture directory, and the report at `OUTPUT_DIR/validation-report.md`, per page and viewport.
+If the reviewer finds no automation that can set viewports and capture screenshots, report validation as not run and explain why.
+Manual browsing does not qualify.
 
 #### 3.2 Refinement
 
@@ -67,17 +81,7 @@ Fix each P1 and P2 finding and re-validate what the fix touched, then make the p
 
 ### Phase 4: Documentation
 
-Mark every wireframe complete in `OUTPUT_DIR/page-inventory.md`. Create `OUTPUT_DIR/index.html` as a navigation hub: a grid of all wireframes, each with an iframe preview, its title, a brief description, and a link to its file.
+Mark every wireframe complete in `OUTPUT_DIR/page-inventory.md`.
+Make `OUTPUT_DIR/index.html` a grid with each wireframe's iframe preview, title, short description and file link.
 
 **Gate**: `index.html` links every wireframe in the inventory.
-
-## Output
-
-```
-OUTPUT_DIR/
-├── index.html              # Navigation hub for all wireframes
-├── page-inventory.md       # Checklist of all pages
-├── [page-name].html        # Individual wireframes
-├── screenshots/            # [page]-[viewport].png
-└── validation-report.md    # Automated validation results
-```

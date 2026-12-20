@@ -39,53 +39,95 @@ Loads beyond the mode's reference:
 
 ## Workflow
 
-1. **Select the mode.** Resolve it from the Mode table and name it in one line so the user can redirect, because selection is reversible.
-   - Ask only when intent is genuinely ambiguous (no match, or several with no dominant one) or a **Required input** is missing, and only for that.
-   - An unspecific request asks, preselecting `contexts` when the `Domain Map` holds classified subdomains, else `subdomains`.
-   - `contexts` with no `Domain Map`, or one with no classified subdomains, runs as `subdomains,contexts`.
+### 1. Select the mode
 
-   **Gate**: each selected mode and its **Required input** settled, confirmed by the user where it was asked.
+Name the mode from the table in one line so the user can redirect.
 
-2. **Read the context.** The project's documents, all per the **Project Document Index**:
-   - `Learnings`, in every mode but `glossary`.
-   - `Decisions` – its ADR index and Still Current notes are settled choices, plus the ADRs it points at, which `glossary` reads only as term sources.
-     A recommendation that reopens one names it and says what new evidence reopens it.
-   - `Architecture` when present.
-   - `Domain Map` and `Ubiquitous Language` when present.
-   - **Anchor on the `Product` document's Proportionality facts**, in `subdomains` and `contexts`. Drop or flag every subdomain classification and context sizing they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
+- Ask only about missing **Required input** or ambiguous intent (no match or no dominant match).
+- For an unspecific request, ask and preselect `contexts` if the `Domain Map` has classified subdomains, otherwise `subdomains`.
+- Without classified subdomains, run `contexts` as `subdomains,contexts`.
 
-   For `subdomains` and `contexts`, **greenfield** drives from a PRD, a hand-written `intent.md`, or the user's narrative. **Brownfield** drives from observed structure: the `Architecture` document, module boundaries, persisted entities, and cross-module API calls. On either path the `Product` document's value propositions ground the classification, and an event-storm board for the scope under `event-storms/` in the `Models` location seeds the run.
+**Gate** – modes and inputs settled, with answers to any questions asked.
 
-   Then read each selected mode's reference from the Mode table and its loads.
+### 2. Read the context
 
-3. **Run the modes.** Follow each selected mode's reference end to end. A chain runs in declared order and reuses what an earlier mode computed.
+Use the **Project Document Index**.
 
-   **Gate**: mode work complete, its record written or, under `--auto`, its proposal printed.
+- Read `Learnings` except in `glossary`.
+- Read `Decisions` and its linked ADRs.
+  Treat the ADR index and Still Current notes as settled, naming the decision and new evidence for any recommendation to reopen it.
+  In `glossary` use ADRs only as term sources.
+- Read `Architecture`, `Domain Map` and `Ubiquitous Language` when present.
 
-4. **Filter the findings.** The filter runs over the findings and recommendations of `contexts` and `event-storming`, never over what the user confirmed at a gate. Spawn a fresh reviewer subagent. It reads [`review-calibration.md`](../../references/review-calibration.md) § Findings Filter and `domain-calibration.md`, whose paths its prompt names, and runs the filter as `Findings Filter reviewing domain findings and recommendations`. Its prompt carries:
+For `subdomains` and `contexts`, **Anchor on the `Product` document's Proportionality facts**.
 
-   - the domain under review, with the project's description and primary language, and its scale and stage from the `Product` document's Proportionality facts when present;
-   - the mode and scope, a chain's findings each tagged with the mode that produced it;
-   - only the findings and recommendations;
-   - these questions:
-     1. Is this finding or recommendation based on collected evidence or a named framework – or on opinion?
-     2. Is the severity/confidence proportional – could this boundary or classification legitimately go the other way given the project's constraints?
-     3. Does it account for the project's scale, maturity stage, and team capability?
-     4. Would acting on this actually improve the model, or is it theoretical improvement?
+- In an attended run with missing facts, ask for all three in one question before recommending.
+  Record answers under Proportionality, using `unknown` for unanswered items.
+- Under `--auto` with missing facts, report the missing anchor without asking or writing to `Product`.
+- Drop or flag classifications and context sizes the facts cannot support or a standing technical non-goal forbids.
+  Cite the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`).
 
-   **Gate**: the reviewer's `Filter summary` line received and its verdicts applied before the report is written, or the step skipped when neither `contexts` nor `event-storming` ran.
+Ground both modes in the `Product` value propositions and seed them from any matching board under `Models` in `event-storms/`.
 
-5. **Report.** Follow the mode reference's Output, and write per **Output** below.
+- **Greenfield** – use a PRD, hand-written `intent.md` or the user's narrative.
+- **Brownfield** – use `Architecture`, module boundaries, persisted entities and cross-module API calls.
 
-   **Gate**: the report presented, and for `contexts` and `event-storming` written to its file.
+Read each selected mode's reference and its additional files from **Input**.
 
-6. **Record learnings.** After `contexts` or `event-storming`, append emerging traps or anti-patterns to the `Learnings` document, admitting each against its header note.
+### 3. Run the modes
+
+Follow each reference in declared order, reusing earlier results.
+
+**Gate** – each selected mode has completed its workflow and has the material its Output requires.
+
+### 4. Filter the findings
+
+Skip this step unless `contexts` or `event-storming` ran.
+
+Dispatch a fresh reviewer subagent as `Findings Filter reviewing domain findings and recommendations`.
+Pass the reviewer
+
+- paths to read – [`review-calibration.md`](../../references/review-calibration.md) § Findings Filter and `domain-calibration.md`,
+- domain, project description and primary language,
+- scale and stage from `Product` Proportionality where available,
+- mode and scope, tagging each finding in a chain by mode,
+- only findings and recommendations, excluding everything the user confirmed at a gate.
+
+Ask the reviewer to apply the filter to each item.
+
+1. What collected evidence or named framework supports it?
+2. Are severity and confidence proportional given the project's constraints and plausible alternative boundaries or classifications?
+3. Does it fit the project's scale, maturity and team capability?
+4. Would acting on it improve the model in practice?
+
+**Gate** – receive the reviewer's `Filter summary` line and apply its verdicts before writing the report.
+
+### 5. Report
+
+Present each mode's Output.
+For `contexts` and `event-storming`, save the report per **Output** below.
+
+### 6. Record learnings
+
+After `contexts` or `event-storming`, append emerging traps or anti-patterns to `Learnings` if its header admits them.
 
 ## Output
 
-Each mode writes one record: `subdomains` the `Domain Map`'s Subdomains, Relationships, Worked Example, and Open Questions; `contexts` its Bounded Contexts and Integration Patterns; `glossary` the `Ubiquitous Language`; `event-storming` its board under `Models`.
+Each mode writes one record subject to its own gates.
 
-A `contexts` or `event-storming` report is one file in `OUTPUT_DIR`, named `<scope-or-topic>-domain-<agent>-<YYYY-MM-DD>.md` for the domain, workflow, or topic analysed. `<agent>` is the executing agent's short name (`claude`, `codex`, else `agent`), and a colliding name takes `-2`, `-3`, …. A chain of both is one combined report: one Executive Summary, one merged `How to Read This Report` legend, then the per-mode sections in declared order, each labeled with its mode and otherwise intact. Print its path relative to the project root.
+- `subdomains` – `Domain Map` sections Subdomains, Relationships, Worked Example and Open Questions
+- `contexts` – `Domain Map` sections Bounded Contexts and Integration Patterns
+- `glossary` – `Ubiquitous Language`
+- `event-storming` – board under `Models`
+
+If `contexts` or `event-storming` ran, write one report in `OUTPUT_DIR`.
+When both run, combine them under one Executive Summary and one merged `How to Read This Report` legend.
+Keep each mode's remaining sections intact, labeled by mode in declared order.
+
+- Name the file `<scope-or-topic>-domain-<agent>-<YYYY-MM-DD>.md` for the domain, workflow or topic analysed.
+- Use the executing agent's short name (`claude`, `codex`, else `agent`) for `<agent>`.
+- On collision, use the next suffix (`-2`, `-3`, …).
+- Print the path relative to the project root.
 
 ## Follow-up
 

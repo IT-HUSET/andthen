@@ -4,7 +4,6 @@ Turn feature requirements into a focused design system: essential visual languag
 
 Bound from `ARGUMENTS`:
 
-- `REQUIREMENTS` – required: an inline description, a file path, or a PRD reference.
 - `CONCEPT_DIR` – optional: a concept design, mockups, or an existing design system.
 - `OUTPUT_DIR` – the `Design System` document location (default `docs/design-system`).
 
@@ -16,13 +15,16 @@ Extract from `REQUIREMENTS` the components needed, the visual hierarchy, and the
 
 ### Phase 2: Design research
 
-Skip it when `CONCEPT_DIR` holds sufficient design direction. Otherwise research with parallel implementer subagents, each returning a findings summary per topic. Save the research to `<project_root>/.agent_temp/research/design/` only when it is substantial.
+Run parallel implementer subagents for research unless `CONCEPT_DIR` gives sufficient direction.
+Each returns a findings summary per topic.
+Save substantial research only, under `<project_root>/.agent_temp/research/design/`.
 
 **Gate**: the component list and visual direction are settled.
 
 ### Phase 3: Design tokens
 
-Tokens have two homes that stay in sync. The **canonical**, machine-readable source is the `DESIGN.md` front matter (Phase 5), which agents and tooling consume; `tokens.css` is the CSS-custom-property export for direct web use. These naming conventions govern the CSS export:
+Keep the **canonical** `DESIGN.md` front matter (Phase 5) in sync with its CSS custom property export for web use, `OUTPUT_DIR/tokens.css`.
+Use these names in the CSS export.
 
 - Colors: `--color-{role}[-{variant}]` (`--color-primary`, `--color-primary-dark`, `--color-gray-50` through `--color-gray-900`, `--color-success`, `--color-error`)
 - Typography: `--font-{property}` and `--text-{size}` (`--font-sans`, `--font-normal: 400`, `--text-xs` through `--text-3xl`)
@@ -30,19 +32,20 @@ Tokens have two homes that stay in sync. The **canonical**, machine-readable sou
 - Layout: `--container`, `--mobile: 640px`, `--tablet: 768px`, `--desktop: 1024px`
 - Effects: `--shadow-{level}` (3 levels), `--radius[-{variant}]` (3 variants), `--transition`
 
-Give the system an intentional visual direction – typography with character, color with a dominant direction and clear accents – never generic AI aesthetics or default stacks. Semantic colors (success, error, warning) only when needed.
+Choose distinctive typography and a dominant color with clear accents.
+Avoid generic AI aesthetics and default stacks.
+Use semantic colors (success, error, warning) only when needed.
 
 ### Phase 4: Component styles
 
-Each component's base and variant styles reference design tokens.
+Write each component's base and variant styles in `OUTPUT_DIR/components.css`.
 
-**Gate**: no hardcoded value remains in `components.css`.
+**Gate** – `components.css` uses design tokens for all values, with none hardcoded.
 
 ### Phase 5: Documentation and showcase
 
-**`OUTPUT_DIR/DESIGN.md`**, in the DESIGN.md format: machine-readable YAML front matter, then a human-readable markdown body.
-
-The front matter, delimited by `---` fences, is keyed by category:
+Use the DESIGN.md format for `OUTPUT_DIR/DESIGN.md`.
+Start with machine-readable YAML front matter between `---` fences, keyed by category.
 
 - `colors:` – role → CSS color value (hex, rgb, oklch)
 - `typography:` – named text style → `family`, `size`, `weight`, `lineHeight`, `letterSpacing`
@@ -50,18 +53,14 @@ The front matter, delimited by `---` fences, is keyed by category:
 - `spacing:` – spacing scale (8px base grid)
 - `components:` – named UI element → token-referencing properties (`backgroundColor`, `textColor`, `padding`, `rounded`, …)
 
-The markdown body holds the canonical sections that apply, in this order: **Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts**. Document rationale and application guidance – the *why* and *when* – not just values.
+In the human-readable Markdown body, explain why and when to use each design choice.
+Keep applicable sections in order – **Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts**.
 
-**`OUTPUT_DIR/showcase.html`**, an interactive showcase: every color swatch with its hex value, the typography scale, a spacing visualization, every component variant with live examples, interactive states, a light/dark theme toggle where applicable, and code snippets.
+Build an interactive `OUTPUT_DIR/showcase.html` with
+
+- every color swatch and its hex value,
+- the typography scale and a spacing visualization,
+- live examples of every component variant, interactive states and code snippets,
+- a light/dark theme toggle where applicable.
 
 **Gate**: every `tokens.css` property has its `DESIGN.md` front-matter value.
-
-## Output
-
-```
-OUTPUT_DIR/
-├── DESIGN.md           # Canonical design system: token front matter + rationale (DESIGN.md format)
-├── tokens.css          # CSS custom properties – export of DESIGN.md tokens for direct web use
-├── components.css      # Component styles
-└── showcase.html       # Interactive component library
-```

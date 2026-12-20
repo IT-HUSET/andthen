@@ -4,18 +4,40 @@ Canon: Farley's feedback economics, Fowler's pyramid critique, *Software Enginee
 
 ## Workflow
 
-1. **Read what the project already does** – its test tree, its `Key Dev Commands` Testing rows, the CI workflow, and the `Product` document's Proportionality facts. Stage and scale size the before-merge bar, so a prototype does not inherit a production one. With the facts absent or `unknown`, say the anchor was unavailable and size the bar from what the project already runs.
-2. **Ask the user, in one round, what none of those answer.** These are owner decisions, not facts in the code:
-   - the areas and user journeys whose silent failure costs most – they get named tests and the few E2E journeys;
-   - whether test-first is required;
-   - a coverage gate on changed lines, or none; and a mutation gate on changed files – none unless the project already runs a mutation tool, because a full run is slow;
-   - the flaky-test quarantine policy – who approves, and for how long;
-   - which of two conflicting conventions wins;
-   - the framework, when there are no tests yet.
+### 1. Establish current practice
 
-   Give each question your recommendation; a reply of "default" takes them all. Gate: every question is answered.
-3. **Write what is true of this project** – levels in use, where a scenario test enters and how a test reaches that entry in-process, when each level applies, and whether each boundary runs real (a container, a temp dir) or a fake; framework and fixture conventions; what must have a test before merge, with the step-2 answers; known gotchas. Link the commands, never restate them: a second copy of a command drifts from the row that owns it.
-4. **Create or update.** When the document is absent, create it per the Index preamble, with those four sections and a link line to `Key Dev Commands`. When present, rewrite only the sections this run learned something about, so a hand-written convention survives a re-run. Gate: every other section is byte-identical.
+Read the test tree, `Key Dev Commands` Testing rows, CI workflow and `Product` Proportionality facts.
+Size the before-merge bar to stage and scale.
+If the facts are absent or `unknown`, say so and use what the project already runs.
+
+### 2. Ask about unresolved decisions
+
+Ask the user only what step 1 left open, in one round with a recommendation per question.
+
+- Which areas and journeys would cost most if they failed silently?
+  Give them named tests and reserve the few E2E journeys for them.
+- Is test-first required?
+- What coverage gate, if any, applies to changed lines?
+- What mutation gate applies to changed files?
+  With no mutation tool already in use, set no gate because a full run is slow.
+- Who may approve quarantining a flaky test, and for how long?
+- When conventions conflict, which wins?
+- With no tests yet, which framework?
+
+**Gate** – every question is answered.
+A reply of "default" accepts all recommendations.
+
+### 3. Write the Testing Strategy
+
+Create a missing document per the Index preamble.
+Link to `Key Dev Commands` without copying commands, because copies drift.
+
+- **Levels In Use** – when each applies, where scenario tests enter, how to reach that entry in-process and which boundaries use real dependencies or fakes.
+- **Framework and Fixture Conventions**
+- **What Must Have a Test Before Merge** – include the step 2 answers.
+- **Known Gotchas**
+
+**Gate** – update only sections this run learned something about, leaving all others byte-identical.
 
 ## Level budgets
 

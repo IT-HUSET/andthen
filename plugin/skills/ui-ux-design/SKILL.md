@@ -26,39 +26,35 @@ Every dispatch is a fresh subagent: the installed role agent it names (`implemen
 
 ### 1. Resolve the mode
 
-| Mode | Triggers | Required input |
-|------|----------|----------------|
-| **research** | "user research", "journey map", "information architecture", "competitive analysis", "flows" | feature requirements, a PRD, or a problem statement |
-| **design-system** | "design system", "style guide", "design tokens", "component styles" | `REQUIREMENTS` |
-| **wireframes** | "wireframes", "sketch the screens", "page layouts", "low-fi" | `REQUIREMENTS` |
-| **mockups** | "mockups", "hi-fi", "clickable", a prototype of screens or flows | `REQUIREMENTS` |
+Match `ARGUMENTS` in any language.
+Take `REQUIREMENTS` from `ARGUMENTS` as an inline description, file path or PRD reference.
 
-When exactly one mode's triggers match `ARGUMENTS`, in any language, proceed in that mode.
+| Mode | Triggers | Required input | Reference |
+|------|----------|----------------|-----------|
+| **research** | "user research", "journey map", "information architecture", "competitive analysis", "flows" | feature requirements, a PRD, or a problem statement | Step 2 below |
+| **design-system** | "design system", "style guide", "design tokens", "component styles" | `REQUIREMENTS` | [`mode-design-system.md`](references/mode-design-system.md) |
+| **wireframes** | "wireframes", "sketch the screens", "page layouts", "low-fi" | `REQUIREMENTS` | [`mode-wireframes.md`](references/mode-wireframes.md) |
+| **mockups** | "mockups", "hi-fi", "clickable", a prototype of screens or flows | `REQUIREMENTS` | [`mode-mockups.md`](references/mode-mockups.md) |
 
-Otherwise, ask only when neither a trigger nor the **Level** rules below pick a mode, when two or more match with no dominant intent, or when the detected mode's required input is missing.
+Select the requested sequence or the sole or dominant match.
+Apply **Level** to that selection before running it.
 
-Say in one line which mode or modes run and why, so the user can redirect.
+**Level** depends on whether `DESIGN.md` exists at the `Design System` location or an earlier mode writes it.
 
-**Level**: a design system is present when `DESIGN.md` sits at the `Design System` location or an earlier mode of this run writes it.
+- Screens without a specified level or a requirements source alone → mockups with a design system, otherwise wireframes.
+- Mockups requested without a design system → wireframes.
+  Explain in the mode announcement that mockups need the design-system mode first.
 
-- A request for screens, or a requirements source alone, naming no level runs mockups while a design system is present, else wireframes.
-- Mockups asked for with no design system run wireframes, and the mode line says mockups need the design-system mode first.
-- A "prototype" that may mean working code, not screens, is asked about, because that prototype is the `andthen:spike` skill's.
+Ask only for missing required input or unresolved intent (no match after applying **Level**, or competing matches without a dominant intent or explicit sequence).
+Clarify an ambiguous "prototype" because working code belongs to the `andthen:spike` skill.
 
-**Multi-mode**: a request naming several modes in order ("research, then a design system, then mockups") runs them in that order, each feeding the next.
-
-**Gate**: the mode or modes and their inputs are settled.
+**Gate** – once modes and inputs are settled, announce the modes and why in one line so the user can redirect.
 
 ### 2. Run the mode
 
-Read the mode's reference and follow it; each declares its own phases and outputs:
+Read and follow the selected references from the table in the requested order, each mode feeding the next.
 
-- design-system: [`mode-design-system.md`](references/mode-design-system.md).
-- wireframes: [`mode-wireframes.md`](references/mode-wireframes.md).
-- mockups: [`mode-mockups.md`](references/mode-mockups.md).
-- research: below.
-
-**Research** understands users, flows, pain points, and constraints, and defines the information architecture. It outputs:
+**Research** – identify users, pain points, flows and constraints, and define the information architecture.
 
 - **Job-to-be-done** – one sentence: what the interface must make easy.
 - **Primary journeys** – the 2–5 flows carrying most of the value, each an ordered list of user intents and system responses.
@@ -66,7 +62,7 @@ Read the mode's reference and follow it; each declares its own phases and output
 - **Constraints** – accessibility (tap targets, contrast, focus, safe areas), platform, performance, localization length.
 - **Open questions** – the few decisions design cannot proceed without, or `none`.
 
-**Gate**: all five outputs are written.
+**Research gate** – all five outputs are written.
 
 ## Output
 

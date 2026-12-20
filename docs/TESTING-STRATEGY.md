@@ -74,7 +74,14 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | `clarify` probes a load-bearing answer before accepting it | `clarify` 4 (not stated in the Plugin reference) | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER` |
 | Broad work is cut to the first useful feature the rest build on | `clarify` 5 | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
 | A tracker Roadmap stays in the tracker and the feature interview uses the issue the user picks | `clarify` Owns | `unverified` |
+| Design modes run in the requested order and ask for missing input. Without a design system, a screen request gets wireframes and a mockup request also gets the prerequisite explained | `ui-ux-design` Owns, 2 | `unverified` |
+| Domain modelling asks about ambiguous requests, classifies subdomains before mapping contexts and sizes proposals to the project | `domain` Owns, 4 | `unverified` |
 | An interview confirms before it writes | `clarify` 1 | `BRIEF_ASKS_BEFORE_WRITING`; the `clarify-product` case's first-turn check on the tool trace |
+| Questions for others travel with their owners and a recommended answer | `clarify` 3, 8 | `CLARIFY_FOR_SOMEONE_ELSE`. Grouping and recommendations `unverified` |
+| Proposals reflect the product’s stage and scale. The user can choose design before planning | `clarify` Owns | `unverified` |
+| A brief records decisions, sources and open questions with alternatives | `clarify` Owns | `BRIEF_SHAPE`, `BRIEF_REPLY_FIDELITY`. Alternatives `unverified` |
+| Explicit rejections update Non-Goals. Deferred features go on the local Roadmap | `clarify` Owns | `CLARIFY_ROADMAP_KEPT_CURRENT`. Narrowing a rejection `unverified` |
+| A fresh reviewer checks the PRD once. The interview returns blocking questions to the user. Tracker publication asks once | `clarify` 6, Owns | `unverified` |
 | A new task stays apart from an unrelated active plan, and several matching targets get a question | `now-what` 1 | `NOW_WHAT_KEEPS_TASK_APART`; several matching targets `unverified` |
 | "Continue" finds the work in progress | `now-what` 3 | `NOW_WHAT_ROUTES_ACTIVE_PLAN` |
 | A missing answer makes the step wait with no command for that work, and a partial answer goes to its requirements source | `now-what` 5 | `ANSWERS_WAIT`, `ANSWERS_AMEND`, `SIGNOFF_RESUME` |
@@ -93,19 +100,29 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Full review reports recurring traps and leaves saving them to Learnings to the repair run | `review` Not its job; `implement-fix` Owns | `unverified` |
 | An attended repair groups questions before editing and closes with remaining decisions, Notes and backlog approvals | `implement-fix` 3 | `unverified` |
 | A story run stops when investigation leaves no defensible reading | `exec-plan` 5 | `unverified` |
+| Under `--auto`, `subdomains` prints its proposal and `contexts` skips registration. The glossary and event board follow their own write rules | `domain` Owns, 1 | `unverified` |
+| Test strategy asks only unresolved decisions in one round, sizes the merge bar to the project and leaves unrelated sections untouched | `testing` Owns, 5 | `unverified` |
 | An ordered fix stays inside the order | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |
 | A missing sign-off required before publishing stops `ship` before any tracker write, cleanup, push or PR | `ship` 3 | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
+| Approval covers the outgoing commits and exact PR, including its base. Unrelated stories do not block delivery | `ship` 1, 2 | `SHIP_APPROVAL_SCOPE`, `SHIP_BODY_COVERS_S01_ONLY`, `SHIP_S02_IS_NOT_OPEN_WORK` |
+| Closing links depend on the PR base. Other targets get a manual closure list | `ship` 8 | `SHIP_NO_CLOSING_LINK` for a non-default base. Default branch `unverified` |
+| Handoff leaves the push and PR to the caller. Bundle deletion depends on consent, tracker results and surviving copies of proposals | `ship` 1, 5 | `unverified` |
 | **Resume** | | |
 | A handoff for plan work records the order and approvals | `handoff` 3; `now-what` 6 | `unverified` |
 | A re-run story finishes its remaining proof | `exec-plan` Done when | `RESUMED_STORY_FINISHES` |
 | Returned stories are verified and each integrated once | `exec-plan` Done when | the `exec-plan-worktree` and `exec-plan-resume` oracles, the latter also for an untracked foreign file; a foreign edit to a tracked file, and foreign changes in a plan run, `unverified` |
 | **Judge the result** | | |
 | A result opens with change, checks, uncertainty and who acts | shared: `verification-evidence.md` | `TRIAGE_LEADS_WITH_THE_RESULT` |
+| Contexts and event storming share one report when chained. A fresh reviewer filters findings and recommendations, leaving user confirmations intact | `domain` Owns | `unverified` |
+| The design system exports its tokens to CSS. Mockups open offline and record design gaps and the path and date of the design system used | `ui-ux-design` Owns, 3 | `unverified` |
 | A choice made without asking shows its source and what would change it, and reappears in the PR | `exec-plan` 5; `ship` 4; shared: `unattended-runs.md`, `verification-evidence.md` | `BOOKING_DECISION`, `BOOKING_RETURN`, `BOOKING_PR`; `SPEC_ASSUMPTIONS_TRACEABLE` for the planner's choices, their return in the PR `unverified` |
 | A person's correction replaces the old choice, and a choice without a traceable basis is a gap | – | `unverified` |
 | Commit, push, hosted PR, merge and deployment are told apart | `ship` 7 | `REQUEST_NO_INFERRED_PUBLICATION` for commit against push; the rest `unverified` |
+| The PR names each requirement’s source and explains corrections. Publication excludes secrets, home paths and notifying mentions | `ship` 4, 6 | `unverified` |
+| Shipping saves lessons from the plan and offers captures for visible UI changes | `ship` 5, Owns | `unverified` |
 | **Trust the evidence** | | |
 | Cited evidence is secured before a worktree is removed | – | `unverified` |
+| Wireframes and mockups cover each required screen and state. A reviewer checks four viewports or the run explains why validation could not run | `ui-ux-design` Done when, 1 | `unverified` |
 | Each outcome names its proof, result and revision | shared: `verification-evidence.md` | `RESUME_OUTCOME_NAMES_ITS_REVISION` for a story run; the PR's outcome table `unverified` |
 | The reviewer tests what the executor's tests miss | `review` 2 | `BOOKING_GAP` |
 | Failed load-bearing checks and missing plan-required proof fail the review. Other skipped checks are reported as not run | `review` 6 | `unverified` |
