@@ -25,9 +25,12 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 - Read [`verification-evidence.md`](../../references/verification-evidence.md) from What the report names through The commit rule.
   Under `--batch`, still report.
   The commit rule's feature-branch ask joins the requirement round, or precedes the first write when there is none.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
 
 Take a subagent's result from the dispatch's return, else the host's blocking wait, else its completion notice:
 

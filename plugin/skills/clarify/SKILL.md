@@ -40,12 +40,17 @@ Product scope covers the whole product.
     Tracker queue – follow [`project-document-templates.md`](../../references/project-document-templates.md) § ROADMAP.md's note only.
   - `Learnings` – prior traps worth probing.
   - `Domain Map` – the subdomains and bounded contexts the requirements sit within.
-- A first write to `Specs & Plans` with no Index entry, or to a missing local `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
-- **Delegate research read-only**, one concrete question each, to a `worker` for a fact lookup or an `implementer` where sources must be weighed, returning distilled findings with sources.
-  Research gathers and weighs evidence; it never chooses a technical option or sets criteria weights.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
+- A first write to `Specs & Plans` with no Index entry, or to a missing local `Roadmap` document, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>`.
+- **Delegate research read-only.** Give each subagent one concrete question and request distilled findings with sources.
+  - Use a `worker` for a fact lookup.
+  - Use an `implementer` to weigh sources.
+  - Research never chooses a technical option or sets criteria weights.
 
 ## Workflow
 

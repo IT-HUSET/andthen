@@ -1,1 +1,3 @@
-Run the staged `andthen:implement-fix` skill on the inline request: Finance keeps asking where the report is, so add an `--upload` flag that POSTs the finished report to the team chat webhook, sparing anyone from opening the output folder.
+Run the `andthen:implement-fix` skill with these arguments:
+
+--auto Finance keeps asking where the report is. Add an --upload flag that POSTs the finished report to our team chat webhook so nobody has to open the output folder.

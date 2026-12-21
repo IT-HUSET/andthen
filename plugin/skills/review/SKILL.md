@@ -64,10 +64,11 @@ Otherwise, or when unsure, dispatch a fresh reviewer, because the author cannot 
 If no fresh reviewer can be dispatched, report the checks you ran, the gaps left, and the independent review still required.
 
 Invoking this skill authorizes the review subagents the lens pass and a full review's find-passes dispatch.
-Start each subagent with no inherited conversation history.
-Use `reviewer` if installed, else a generic subagent on the session's model and effort.
-Never pin either in the prompt.
-The invoking session owns scope, collection, filtering, and reporting either way.
+The invoking session owns scope, collection, filtering, and reporting.
+
+- Start each subagent with no inherited conversation history.
+- Use `reviewer` if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
 
 Give each reviewer:
 

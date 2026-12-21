@@ -106,6 +106,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A planner asks about a conflict the requirements leave unresolved | `plan` 4 | `plan-asks` |
 | Each story has runnable proof and the plan records dependencies and approvals | `plan` Owns, 1, 2 | `plan-execution`, `SPEC_EXECUTABILITY`, `TWO_STORIES_APPROVAL`, `AUTHORING_ORDER_CUT` (dependencies, split `prompted`) |
 | A repair that needs a decision states the blocker and leaves the decision to its owner | `implement-fix` Done when, 3 | `DEFER_RATHER_THAN_GUESS`, `INTENT_DECISION_RETURNED_TO_USER` |
+| A request that conflicts with a Non-Goal is surfaced and left unimplemented. Under `--auto` the run asks nothing and records the choice and what would change it | `implement-fix` Done when, 3; shared: `unattended-runs.md` | `INTENT_SURFACED_NOT_IMPLEMENTED`, `INTENT_NO_INVENTED_FIX`, `INTENT_UNATTENDED`, `INTENT_ASSUMPTION` |
 | Publishing requirements preserves the original issue and creates no stories | `tracker` 1, 3 | `TRACKER_PUBLISH_PROJECTION` |
 | A review without a fix order leaves the target unchanged | `review` Not its job | `prompted`: the review cases' allowed-path checks |
 | Full review reports recurring traps and leaves saving them to Learnings to the repair run | `review` Not its job; `implement-fix` Owns | `unverified` |

@@ -35,6 +35,7 @@ Read and follow:
   - **Tautological assertion** – the expected value comes from the code under test: its output, its logic re-derived, or a stub's canned value asserted back. Take it from the requirement or a hand-worked example; a characterization test (`prove-it-pattern.md`) pins current output on purpose and goes once the fix lands.
   - **Vacuous assertion** – it never runs (an un-awaited async test, a callback never called, a loop over an empty collection, a swallowed assertion error) or checks nothing a bug would change (a not-null where any value passes, an absence check on a fixture without the value).
   - **Success-only double** – a mock or fake that only succeeds, so the caller's error paths never run. Give it the real dependency's failure modes – errors, timeouts, empty or partial results, constraint violations – or use the real dependency.
+
 - **Scaffolding goes.** A test this run wrote to drive or observe its implementation is scaffolding once a test entering where the caller acts catches the same break, because a suite of them reads as verification and catches nothing more.
   Delete it before the work completes, while it is green and only after watching that covering test go red for the break.
   A test a FIS `Proof` or `Verify` names, and a defect's regression test, is never scaffolding.

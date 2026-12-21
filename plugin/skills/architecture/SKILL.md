@@ -25,10 +25,14 @@ Architecture advice and structural analysis, in one mode or a chain of modes. No
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
-- A project document a run has to create – `Product` on the first Proportionality answer – is seeded through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and the content to seed, keeping the templates out of this run's context.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
+- If the first Proportionality answer requires creating `Product`, have a `worker` subagent invoke the `andthen:init` skill with `seed <Index entry>` and the content.
+  This keeps the templates out of the session.
 
 ## Workflow
 

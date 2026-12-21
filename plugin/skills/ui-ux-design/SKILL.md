@@ -19,9 +19,12 @@ A first write to one of them at its default adds its Index entry through a `work
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
 
 ## Workflow
 

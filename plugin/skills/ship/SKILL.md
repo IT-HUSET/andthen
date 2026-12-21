@@ -98,6 +98,7 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
   - Ready plan – its open parent or the parent previewed for creation.
   - Whole-plan refresh – also verified open children of covered `done` or `skipped` stories.
   - No plan – the tracker item cited in the request.
+
 - **Proof** in prose and, for planned work, the outcome table.
   - Give each outcome's specific test or observation, result and checked revision from Implementation Observations or run records.
   - When only a suite total or legacy `verified.summary` supports an outcome, flag each unproven part as a gap.
@@ -121,6 +122,7 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
   - Check each against current sources before listing it.
     Read covered FIS files, applicable `sharedDecisions`, branch review reports, commit messages and lines the commits added.
   - State each person's correction and source in the body's prose, including on PR updates.
+
 - **Pictures**
   - Where a picture explains a flow, structure or state change faster, draw the smallest useful Mermaid diagram if supported, else a pseudocode or tree block.
   - Draw an SVG only on request, with an opaque background under `Agent Temp` to avoid committing them.
@@ -146,6 +148,7 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
 - Run the `andthen:tracker` skill in-session with `--dry-run`, plan context and resolved parent or proposed creation.
   - Published plan – `publish <plan.json>`.
   - Confirmed unpublished plan with a PRD under `Record: tracker` – `publish <prd.md>`.
+
 - Record the preview's head, base and tip, even under `--auto`, and publish only those.
   Preview again if any of the three changes, except for this run's approved cleanup and `shipped` marker commits.
 - A tracked bundle qualifies for deletion only when the plan is ready, no tracker lookup, preview or publish failed, and every open proposal, a change nobody has approved yet, survives in the PRD or a linked issue.
@@ -191,6 +194,7 @@ Outside `--auto`, if any choices apply, end the turn with one approval question.
   - Keep captures that show the named flow, inspecting recording frames.
   - Reference each above the Ship summary as `![<alt text>](<relative path>)` for upload.
   - Use a recording's flow as its filename and describe it above the reference.
+
 - With consent and a remote, unless `--no-push`, push the prepared commit to the branch and open the pull request, attaching every kept capture and step 3's SVGs through the host's upload, such as `gh pr create --attach <file>` (gh 2.99 or later).
   A create that exits non-zero after printing its URL opened the pull request, and the publication is complete.
   Remove the body's reference to each file not uploaded, and list it for the user.

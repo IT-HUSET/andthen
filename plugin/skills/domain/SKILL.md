@@ -33,11 +33,18 @@ Loads beyond the mode's reference:
 - `Domain Map` (default `docs/DOMAIN-MAP.md`), `Ubiquitous Language` (default `docs/UBIQUITOUS_LANGUAGE.md`) and `Roadmap` are Project Document Index entries.
 - **Gates.** At each gate the mode reference names, present the proposal back: recommendation first, a one-line rationale, the real alternatives, and room for free-form input.
   - The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
-  - Never proceed on an unanswered gate. A suggested or preselected answer or detailed `INPUT` is not confirmation.
+  - Never proceed on an unanswered gate.
+    A suggested or preselected answer or detailed `INPUT` is not confirmation.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
-- A project document a run has to create – `Domain Map` or `Ubiquitous Language` on its first write, `Models` on the first board, `Product` on the first Proportionality answer – is seeded through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and the content to seed, keeping the templates out of this run's context.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
+- To keep templates out of this context, have a `worker` subagent invoke the `andthen:init` skill with `seed <Index entry>` and the content for each document the run must create.
+  - `Domain Map` or `Ubiquitous Language` on its first write.
+  - `Models` on the first board.
+  - `Product` on the first Proportionality answer.
 
 ## Workflow
 

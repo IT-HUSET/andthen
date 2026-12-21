@@ -73,10 +73,13 @@ Append `.agent_temp/` and `*-andthen-*-review-*.md` to `.gitignore` when absent,
 
 When Step 1 found a manifest, derive per-story `fast` checks (with package or component selectors in a workspace), integrated `full` sweeps and the run-one-test command from it and the project's task runner or CI.
 
-Last, after this run's own edits to the instruction file(s), seed each document below through one subagent you await, so the template set stays out of this run's context.
-Start each subagent with no inherited conversation history.
-Use `worker` if installed, else a generic subagent on the session's model and effort.
-It invokes this skill with `seed <Index entry>` for each in turn:
+After editing the instruction files, delegate seeding to one subagent and wait for it.
+This keeps the templates out of the session.
+
+- Start each subagent with no inherited conversation history.
+- Use `worker` if installed, else a generic subagent on the session's model and effort.
+
+Have it invoke this skill with `seed <Index entry>` for each document in turn:
 
 - `Product`, as the bare template, so the first proposal skill asks for its facts;
 - `Decisions`, with a Current ADRs row per ADR found;

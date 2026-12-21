@@ -90,10 +90,12 @@ An unanswered requirement blocks only work depending on it.
     - An explicit request here or in the PRD to compare open technical options or a reversal of an accepted technical decision → the `andthen:decide` skill with the full request, delegation and cited fork.
     - Its `Decisions Log` puts design before planning and no wireframes or Mockups cover it yet → the `andthen:ui-ux-design` skill.
     - Otherwise use Step 2 with the source.
+
 - **Plan**
   - **Unfinished plan** – offer the `andthen:exec-plan` skill on the requested FIS or the first dependency-ready one in source order, or use it on the plan directory for a whole-plan build the user ordered.
     When the requested FIS, or every story, waits on an unfinished dependency, name the unmet dependencies.
   - **Requested plan review still missing** – the `andthen:review` skill in a fresh independent session on this plan and revision, adding `--fix` only for requested repairs.
+
 - **Post-build**
   - **All stories `done` or `skipped`, with a plan review** – take the first blocker route matching the current disposition, or continue below:
     - **Open CRITICAL or HIGH finding is a PRD-side outcome gap or unsettled reconciliation** – the `andthen:clarify` skill on the PRD with the gap, or the `andthen:decide` skill on the report with the design decision needed.
@@ -106,11 +108,13 @@ An unanswered requirement blocks only work depending on it.
   - **All stories `done` or `skipped`, and either no plan review, a partial Fix, or a CRITICAL or HIGH repair since the plan review's Revision that no independent review covers yet** – offer the `andthen:review` skill with `--fix` on `<plan.json>`.
     For a follow-up review, keep the target and lenses, and name the report and what still needs review.
   - **All stories `done` or `skipped`** – the `andthen:ship` skill on `<plan.json>` if the **Shipping** rule holds, else `Next: blocked –` with the unmet condition.
+
 - **Reports and designs**
   - **A domain report whose `contexts` run first registered the `Domain Map`'s Bounded Contexts, and the `Roadmap` document holds a line** – the `andthen:clarify` skill in `--mode feature` on its first line.
   - **Architecture or domain report present (any mode), its recommended next step not yet taken** – that step, else the `andthen:decide` skill on the report.
   - **UI/UX wireframes, Mockups, or design-system output not yet implemented, no plan** – the `andthen:plan` skill on the requirements they were drawn from.
   - **UI/UX wireframes or Mockups implemented, no visual validation on this branch** (no captures newer than the implementation, where the `Visual Validation` document puts them, else in `.agent_temp/validation/`) – the `andthen:visual-validation` skill.
+
 - **User says "stuck" with work in progress** – ask: "What did you last do, and what's not behaving as expected?"
 
 ### 4. Check setup

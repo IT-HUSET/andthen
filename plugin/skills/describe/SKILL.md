@@ -19,11 +19,14 @@ Map the whole project without modifying its code.
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 - Read the `Learnings` document (**Project Document Index**) when it exists, before starting.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
-  Supply the task, named outputs, boundaries, decisions, constraints and evidence.
-  Limit writes to named outputs and keep source read-only.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
+- Supply the task, named outputs, boundaries, decisions, constraints and evidence.
+- Limit writes to named outputs and keep source read-only.
 
 ## Workflow
 

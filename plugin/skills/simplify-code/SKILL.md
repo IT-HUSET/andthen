@@ -22,9 +22,12 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
 - Observable or exported removals are `behavior-affecting`: propose them, require explicit approval.
 - **Architecture.** A cleanup that would move code across a component boundary the `Architecture` document draws belongs in the `andthen:architecture` skill first, not in this run.
 - **Intent anchor.** When Step 1 read an Intent anchor, drop any cleanup it rejects – one contradicting a Non-Goal, implementing an outcome the artifact defers to a later story, or restructuring code the artifact chose a shape for – and record each in the completion summary as `dropped: <anchor> in <FIS path>`.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
 
 ## Workflow
 

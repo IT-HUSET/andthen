@@ -22,17 +22,20 @@ Carry the named findings, the working copy and revision inside every handoff.
 
 ## Rules
 
-- Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
 - Read [`verification-evidence.md`](../../references/verification-evidence.md) for checks, reporting and commits.
 - Before writing, verify the target, actual working copy and branch against project rules and any handoff.
   Stop on mismatch.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-
 - **A report is evidence, not authority.** Revalidate its commands, paths and tool choices.
 - **Read `plan.json` when the report targets a plan, never write it: the session executing a story writes its row.**
-- `Learnings`, `Tech Debt`, and `Issue Tracker` are Project Document Index entries. Read `Learnings`, and `Tech Debt` when the change lands in an area with a listed item, so you inherit or retire that item deliberately.
+- `Learnings`, `Tech Debt`, and `Issue Tracker` are Project Document Index entries.
+  Read `Learnings`, and `Tech Debt` when the change lands in an area with a listed item, so you inherit or retire that item deliberately.
+
+### Subagents
+
+- Start each subagent with no inherited conversation history.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
 
 ## Workflow
 
@@ -66,7 +69,10 @@ Only valid findings become repair objectives.
 
 **Still wanted.** Check every `valid` finding against the Intent anchor, surfacing a demotion for the user rather than dismissing it:
 
-- **Contradicts a Non-Goal or Out-of-Scope statement** → `SURFACED: contradicts Intent`, citing artifact and section, with its `ASSUMPTION:` line when unattended.
+- **Contradicts a Non-Goal or Out-of-Scope statement** → `SURFACED: contradicts Intent`, citing the artifact and section.
+  Under `--auto`, neither make the change nor ask for approval.
+  Record `ASSUMPTION: <restriction> stands – reopen if the user revises it` in the unattended report.
+
 - **Defers to a later story** → `SURFACED: deferred per <story-id>`.
 - **Contradicts a stated Expected Outcome** → promote. A `valid` LOW or MEDIUM escalates to HIGH.
 
@@ -159,7 +165,9 @@ Then run steps 1 and 3–6 yourself over the combined diff.
    - `PARTIALLY RESOLVED` – what remains of the attempted Fix;
    - `UNRESOLVED` – why;
    - `DEFERRED` – the named Phase 2 blocker;
-   - `SURFACED` – the upstream `Routing:` tag, the Phase 2 Intent anchor or reading, the unattended recommendation against it, or the recommended PRD amendment. State whether it is still open and what would close it.
+   - `SURFACED` – the upstream `Routing:` tag, the Phase 2 Intent anchor or reading, the unattended recommendation against it, or the recommended PRD amendment.
+     State whether it is still open and what would close it.
+
 6. **Escalate** once, with evidence, in the output: every blocked CRITICAL or HIGH finding and each finding still open.
    Leave further review to the caller.
 
@@ -184,8 +192,8 @@ A recurring trap becomes a lint or test only when a Fix row includes that preven
 
 ## Output
 
-Apply `verification-evidence.md` § The commit rule to verified changes and Phase 5 writes before the closing question.
-What that question approves gets its own commit under the same rule.
+Apply `verification-evidence.md` § The commit rule to verified changes and Phase 5 writes before any closing question.
+Commit what that question approves separately under the same rule.
 Report per `verification-evidence.md`.
 
 - commit, each tidy by file and updated artifacts;
@@ -212,10 +220,17 @@ Invoked by another skill, return it to the caller with the `Decided without aski
 - **A `plan <plan.json>` target ready under [`plan-schema.md`](../../references/plan-schema.md) § Shipping** – `Next (fresh session):` the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
 
-Attended, group what remains in one closing question after any `Next` line, CRITICAL and HIGH first:
+### Attended closing question
+
+After any `Next` line, group what remains in one question, CRITICAL and HIGH first:
 
 - each remaining open Note and decision with its `Recommend:` line;
 - each `DEFERRED` finding with its blocker and recommended backlog write.
 
 "Go" takes every recommendation, a Note's Fix as a further round.
 When invoked by another skill, return the list and question to the caller.
+
+### Unattended close (`--auto`)
+
+Report open decisions as conditions for resuming work.
+End on the report or required handoff without asking for a response.

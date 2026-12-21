@@ -18,18 +18,31 @@ Interview the user over the technical decisions a solution needs until each is m
 
 ## Rules
 
+- No code changes.
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **Cite settled decisions.** Use the code, an `Accepted` ADR, a Still Current line, or a Preflight answer from the `andthen:plan` skill quoted from the FIS. Reopening one needs new evidence. A `Proposed` ADR, a **Pending** entry, and a `decisions-discovered.md` Still Current line still need a decision.
-- **Attended, recommend and ask.** Give one decision per question, the recommendation and rationale first, consequential alternatives, and room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. A suggested or preselected answer or detailed `INPUT` is not confirmation.
+- **Cite settled decisions.** Use the code, an `Accepted` ADR, a Still Current line, or a Preflight answer from the `andthen:plan` skill quoted from the FIS.
+  Reopening one needs new evidence.
+  A `Proposed` ADR, a **Pending** entry, and a `decisions-discovered.md` Still Current line still need a decision.
+- **Attended, recommend and ask.**
+  - Give one decision per question, the recommendation and rationale first, consequential alternatives, and room for free-form input.
+  - The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
+  - Questions past the tool's per-call limit go in consecutive calls, with nothing done between them.
+  - A suggested or preselected answer or detailed `INPUT` is not confirmation.
+
 - **Fit over fashion.** Recommend from fit for this project, never popularity or novelty.
   Use the floor option in [`design-tree.md`](../../references/design-tree.md) as the baseline for every comparison.
-- **Anchor on the `Product` document's Proportionality facts.** Drop or flag an option they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`). When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered. An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
-- A first write to a missing `Decisions` or `Product` document, or to `ADRs` or `Research` at its default, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and any content to seed.
+- **Anchor on the `Product` document's Proportionality facts.**
+  - Drop or flag an option they do not carry or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`).
+  - When the facts are absent, ask for all three in one question before you recommend, and write the answers into its Proportionality section, `unknown` for one left unanswered.
+  - An unattended run skips the question, writes nothing to `Product`, and says the anchor was unavailable.
+
+### Subagents
+
 - Start each subagent with no inherited conversation history.
-  Use the named role if installed, else a generic subagent on the session's model and effort.
-  Never pin either in the prompt.
-- No code changes.
+- Use the named role if installed, else a generic subagent on the session's model and effort.
+- Never pin the model or effort in the prompt.
+- A first write to a missing `Decisions` or `Product` document, or to `ADRs` or `Research` at its default, goes through a `worker` subagent that invokes the `andthen:init` skill with `seed <Index entry>` and any content to seed.
 
 ## Workflow
 
