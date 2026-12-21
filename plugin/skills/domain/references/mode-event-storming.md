@@ -35,7 +35,12 @@ Produce the level-appropriate output:
 - **Design Level** → aggregate candidates with the invariants that would force their state into one transaction, and each one's root entity, the other entities inside it, and its value objects.
 
 ### Step 7 – Emit the Board
-Project the session into the `event-storm` model from `board-models.md`, every sticky, flow and Step 6 candidate included, with `meta.level`, `scope`, and `source` matching the report.
+Project the session into the `event-storm` model from `board-models.md`, matching the report's `meta.level`, `scope` and `source`:
+
+- Include every sticky, flow and Step 6 candidate.
+- Use lanes where the timeline splits by process or actor.
+- When an unanswered question concerns a specific sticky, set the hotspot's `attachedTo` field to that sticky's ID.
+- Carry each aggregate's `invariants`, `root`, `entities` and `valueObjects` into its candidate.
 
 Check the board against `event-storm.schema.json` and `board-models.md`, and write it only when it holds, to the resumed board's file, else `event-storms/<slug>.json` under the `Models` location (see **Project Document Index**; default `docs/models/`), `<slug>` the kebab of the report's scope. A failing board is not written: print the violations and fix the board, never the level.
 

@@ -36,9 +36,10 @@ These rules override harness defaults and habits where they conflict.
 - **Confirm a reported problem still exists before fixing it**: an issue, review finding, or report describes the code as it was, and its proposed fix is one candidate unless the user asked for that fix.
   If the problem is gone, say what removed it.
 - **Make every Boy Scout tidy you find.**
-  A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it.
-  In an edited function, an obvious small bug fixed under a test that fails first is a tidy too.
-  The minimum fix to an issue elsewhere that blocks a required check is also a tidy.
+  A Boy Scout tidy is behavior-preserving cleanup in an edited function or doc section.
+  - Elsewhere, limit cleanup to minor changes that are mechanical, touch only comments or docs, or have checks that would catch a mistake.
+  - An obvious small bug in an edited function also qualifies with a test that fails first.
+  - The minimum fix elsewhere to unblock a required check qualifies too.
 - **Unless the task asks for it, make no redesign, public API change, or change that settles an open decision or reverses a recorded one**, because each needs its own review.
   If the task needs a redesign or public API change, make the smallest that works and name it in the report.
 - **List as `NOTICED BUT NOT TOUCHING` only what no tidy can fix**, and only when someone should act on it.

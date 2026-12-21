@@ -13,8 +13,10 @@ Draw one AndThen artifact as a self-contained HTML page whose figures are inline
 
 ## Rules
 
-- **Self-contained.** Inline every style, figure, and script, so the page opens offline from one file. A web font may load, with a fallback stack so the page still reads without it.
-- **Figures are static SVG you lay out yourself**, with no diagram library, template, or layout script, because a page whose figures need its script loses all of them to one script error. Script only adds interaction.
+- **Self-contained.** Inline styles, figures and scripts for offline use.
+  Web fonts need a fallback stack.
+- **Progressive enhancement.** Lay out static SVG figures by hand, without a diagram library, template or layout script.
+  Use scripts only for interaction.
 - **Draw what the artifact says.** Add no claim it does not make, and show its path and the date or revision it carries, so a reader can tell a stale view.
 
 ## Workflow
@@ -29,6 +31,7 @@ The Domain Map is Markdown and lists no terms, so show a subdomain's terms from 
 ### 2. Write the page
 
 Write the page as `visualize/<artifact-stem>.html` under the location the `Agent Temp` Index entry names, default `.agent_temp/`.
+Keep this derived copy out of committed docs because it drifts from its source.
 
 ### 3. Render and look
 

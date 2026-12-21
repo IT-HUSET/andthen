@@ -229,6 +229,8 @@ Walk the load sites of the whole invoked path, every unconditional step of the i
 List every branch and aspect in scope with the verdict its allowance sets: keep, one line, move, or cut.
 List every concept in scope once, as the **Product** Decision Rule defines one, with the files that carry it and whether each skill that carries it meets its purpose without it.
 For a change, add one row per instruction the diff removes or replaces, taken from its removed lines, because a ledger read off the result misses omissions.
+In that row, quote any leading word, project term or parsed token the edit drops or renames.
+Show where the same wording survives on each affected path, or name the decision to change it.
 A change also gets one row per instruction it adds, taken from its added lines, because a row that marks a whole step keep hides what was added inside it.
 An added instruction's row names every file that carries it, its aspect, what it serves, and its cause (§ Changing a skill).
 Then count the live instructions left on the loaded path against the 150–200 threshold.

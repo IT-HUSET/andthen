@@ -17,12 +17,12 @@ An answer is a requirement the stories are cut from: land it as Step 6 lands a r
 ### 2. Cut the stories
 
 Cut the fewest non-overlapping vertical slices, each independently demonstrable or, for infrastructure and migrations, testable.
-Check each slice against step 3 of the skill for session fit.
 
+- **Single-session rule** – each slice must fit a fresh session with room for verification, per step 3 of the skill.
 - Record required sign-offs per `plan-schema.md` § Story prerequisites before dispatching authors.
-- **Walking skeleton**: where the source's main flow crosses several stories or code the plan does not change, the first story is that flow's walking skeleton.
-  It reaches the flow's final outcome through the thinnest version of each step, and its `scope` says so, naming the flow and each stub.
-  Each story thickening it consumes that path, so it carries the skeleton in `dependsOn`.
+- **Walking skeleton** – when the source's main flow spans several stories or code the plan leaves unchanged, deliver its thinnest end-to-end path as the first story.
+  Name the flow and every stub in its `scope`.
+  Each story thickening it names the skeleton in `dependsOn`.
 - Merge work that shares an outcome and can start together, especially across a shared screen, route or record.
   Keep the walking skeleton separate.
   Pin interfaces crossing stories in `sharedDecisions`.
@@ -35,6 +35,9 @@ Check each slice against step 3 of the skill for session fit.
 **Gate**: each seam has one owner in `scope`, and `sequencing` explains necessary boundaries and dependencies.
 
 ### 3. Write `plan.json`
+
+On revision, merge the changes into the active plan, preserving started and unaffected rows and their FIS files.
+Only added or revised pending stories go to Step 4.
 
 Write `OUTPUT_DIR/plan.json` per `plan-schema.md`, checked against `plan.schema.json`, with its two optional arrays:
 

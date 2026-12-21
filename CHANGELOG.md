@@ -19,7 +19,7 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 - **Review and repair.** A full review reports recurring traps and leaves `Learnings` to `implement-fix`.
   An attended `implement-fix` groups repair questions before editing and asks about remaining Notes, decisions and backlog writes at the end.
 - **Start with a request in your own words.** `now-what` carries your request through setup, routes unexplained failures to diagnosis and starts small fixes independently of unrelated plans, with the same verification and local commit as a direct run.
-  `clarify` asks what you need when the goal is unclear and proposes a concrete choice when it’s known.
+  `clarify` asks about an unclear goal or proposes an answer for a known one, then seeks separate confirmation of its summary even with detailed input.
 - **A changed requirement keeps what was learned.** An approved change goes to its requirements source, and revisions keep earlier discoveries and unaffected stories even when the whole plan is pending.
 - **Choose where the build stops.** Build through integrated checks or include an independent review without fixes. A whole-plan build carries approvals forward, and `ship` stops while a sign-off required before publishing is missing, even under `--auto`.
 - **Check the evidence for each outcome.** Story results and PRs identify the check, result and revision or gap, cleanup protects cited files, and reviewers check the final change against approved requirements.

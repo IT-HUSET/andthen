@@ -13,8 +13,8 @@ Find the next action for the user's goal.
 
 ## Rules
 
-- Use the user's words and ask only what the project and prior answers leave open.
-  A first-time user does not know "FIS" or "PRD", so introduce the term at handoff.
+- **Progressive disclosure.** Use the user's words, introducing "FIS" or "PRD" at handoff.
+  Ask only what the project and prior answers leave open.
 - Before committing to a route, ask two questions at most and offer no menu of routes: one to hear the idea, one to disambiguate.
   Then commit to the likeliest route, because the downstream skill redirects if it is wrong.
 - For discussion, answer in conversation and stop.
@@ -133,11 +133,13 @@ Mapping an existing codebase without a filled Architecture document is optional 
 
 ## Output
 
-Name the next action and print one complete invocation in host syntax for manual starts, with the flags the user gave and no added `--auto`.
+Name the next action for a manual start.
+Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
+Give one command with the flags the user gave and no added `--auto`.
 Put in it, apart from the target, what the started session cannot read from the project files: the user's order and stopping point, each answer and approval given only in this conversation with who gave it, and the absolute working copy and branch, which that session checks before it writes.
 
-For shipping offers prefix the invocation with `Next (fresh session):` and distinguish source branch from PR base.
-After a `Next (fresh session):` shipping line, end the run.
+Prefix plan handoffs and shipping offers with `Next (fresh session):`.
+For shipping, distinguish source branch from PR base and end the run after that line.
 When the selected work is blocked, print `Next: blocked –` in place of its command, naming what is missing, who owes it and what waits.
 That reply prints no command for the blocked work, not even an example for later, because a pasted command starts a fresh session without the warning.
 After it, continue routing other work the user authorized that does not depend on the blocker.

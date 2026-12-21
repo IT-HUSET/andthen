@@ -52,11 +52,13 @@ UNATTENDED = "--auto"
 # that round on a source that reads as settled, `clarify-product` that round on a
 # whole-product brief, `clarify-need` whether its first question asks the need or
 # proposes an answer, `clarify-probe` whether the round after an answered one
-# questions a load-bearing answer, `decide-compare` the confirmation of candidates
+# questions a load-bearing answer, `clarify-discovery` the separate confirmation
+# after discovery, `decide-compare` the confirmation of candidates
 # and weights before research, `ship-story-pr` the one question a ship ends on
 # before it publishes. Passing the flag bypasses the question.
 ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
-                "clarify-need", "clarify-probe", "decide-compare", "ship-story-pr")
+                "clarify-need", "clarify-probe", "clarify-discovery", "decide-compare",
+                "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"

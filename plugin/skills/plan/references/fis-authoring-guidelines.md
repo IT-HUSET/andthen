@@ -7,7 +7,7 @@ The craft rubric the author writes a FIS to and the self-review subagent checks 
 **Need-to-know** – the executor is a frontier model that loads the project's instruction files, reads `Learnings` and every Project Document Index document its task triggers, and searches outward from every surface a task names. A line earns its place only if that executor would miss or misread the fact without it: a decision the source underdetermines, a trap the code does not show, wiring no outward search reaches (implicit registration, a generated or reflective call site, a consumer in another package). Never restate what those channels carry.
 Leave the executor's own review, visual capture and validation, and changelog and `Learnings` updates out of the FIS.
 
-**Single source of truth** – a fact stated in two sections drifts into a contradiction the executor reconciles silently. Each fact has one home, and every other section names it by ID, as in "scenario S01's readings".
+**Single source of truth** – state each fact once, then cite its owner by ID in other sections.
 
 - behavior – its Acceptance Scenario;
 - a non-behavioral invariant – its Structural Criterion;

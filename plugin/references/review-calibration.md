@@ -4,9 +4,18 @@ Universal calibration for every review: how rigorously to judge, because models 
 
 ## Anti-Leniency Protocol
 
-1. **If you identified a problem, it is a problem.** Record it at the severity it deserves rather than talking yourself into "isn't a big deal" or "probably works fine". Accurate identification is the job, and the remediation plan can deprioritize. The most dangerous failure is identifying real issues, then approving anyway: a payment-integrity gap or a bypassable webhook signature is CRITICAL, not MEDIUM, and the verdict is FAIL.
+1. **If you identified a problem, it is a problem.**
+   **Apply the peer-review standard.**
+   Flag what you would flag for a team you respect.
+   Record each problem at the severity it deserves and leave prioritization to remediation.
+   A payment-integrity gap or a bypassable webhook signature is CRITICAL and the verdict is FAIL.
 2. **"Works on the happy path" is not a pass.** Verify edge cases, error paths, boundary conditions, and integration points, in code and documents alike. A feature that only works in the simplest scenario is incomplete, and so is a spec that only covers it.
-3. **Substance over surface.** Check that things are actually complete, not just present. A stub that compiles is still a stub. A requirement that says "handle errors appropriately" is still vague.
+3. **Substance over surface.**
+   **Probe deeply** to check that each artifact in scope fulfills its purpose.
+   - Does the implementation work end to end, beyond a stub that compiles?
+   - Can someone implement the specification as written?
+   - Can someone test the requirement?
+     "Handle errors appropriately" leaves the expected result open.
 4. **No hedging language.** Don't soften findings with "could be an issue", "might cause problems", or "probably fine". State the condition that fails and the impact if it does. Hedging is the verbal form of the leniency bias: it lets the reviewer mark a problem as a non-problem without writing down a falsifier.
 5. **Disclaimer-as-finding inside the change.** "Did not touch pre-existing X" or "out of scope", applied to an issue sitting *inside a function or doc section the change set under review modifies*, is itself a finding, not a disclaimer: flag it. Elsewhere in a changed file, only a lens reference makes a disclaimer a finding. Issues in unchanged files remain out of scope. Default to MEDIUM unless the lens reference sets a different severity.
 6. **Severity is per-finding, not cumulative.** A group of five LOW issues is five LOW findings, not one HIGH. Never escalate a finding because many others sit near it. Aggregate volume informs the overall readiness verdict, never an individual finding's severity. Domain calibrations may define narrow aggregation exceptions for mechanical conformance classes, where findings merge and severity still never escalates.

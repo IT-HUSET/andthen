@@ -149,8 +149,7 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
   - Published plan – `publish <plan.json>`.
   - Confirmed unpublished plan with a PRD under `Record: tracker` – `publish <prd.md>`.
 
-- Record the preview's head, base and tip, even under `--auto`, and publish only those.
-  Preview again if any of the three changes, except for this run's approved cleanup and `shipped` marker commits.
+- Record the preview's head, base and tip, even under `--auto`.
 - A tracked bundle qualifies for deletion only when the plan is ready, no tracker lookup, preview or publish failed, and every open proposal, a change nobody has approved yet, survives in the PRD or a linked issue.
   Keep one that does not qualify, even with consent or `--auto`, and name any missing source and owner.
 - A failed lookup, preview or publish also withholds affected closing links.
@@ -173,6 +172,9 @@ Outside `--auto`, if any choices apply, end the turn with one approval question.
   Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
 
 **Write**
+- Before writes and again before delivery, recheck the preview's head, base and tip, even under `--auto`.
+  Only this run's approved cleanup and `shipped` marker commits may advance the tip, in an unbroken chain of direct children from the previewed tip.
+  Preview again on any other change to the three.
 - For approved tracker writes, send the previewed inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, put the verified parent URL on the `PRD:` line for the PRD that parent issue carries, and in each PRD and Where cell naming that PRD.
@@ -180,8 +182,8 @@ Outside `--auto`, if any choices apply, end the turn with one approval question.
 - Commit approved deletions before pushing: `plan.json`, its FIS files and any `intent.md` beside them go, and the requirements file its `prd` names stays.
   A `prd.md` that stays gains a `> **Shipped**: <UTC ISO-8601 minute>` header line in the same commit.
   Under `Record: tracker`, that file goes too once its issue carries the PRD, and until then it stays, because it is the PRD's only copy.
-- With either deletion, repoint each committed link into a deleted file at what survives it, such as the requirements file, its issue, or an ADR, because a dead link fails silently.
-  A branch commit is no such target, because a squash merge leaves it out of the base branch.
+- With either deletion, repoint each committed link into a deleted file at a surviving target such as its requirements, issue or ADR.
+  Never target a branch commit because a squash merge drops it.
 - When a ready plan's bundle stays, write its `shipped` marker, so later runs read the plan as a record.
   - Tracked – commit before pushing.
     After opening the PR, commit its URL in `pr` and push that commit only if it adds just the URL directly atop the delivered revision on the same branch.

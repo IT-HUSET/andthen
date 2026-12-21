@@ -18,7 +18,8 @@ Every run reads [`verification-evidence.md`](../../references/verification-evide
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-- **Scope stays the user's.** Widening to an adjacent module mid-flow is the named failure mode; that module is a separate run.
+- **Boy Scout rule** – keep cleanup within the user's scope.
+  An adjacent module outside it needs a separate run.
 - Observable or exported removals are `behavior-affecting`: propose them, require explicit approval.
 - **Architecture.** A cleanup that would move code across a component boundary the `Architecture` document draws belongs in the `andthen:architecture` skill first, not in this run.
 - **Intent anchor.** When Step 1 read an Intent anchor, drop any cleanup it rejects – one contradicting a Non-Goal, implementing an outcome the artifact defers to a later story, or restructuring code the artifact chose a shape for – and record each in the completion summary as `dropped: <anchor> in <FIS path>`.

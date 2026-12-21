@@ -34,7 +34,7 @@ Look for ambiguity, contradiction between sections, a missing unhappy path, and 
 ## FIS
 
 Apply the authoring guidelines' *Self-Check*, *Plan-Spec Alignment Check*, and *Reverse Coverage Check*, and confirm per *Consuming Upstream Context* that each Expected Outcome's sources and `Required Context` anchors resolve.
-When no `plan.json` exists yet, check against the `sourceRefs` spans the caller supplied.
+Before a new or revised story's plan row is written or updated, use the caller's intended `sourceRefs` spans and any revised `scope` for that story.
 Phantom scope is a `PHANTOM_SCOPE` Note, never removed.
 
 With no Architecture or Decisions baseline behind it, an architectural prescription needs code-pattern evidence or reads as an assumption.

@@ -67,7 +67,7 @@ For a `decisions-discovered.md` input, attended, ask one confirm-or-reopen quest
 Resolve choices in dependency order.
 Attended, ask in rounds, one round for all choices whose prerequisites are settled.
 When the user wants questions to hand to someone else, list them and name each follow-up's prerequisite answer.
-For a load-bearing choice, check what it costs, what breaks at 10x, and what reversing takes.
+Stress-test each load-bearing choice for cost, failure at 10x and reversal effort.
 
 A decision is **contested** when the user asks for a comparison, evidence needed to recommend is missing, or the options on a one-way door are closely matched.
 For a contested decision, run [`trade-off.md`](references/trade-off.md) before recommending. Attended, run it in that decision's interview round.
@@ -88,7 +88,12 @@ Attended, play back each decision with its rationale and cost, any objection it 
 
 Record each decision at its weight:
 
-- **An ADR** for a decision with real alternatives and consequences, from [`adr-template.md`](references/adr-template.md), in the `ADRs` location, else the project's ADR directory or `docs/adrs/`, numbered in that directory's scheme or from `ADR-001`. Use the user's status when attended and `Accepted` when unattended. Record any retained second-opinion objection and your reason under *Consequences*.
+- **An ADR** for a decision with real alternatives and consequences.
+  - When a `Proposed` ADR becomes `Accepted`, update its file and row under the same ID.
+  - For a new ADR, use [`adr-template.md`](references/adr-template.md) in the `ADRs` location, else the project's ADR directory or `docs/adrs/`.
+    Follow that directory's numbering scheme or start at `ADR-001`.
+  - Use the user's status when attended and `Accepted` when unattended.
+  - Record any retained second-opinion objection and your reason under *Consequences*.
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for an attended decision parked as open or a choice still missing a technical prerequisite after investigation.
 

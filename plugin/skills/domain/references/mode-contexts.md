@@ -55,7 +55,10 @@ Gate on explicit user acceptance, because the map has organizational implication
 
 - Write the **Bounded Contexts** rows (each with its Subdomains owned, Team, and Code location) and the **Integration Patterns** rows from the accepted map. A Bounded Contexts table without the Subdomains owned, Team, or Code location column gains it.
 - Edit no section `subdomains` owns, except to write an accepted reclassification into Subdomains and a declined one under Open Questions. Leave every other section of a hand-curated map byte-identical.
-- **Idempotent per context and per pair plus channel.** When a row for the same context, or the same pair over the same channel, already exists, update its fields in place and add no duplicate. A pair's new channel is a new row, never an overwrite of the existing one. Name the existing row's channel at that point if it was blank. Never delete, because the record is cumulative and its lineage is load-bearing.
+- **Idempotent per context and per pair plus channel.** Update matching rows in place.
+  A new channel gets its own row for the pair.
+  At that point, fill in the prior row's channel if blank.
+  Keep every row for lineage.
 - With an `architecture-model.json` under `Models`, the report's Domain Map Registration recommends the `andthen:describe` skill with `--model-only`, so the model's contexts take the registered ids.
 
 ## Output

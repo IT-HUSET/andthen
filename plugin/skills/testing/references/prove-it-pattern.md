@@ -1,15 +1,24 @@
 # The Prove-It Pattern – Test-First for Bugfixes
 
-Canon: Feathers (characterization tests), Beck (test-first), the Beyonce Rule (Bender & Winters).
+Canon: Feathers (characterization tests), Beck (test-first, Red-Green-Refactor), the Beyonce Rule (Bender & Winters).
 
 ## Workflow
 
-1. **Reproduce** – write the smallest automated test expressing the defect and run it. It fails, the output matches the reported symptom, and a stranger could identify the bug from its name and message. When the defect cannot be reproduced as a test, resolve which case it is before touching production code:
+1. **Reproduce** – write and run a minimal reproduction as an automated test.
+   It must fail with the reported symptom and identify the bug by name and message alone.
+   When no test can reproduce the defect, classify the report before touching production code.
    - under-specified – ask the reporter for the missing conditions;
    - environmental – capture the data, config, or version as a fixture (a fixed clock, a seeded RNG, canned config);
    - non-existent – close the report with the passing test as proof.
-2. **Fix** – the minimum production change that flips red to green. Gate: the repro test is green and the rest of the suite still passes.
-3. **Refactor on green** – tidy the code this fix changed, plus Boy Scout tidies. A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it. In an edited function, an obvious small bug fixed under a test that fails first is a tidy too. The minimum fix to an issue elsewhere that blocks a required check is also a tidy. What no tidy can fix is reported.
+2. **Fix** – make the minimum production change that turns the repro green.
+   The rest of the suite must still pass.
+3. **Refactor on green** – tidy the code this fix changed, plus Boy Scout tidies.
+   A Boy Scout tidy is behavior-preserving cleanup in an edited function or doc section.
+   - Elsewhere, limit cleanup to minor changes that are mechanical, touch only comments or docs, or have checks that would catch a mistake.
+   - An obvious small bug in an edited function also qualifies with a test that fails first.
+   - The minimum fix elsewhere to unblock a required check qualifies too.
+
+   What no tidy can fix is reported.
 4. **Keep the test**, renamed or relocated freely; the Anti-Cheat Invariant applies. A slow repro runs at the integration tier or behind a regression tag: slow beats absent. Gate: the regression test is named with its file.
 
 ## Characterization tests – for untested legacy code

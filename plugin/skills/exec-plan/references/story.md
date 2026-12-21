@@ -4,9 +4,11 @@
   Where detail falls short, take the best defensible reading subject to the Resolution Ladder.
   Record it as an `ASSUMPTION:` under `## Implementation Observations`, or as a Discovered Requirement if it adds one.
 - **Surgical scope.** Every changed line traces to a FIS task, an accepted finding, the story's simplification, or a Boy Scout tidy.
-  A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it.
-  In an edited function, an obvious small bug fixed under a test that fails first is a tidy too.
-  The minimum fix to an issue elsewhere that blocks a required check is also a tidy.
+  A Boy Scout tidy is behavior-preserving cleanup in an edited function or doc section.
+  - Elsewhere, limit cleanup to minor changes that are mechanical, touch only comments or docs, or have checks that would catch a mistake.
+  - An obvious small bug in an edited function also qualifies with a test that fails first.
+  - The minimum fix elsewhere to unblock a required check qualifies too.
+
   Make every tidy you find.
   What no tidy can fix and someone should act on goes under `## Implementation Observations` as `NOTICED BUT NOT TOUCHING`.
 

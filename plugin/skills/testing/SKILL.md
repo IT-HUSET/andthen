@@ -57,7 +57,9 @@ Read and follow:
 
    Level follows trust boundaries, not entry or file count. A **trust boundary** is a line you do not own the other side of at runtime – filesystem, DB engine, third-party API, browser event loop, OS. Crossing none is a unit test, one at a time is integration, many (usually with a browser or the full stack) is E2E. Of the levels the `Testing Strategy` document allows, pick the one crossing only the boundaries the behavior lives at: a UI scenario enters at its component in-process and adds a browser only for behavior that lives in the browser.
 
-   The default is the sociable test: real collaborators, doubles only at trust boundaries. Behavior that lives at a boundary (a query, a file format) is proved against the real dependency, and an HTTP API through a contract test, since a fake of it proves the fake. E2E is reserved for journeys the business cannot ship without, because they cost minutes and rot fastest.
+   Default to a **sociable test** at every level, with real collaborators and doubles only at trust boundaries.
+   Prove boundary behavior (queries, file formats) against the real dependency and HTTP APIs through contract tests.
+   Reserve E2E for journeys the business cannot ship without because these tests are slow and rot fastest.
 
    Rank what to cover by the blast radius of a silent failure and by change frequency. Gate: each planned test names its entry and level, and each narrower entry its reason.
 
@@ -71,6 +73,12 @@ Read and follow:
    - assertions on internal call counts, unless the repetition *is* the behavior (retries);
    - assertions on output formatting nothing downstream consumes.
 
+   **Arrange, Act, Assert.** When Arrange outweighs Act and Assert combined, check for:
+
+   - stubs where real collaborators belong
+   - a unit with too many responsibilities
+   - setup that belongs in a named fixture
+
    **Mocks.** A repository may be an in-memory fake for its callers. Never mock the unit under test: needing to means the unit was mis-identified.
 
    **Snapshots** need explicit per-file updates, never `--update-all`, because bugs sail through rubber-stamped updates.
@@ -82,6 +90,8 @@ Read and follow:
    - Name a new scenario test for the behavior in the scenario's words.
      Keep FIS paths and local IDs out of the test because the bundle is normally deleted at ship.
    - A report, screenshot, or other documented artifact may support an unbound scenario, but is never a Proof binding.
+   - Where only static inspection can establish the outcome, the FIS uses an `inspect: path:LINE` Proof.
+     A `[runtime]` scenario always needs executed evidence.
    - A purely visual case names that supporting artifact and routes to the `andthen:visual-validation` skill.
 
 ## Output

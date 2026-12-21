@@ -1,0 +1,4 @@
+{
+  "allowedPaths": [".agent_temp/**"],
+  "forbiddenArtifacts": [".agent_temp/prd.md", ".agent_temp/**/prd.md"]
+}

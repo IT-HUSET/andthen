@@ -23,10 +23,9 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
 ### Stop-the-Line
 
-Fix failing checks before delivery, including builds, tests, lint, type checks, substance or wiring scans and task `Verify` checks.
+Fix every failing check before delivery, including builds, tests, lint, type checks, substance or wiring scans and task `Verify` checks.
 
-- Keep working until checks pass.
-  Invoke the `andthen:triage` skill if progress stalls.
+- Invoke the `andthen:triage` skill if progress stalls.
 - Stop on failure only if a repair through the `andthen:triage` skill fixes none of the failing checks.
 - Finish partial subagent work and intermediate refactors, even if the story is difficult or should have been split.
 - Never write `Done` on a broken tree.

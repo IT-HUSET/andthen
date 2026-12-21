@@ -5,8 +5,9 @@ argument-hint: "[--brief] [--mode product|feature] <description | file path | tr
 
 # Clarify Requirements
 
-Interview in rounds until you and the user agree on the problem, who has it, the outcome, and the scope and cases that change what gets built.
-Then write the PRD, or the `Product` document at product scope.
+Interview the user relentlessly until you reach a shared understanding of the requirements.
+Explore every consequential branch of the design tree, from who has the problem and what solves it to scope boundaries and failure cases.
+Only then write the PRD, or the `Product` document at product scope.
 
 ## Input
 
@@ -25,13 +26,13 @@ Product scope covers the whole product.
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **The interview is the deliverable, and it runs until the understanding is shared.** Drill into every gap and every question an answer opens that changes what gets built, down to its edge and failure cases, and never fill one with your own reading.
-  Ask at least one round and wait for real answers before writing.
-  Step 2's gate says when playback confirmation counts as that round.
-  Step 1 names the one amendment written without an interview.
-  Gaps or notes another skill supplies scope the interview to what its artifact leaves open.
-- **Cite, then ask.** A point the source, code or a project document settles needs a citation to the line that states it.
-  Ask about readings you drew, ambiguities, and conflicts between `INPUT` and what exists.
+- **The interview is the deliverable.** Drill into every gap that changes what gets built, including follow-ups, edge and failure cases.
+  Never fill gaps with guesses.
+  Wait for real answers before playback.
+  Step 1 names the amendment that skips the interview.
+  When another skill supplies gaps or notes, cover only what its artifact leaves open.
+- **Cite, then ask.** Cite the source, code or project document line that settles each known point.
+  Ask about your interpretations, ambiguities and conflicts with `INPUT`.
   Read the existing **Project Document Index** entries that govern the requirements:
   - `Product` – the Proportionality facts and the Non-Goals Steps 2 and 6 work on.
     - A file its `Source` names – what it states of this feature.
@@ -115,13 +116,16 @@ Carry the result into the output's `Decisions Log`.
 ### 2. Discovery & Ideation
 
 **Start with the first gap that changes the result.**
-If the need itself is unknown, ask openly what the person needs to accomplish, without suggesting a solution.
-A request or answer that states a solution without the need behind it counts as unknown until you hold that need and the change it makes for users.
-Otherwise use the source, prior answers and existing behavior to recommend a concrete answer to that gap.
-For broad work, recommend which feature to build first: the smallest useful one the others build on.
-Settle the feature's outcome, end state and how to observe them before cutting scope.
 
-**Ask what is load-bearing, not what is technical**: would the answer change user-visible behavior, scope, or acceptance criteria? Offline support, data residency, and user-facing limits are requirements. Library choice, caching strategy, and internal API shape are not. Record significant technical constraints in `Constraints & Assumptions`, and a *how* the user settles anyway in the `Decisions Log`.
+- Need unknown, even with a named solution – ask openly what the person needs to accomplish and what changes for them, without suggesting an answer.
+- Need known – recommend a concrete answer from the source, prior answers and existing behavior.
+- Broad work – recommend starting with the smallest useful feature the others build on.
+- Before cutting scope, settle the feature's outcome, end state and how to observe them.
+
+**Load-bearing questions** change user-visible behavior, scope or acceptance criteria.
+Offline support, data residency and user-facing limits qualify.
+Library choice, caching strategy and internal API shape belong to implementation.
+Record significant technical constraints in `Constraints & Assumptions` and any implementation the user settles in the `Decisions Log`.
 
 **Technical choices come after the requirements.** Never weigh or choose an implementation in the interview, even when asked to pick one.
 Keep the open choice and the user's full request, including any delegation, in Open Questions so it survives an amendment.
@@ -134,16 +138,17 @@ Write the outcome and constraints the options must meet, even when they favour o
 - After playback confirmation, save the answers to `Product`'s Proportionality section and mark unanswered facts `unknown`.
 - Assume no scale from missing or `unknown` facts.
 
-**The `Product` document's Non-Goals hold firmly rejected concepts.**
-Surface one matching the `INPUT`, and each other `Product` line stating that rejection as current, rather than silently re-litigating it.
+**Non-Goals.** Surface any firm rejection in `Product` matching `INPUT`, including every line where it still applies.
 
 **Settled terms.** Check the `Ubiquitous Language` document before settling a name to avoid banned synonyms.
 After the user confirms the playback, record the user's term and reason in the existing glossary, else in the output's `Decisions Log`.
 Where the vocabulary warrants a glossary the project does not have, offer the `andthen:domain` skill in `--mode glossary`.
 
 **Challenge a load-bearing interview answer before accepting it.**
-Ask what justifies it or whether the user accepts a realistic case where following it still leaves their problem unsolved.
-Choose the technique that fits:
+Ask what justifies it or whether the user accepts a realistic counterexample where following it still leaves their problem unsolved.
+Stress-test assumptions, including your own.
+Even with complete input, test a consequential assumption or boundary with the user before playback.
+Probe with the technique that fits:
 
 - the Five Whys
 - Laddering
@@ -152,15 +157,19 @@ Choose the technique that fits:
 - Trade-off Forcing
 - Perspective Shift
 
-**Ask in rounds.** In each round, ask every remaining question whose prerequisites are settled.
-Wait for the answers before asking dependent questions.
-A small feature can settle in one round, when its answers open nothing new.
-On a baseline, scope questions and confirmation to new or still-open gaps.
-A question the user knowingly parks as an Open Question is not an assumption.
+**Ask in rounds.** Each decision in the design tree opens the questions that depend on it.
+Ask the whole **frontier** – all remaining questions whose prerequisites are settled.
+Wait for answers, then recompute the frontier until no consequential branch remains unexplored.
+On a baseline, limit discovery and confirmation to new or still-open gaps.
+Keep deliberately parked questions only in Open Questions.
 
-**Recommend, don't decide.** Except for the open question about the need, one gap per question, the first option the recommendation with a one-line rationale, the remaining options real alternatives, and always room for free-form input.
+**Recommend, don't decide.** Ask one gap per question.
+Except for the open question about the need, put your recommendation and one-line rationale in the first option.
+Give each candidate its own option, with real alternatives and free text for the user's own answer.
 
-The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. Questions past the tool's per-call limit go in consecutive calls, with nothing done between them. Give each candidate its own option, since alternatives encoded in the question prose defeat the option UI, and take user-originated ones through its free-text mechanism.
+The asking turn ends on the question.
+Use the host's structured input tool if it waits for answers, otherwise the reply.
+Over the tool's question limit, make consecutive calls with nothing in between.
 
 **Answers someone else holds.**
 Mark these Open Questions `For: <who answers>` and keep asking what the user can answer.
@@ -182,19 +191,18 @@ If the user asks for questions to pass on before writing, end the turn with ever
 - name pruning candidates
 - offer adjacent capability spaces
 
-**Answer-by-building.** A load-bearing question hinging on an empirical unknown that only runnable code settles (feasibility, performance, integration shape) goes to the `andthen:spike` skill, rather than ratifying a guess.
+**Answer-by-building.** Send load-bearing unknowns only runnable code can settle (feasibility, performance, integration shape) to the `andthen:spike` skill.
 
-**Confirm before writing.**
-Play back the problem, scope, outcome, end state, decisions, assumptions and Open Questions in the user's words.
+**Shared understanding is confirmed, not inferred.**
+After discovery, play back the problem, scope, outcome, end state, decisions, assumptions and Open Questions in the user's words.
 
 - Ask for confirmation of this at-a-glance summary.
 - For new screens or flows without wireframes or Mockups, ask separately in that turn whether design precedes planning and log the answer in the `Decisions Log`.
-- Reopen questions affected by corrections.
+- Reopen questions affected by corrections and ask the user to confirm the revised playback.
 
-**Gate**: the user answered at least one round and confirmed the playback.
+**Gate** – the user answered at least one discovery round and then separately confirmed the playback before writing.
 
-- When the source and supplied answers settle every load-bearing point, explicit playback confirmation counts as that round.
-- Asynchronous answers count, preselected options alone do not.
+- Asynchronous answers count for discovery, but a detailed request, preselected options or playback approval alone do not.
 - Every gap affecting the result is answered, cited or recorded as an Open Question, with no blocking ambiguity.
 - Resurface unanswered recommendations or move them to Open Questions.
 

@@ -21,7 +21,7 @@ For each source, extract domain terms across the usual DDD categories – entiti
 ### 3. Resolve ambiguity and synonymy
 
 - **Synonym clusters** – terms for the same concept get one **canonical term**.
-- **Overloaded terms** – one word meaning different things in different contexts, such as "account" (user, billing, or bank account), get bounded-context qualifiers.
+- Qualify **overloaded terms** by bounded context, e.g. "account" as user, billing or bank account.
 - **Merge** new terms into the existing glossary, marking additions `(new)` and changes `(updated)`.
 
 **Gate**: every extracted term sits in one cluster or is marked overloaded, and every Step 2 inconsistency is resolved or listed.

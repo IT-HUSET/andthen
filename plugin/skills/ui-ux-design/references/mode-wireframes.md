@@ -1,6 +1,6 @@
 # UI/UX – Wireframes Mode
 
-Turn feature requirements into simple HTML wireframes that capture the key layout and interaction patterns of every page and screen.
+Draw low-fidelity HTML wireframes for every required page and screen, showing layout and interactions.
 
 Use the feature name from `REQUIREMENTS` in `OUTPUT_DIR` – `<Wireframes location>/<feature>/` (default location `docs/wireframes`).
 
@@ -52,7 +52,7 @@ Give each subagent
 
 Each returns its file path.
 
-**Gate** – every inventory page and state has its own wireframe.
+**Gate** – 100% page coverage, with a separate wireframe for each page and distinct state in the inventory.
 Skipping a "similar" one leaves that surface undesigned.
 
 ### Phase 3: Validation

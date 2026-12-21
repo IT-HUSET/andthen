@@ -22,7 +22,7 @@ Apply these:
 - **First-write sentences**: make the Index preamble's match `CLAUDE.template.md`'s.
 - **Project Overview**: when empty or a `TODO`, fill it per Step 2a.
 - **Missing sections**: add them per Step 2a.
-- **Seeded documents**: derive the tiers and seed missing documents per Step 2a.
+- **Seeded documents** – follow Step 2a for tier derivation, seeding and the `Key Dev Commands` merge.
 - **Gitignore hygiene**: apply per Step 2a.
 
 **Gate**: Every AndThen document or folder found has an Index entry, and nothing was created beyond `.gitignore` and the documents Step 2a seeds – then Step 3.

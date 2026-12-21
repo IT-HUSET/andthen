@@ -152,7 +152,15 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 Where no subagent can be spawned, apply the groups yourself, step 2 included.
 Then run steps 1 and 3–6 yourself over the combined diff.
 
-1. **Trace test** against the pre-mutation baseline: each remediation hunk maps to a Fix row, records a finding's decision, or is a Boy Scout tidy. Keep existing changes from the baseline. A Boy Scout tidy is a behavior-preserving fix to a smell or problem in a function or doc section the change edits, or to a minor one elsewhere when the fix is mechanical, touches only comments or docs, or is covered by checks that would catch a mistake in it. In an edited function, an obvious small bug fixed under a test that fails first is a tidy too. The minimum fix to an issue elsewhere that blocks a required check is also a tidy. A tidy only does a finding's work if that finding is routed Fix this round. Edit any other hunk back and surface it before verification.
+1. **Trace test** against the pre-mutation baseline – each remediation hunk maps to a Fix row, records a finding's decision, or is a Boy Scout tidy.
+   Keep existing changes from the baseline.
+   A Boy Scout tidy is behavior-preserving cleanup in an edited function or doc section.
+   - Elsewhere, limit cleanup to minor changes that are mechanical, touch only comments or docs, or have checks that would catch a mistake.
+   - An obvious small bug in an edited function also qualifies with a test that fails first.
+   - The minimum fix elsewhere to unblock a required check qualifies too.
+
+   A tidy only does a finding's work if that finding is routed Fix this round.
+   Edit any other hunk back and surface it before verification.
 2. **Test first where a fix adds a branch**, through the `andthen:testing` skill: a failing test that proves what the finding asks for precedes the change, Prove-It for a defect. Tests alongside are for structural changes only, such as renames, reorganization, and declarations. Test-after is forbidden, because it proves what the code does, not what the finding asked for.
 3. **Verify once** over the union of the round's touched areas, per `verification-evidence.md`. Check a document or workflow-artifact fix against its source of truth and cross-references.
 4. **Review** your diff against the input.

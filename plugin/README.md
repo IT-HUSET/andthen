@@ -186,7 +186,7 @@ Wireframes, mockups, and a design system count as work in progress only until th
 If the need is unclear, the interview starts by asking what you need to do in your own words.
 When the goal is known, it proposes an answer to the first open question that affects the result.
 When you name a solution without what it is for, it asks for the need behind it.
-It also raises alternatives and boundaries you had not considered.
+It asks what justifies a consequential answer or tests it against a realistic counterexample, and raises alternatives and boundaries you had not considered.
 It states the scope before the interview so you can redirect it.
 **Product scope** writes `PRODUCT.md`: vision, personas, principles, Non-Goals, roadmap themes, and the Proportionality facts. It then writes `ROADMAP.md`, unless one exists: the first unbuilt theme cut into features in build order, as its playback round recommends, then one line per later theme. It closes on `clarify --mode feature` for the first queued feature or the one agreed in playback, with an `Or:` line for `domain --mode subdomains,contexts` where the interview named several teams, and one for `decide` where `PRODUCT.md` leaves open a technical choice every feature builds on.
 A tracker roadmap stays in the tracker. Use the selected issue URL for the feature interview.
@@ -199,8 +199,10 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
 - **Unattended amendments** settle named gaps in an existing PRD, record what would change each choice, then validate and independently review the result.
   A decision reserved for another person needs their answer unless you explicitly delegate it.
   The local update can return to the original review report or hand off to `plan --auto` if story intent changes.
-- **Open questions**. Before writing, `clarify` confirms the requirements with you.
-  It records questions for others in the PRD, `PRODUCT.md` or `intent.md`, groups them by who answers and hands back to `clarify` for their replies.
+- **Shared understanding.** Even with a detailed request, the interview includes a discovery round you answer before you separately confirm the summary.
+  A correction reopens the affected questions.
+  With `--brief`, the editable intent document replaces only the final confirmation.
+- **Open questions.** It records questions for others in the PRD, `PRODUCT.md` or `intent.md`, groups them by who answers and hands back to `clarify` for their replies.
   Reviewer notes marked `blocks: no` stand in the PRD's Assumptions as `(from review)` unless you strike them.
 - **Next step**. A feature normally goes to `plan`.
   For new screens without wireframes or mockups, you can choose `ui-ux-design` first.

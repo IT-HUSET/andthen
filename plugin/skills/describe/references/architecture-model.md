@@ -29,7 +29,7 @@ Group nodes only where a directory or manifest entry identifies exactly that gro
 
 ## Evidence semantics
 
-Derive nodes and edges from dependency tools or imports plus git change-coupling.
+**Deterministic first.** Derive nodes and edges from dependency tools or imports plus git change-coupling.
 Without an import graph, use structured declarations in project documents and manifests.
 Reserve judgment for clustering, naming, summaries and tours.
 Use the indexed `Architecture` and `Domain Map` for clustering.

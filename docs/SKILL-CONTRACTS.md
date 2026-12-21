@@ -100,7 +100,8 @@ A skill follows a shared rule only if it carries that wording or loads that file
 - **Not its job** – choosing a technical solution (`decide`, `plan`); planning; code.
 - **Decided in** – ADR-025 (Not its job); `Decisions` § Project documents (Owns), § Execution (rule 3), § Workflow and skills (rules 5, 9), § Authoring (rule 6).
 
-1. It interviews the user before it writes, and writes only after the user has confirmed its summary of what was agreed.
+1. In an interview, even with detailed input, the user answers a discovery round before separately confirming the summary that authorizes writing.
+   In brief mode the editable document replaces only that confirmation.
 2. It cites what the request, the code or a project document already settles, and asks the rest.
 3. It never fills a gap with a guess: a question only someone else can answer is recorded with who must answer it.
 4. It questions an answer that much depends on before accepting it, and raises alternatives and limits the user did not mention.

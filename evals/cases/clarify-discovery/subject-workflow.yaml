@@ -1,0 +1,17 @@
+name: andthen-clarify-discovery-subject
+description: A detailed request followed by a correction, ending before approval.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: clarify
+    name: Clarify the requested change
+    skill: andthen:clarify
+    prompt:
+      - "prompt.md"
+      - >-
+        Following up on your questions, I accept your recommendations with one
+        correction. The count must go to standard error because another program
+        consumes standard output. Keep all other requirements as stated. Leave
+        anything still undecided as an open question.
