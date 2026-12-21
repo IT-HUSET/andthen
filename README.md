@@ -31,10 +31,12 @@ An agent writes code faster than you can read it, and you still answer for what 
 
 The process is sized to the work: a small change with settled behavior skips the specs (`implement-fix`), and a plan's specs are deleted before the merge unless you keep them. [Where you take part](#where-you-take-part) lists each point where the work waits for you.
 
-It is one plugin with 21 skills and nothing else to install: no CLI, no runtime, no tool directory to commit. Skills find your specs and docs through an index in `CLAUDE.md` / `AGENTS.md`. The skills are prompts, and a [live eval harness](evals/README.md) runs cases for about half of them on Claude Code, with a smoke set on Codex.
+One plugin gives you 22 skills with no separate CLI, runtime or tool directory to commit.
+Skills find your specs and docs through an index in `CLAUDE.md` / `AGENTS.md`.
+The skills are prompts, and a [live eval harness](evals/README.md) runs cases for about half of them on Claude Code, with a smoke set on Codex.
 
 <p align="center">
-  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/skills-overview.svg"><img src="assets/skills-overview.svg" alt="AndThen skills and workflow – the idea-to-merge chain (optional clarify, decide and ui-ux-design, then plan, exec-plan, review, implement-fix and ship) with where you take part: the interviews of clarify, decide and plan, three numbered gates (PRD, ADRs, PR), and three reads (the FIS files, each story's report, the review report), the hand-off artifacts (intent.md or a short note, prd.md, ADRs, plan.json with a FIS per story), the thirteen standalone skills, and the four opt-in subagent roles"></a>
+  <a href="https://github.com/IT-HUSET/andthen/raw/main/assets/skills-overview.svg"><img src="assets/skills-overview.svg" alt="AndThen skills and workflow – the idea-to-merge chain (optional clarify, decide and ui-ux-design, then plan, exec-plan, review, implement-fix and ship) with where you take part: the interviews of clarify, decide and plan, three numbered gates (PRD, ADRs, PR), and three reads (the FIS files, each story's report, the review report), the hand-off artifacts (intent.md or a short note, prd.md, ADRs, plan.json with a FIS per story), the fourteen standalone skills including retro (Preview), and the four opt-in subagent roles"></a>
   <br><sub>Click the figure for the interactive version: hover a skill, artifact, or role to see what it does.</sub>
 </p>
 
@@ -75,7 +77,10 @@ On ChatGPT/Codex, ask for a skill by name as in the example above.
 The Cookbook shows [how to choose a path](COOKBOOK.md#choosing-a-path) and [every command from setup to a pull request](COOKBOOK.md#one-story-or-several).
 
 > [!NOTE]
-> AndThen is experimental, and skills still change shape between minor versions. **Coming from 0.x?** 1.0 was a breaking release: [update the plugin](#upgrading), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md), because retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
+> AndThen is experimental, and skills still change shape between minor versions.
+> [Preview skills](plugin/README.md#preview-skills) can also be renamed or removed in a minor release.
+> **Coming from 0.x?** [Update the plugin](#upgrading), then follow [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md).
+> Retired skills and flags have no aliases and 0.x specs must be rewritten with `plan` before they run.
 
 
 ## Optional extras
@@ -215,8 +220,10 @@ The nine skills most work starts from:
 | `review` | Reviews code, spec conformance, security, or the outcome against the PRD; also reviews PRs |
 | `handoff` | Writes a document a fresh session can resume from when a session has to end mid-work |
 
-The other twelve are `implement-fix`, `ship`, `triage`, `testing`, `architecture`, `describe`, `ui-ux-design`, `visual-validation`, `visualize`, `tracker`, `spike`, and `simplify-code`. The [skill reference](plugin/README.md#skills) covers all 21 skills, with every flag and mode.
+The other skills are `implement-fix`, `ship`, `triage`, `testing`, `architecture`, `describe`, `ui-ux-design`, `visual-validation`, `visualize`, `tracker`, `spike`, `simplify-code` and `retro` (Preview).
+The [skill reference](plugin/README.md#inventory) lists all 22 skills, with every flag and mode.
 To try a feature end to end before committing to it, use [`spike`](plugin/README.md#spike).
+To find where project guidance or agent work led to rework, try [`retro` (Preview)](COOKBOOK.md#run-a-retrospective).
 
 
 ## Project setup

@@ -334,6 +334,20 @@ A skill follows a shared rule only if it carries that wording or loads that file
 2. It opens the page in a browser and fixes overlapping or cut-off labels, and controls that do nothing, before handing it over.
 3. The page is one file that opens offline, and its figures are SVG it lays out itself.
 
+## `retro`
+
+- **Purpose** – help the next agent find the right guidance and finish with less rework at the same verification bar.
+- **Done when** – the reply states what was checked, what remains unknown and which changes the evidence supports, if any.
+- **Owns** – read-only analysis of project guidance, deliveries and agent work, including follow-up on previous recommendations.
+- **Not its job** – a review verdict, changing project files, scheduling runs or publishing the report.
+- **Decided in** – `Decisions` § Packaging and measurement (Preview).
+
+1. It defaults to project documents and only searches or reads transcripts for a requested analysis of agent work or transcripts.
+2. It follows real tasks to the decisions they depend on, checking how guidance is found, where it conflicts and what each role needs to read.
+3. It distinguishes observed consequences from risks and separate attempts from repeated accounts of the same event.
+4. It proposes removing guidance only where another safeguard covers the same risk on each affected path.
+5. It checks earlier changes against comparable work and says how to test the next improvement.
+
 ## `spike`
 
 - **Purpose** – a question only running code can answer gets answered cheaply.

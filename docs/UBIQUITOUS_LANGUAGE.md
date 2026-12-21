@@ -109,6 +109,7 @@
 ## Distribution
 | Term | Definition | Avoid |
 |------|------------|-------|
+| Preview skill | A standalone skill included in the plugin whose interface can change or disappear in a minor release under the [Preview policy](../plugin/README.md#preview-skills). | beta skill, experimental skill |
 | Plugin host | An agent app the plugin installs on (`HOSTS` in `scripts/andthen.py`): Claude Code, ChatGPT/Codex, GitHub Copilot where hosts are listed or labelled; Codex and Copilot after that and for the CLIs. | Codex CLI, GitHub Copilot CLI; Copilot CLI unless the fact holds for that program alone |
 | Shared Plugin Asset | Canonical file under `plugin/references/` consumed by multiple skills and inlined during loose installs. | shared reference, shared doc |
 | Generic Subagent | A host-provided subagent that inherits the calling session’s model and effort when a task requests a generic subagent or permits one as a fallback. | custom agent, persona agent, docs agent, sub-agent |

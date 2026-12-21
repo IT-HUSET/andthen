@@ -14,7 +14,7 @@ Prompts are in Claude Code form (`/andthen:<skill>`), which GitHub Copilot share
 - **[Reviewing](#reviewing)**: [A quick look, a big PR, one pass](#a-quick-look-a-big-pr-one-pass) · [Spec fit or problem fit](#does-it-match-the-spec-or-does-it-solve-the-problem) · [Review, then fix](#review-then-remediate) · [Review and fix until clean](#review-and-fix-until-clean-from-a-coordinating-session)
 - **[Everyday one-liners](#everyday-one-liners)**: tests, cleanup, a built screen against its design, a diagram
 - **[Running unattended](#running-unattended)**: [Unattended execution](#unattended-execution) · [In a container](#andthen-in-a-container-or-an-image-build)
-- **[Across people and sessions](#across-people-and-sessions)**: [Working in a team](#working-in-a-team) · [GitHub Projects as your roadmap](#github-projects-as-your-roadmap) · [Resuming interrupted work](#resuming-interrupted-work) · [A recipe you run every week](#a-recipe-you-run-every-week) · [A backlog pass](#a-bounded-backlog-pass)
+- **[Across people and sessions](#across-people-and-sessions)**: [Working in a team](#working-in-a-team) · [GitHub Projects as your roadmap](#github-projects-as-your-roadmap) · [Resuming interrupted work](#resuming-interrupted-work) · [A retrospective](#run-a-retrospective) · [A recipe you run every week](#a-recipe-you-run-every-week) · [A backlog pass](#a-bounded-backlog-pass)
 - **[The worked example](#the-worked-example-workspace-invitations)**: one feature in six steps
 - **[Coming from Spec Kit, Kiro, BMAD, or GSD](#coming-from-spec-kit-kiro-bmad-or-gsd)**: where AndThen sits beside them
 
@@ -481,6 +481,20 @@ Resume from .agent_temp/handoff/handoff-20260831-142210.md
 - **Only a colleague's branch.** The commits travel; their uncommitted edits, worktrees and handoff do not. Find the plan with `git log -5 --format='%h %(trailers:key=Plan)' --grep='^Plan:'`, ask the sender what your checkout lacks, and give `now-what` that in your own checkout. Don't continue an interrupted story from a clean checkout, because its uncommitted work is still in the sender's copy.
 
 Reference: [`handoff`](plugin/README.md#handoff), [`now-what`](plugin/README.md#now-what).
+
+### Run a retrospective
+
+Agents keep asking about a rule you thought was documented.
+Start with the files, or ask about the agents' work to include matching local transcripts.
+
+```
+/andthen:retro "Where could a new agent find conflicting advice about running our tests? Which Learnings can we retire?"
+/andthen:retro "Before we ship workspace invitations, compare the plan, FIS files and reviews with the agreed requirements."
+/andthen:retro --auto "Analyze agent work on this project over the last seven days. Did moving the test commands into one place reduce rework?"
+```
+
+**You get** evidence and suggested changes in the conversation, including what to check on the next comparable task.
+The [`retro` skill (Preview)](plugin/README.md#retro) leaves the project untouched.
 
 ### A recipe you run every week
 

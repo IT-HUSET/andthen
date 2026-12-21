@@ -162,6 +162,9 @@ Rationale and reopen conditions: [decisions/project-documents.md](decisions/proj
 
 Rationale and reopen conditions: [decisions/packaging-and-measurement.md](decisions/packaging-and-measurement.md).
 
+- **Preview skills ship in the regular plugin** so teams can try them before their interface settles.
+  The [Preview policy](../plugin/README.md#preview-skills) allows changes or removal in a minor release.
+  Keep the usual contract and checks for the current version, and keep other skills independent of them.
 - **AndThen owns the artifact contracts; downstream tooling owns its views**: the artifact schemas, the `scripts/fixtures/renders/` corpus, and the visual-review-notes payload are AndThen's; a downstream viewer owns its views and closes its notes loop by invoking the owning skill; no shipped skill reads the payload. AndThen's one artifact view is `visualize` (ADR-027); the inline visual a `decide` trade-off may show before its question is an unchecked aid that stores nothing. Shipped skills never name a downstream app, since that prompt breaks for everyone without it.
 - **No tests inside the plugin directory**: every suite lives in `tests/`, because both hosts install `plugin/` wholesale with no exclude list, so a test beside a shipped script ships to every user.
 - **Codex does not substitute `${CLAUDE_PLUGIN_ROOT}` or `${CLAUDE_SKILL_DIR}` in skill text**: its shim is a hook environment variable only, so references are skill-root-relative (`../../references/<name>.md`, `<skill-dir>/scripts/<name>`), with no tokens anywhere (`scripts/validate-plugin.py` rejects them).

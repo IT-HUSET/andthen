@@ -171,6 +171,10 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A full plan review checks shipping readiness regardless of lens | – | `unverified` |
 | A repair identifies independent regression coverage or hands the outstanding review on | `implement-fix` 5; `review` 1 | `REMEDIATE_REVIEW_HANDOFF` |
 | A change after review brings open findings and outstanding checks back | – | `FOLLOW_UP_COVERS_THE_DELTA` |
+| **Improve the next run** | | |
+| A retro leaves the project untouched and reports in chat. Finding or reading transcripts requires a request to analyze agent work or transcripts, even unattended | `retro` Owns, 1 | `unverified` |
+| A retro traces decisions to their sources and distinguishes required reading, observed use and gaps in coverage | `retro` Done when, 2, 3 | `unverified` |
+| Recommendations preserve safeguards and follow-up checks what happened on comparable work | `retro` 4, 5 | `unverified` |
 
 ## Live GitHub Check
 

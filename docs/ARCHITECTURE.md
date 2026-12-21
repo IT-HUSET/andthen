@@ -10,7 +10,7 @@ For everyday rules and routing, see `CLAUDE.md` instead.
 
 ## One Plugin, One Marketplace
 
-**`andthen`** (`plugin/`, 21 skills) is the pipeline end to end – `init`, `now-what`, `clarify`, `decide`, `plan`, `exec-plan`, `implement-fix`, `review`, `ship`, `triage`, `testing`, `handoff`, `architecture`, `describe`, `domain`, `ui-ux-design`, `visual-validation` – plus `tracker` for the issue tracker (`publish`, `triage`, `setup`) and the solo tools `spike`, `simplify-code`, `visualize`. Both marketplace files carry the one entry.
+**`andthen`** (`plugin/`) ships [22 skills](../plugin/README.md#inventory), including `retro` (Preview), through one entry in each marketplace.
 
 **Document ownership.** The plugin owns all three domain documents – scaffold, write, and read.
 
@@ -102,7 +102,7 @@ The canonical assets live at `plugin/references/` – a single canonical locatio
 | `project-document-templates.md` | clarify, decide, describe, domain, init |
 | `review-calibration.md` | review, architecture, domain, decide, implement-fix |
 | `self-review.md` | clarify, plan |
-| `unattended-runs.md` | clarify, plan, exec-plan, review, implement-fix, ship, triage, architecture, domain, decide, ui-ux-design, simplify-code, tracker |
+| `unattended-runs.md` | clarify, plan, exec-plan, review, implement-fix, ship, triage, architecture, domain, decide, ui-ux-design, simplify-code, tracker, retro |
 | `verification-evidence.md` | plan, exec-plan, implement-fix, review, testing, triage, simplify-code, ship, visual-validation |
 
 A single-consumer canonical lives in that skill's own `references/` instead (`docs/SKILL-AUTHORING-GUIDELINES.md` § Repository constraints). A schema lives beside its prose reference, so `plan.schema.json` stays here with `plan-schema.md`, which has several consumers, and the model schemas live in `describe` and `domain` beside theirs.

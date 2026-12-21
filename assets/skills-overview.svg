@@ -253,7 +253,7 @@
 <rect x="24" y="454" width="1112" height="232" rx="14" class="band-core"/>
 <text x="46" y="480" class="kick" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">STANDALONE</text>
 <text x="46" y="504" class="t1" font-size="16" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600">andthen – call any time</text>
-<text x="46" y="523" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">No pipeline or setup required; 21 skills in all</text>
+<text x="46" y="523" class="t2" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">22 skills in all, no pipeline or setup required</text>
 <g class="hot" tabindex="0" data-hotspot="now-what">
 <rect x="46" y="542" width="144" height="46" rx="7" class="core"/>
 <text x="118" y="562" class="core-t" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">now-what</text>
@@ -390,6 +390,17 @@
 <rect x="24" y="782" width="1112" height="86" rx="14" class="panel"/>
 <text x="46" y="808" class="dk" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">andthen · simplify-code</text>
 <text x="46" y="830" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Behavior-preserving simplification: less complexity, less over-engineering, exact behavior kept.</text>
+</g>
+</g>
+<g class="hot" tabindex="0" data-hotspot="retro">
+<rect x="970" y="598" width="144" height="46" rx="7" class="core"/>
+<text x="1042" y="618" class="core-t" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600">retro</text>
+<text x="1042" y="633" class="core-s" font-size="11.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">Preview</text>
+<g class="d">
+<rect x="24" y="782" width="1112" height="86" rx="14" class="panel"/>
+<text x="46" y="808" class="dk" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.12em">andthen · retro</text>
+<text x="46" y="830" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Find where project guidance or agent work led to rework and what to change next.</text>
+<text x="46" y="848" class="db" font-size="13.5" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">Reports in chat. Looks for local transcripts only when asked to analyze agent work or transcripts.</text>
 </g>
 </g>
 <text x="46" y="660" class="t3" font-size="12" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">+ the 8 workflow skills above</text>

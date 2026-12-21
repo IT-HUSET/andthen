@@ -25,6 +25,7 @@ A need outlives the skills that meet it today, so a change that merges, splits, 
 - **Resume** – a fresh session finds the work in progress from the project files.
 - **Judge the result** – see what changed, what was checked, and what the agent chose alone, without reading the whole change.
 - **Trust the evidence** – each claimed outcome names the proof that was run and its result, and shows what no independent check covered.
+- **Improve the next run** – find where project guidance or working practices caused rework and tell whether a change helped without losing a check.
 
 ## Product Principles
 

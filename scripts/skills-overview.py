@@ -334,7 +334,7 @@ link(PLAN_X, ROW_Y + BH + 2, card["plan-fis"][0], card["plan-fis"][1] - 2)
 # ------------------------------------------------ standalone skills
 y = 454
 SEC_H = 232
-band(BX, y, BW, SEC_H, "band-core", "STANDALONE", "andthen – call any time", "No pipeline or setup required; 21 skills in all")
+band(BX, y, BW, SEC_H, "band-core", "STANDALONE", "andthen – call any time", "22 skills in all, no pipeline or setup required")
 core = [("now-what", "routes you to a skill", "First-stop router – inspects project state (init'd? greenfield? brownfield? mid-flow?) and routes to the right skill."),
         ("init", "sets up your project", ["Set up the workflow structure: CLAUDE.md / AGENTS.md with the Project Document Index, Key Dev Commands,",
                   "and one-line offers for the foundational rules guideline and the four opt-in roles below."]),
@@ -355,7 +355,9 @@ core = [("now-what", "routes you to a skill", "First-stop router – inspects pr
         ("tracker", "plan to issue tracker", ["The issue tracker: publish projects a plan bundle into a parent and one child issue per story,",
                      "triage labels and routes untriaged items, and setup writes the Issue Tracker document."]),
         ("spike", "build to answer", "Answer one named design question by building a throwaway runnable spike, then report a verdict – evidence, not product."),
-        ("simplify-code", "less code, same result", "Behavior-preserving simplification: less complexity, less over-engineering, exact behavior kept.")]
+        ("simplify-code", "less code, same result", "Behavior-preserving simplification: less complexity, less over-engineering, exact behavior kept."),
+        ("retro", "Preview", ["Find where project guidance or agent work led to rework and what to change next.",
+                              "Reports in chat. Looks for local transcripts only when asked to analyze agent work or transcripts."])]
 COLS = 7
 ch, cg = 46, 10
 cw = (BW - 44 - (COLS - 1) * cg) / COLS

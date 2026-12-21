@@ -160,7 +160,8 @@ body:has(#reader[open]) { overflow: hidden; }
 .card-paper { position: relative; background: var(--parchment); color: #283126; border: 1px solid #3c422e; border-radius: 4px 4px 9px 9px; box-shadow: 0 0 0 2px var(--gold), 0 3px 0 #1e241c66; }
 .card-brief { padding: .8rem 1rem .75rem; border-bottom: 3px double var(--rule); background: linear-gradient(110deg, #fcf8ed, #eee4cc); }
 .face-purpose { font-family: var(--serif); font-size: clamp(1.23rem, 2.8vw, 1.5rem); line-height: 1.19; letter-spacing: -.018em; }
-.result-line { display: flex; align-items: baseline; gap: .58rem; margin-top: .55rem; font-size: .92rem; color: #44503d; line-height: 1.35; }
+.result-line, .preview-note { margin-top: .55rem; font-size: .92rem; color: #44503d; line-height: 1.35; }
+.result-line { display: flex; align-items: baseline; gap: .58rem; }
 .result-line strong { color: var(--plate); font: 650 .71rem var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 .flow-section { padding: .85rem .75rem .6rem; }
 .flow-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: 0 .25rem .55rem; }
@@ -204,7 +205,7 @@ body:has(#reader[open]) { overflow: hidden; }
   .reader-inner { padding: 15px 9px 5px; border-radius: 16px; }
   .face-head { min-height: 84px; padding-left: 9px; }
   .face-top { padding-inline: 5px; margin-inline: 9px; }
-  .face-code { text-align: right; overflow-wrap: anywhere; }
+  .face-code { flex-shrink: 0; max-width: 52%; text-align: right; overflow-wrap: anywhere; }
   .face-type, .face-code { font-size: .68rem; }
   .card-brief { padding: .7rem .65rem; }
   .flow-section { padding: .65rem .26rem .4rem; } .flow-heading { padding-inline: .35rem; }

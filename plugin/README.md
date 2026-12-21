@@ -1,6 +1,9 @@
 # AndThen Plugin
 
-Lightweight agentic software engineering for AI coding agents, spec-driven when the work needs a spec. This is the reference for the 21 skills: what to type, what comes back, and what might surprise you. For recipes, see [`COOKBOOK.md`](../COOKBOOK.md). For the workflow overview, see the [main README](../README.md).
+Lightweight agentic software engineering for AI coding agents, spec-driven when the work needs a spec.
+This reference covers all 22 skills, what to type, what comes back and what might surprise you.
+For recipes, see [`COOKBOOK.md`](../COOKBOOK.md).
+For the workflow overview, see the [main README](../README.md).
 
 ## Installation
 
@@ -60,7 +63,7 @@ Every skill works standalone. The root README covers [how the workflow fits toge
 **What to read.** Follow the [document guide](../README.md#which-document-should-i-read) even when you start with one skill.
 A reading suggestion gives no approval.
 
-**Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, and `ship` wait for your answer.
+**Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, `retro`, and `ship` wait for your answer when they ask a question.
 Copilot CLI's autopilot mode answers every question itself with "the user is not available", so run these skills in interactive mode, or a skill like `clarify` stops and only lists its questions.
 They recommend answers except when asking what you need to accomplish.
 `plan`'s Preflight reports defensible readings as assumptions and asks about the decisions that still need you.
@@ -91,6 +94,13 @@ Invoke a skill with `/andthen:<skill>`, for example `/andthen:plan`. Not sure wh
 
 You rarely need flags. Describe what you want and the skill picks its mode or lens, asking only when intent is ambiguous. Each section below opens with the skill's exact `argument-hint`; `--auto` is listed under a skill only where it does more than [run unattended](#workflows).
 
+### Preview skills
+
+Skills marked **Preview** come with the plugin for early use and feedback.
+No other skill depends on them.
+A minor release may change their arguments, behavior or output, rename them or remove them.
+Check the [changelog](../CHANGELOG.md) before upgrading an automation that uses one.
+
 ### Inventory
 
 | Skill | Purpose |
@@ -116,6 +126,7 @@ You rarely need flags. Describe what you want and the skill picks its mode or le
 | [`tracker`](#tracker) | Publish plans, triage incoming issues |
 | [`spike`](#spike) | Try a feature or answer a design question with throwaway code |
 | [`simplify-code`](#simplify-code) | Behavior-preserving cleanup |
+| [`retro`](#retro) (Preview) | Find friction in project guidance or agent work and check whether earlier changes helped |
 
 ## Skill Reference
 
@@ -753,6 +764,24 @@ Behavior-preserving simplification: clarity, reuse, less over-engineering, and n
 ```bash
 /andthen:simplify-code src/billing/invoice.ts
 ```
+
+### `retro`
+
+`[--auto] [project, task, delivery, period or prior finding]`
+
+[**Preview**](#preview-skills) · Run a read-only retrospective on the work you choose.
+If you leave the focus open, it asks what to examine.
+Under `--auto` it defaults to the documents of the project you name or the current project.
+
+- **Project documents.** Follow a task from the Project Document Index to the guidance an agent needs, looking for gaps, conflicting decisions, unnecessary reading and outdated Learnings.
+- **Delivery.** Compare requirements, plan, FIS files, reviews, fixes and verification while the records are available.
+  Run it separately before `ship` if you want to include files that will be deleted.
+- **Agent work.** Only a request to examine agent work or transcripts lets it find and read matching local sessions and linked subagent transcripts.
+  You can limit the task or time period without locating the files yourself.
+
+The reply gives the evidence, what remains uncertain and what to compare next time.
+It distinguishes sampled work from coverage gaps and proposes edits without changing files or publishing a report.
+See the [retrospective recipe](../COOKBOOK.md#run-a-retrospective).
 
 ## Delegation
 

@@ -55,8 +55,8 @@ LOAD = f"`--auto` makes the run unattended: read [`unattended-runs.md`]({PATH}) 
 RETIRED_TRIGGER = "This run is unattended: no one can answer until it ends."
 RETIRED_OPT_IN = re.compile(r"headless[\s-]*first", re.I)
 RETIRED_TRIGGER_PATTERN = re.compile(re.escape(RETIRED_TRIGGER))
-UNATTENDED = {"architecture", "clarify", "decide", "domain", "exec-plan", "implement-fix", "review",
-              "simplify-code", "plan", "ship", "tracker", "triage", "ui-ux-design"}
+UNATTENDED = {"architecture", "clarify", "decide", "domain", "exec-plan", "implement-fix", "plan",
+              "retro", "review", "ship", "simplify-code", "tracker", "triage", "ui-ux-design"}
 
 
 def shipped_skills():

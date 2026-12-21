@@ -62,6 +62,18 @@ class LooseInstallCase(unittest.TestCase):
         self.assertEqual([], sorted(installed.rglob("__pycache__")))
         self.assertEqual([], sorted(installed.rglob("*.pyc")))
 
+    def test_retro_installed_alone_links_to_local_unattended_rules(self) -> None:
+        destination = Path(self.temp_dir.name) / "retro-only"
+        result = self.run_installer("--skills-dir", str(destination), "--skills", "retro")
+        self.assertEqual(0, result.returncode, result.stderr)
+        skill = destination / "andthen-retro"
+        body = (skill / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("[`unattended-runs.md`](references/unattended-runs.md)", body)
+        rules = Path("references/unattended-runs.md")
+        expected = (self.repo / "plugin" / rules).read_text(encoding="utf-8")
+        self.assertEqual(expected.replace("andthen:", "andthen-"),
+                         (skill / rules).read_text(encoding="utf-8"))
+
     def test_a_json_canonical_is_inlined_verbatim_and_its_path_rewritten(self) -> None:
         # A model schema is read with its reference, so it travels like any other
         # canonical: copied byte-for-byte (a consumer validates against it) and

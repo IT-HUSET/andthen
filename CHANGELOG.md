@@ -2,6 +2,8 @@
 
 All notable changes to **AndThen** are documented here, in a brief and concise format.
 Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
+[Preview skills](plugin/README.md#preview-skills) are excluded from the compatibility guarantee.
+Changes to them, including renames and removals, are listed here.
 
 
 ---
@@ -9,6 +11,8 @@ Follows [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https:
 ## [1.6.0]
 
 ### Added
+- **[`retro` (Preview)](plugin/README.md#retro) traces rework to project guidance and decisions.** Review project files or a delivery, or ask about agent work to include matching local transcripts.
+  It suggests changes in chat and supports unattended runs with `--auto`.
 - **Optional [next-step suggestions](extras/hooks/README.md#next-step-hintpy) for Claude Code and Codex.** A background hook uses Haiku or GPT-6 Luna to suggest one AndThen skill when your goal is still open.
   Install it separately to receive desktop notifications or choose inline delivery.
 - **Permission settings per workflow step.** `extras/permissions/README.md` says how to run research apart from client code and credentials, limit the URL-fetching tools of `clarify`, `decide` and `plan` in a client repository while keeping search, and put `spike` and reviews of outside pull requests in a container.

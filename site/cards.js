@@ -824,4 +824,23 @@ window.skillCards = [
       },
     ],
   },
+  {
+    id: "retro",
+    group: "Verification",
+    preview: true,
+    purpose: "Find conflicting guidance, costly reading, and rework. Check whether a past change helped.",
+    modes: [
+      {
+        name: "Workflow",
+        output: "A read-only report in chat with evidence, recommendations, and what to check next",
+        rows: [
+          [["Set the scope","You + session","Choose project files, a task, a delivery, a period, or a previous finding. With an open request, the session asks once and recommends project files. Use /andthen:retro --auto for an unattended run, which defaults to project files."]],
+          [["Check project guidance","Session","Trace the sources an agent needs, check whether they disagree or are hard to find, and measure how much reading the task requires."]],
+          [["Reconstruct the work","Session","Use the project’s records to trace the decisions and their outcomes. Read matching local transcripts only when asked to analyze agent work or transcripts. Keep private details out of the report."]],
+          [["Reassess Learnings","Session","Check which existing lessons still prevent mistakes and which can be shortened or retired because a change or an enforced check covers them."]],
+          [["Check past changes","Session","See whether an earlier change reached a comparable task and improved its outcome at the same verification bar. Report what to change, what to keep, and what remains uncertain."]],
+        ],
+      },
+    ],
+  },
 ];

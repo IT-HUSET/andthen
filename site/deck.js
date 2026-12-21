@@ -27,7 +27,7 @@
   }
 
   function kind(card) {
-    return '<span aria-hidden="true">' + suits[card.group] + '</span> ' + card.group;
+    return '<span aria-hidden="true">' + suits[card.group] + '</span> ' + card.group + (card.preview ? ' · Preview' : '');
   }
 
   function plate(id) {
@@ -40,9 +40,9 @@
     button.className = featured ? 'foil' : 'skill-card';
     button.dataset.suit = card.group;
     button.dataset.id = card.id;
-    button.setAttribute('aria-label', 'Open ' + displayName(card.id) + ' skill card');
-    button.setAttribute('aria-haspopup', 'dialog');
     const name = displayName(card.id);
+    button.setAttribute('aria-label', 'Open ' + name + ' skill card' + (card.preview ? ' (Preview)' : ''));
+    button.setAttribute('aria-haspopup', 'dialog');
     button.innerHTML = featured
       ? '<span class="foil-inner"><span class="foil-name">' + name + '</span><span class="foil-art">' + window.skillArt(card.id) + '</span><span class="foil-kind">' + card.group + '</span></span>'
       : plate(card.id) + '<span class="card-info"><span class="card-kind">' + kind(card) + '</span><span class="card-name">' + name + '</span><span class="card-purpose">' + escapeText(card.purpose) + '</span></span>';
@@ -53,7 +53,8 @@
   function renderGallery() {
     const term = query.value.trim().toLowerCase();
     const matches = deck.filter(card => (category === 'All skills' || card.group === category)
-      && [card.id, displayName(card.id), card.purpose, ...card.modes.flatMap(mode => [mode.name, mode.output])].join(' ').toLowerCase().includes(term));
+      && [card.id, displayName(card.id), card.preview ? 'Preview' : '', card.purpose,
+        ...card.modes.flatMap(mode => [mode.name, mode.output])].join(' ').toLowerCase().includes(term));
     gallery.replaceChildren(...matches.map(card => makeCard(card)));
     document.querySelector('#count').textContent = matches.length + (matches.length === 1 ? ' card' : ' cards');
     document.querySelector('#empty').hidden = matches.length !== 0;
@@ -121,7 +122,8 @@
       + '<div class="face-top"><div class="face-type">' + kind(card) + '</div>' + lineage + '</div>'
       + '<header class="face-head"><h2 class="reader-title" id="reader-title">' + displayName(card.id) + '</h2>' + engraving(card) + '</header>'
       + '<div class="card-paper"><section class="card-brief"><p class="face-purpose">' + escapeText(card.purpose) + '</p>'
-      + '<p class="result-line"><strong>Produces</strong><span class="card-output"></span></p></section>'
+      + '<p class="result-line"><strong>Produces</strong><span class="card-output"></span></p>'
+      + (card.preview ? '<p class="preview-note">A minor release may change the name, arguments, or output, or remove the skill.</p>' : '') + '</section>'
       + '<section class="flow-section"><div class="flow-heading"><h3>Workflow</h3><span>Select a step for details</span></div>'
       + modePicker(card, mode) + '<p class="role-line"></p>'
       + (card.roleNote ? '<p class="role-note">' + escapeText(card.roleNote) + '</p>' : '')

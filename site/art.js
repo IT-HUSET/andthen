@@ -211,6 +211,19 @@
       </g>
       <path d="M62 18H48v118h14m183-76h9v32h-9m-148-69 20 7m-20 101 20-7m65-65v-9m0 43v9" ${guides}/>
     `,
+    retro: `
+      <path d="M205 132a69 69 0 0 0-5-101"/>
+      <path d="m200 31 3 21 18-12Z" ${brass}/>
+      <path d="M216 131a77 77 0 0 0 12-81M93 50a66 66 0 0 0 19 90m-28-86a73 73 0 0 0 14 83" ${guides}/>
+      <circle cx="148" cy="84" r="48" ${brass}/>
+      <circle cx="148" cy="84" r="41"/>
+      <circle cx="148" cy="84" r="35" ${etching}/>
+      <path d="M144 36v-7h-5V20h18v9h-5v7m-8-16a8 8 0 1 1 8 0" ${brass}/>
+      <path d="M144 22v5m4-5v5m4-5v5M148 49v7m0 56v7m-35-35h7m56 0h7m-60-25 4 4m42 42 4 4m-50 0 4-4m42-42 4-4" ${etching}/>
+      <path d="m148 84-17-20m17 20 24-9"/>
+      <circle cx="148" cy="84" r="3" ${brass}/>
+      <path d="m111 109 10 11m-4-10 10 11m-4-8 9 10m45-14-10 12m14-11-8 9M65 70h16m-22 8h20m-16 8h14m159-10h16m-18 8h24m-26 8h15" ${guides}/>
+    `,
   };
 
   window.skillArt = (id) => `<svg viewBox="0 0 300 152" preserveAspectRatio="xMidYMid meet" aria-hidden="true"

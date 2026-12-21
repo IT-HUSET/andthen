@@ -1,0 +1,7 @@
+interface:
+  display_name: "AndThen - Retro (Preview)"
+  short_description: "Find friction in project guidance and delivery"
+  default_prompt: "Run a retrospective on this project's documents. Where could the next agent miss a decision, read conflicting advice or load unnecessary context?"
+
+policy:
+  allow_implicit_invocation: true
