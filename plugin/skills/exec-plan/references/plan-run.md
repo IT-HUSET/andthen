@@ -72,6 +72,7 @@ Group story details by ID:
 - Each completed story's **How it works** and `Reviewed:` verbatim, with the outcome evidence from its observations kept apart from Step 3's integrated results.
 - **Where to read closely** – collect the stories' lines except checks Step 3 has since run.
 - **Decided without asking** – every line a story's report carries under that label, under its story ID, plus each `ASSUMPTION:` line or triage resolution this run or a subagent it dispatched recorded, or `none`.
+  When unattended, include each proposed revision or amendment with its skill and input per Discovery triage.
 
 Include batches, tree state, commands, changes pending the user's commit and `PLAN_PATH`.
 Name the code a repair round changed after its story's review, because no independent review has covered it.

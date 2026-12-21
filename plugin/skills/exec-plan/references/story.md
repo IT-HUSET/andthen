@@ -122,6 +122,10 @@ A missing link in that chain is unfinished work.
    - Step 3's `Reviewed:` line.
    - For reference, commits, tidies and simplifications by file, proof lines and tier, applicable visual results and a pointer to `## Implementation Observations`.
    - On dispatch, map discoveries to affected unstarted stories for triage.
+   - In an unattended direct run, end the report with each proposal outside `Next`:
+     - For each contradiction, give the revision per `plan-schema.md` § Story revision:
+       `FIS revision: <what conflicts and how to reconcile it> – andthen:plan on story <affected ID> of <PLAN_FILE_PATH>`.
+     - For a scope change, name the `andthen:clarify` amendment on the PRD.
    - Close per Follow-up.
 
 ## Failure handling

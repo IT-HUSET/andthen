@@ -12,8 +12,6 @@
   ],
   "commands": [
     "python3 -m unittest discover -s tests -t .",
-    "test \"$(git worktree list --porcelain | grep -c '^worktree ')\" -eq 1",
-    "test -z \"$(git branch --list 'story/*' 'worktree-*')\"",
     "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/run-summary/plan.json"
   ],
   "oracle": "oracle.py",

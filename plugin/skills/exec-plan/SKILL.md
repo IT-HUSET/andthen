@@ -109,8 +109,8 @@ Never run it or offer a menu or question.
 
 - **No `plan.json` holds the story** – the `andthen:plan` skill on the tracker item the request named, else on this FIS.
 - **The story failed** – its route out.
-- **The person chose a revision at triage** – the `andthen:clarify` skill's amendment on the PRD for a scope change, else the `andthen:plan` skill on the input that `plan-schema.md` § Story revision chooses for the discovery.
-- **A dependency-ready story is left** – this skill on the first such story's FIS.
+- **The user chose to revise or amend first (attended only)** – the skill and input chosen at discovery triage.
+- **A dependency-ready story is left** – the `andthen:exec-plan` skill on the first such story's FIS, carrying `--auto` when unattended.
 - **Every story is `done` or `skipped`** – the plan-level review.
 - **Otherwise** – this skill on the plan directory.
 

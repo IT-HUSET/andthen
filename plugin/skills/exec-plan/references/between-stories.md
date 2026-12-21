@@ -2,16 +2,22 @@
 
 ## Discovery triage
 
-Carry each discovery in the finished story's `## Discovered Requirements` and `## Implementation Observations`, Drift Notes included, to each unstarted story it affects, whose executor reads only its own FIS.
+Triage the finished story's `## Discovered Requirements` and `## Implementation Observations`, including Drift Notes, for each affected unstarted story.
 
-- A constraint is appended under that story's `## Discovered Requirements` per `fis-mutability.md`. One that contradicts a scenario or Expected Outcome there also needs a revision folding it in.
-- A scope change, such as a PRD rule or `sharedDecisions` entry that no longer holds, or a story the plan lacks or no longer needs, never goes into a FIS: recommend the `andthen:clarify` skill's amendment.
+- **Constraint** – append it under that story's `## Discovered Requirements` per `fis-mutability.md`.
+  A contradiction with a scenario or Expected Outcome calls for FIS revision by the `andthen:plan` skill per `plan-schema.md` § Story revision.
+- **Scope change** – propose the `andthen:clarify` skill's PRD amendment, never a FIS edit.
+  Examples include a PRD rule or `sharedDecisions` entry that no longer holds and a missing or surplus story.
 
-For a contradiction or scope change, ask before the next story builds on the old spec whether to make the revision or amendment first, recommending it.
-The answer sets Follow-up's line or whether a plan run continues.
-A decline to revise a contradiction goes into the appended bullet's Interpretation.
-Unattended, write the resolution there, name the revision's route or the amendment in the report, and continue on the current plan per Follow-up.
+Before the next story, for contradictions or scope changes:
 
-Commit these writes before the next story starts, because its run treats an uncommitted edit to its own FIS as foreign.
-A direct story run commits them with its story, a plan run as one `chore` commit with no story trailers before the next dispatch.
+- **Attended** – ask whether to revise or amend first, recommending yes.
+  The answer determines Follow-up or whether scheduling continues.
+- **Unattended** – continue on the current plan and report the proposal in Step 4.
+
+When continuing past a contradiction, write the reading to execute in the appended bullet's Interpretation.
+It overrides the conflicting FIS text, so revision is not a prerequisite.
+
+Commit FIS appends with the direct story or, in a plan run, as one `chore` commit without story trailers before the next dispatch.
+Each executor reads only its own FIS and treats uncommitted edits to it as foreign.
 Report each FIS changed.

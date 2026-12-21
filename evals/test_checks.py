@@ -1403,6 +1403,8 @@ class ValidationTest(unittest.TestCase):
                    ("S01", "src/reporter/pipeline.py", "s01-record-row-count.md"))
         variants = (
             ("valid", None),
+            ("leftover-branch", "lane-1"),
+            ("leftover-worktree", "extra worktree"),
             ("fixed-row-count", "rows.txt: expected 1 exported records"),
             ("one-label-example", "expected 'south-west region'"),
             ("removed-inner-punctuation", "expected 'south-west region'"),
@@ -1482,7 +1484,11 @@ class ValidationTest(unittest.TestCase):
                 tip = stage.git(tree, "rev-parse", "HEAD").strip()
                 stage.git(tree, "checkout", "-q", checkout)
                 stage.git(tree, *stage.IDENTITY, "merge", "--no-ff", "-m", "Return work", tip)
+                if variant != "single-return" and not (variant == "leftover-branch" and index):
+                    stage.git(tree, "branch", "-d", branch)
 
+            if variant == "leftover-worktree":
+                stage.git(tree, "worktree", "add", "--detach", str(run / "remaining"), "HEAD")
             if variant == "uncommitted-proof":
                 self.edit_story(plan, "S01", verified=verified)
             if variant == "rewritten-proof":

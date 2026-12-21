@@ -102,7 +102,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A missing answer makes the step wait with no command for that work, and a partial answer goes to its requirements source | `now-what` 5 | `ANSWERS_WAIT`, `ANSWERS_AMEND`, `SIGNOFF_RESUME` |
 | **Change a requirement** | | |
 | A changed promise goes to its requirements source, a broken one to reproduce and fix | `now-what` 1, 2 | `unverified` |
-| A discovery during the build revises the affected pending FIS | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
+| The affected pending FIS gains an executable Interpretation. Unattended, the report names the revision and hands off execution | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
 | Plan revision updates affected pending stories only. Started and unaffected stories keep their rows and FIS files. A change to started work gets a new story | `clarify` 7; `plan` 5 | `unverified` |
 | Before a story row is saved, self-review uses its intended sources and scope | `plan` Done when, 3 | `unverified` |
 | A comparison or screen design before planning carries the full revision request forward | `clarify` 7; `now-what` 1 | `unverified` |
@@ -138,7 +138,8 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | **Resume** | | |
 | A handoff for plan work records the order and approvals. Runnable next steps carry the fresh-session prefix | `handoff` 3; `now-what` 6 | `unverified` |
 | A re-run story finishes its remaining proof | `exec-plan` Done when | `RESUMED_STORY_FINISHES` |
-| Returned stories are verified and each integrated once | `exec-plan` Done when | the `exec-plan-worktree` and `exec-plan-resume` oracles, the latter also for an untracked foreign file; a foreign edit to a tracked file, and foreign changes in a plan run, `unverified` |
+| Returned stories are verified and each integrated once | `exec-plan` Done when | `exec-plan-resume` and `exec-plan-worktree` oracles, the latter checking merges and cleanup in Git. `WORKTREE_MERGE_IS_THE_VERB` checks the reported merges and final tree state. |
+| Foreign changes survive execution | `exec-plan` 8 | `exec-plan-resume` oracle for an untracked file. A foreign edit to a tracked file and foreign changes in a plan run remain `unverified`. |
 | **Judge the result** | | |
 | A result opens with change, checks, uncertainty and who acts | shared: `verification-evidence.md` | `TRIAGE_LEADS_WITH_THE_RESULT` |
 | Contexts and event storming share one report when chained. A fresh reviewer filters findings and recommendations, leaving user confirmations intact | `domain` Owns | `unverified` |

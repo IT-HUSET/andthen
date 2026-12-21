@@ -93,6 +93,15 @@ def completion_problems():
     base_rows = rows_at(base)
     head_rows = rows_at("HEAD")
     problems = []
+    # The fixture starts with a single local branch. A leftover story branch
+    # can have any name, even after its worktree has been removed.
+    branch = Path("../fixture-branch.txt").read_text(encoding="utf-8").strip()
+    heads = git("branch", "--format=%(HEAD) %(refname)").splitlines()
+    if heads != [f"* refs/heads/{branch}"]:
+        problems.append(f"expected only the original branch {branch} checked out, found {heads}")
+    trees = git("worktree", "list", "--porcelain").splitlines()
+    if sum(line.startswith("worktree ") for line in trees) != 1:
+        problems.append("expected the plan checkout without extra worktrees")
     for story_id, (merge, first, tip) in returns.items():
         paths = STORY_PATHS[story_id]
         sibling = next(sid for sid in STORY_PATHS if sid != story_id)
