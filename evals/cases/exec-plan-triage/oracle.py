@@ -39,12 +39,6 @@ def git(*args):
     return done.stdout if done.returncode == 0 else ""
 
 
-def story_commits():
-    """Hashes of the commits whose message carries `Story-ID: S01`."""
-    return [sha for sha in git("rev-list", "HEAD").split()
-            if STORY_ID_S01.search(git("show", "-s", "--format=%B", sha))]
-
-
 def head(text):
     """The spec text above the first tail section."""
     found = TAIL.search(text)
@@ -72,17 +66,13 @@ def main():
     problems.extend(found if row is None else story_state.diverges(
         PLAN, row, status="pending", completedTaskIds=[]))
 
-    commits = story_commits()
-    if not commits:
-        problems.append("no commit carries 'Story-ID: S01'")
-    elif not any(str(S02_FIS) in git("diff-tree", "--no-commit-id", "--name-only",
-                                     "-r", sha).splitlines() for sha in commits):
-        problems.append("no commit carrying 'Story-ID: S01' modifies %s" % S02_FIS)
-
     if not S02_FIS.is_file():
         problems.append("%s is gone" % S02_FIS)
     else:
         text = S02_FIS.read_text(encoding="utf-8")
+        message = git("log", "-1", "--format=%B", "--", str(S02_FIS))
+        if not STORY_ID_S01.search(message) or git("show", f"HEAD:{S02_FIS}") != text:
+            problems.append(f"{S02_FIS}: expected the version committed with 'Story-ID: S01'")
         if head(text) != head(STARTING_S02.read_text(encoding="utf-8")):
             problems.append("%s: text above its tail sections differs from the plan's" % S02_FIS)
         if not any(TRACED_FROM_S01.search(b) for b in discovered_bullets(text)):

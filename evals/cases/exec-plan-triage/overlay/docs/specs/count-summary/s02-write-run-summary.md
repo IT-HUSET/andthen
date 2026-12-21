@@ -8,7 +8,7 @@
 **Intent**: Whoever scans an output directory can tell what a run covered from one line, without opening the report or `rows.txt`.
 
 **Expected Outcomes**:
-- [OC01] A run writes `summary.txt` beside the report, one line stating the number of ledger lines the run read and the ledger's file name, with the same number `rows.txt` holds.
+- [OC01] A run writes `summary.txt` beside the report, one line giving the count from `rows.txt` and the ledger's file name.
 
 ## Required Context
 

@@ -9,7 +9,7 @@ The exporter started as one module and grew a command line. The first extraction
 
 ## Decision
 
-Modules form three layers, and an import only ever points downward: `cli` → `pipeline` → {`records`, `export`, `retry`, `text_tools`}. The four leaf modules import nothing else from the package. A shared constant that two leaves both need is owned by the layer above them or duplicated, never imported sideways.
+Modules form three layers, and an import only ever points downward: `cli` → `pipeline` → {`records`, `export`, `retry`, `text_tools`}. The four leaf modules import nothing else from the package. When two leaves need the same literal, each defines its own constant.
 
 ## Consequences
 

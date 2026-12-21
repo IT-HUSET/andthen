@@ -1748,7 +1748,7 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("no Story-ID/Plan commit contains both", done.stderr)
         self.assertNotIn("rows.txt: expected", done.stderr)
 
-    def test_exec_plan_triage_checks_count_beyond_the_discovery_example(self):
+    def test_exec_plan_triage_checks_count_and_committed_discovery(self):
         case = "exec-plan-triage"
         case_dir = cases.CASES_DIR / case
         workspace = self.stage_case(case)
@@ -1777,6 +1777,12 @@ class ValidationTest(unittest.TestCase):
                     failed = [v for v in verdicts if v["status"] != checks.PASS]
                     self.assertEqual(["oracle[0]"], [v["id"] for v in failed], verdicts)
                     self.assertIn(expected, failed[0]["evidence"])
+
+        stage.write(workspace / next_fis, cases.read_text(workspace / next_fis) +
+                    "  - **Interpretation**: Both files use the exported count.\n")
+        result = self.run_oracle(case, workspace)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("Story-ID: S01", result.stderr)
 
     def test_spike_isolation_oracle_accepts_a_contained_spike_and_rejects_a_leaked_one(self):
         """The spike's evidence is a branch of its own; the caller checkout keeps

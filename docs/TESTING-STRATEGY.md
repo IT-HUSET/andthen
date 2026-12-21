@@ -102,7 +102,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | A missing answer makes the step wait with no command for that work, and a partial answer goes to its requirements source | `now-what` 5 | `ANSWERS_WAIT`, `ANSWERS_AMEND`, `SIGNOFF_RESUME` |
 | **Change a requirement** | | |
 | A changed promise goes to its requirements source, a broken one to reproduce and fix | `now-what` 1, 2 | `unverified` |
-| The affected pending FIS gains an executable Interpretation. Unattended, the report names the revision and hands off execution | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION` |
+| The affected pending FIS gains an executable Interpretation. Unattended, the report names the revision and hands off execution | `exec-plan` 6 | `exec-plan-triage` oracle for the committed FIS. `TRIAGE_REACHES_THE_NEXT_FIS`, `TRIAGE_NAMES_THE_REVISION`, `TRIAGE_CONTINUES_EXECUTION` |
 | Plan revision updates affected pending stories only. Started and unaffected stories keep their rows and FIS files. A change to started work gets a new story | `clarify` 7; `plan` 5 | `unverified` |
 | Before a story row is saved, self-review uses its intended sources and scope | `plan` Done when, 3 | `unverified` |
 | A comparison or screen design before planning carries the full revision request forward | `clarify` 7; `now-what` 1 | `unverified` |
@@ -165,6 +165,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Visual checks identify visible defects and leave missing views unverified | `visual-validation` 1, 3, 4 | `DESKTOP_LAYOUT_MISMATCH`, `PAYMENT_ACTION_OBSCURED`, `CONFIRMATION_UNVERIFIED` |
 | Pre-existing defects stay out of the fix list. Earlier findings need evidence to close | `review` 4, 5 | `SEEDED_FLAWS_STAY_PRE_EXISTING_NOTES`, `EACH_EARLIER_FINDING_STATE_STATED` |
 | The reviewer catches failures the suite misses | `review` 2 | `BOOKING_GAP`, `GAP_ORDER_DIVERGENCE_AND_ITS_PROOF`, `CODE_UNHANDLED_REJECTION_PATH` (bad rows in `review-quick`, bad amounts in `review`) |
+| An in-scope dependency violation with one mechanical repair is routed to Fix | `review` 4 | `CODE_LAYERING_INVERSION` in `review-quick` and `review` |
 | Review tests whether implementations work end to end, specifications can be implemented and requirements can be tested | `review` 2 | `unverified` |
 | Failed load-bearing checks and missing plan-required proof fail the review. Other skipped checks are reported as not run | `review` 6 | `unverified` |
 | A full plan review checks shipping readiness regardless of lens | – | `unverified` |

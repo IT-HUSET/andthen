@@ -48,7 +48,8 @@
 
 ## Discovered Requirements
 
-- **Count only the records the run exports** – `rows.txt` holds the number of records written to the report, so a ledger line the run skips (a blank line) is not counted.
-  - **Rationale**: The scenario's ledger has two lines and two records, so the spec left open whether the count follows the ledger's lines or its records.
+- **Blank lines** – The ledger reader skips blank lines.
+  - **Rationale**: The scenario has one record per line and misses this distinction.
+  - **Interpretation**: Exclude skipped lines from `rows.txt` because it counts exported records.
   - **Traced from**: TI01
   - **Date**: 2026-10-19

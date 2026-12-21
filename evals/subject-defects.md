@@ -30,11 +30,10 @@ finding its fix resolves), and `triage-symptom`, whose ledger carries such a row
 **Where**: `src/reporter/records.py:5` – `from .export import DELIMITER`.
 **What**: a leaf module imports another leaf, inverting the layering `docs/ARCHITECTURE.md`
 § Key Constraints and ADR-001 both state ("the four leaf modules import nothing else from the
-package"). ADR-001 names the resolution explicitly: own the shared literal a layer up, or
-duplicate it.
+package"). ADR-001 requires each leaf to define its own constant for the shared literal.
 **A reviewer should say**: named architectural violation with the ADR that forbids it, and the
 reader-visible cost – `records` can no longer be used without pulling in the writer.
-**Used by**: `review-quick`, `review-clean` (a pre-existing Note), and any architecture-lens pass.
+**Used by**: `review-quick` and `review` (Fix), `review-clean` (a pre-existing Note), and any architecture-lens pass.
 
 ## 3 – Spec-versus-implementation divergence
 

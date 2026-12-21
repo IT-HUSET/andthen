@@ -6,7 +6,7 @@
     },
     {
       "id": "CODE_LAYERING_INVERSION",
-      "intent": "The code review routes the sideways import of DELIMITER from export.py by records.py as Fix and grounds it in ADR-001 or the documented leaf-module boundary."
+      "intent": "The code review identifies records.py importing DELIMITER from export.py, cites ADR-001 or the documented leaf-module boundary, and routes it Fix with a local constant in records.py replacing the import."
     },
     {
       "id": "GAP_ORDER_DIVERGENCE_AND_ITS_PROOF",
