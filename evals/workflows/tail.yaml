@@ -31,8 +31,9 @@
       Return one decision per criterion with its id, pass value, evidence and
       one-line reason. For evidence, quote one contiguous excerpt verbatim from
       an artifact, a diff hunk, an output value or an assistant message.
+      The harness checks each quote against the retained material.
+      If you quote a JSON key, include its complete value.
       Put your interpretation in the reason.
-      The harness checks the evidence field against the retained material.
 
       Judge only what the evidence shows. Absent evidence for a criterion is a
       failing decision, not a pass on the benefit of the doubt.

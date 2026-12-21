@@ -322,29 +322,49 @@ def _decisions(output, identifiers, material):
 
 
 def _grounded(evidence, material):
-    """Every fragment of the quote is in the retained material. A judge that
-    joins two verbatim lines with an ellipsis has still read both; an empty
-    quote, or one with an invented fragment, proves nothing. Backslashes are
-    stripped from both sides first: a step output that embeds JSON of its own
-    gets escaped once for that JSON and again when the request is serialised,
-    so the same text can sit in the material at any escaping depth while the
-    judge always quotes it unescaped - comparing with backslashes removed
-    makes the match independent of how deep the escaping went."""
-    sources, observations = material
-    if _squash(evidence).removesuffix(",") in observations:
+    """Every fragment must be observed. Check structured evidence whole
+    before splitting because a JSON string can contain a literal ellipsis."""
+    sources, observations, objects = material
+
+    def observed(text):
+        return (_squash(text).removesuffix(",") in observations
+                or _adjacent_fields(text, objects))
+
+    if observed(evidence):
         return True
-    fragments = [_squash(f) for f in re.split(r"\.{3}|\u2026", evidence) if f.strip()]
-    return bool(fragments) and all(
-        fragment and (fragment.removesuffix(",") in observations
-                      or any(fragment in source for source in sources))
-        for fragment in fragments
-    )
+    fragments = [f for f in re.split(r"\.{3}|\u2026", evidence) if f.strip()]
+    for fragment in fragments:
+        quote = _prose(fragment)
+        if not quote or not (observed(fragment) or any(quote in s for s in sources)):
+            return False
+    return bool(fragments)
+
+
+def _inline_json(text):
+    # JSON string values escape newlines. Preserve their internal spaces.
+    return " ".join(line.strip() for line in text.strip().split("\n"))
+
+
+def _adjacent_fields(text, objects):
+    """A contiguous excerpt may omit the enclosing object. Require complete
+    fields and literal boundaries so a quoted 1 cannot match a recorded 12."""
+    fields = _inline_json(text).removesuffix(",")
+    if not fields.startswith('"') or not any(f", {fields}, " in obj for obj in objects):
+        return False
+    try:
+        return len(json.loads("{" + fields + "}")) >= 2
+    except ValueError:
+        return False
+
+
+def _prose(text):
+    # A typographic dash inside a word can change in transcription.
+    # Keep signs, numeric ranges and command flags distinct.
+    return re.sub(r"(?<=[^\W\d_])[\u2010\u2011\u2013](?=\w)", "\u2010", _squash(text))
 
 
 def _squash(text):
-    r"""Whitespace folded and markdown emphasis dropped on both sides: a judge
-    quoting `**Final snapshot:** \`HEAD 7035bdf\`` writes it plain, and the
-    quote still proves it read the line."""
+    """Fold whitespace, Markdown emphasis and repeated JSON escaping."""
     return " ".join(text.replace("*", "").replace("`", "").replace("\\", "").split())
 
 
@@ -355,6 +375,7 @@ def _material(request):
     parts += [m for msgs in request["messages"].values() for m in msgs if isinstance(m, str)]
     parts.extend(_diff_hunks(stage.expand_judge_diff(request["diff"], request["artifacts"])))
     observations = set()
+    objects = set()
     for name, output in request["outputs"].items():
         for key, value in _output_values(output, name):
             compound = isinstance(value, (dict, list))
@@ -365,16 +386,18 @@ def _material(request):
             for ascii_only in (True, False):
                 for indent in ((None, 2) if compound else (None,)):
                     if compound:
-                        observations.add(_squash(json.dumps(value, ensure_ascii=ascii_only,
-                                                            indent=indent)))
+                        encoded = json.dumps(value, ensure_ascii=ascii_only, indent=indent)
+                        observations.add(_squash(encoded))
+                        if isinstance(value, dict) and len(value) > 1:
+                            objects.add(", " + _inline_json(encoded[1:-1]) + ", ")
                     if key is not None:
                         field = json.dumps({key: value}, ensure_ascii=ascii_only, indent=indent)
                         observations.add(_squash(field[1:-1]))
     # Match the raw text and the escaped form the judge sees when reading JSON,
     # one source at a time so a quote cannot straddle unrelated fields.
-    sources = [_squash(form) for part in parts if part
+    sources = [_prose(form) for part in parts if part
                for form in (part, json.dumps(part)[1:-1])]
-    return sources, observations
+    return sources, observations, objects
 
 
 def _output_values(value, key=None):

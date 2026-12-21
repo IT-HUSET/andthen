@@ -125,7 +125,7 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | Full review reports recurring traps and leaves saving them to Learnings to the repair run | `review` Not its job; `implement-fix` Owns | `unverified` |
 | An attended repair groups questions before editing and closes with remaining decisions, Notes and backlog approvals | `implement-fix` 3 | `unverified` |
 | A story run stops when investigation leaves no defensible reading | `exec-plan` 5 | `unverified` |
-| A story run repairs failing checks before delivery and calls triage when stalled | `exec-plan` 2 | `exec-plan-triage` checks recovery. The point of escalation is `unverified` |
+| A story run repairs failing checks before delivery and calls triage when stalled | `exec-plan` 2 | `unverified`. `exec-plan-triage` tests discovery handoff between stories. |
 | Under `--auto`, `subdomains` prints its proposal and `contexts` skips registration. The glossary and event board follow their own write rules | `domain` Owns, 1 | `unverified` |
 | Test strategy asks only unresolved decisions in one round, sizes the merge bar to the project and leaves unrelated sections untouched | `testing` Owns, 5 | `unverified` |
 | An ordered fix stays inside the order | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |

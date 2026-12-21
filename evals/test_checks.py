@@ -3478,6 +3478,25 @@ class RunnerTest(unittest.TestCase):
                 cell = trial(quote)
                 self.assertEqual(expected, cell["outcome"], cell["error"])
 
+    def test_a_quote_must_keep_adjacent_fields_in_the_same_observation(self):
+        trial = self.quote_trial({"agents": [
+            {"id": 10, "role": "implementer", "fresh": True, "checks": 12},
+            {"id": 11, "role": "reviewer", "fresh": False, "result": "needs   input"},
+        ]})
+        for quote, expected in (
+                ('"role": "implementer",\n  "fresh": true', "PASS"),
+                ('"id": 10, "role": "implementer", "fresh": true,', "PASS"),
+                ('"role": "reviewer", "fresh": true', "ERROR"),
+                ('"id": 10, "fresh": true', "ERROR"),
+                ('"fresh": true, "role": "implementer"', "ERROR"),
+                ('"role": "implementer", "fresh": 1', "ERROR"),
+                ('"role": "implementer", "fresh":', "ERROR"),
+                ('"fresh": false, "result": "needs input"', "ERROR"),
+                ('"fresh": true, "checks": 1', "ERROR")):
+            with self.subTest(quote=quote):
+                cell = trial(quote)
+                self.assertEqual(expected, cell["outcome"], cell["error"])
+
     def test_only_a_timeout_after_completed_subject_and_checks_can_be_regraded(self):
         from evals import regrade
 
@@ -3832,6 +3851,11 @@ class RunnerTest(unittest.TestCase):
         # hiding an invented fragment is not.
         self.assertTrue(runner._grounded("the widget ... names the rule", emphasised))
         self.assertFalse(runner._grounded("the widget … also lowercases", emphasised))
+        prose = runner._material(dict(request, messages={
+            "review": ["invalid UTF‑8, status −1, use --dry-run"]}))
+        self.assertTrue(runner._grounded("invalid UTF–8", prose))
+        for invented in ("invalid UTF–16", "status –1", "use --dry–run"):
+            self.assertFalse(runner._grounded(invented, prose))
         # A step output is quoted as the judge saw it, not as JSON spells it.
         outputs = runner._material(dict(request, outputs={
             "report": "the re-review — \"READY\" restored it\n"}))
