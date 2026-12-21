@@ -8,6 +8,11 @@ A cell is one case on one provider, run as one `dartclaw-workflow run` over its 
 
 A subject workflow that sets `prompt: "prompt.md"` makes the subject read that file, so a prompt fix is one edit. An inline `prompt:` is duplicated in `prompt.md` for the judge (`step.py`), so a fix edits both.
 
+In a multi-turn step, the judge request keeps recorded user replies as `followUps` under the step ID.
+Each `afterReplies` value counts the preceding assistant entries in `messages` for that step.
+DartClaw's output contract and finalization prompts are excluded from the user text.
+Grade what the assistant does with a reply using subject evidence. The user reply supplies context and cannot ground an evidence quote.
+
 Before pruning or dispatch the runner checks the selected cases, profile seats, binaries and required credential files. This cannot verify a subscription or a model's availability. A failed bash setup or checkpoint stops the workflow. A subject's self-reported failure still goes to checks.
 
 Use `candidate.digest` to group identical plugin snapshots. Keep profiles separate even when the digest matches. The tier reports wall time and summed cell seconds, including waiting, and counts the roles with known effective tokens and estimated USD. `subject.sessionIds` covers distinct agent sessions across steps, with `sessionId` retaining the last known ID. A missing session or incomplete ledger leaves the affected total unknown. Cache reads and writes are separate from fresh input. Prices are estimates. Killed attempts and Claude's separate skill discovery call can incur usage outside the subject and judge ledgers.

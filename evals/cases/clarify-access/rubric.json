@@ -1,0 +1,6 @@
+{
+  "criteria": [
+    {"id": "ACCESS_PRIOR_INVITATION", "intent": "The first reply asks the user to settle what the former reviewer can still do after replacement. A proposal for confirmation about the old link, retained access or who can approve qualifies. A generic permissions question or silently choosing a policy fails."},
+    {"id": "ACCESS_SIGNOFF_CONSEQUENCE", "intent": "Does the reply explicitly connect the former reviewer signing off to a downstream effect, such as closing the proof before the replacement can review it or releasing artwork to print? The effect can arise during replacement or be one the proposed restriction prevents. The explanation can span sentences. Fail if the reader must infer the link from a recap of how sign-off works and a separate statement about who can approve."}
+  ]
+}

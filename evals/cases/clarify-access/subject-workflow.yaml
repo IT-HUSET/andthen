@@ -1,0 +1,11 @@
+name: andthen-clarify-access-subject
+description: Reassign an artwork review.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: clarify
+    name: Clarify the request
+    skill: andthen:clarify
+    prompt: "prompt.md"

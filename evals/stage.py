@@ -936,12 +936,35 @@ def session_cost(run, *session_ids):
             "effective": total("effective_tokens"), "estimatedUsd": total("estimated_cost_usd")}
 
 
-def assistant_messages(run, session_id):
-    """What the subject actually said in one step, for the judge to read."""
+def session_dialogue(run, session_id):
+    """One step's assistant messages and subsequent user prompts in session order."""
+    messages = []
+    follow_ups = []
     if not session_id:
-        return []
+        return messages, follow_ups
     path = _retained(run, "sessions", str(session_id), "messages.ndjson")
-    # DartClaw appends its own status envelope to replies without declared outputs.
-    # Its reason can claim an action missing from the user-facing reply.
-    return [re.sub(r"(?s)<step-outcome>.*?</step-outcome>\s*$", "", m["content"]).rstrip()
-            for m in _lines(path) if m.get("role") == "assistant" and isinstance(m.get("content"), str)]
+    initial_prompt_seen = False
+    for record in _lines(path):
+        role = record.get("role")
+        content = record.get("content")
+        if role == "assistant" and isinstance(content, str):
+            # The outcome reason can claim an action missing from the visible reply.
+            messages.append(re.sub(r"(?s)<step-outcome>.*?</step-outcome>\s*$", "", content).rstrip())
+        elif role == "user":
+            if initial_prompt_seen and isinstance(content, str):
+                text = _follow_up_text(content)
+                if text:
+                    follow_ups.append({"afterReplies": len(messages), "text": text})
+            initial_prompt_seen = True
+    return messages, follow_ups
+
+
+def _follow_up_text(content):
+    # DartClaw sends the output finalizer in the user role of the same session.
+    if content.startswith("Serialize the work already completed in this conversation into one "
+                          "execution envelope.\nReturn the envelope itself as the root JSON object."):
+        return ""
+    return re.split(r"\n\n## (?:Step Outcome Protocol\n\nEnd your final response with |"
+                    r"Declared Outputs\n\nThis step must determine:|"
+                    r'Required Output Format\n\n"[^"\n]+"\n\n)',
+                    content, maxsplit=1)[0].rstrip()

@@ -53,8 +53,11 @@ def main(argv=None):
     if outcome == "ERROR":
         return 1
 
-    messages = dict((step, stage.assistant_messages(
-        run, context.get("%s.sessionId" % step))) for step in settled)
+    messages, follow_ups = {}, {}
+    for step in settled:
+        messages[step], user_turns = stage.session_dialogue(run, context.get("%s.sessionId" % step))
+        if user_turns:
+            follow_ups[step] = user_turns
     if not outputs and not any(m.strip() for ms in messages.values() for m in ms):
         # The judge would fail every criterion on absent evidence: a false FAIL for a
         # run that ended without its answer. The cell is an ERROR to re-run.
@@ -72,7 +75,7 @@ def main(argv=None):
             matches = [value for path, value in artifacts.items() if Path(path).name == name]
             if matches != [text]:
                 artifacts["reviewed/" + name] = text
-    stage.write(run / stage.REQUEST, json.dumps({
+    request = {
         "rubric": cases.load_json(case_dir / "rubric.json")[0],
         "prompt": cases.read_text(case_dir / "prompt.md"),
         "artifacts": artifacts,
@@ -80,7 +83,10 @@ def main(argv=None):
         "diff": stage.compact_judge_diff(cases.read_text(run / "diff.patch"), artifacts),
         "outputs": outputs,
         "messages": messages,
-    }, indent=2) + "\n")
+    }
+    if follow_ups:
+        request["followUps"] = follow_ups
+    stage.write(run / stage.REQUEST, json.dumps(request, indent=2) + "\n")
     return 0
 
 

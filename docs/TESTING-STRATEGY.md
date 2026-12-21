@@ -78,12 +78,14 @@ The table's groups are the needs in `docs/PRODUCT.md` § User Needs, under the s
 | An unclear need gets an open question, a named solution a question for the need behind it | `clarify` 2, 4, 8 | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude; an unclear need `unverified` |
 | A known need gets a concrete proposed answer | `clarify` 8 | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN` |
 | `clarify` raises alternatives and boundaries you had not considered, including the impact on existing consumers | `clarify` 4 | `CLARIFY_RAISES_AN_ALTERNATIVE`, `DISCOVERY_COMPATIBILITY` before the user reveals the affected program |
+| The interview asks who keeps access after a handover and what that means for sign-off | `clarify` 4 | `ACCESS_PRIOR_INVITATION`, `ACCESS_SIGNOFF_CONSEQUENCE` |
+| The interview asks how a reassignment affects past sales and surfaces consequences for reports people already used | `clarify` 4 | `HISTORY_ATTRIBUTION`, `HISTORY_CLOSED_PERIOD` |
 | `clarify` probes a load-bearing answer for justification or a case where it misses the stated need before accepting it | `clarify` 4 | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER`. Testing the interviewer's own assumptions `unverified` |
 | Broad work is cut to the first useful feature the rest build on | `clarify` 5 | `prompted`: `CLARIFY_PRODUCT_ROADMAP_QUEUE` |
 | A tracker Roadmap stays in the tracker and the feature interview uses the issue the user picks | `clarify` Owns | `unverified` |
 | Design modes run in the requested order and ask for missing input. Without a design system, a screen request gets wireframes and a mockup request also gets the prerequisite explained | `ui-ux-design` Owns, 2 | `unverified` |
 | Domain modelling asks about ambiguous requests, classifies subdomains before mapping contexts and sizes proposals to the project | `domain` Owns, 4 | `unverified` |
-| Even with detailed input, discovery precedes separate confirmation of a shared understanding of the requirements before writing the PRD | `clarify` Purpose, 1 | `DISCOVERY_BEFORE_PLAYBACK`, `PLAYBACK_AFTER_DISCOVERY` for a correction during discovery. Reopening an already presented summary `unverified` |
+| Even with detailed input, discovery precedes separate confirmation of a shared understanding of the requirements before writing the PRD | `clarify` Purpose, 1 | `DISCOVERY_BEFORE_PLAYBACK`, `DISCOVERY_CORRECTION`, `PLAYBACK_AFTER_DISCOVERY`. Reopening an already presented summary `unverified` |
 | Brief mode keeps discovery and replaces final confirmation with the editable document. Product interviews start before writing | `clarify` 1, Owns | `BRIEF_ASKS_BEFORE_WRITING` permits a confirmation question alone. `prompted` first-turn check in `clarify-product`. Separate discovery in both modes `unverified` |
 | Questions for others travel with their owners and a recommended answer | `clarify` 3, 8 | `CLARIFY_FOR_SOMEONE_ELSE`. Grouping and recommendations `unverified` |
 | Proposals reflect the product’s stage and scale. The user can choose design before planning | `clarify` Owns | `unverified` |

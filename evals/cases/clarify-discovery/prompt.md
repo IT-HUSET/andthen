@@ -1,5 +1,3 @@
-Use the staged `andthen:clarify` skill for this feature.
+Every month I open each exported CSV and count the rows by hand to check it against the ledger total on our close sheet. Can Reporter show me the count when it finishes so I can skip that step?
 
-Our ledger owners want to check the number of exported rows against their source ledger at month close. Today each owner opens the CSV and counts the rows by hand. We want them to see the count after every successful export without reopening the file.
-
-Print a final line "Rows: N" on standard output by default, after any existing output. Count data rows written, excluding the header, including duplicates. An empty successful report shows zero. A failed export prints no count. Keep the CSV, existing messages and exit codes unchanged. No new options, files or services. We will accept this when the displayed count matches the exported data rows on every successful run through our month-close sample ledgers.
+I'm picturing a final line like `Rows: 27` on standard output, every time an export succeeds. Count the rows that actually made it into the file, including duplicates and excluding the header. An empty report should say zero. If the export fails, leave the count out. The CSV and exit codes should stay as they are.

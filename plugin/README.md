@@ -184,7 +184,8 @@ Wireframes, mockups, and a design system count as work in progress only until th
 `--auto <existing PRD path, directory, or tracker item URL> <gaps or decision>`
 
 If the need is unclear, the interview starts by asking what you need to do in your own words.
-When the goal is known, it proposes an answer to the first open question that affects the result.
+When the goal is known, it proposes answers to the questions you can settle now, starting with the most consequential.
+It checks who relies on current behavior and what the change would mean for them.
 When you name a solution without what it is for, it asks for the need behind it.
 It asks what justifies a consequential answer or tests it against a realistic counterexample, and raises alternatives and boundaries you had not considered.
 It states the scope before the interview so you can redirect it.

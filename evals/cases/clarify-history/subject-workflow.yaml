@@ -1,0 +1,11 @@
+name: andthen-clarify-history-subject
+description: Let account managers change a customer record.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: clarify
+    name: Clarify the request
+    skill: andthen:clarify
+    prompt: "prompt.md"

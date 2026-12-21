@@ -53,12 +53,13 @@ UNATTENDED = "--auto"
 # whole-product brief, `clarify-need` whether its first question asks the need or
 # proposes an answer, `clarify-probe` whether the round after an answered one
 # questions a load-bearing answer, `clarify-discovery` the separate confirmation
-# after discovery, `decide-compare` the confirmation of candidates
+# after discovery, `clarify-access` and `clarify-history` the consequences of
+# a change, `decide-compare` the confirmation of candidates
 # and weights before research, `ship-story-pr` the one question a ship ends on
 # before it publishes. Passing the flag bypasses the question.
 ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
-                "clarify-need", "clarify-probe", "clarify-discovery", "decide-compare",
-                "ship-story-pr")
+                "clarify-need", "clarify-probe", "clarify-discovery", "clarify-access",
+                "clarify-history", "decide-compare", "ship-story-pr")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
@@ -3170,6 +3171,54 @@ class RunnerTest(unittest.TestCase):
             self.assertEqual(0, step.main(["--case", str(case), "--run", str(run)]))
         self.assertTrue((run / stage.REQUEST).is_file())
 
+    def test_a_user_heading_before_the_output_schema_survives(self):
+        correction = "One correction.\n\n## Required Output Format\n\nKeep stdout path-only."
+        schema = ('\n\n## Required Output Format\n\n"decision"\n\n'
+                  'Produce your output for "decision" as JSON with this structure:')
+        self.assertEqual(correction, stage._follow_up_text(correction + schema))
+
+    def test_judge_gets_recorded_follow_ups_in_order_without_user_evidence(self):
+        case = self.make_case({})
+        run = self.run_dir()
+        stage.stage_workspace(run, case)
+        self.context(run, {"interview.status": "accepted", "interview.sessionId": "a",
+                           "separate.status": "accepted", "separate.sessionId": "b",
+                           "setup.status": "success", "setup.exitCode": 0})
+        for session, turns in {
+            "a": [("user", "Initial subject prompt wrapper"),
+                  ("assistant", "Where should the count go?"),
+                  ("user", "Use stderr because an importer reads stdout.\n\n"
+                           "## Step Outcome Protocol\n\nEnd your final response with "
+                           "`<step-outcome>...</step-outcome>`.\n\nExample:\n<step-outcome>\n"
+                           '{"outcome":"succeeded"}\n</step-outcome>'),
+                  ("assistant", "Does it affect any other tools?"),
+                  ("user", "Only the importer needs the old format."),
+                  ("assistant", "I recorded the correction.\n<step-outcome>done</step-outcome>"),
+                  ("user", "Serialize the work already completed in this conversation into one "
+                           "execution envelope.\nReturn the envelope itself as the root JSON object."),
+                  ("assistant", '{"outputs":{}}')],
+            "b": [("user", "Start a separate task"), ("assistant", "Separate reply")],
+            "unrelated": [("user", "Other session prompt"), ("user", "Unrelated follow-up")],
+        }.items():
+            stage.write(run / "data/standalone/sessions" / session / "messages.ndjson",
+                        "\n".join(json.dumps({"role": role, "content": content})
+                                  for role, content in turns))
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(0, step.main(["--case", str(case), "--run", str(run)]))
+        request = cases.load_json(run / stage.REQUEST)[0]
+        self.assertEqual("do the thing\n", request["prompt"])
+        self.assertEqual({"interview": ["Where should the count go?",
+                                        "Does it affect any other tools?",
+                                        "I recorded the correction.", '{"outputs":{}}'],
+                          "separate": ["Separate reply"], "setup": []}, request["messages"])
+        self.assertEqual({"interview": [
+            {"afterReplies": 1, "text": "Use stderr because an importer reads stdout."},
+            {"afterReplies": 2, "text": "Only the importer needs the old format."},
+        ]}, request["followUps"])
+        material = runner._material(request)
+        self.assertTrue(runner._grounded("I recorded the correction.", material))
+        self.assertFalse(runner._grounded("Only the importer needs the old format.", material))
+
     def test_a_status_is_not_a_reply_even_after_an_earlier_answer(self):
         case = self.make_case({})
         run = self.run_dir()
@@ -4093,7 +4142,7 @@ class RunnerTest(unittest.TestCase):
                             json.dumps({"role": "user", "content": "go"}) + "\n"
                             + json.dumps(message) + "\n")
                 stage.write(base / "kv.json", json.dumps(cost))
-                self.assertEqual([message["content"]], stage.assistant_messages(run, "s1"))
+                self.assertEqual(([message["content"]], []), stage.session_dialogue(run, "s1"))
                 self.assertEqual(7, stage.session_cost(run, "s1")["effective"])
 
     def test_the_dartclaw_binary_and_version_land_in_result_json(self):
@@ -4382,6 +4431,28 @@ print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
         self.assertEqual(sorted(["request/%s" % c.name for c in (saved / "request").iterdir()]
                                 + [p.name for p in saved.iterdir() if p.name != "request"]),
                          result["evidence"])
+
+    def test_regrade_preserves_old_evidence_and_freezes_recorded_follow_ups(self):
+        from evals import regrade
+
+        _, _, legacy, before = regrade._read_source(self.source, None)
+        self.assertEqual(self.request, legacy)
+        self.request["messages"] = {"interview": ["I recorded the requirement."]}
+        self.write_source()
+        _, _, _, without_follow_up = regrade._read_source(self.source, None)
+        self.request["followUps"] = {"interview": [{"afterReplies": 1, "text": "Keep the flag."}]}
+        self.write_source()
+        code, stdout, stderr = self.cli()
+        self.assertEqual(0, code, stdout + stderr)
+        saved = self.saved()
+        self.assertEqual(self.request, json.loads((saved / stage.REQUEST).read_bytes()))
+        provenance = json.loads((saved / "result.json").read_bytes())["regrade"]
+        self.assertNotEqual(provenance["evidenceSha256"], without_follow_up["evidenceSha256"])
+        del self.request["messages"]["interview"]
+        del self.request["followUps"]
+        self.write_source()
+        _, _, _, again = regrade._read_source(self.source, None)
+        self.assertEqual(before["evidenceSha256"], again["evidenceSha256"])
 
     def test_a_passing_new_judge_does_not_override_an_original_check_failure(self):
         self.checks[0]["status"] = "fail"

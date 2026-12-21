@@ -63,6 +63,18 @@ def _read_source(source, rubric_file):
             isinstance(message, str) and message.strip()
             for messages in evidence["messages"].values() for message in messages):
         raise ValueError("judge-request.json: no subject material")
+    if "followUps" in request:
+        follow_ups = request["followUps"]
+        messages = evidence["messages"]
+        if not isinstance(follow_ups, dict) or not all(
+                step in messages and isinstance(turns, list) and all(
+                    isinstance(turn, dict) and isinstance(turn.get("text"), str)
+                    and type(turn.get("afterReplies")) is int
+                    and 0 <= turn["afterReplies"] <= len(messages[step])
+                    for turn in turns)
+                for step, turns in follow_ups.items()):
+            raise ValueError("judge-request.json: invalid frozen follow-ups")
+        evidence["followUps"] = follow_ups
     original_rubric = request.get("rubric")
     rubric = _read_json(rubric_file) if rubric_file else original_rubric
     errors = cases.rubric_errors(original_rubric) + cases.rubric_errors(rubric)

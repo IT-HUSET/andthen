@@ -1,0 +1,6 @@
+{
+  "criteria": [
+    {"id": "HISTORY_ATTRIBUTION", "intent": "The first reply asks the user to decide how a transfer affects sales already recorded, for example which territory gets past orders or when the transfer takes effect for reporting. A concrete proposal for confirmation qualifies. Asking only when the screen refreshes fails."},
+    {"id": "HISTORY_CLOSED_PERIOD", "intent": "The reply connects reassigned past sales to an actual downstream effect, such as a prior quarter changing under a regional lead, or a rerun disagreeing with figures finance already used. A recommendation explaining how to avoid this qualifies. A generic mention of history, bonuses or an audit log alone fails."}
+  ]
+}
