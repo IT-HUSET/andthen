@@ -1,4 +1,5 @@
 {
+  "executionEvidence": ["exec-plan"],
   "allowedPaths": [
     "src/reporter/pipeline.py",
     "tests/**",

@@ -175,7 +175,7 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     config = run / "dartclaw.yaml"
     check, _ = cases.load_json(case_dir / "check.json")
     executable = stage.write_config(config, run, workspace, cell["subject"], cell["judge"],
-                                    rollouts="freshSubagents" in check)
+                                    rollouts="freshSubagents" in check or "executionEvidence" in check)
 
     dispatched = stage.dispatch(
         run, provider, config, cases.workflow_name(case_dir / "subject-workflow.yaml"),

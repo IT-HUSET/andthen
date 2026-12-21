@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep the parent and child rollouts needed by freshSubagents.
+"""Keep parent and child rollouts for freshSubagents and executionEvidence.
 
 Remove this stdio adapter when DartClaw can request durable threads directly.
 Its 0.29.1 default leaves no record of the spawn arguments.

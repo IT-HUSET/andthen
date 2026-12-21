@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from evals import cases, checks, stage  # noqa: E402
+from evals import cases, checks, execution_evidence, stage  # noqa: E402
 
 
 def main(argv=None):
@@ -63,6 +63,12 @@ def main(argv=None):
         # run that ended without its answer. The cell is an ERROR to re-run.
         sys.stderr.write("the subject wrote no output and said nothing; re-run the cell\n")
         return 1
+    if "executionEvidence" in check:
+        try:
+            outputs["executionEvidence"] = execution_evidence.collect(run, check["executionEvidence"])
+        except stage.TRACE_ERRORS as exc:
+            sys.stderr.write("execution evidence unavailable: %s\n" % exc)
+            return 1
     artifacts, omitted = stage.changed_text(workspace, touched)
     # A later step can repair or contradict a handoff. Only repeat text that changed.
     checkpoint = run / "reviewed"

@@ -51,7 +51,7 @@ def tier(name, provider):
 # ignored line, because a check nobody runs reads exactly like a check that passed.
 CHECK_KEYS = ("requiredArtifacts", "forbiddenArtifacts", "allowedPaths",
               "commands", "requiredText", "forbiddenText", "oracle", "outputArrayLengths",
-              "asksBeforeWriting", "freshSubagents")
+              "asksBeforeWriting", "freshSubagents", "executionEvidence")
 
 REQUIRED_FILES = ("prompt.md", "subject-workflow.yaml", "check.json", "rubric.json")
 
@@ -251,7 +251,7 @@ def _check_errors(case_dir):
             declared = _declared_outputs(workflow)
             errors.extend("check.json: outputArrayLengths names undeclared output %r" % name
                           for name in counts if name not in declared)
-    for key in ("asksBeforeWriting", "freshSubagents"):
+    for key in ("asksBeforeWriting", "freshSubagents", "executionEvidence"):
         if key not in check:
             continue
         value = check[key]
@@ -260,7 +260,7 @@ def _check_errors(case_dir):
                 errors.append("check.json: freshSubagents must map steps to non-empty lists of roles")
                 continue
         elif not _strings(value):
-            errors.append("check.json: asksBeforeWriting must be a list of non-empty strings")
+            errors.append("check.json: %s must be a list of non-empty strings" % key)
             continue
         steps = {m.group(2) for m in map(
             STEP_ITEM.match, read_text(case_dir / "subject-workflow.yaml").splitlines()) if m}

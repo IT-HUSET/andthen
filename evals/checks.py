@@ -138,26 +138,10 @@ def fresh_roles(run, provider, calls):
         raise ValueError("unknown agent trace provider %s" % provider)
     # DartClaw retains 64 calls. Anchor the full turn by one recorded launch,
     # then check the other children even if they started past that limit.
-    starts = {}
-    for c in calls:
-        if c["name"] == "codex:subAgentActivity" and c["success"]:
-            activity = json.loads(c["arguments"])
-            if activity["kind"] == "started":
-                starts[activity["agentThreadId"]] = c["id"]
+    starts = codex_starts(calls)
     if not starts:
         return []
-    sessions = run / "data/codex-sessions"
-    if not sessions.is_dir():  # clear_credentials moves them after the checks
-        sessions = run / "data/credentials/codex/sessions"
-    logs = {}
-    for path in sessions.rglob("rollout-*.jsonl"):
-        # A fork contains a second session_meta copied from its parent.
-        with path.open(encoding="utf-8") as stream:
-            header = json.loads(stream.readline())
-        if header["type"] != "session_meta":
-            raise ValueError("missing session header")
-        meta = header["payload"]
-        logs[meta["id"]] = meta, path
+    logs = codex_sessions(run)
     parent = logs[next(iter(starts))][0]["parent_thread_id"]
     turn, spawns = None, {}
     for item in rollout(logs[parent][1]):
@@ -190,6 +174,32 @@ def fresh_roles(run, provider, calls):
         if "task_complete" in events:
             fresh.append(role)
     return fresh
+
+
+def codex_starts(calls):
+    starts = {}
+    for c in calls:
+        if c["name"] == "codex:subAgentActivity" and c["success"]:
+            activity = json.loads(c["arguments"])
+            if activity["kind"] == "started":
+                starts[activity["agentThreadId"]] = c["id"]
+    return starts
+
+
+def codex_sessions(run):
+    sessions = run / "data/codex-sessions"
+    if not sessions.is_dir():  # clear_credentials moves them after the checks
+        sessions = run / "data/credentials/codex/sessions"
+    logs = {}
+    for path in sessions.rglob("rollout-*.jsonl"):
+        # A fork contains a second session_meta copied from its parent.
+        with path.open(encoding="utf-8") as stream:
+            header = json.loads(stream.readline())
+        if header["type"] != "session_meta":
+            raise ValueError("missing session header")
+        meta = header["payload"]
+        logs[meta["id"]] = meta, path
+    return logs
 
 
 def rollout(path):

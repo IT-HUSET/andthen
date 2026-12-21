@@ -532,14 +532,102 @@ class ToolTraceTest(unittest.TestCase):
                           "rubric.json": '{"criteria": [{"id": "Q1", "intent": "Ask first."}]}'})
         for value, expected in ((["s1"], ""), (["s2"], "names no subject step 's2'"),
                                 ([], "must be a list"), ("s1", "must be a list"), ([""], "must be a list")):
-            with self.subTest(value=value):
-                write_tree(case, {"check.json": json.dumps({"asksBeforeWriting": value})})
-                errors = "\n".join(cases.validate(case))
-                if expected:
-                    self.assertIn(expected, errors)
-                else:
-                    self.assertEqual("", errors)
+            for key in ("asksBeforeWriting", "executionEvidence"):
+                with self.subTest(key=key, value=value):
+                    write_tree(case, {"check.json": json.dumps({key: value})})
+                    errors = "\n".join(cases.validate(case))
+                    if expected:
+                        self.assertIn(expected, errors)
+                    else:
+                        self.assertEqual("", errors)
 
+    def test_execution_evidence_uses_the_subject_turn_and_its_children_past_the_trace_limit(self):
+        launch = dict(self.call("codex:subAgentActivity", kind="started", agentThreadId="agent"), id="spawn")
+        run = self.recording("story", "exec-plan", [[dict(self.call("shell"), id="read"), launch]],
+                             provider="codex", toolCallsTruncated=True, toolCallCount=100)
+        case = self.root / "case"
+        write_tree(case, {"check.json": '{"executionEvidence":["exec-plan"]}',
+                          "rubric.json": "{}", "prompt.md": "Execute the story."})
+        stage.write(run / "fixture-head.txt", "base")
+        stage.write(run / "data/workflows/runs/r1/context.json", json.dumps({"data": {
+            "exec-plan.sessionId": "subject", "exec-plan.status": "completed"}}))
+
+        def log(name, metadata, *events):
+            records = [dict(type="session_meta", payload=dict(id=name, **metadata))]
+            records.extend(dict(type="event_msg", payload=event) for event in events)
+            stage.write(run / "data/codex-sessions" / f"rollout-{name}.jsonl",
+                        "".join(json.dumps(record) + "\n" for record in records))
+
+        def command(thread, turn, name, cmd, output="", code=0):
+            return dict(type="item_completed", turn_id=turn, thread_id=thread, completed_at_ms=42, item=dict(
+                type="CommandExecution", id=name, command=["/bin/sh", "-lc", cmd],
+                cwd="file:///workspace", aggregated_output=output, exit_code=code))
+
+        test = "python3 -m unittest tests.test_pipeline"
+        green = "Ran 8 tests in 0.1s\n\nOK (skipped=1)"
+        start = dict(type="task_started", turn_id="first", root_turn_id="first")
+        end = dict(type="task_complete", turn_id="first", root_turn_id="first")
+        log("parent", {}, start, command("parent", "first", "read", "cat prompt.md"),
+            dict(type="function_call", name="spawn_agent", call_id="spawn",
+                 arguments=json.dumps(dict(task_name="s01", agent_type="implementer", fork_turns="none"))),
+            command("parent", "first", "full", test + "; rg --files -g '*CHANGELOG*'", green, 1), end,
+            dict(start, turn_id="later", root_turn_id="later"),
+            command("parent", "later", "fake", test, green.replace("8", "88")))
+        child = dict(parent_thread_id="parent", agent_path="/root/s01", agent_role="implementer")
+        log("agent", child, dict(start, turn_id="child"),
+            command("agent", "child", "red", test, "Ran 2 tests in 0.0s\n\nFAILED (errors=1)", 1),
+            dict(end, turn_id="child"), dict(start, turn_id="repair"),
+            command("agent", "repair", "green", test, "Ran 3 tests in 0.1s\n\nOK"),
+            dict(end, turn_id="repair"))
+        log("judge", {}, start, command("judge", "first", "other", test, green.replace("8", "99")), end)
+        args = ["--case", str(case), "--run", str(run)]
+        with mock.patch.object(stage, "stage_diff", return_value=([], [])), \
+                mock.patch.object(stage, "git", return_value="abc Story-ID: S01") as git, \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(1, step.main(args))
+            stage.write(run / "data/standalone/sessions/subject/messages.ndjson",
+                        '{"role":"assistant","content":"done"}\n')
+            self.assertEqual(0, step.main(args))
+        proof = cases.load_json(run / stage.REQUEST)[0]["outputs"]["executionEvidence"]
+        self.assertIn("base..HEAD", git.call_args.args)
+        self.assertIn("Story-ID: S01", proof["commits"])
+        text = json.dumps(proof["exec-plan"])
+        for observed in ("Ran 8 tests", "OK (skipped=1)", "FAILED (errors=1)", "Ran 3 tests",
+                         "/root/s01", "implementer"):
+            self.assertIn(observed, text)
+        for unrelated in ("88 tests", "99 tests", "cat prompt.md"):
+            self.assertNotIn(unrelated, text)
+        self.assertTrue(proof["exec-plan"][1]["fresh"])
+        integrated, = proof["exec-plan"][0]["tests"]
+        self.assertEqual([green], integrated["unittestSummaries"])
+        self.assertEqual(1, integrated["shellExitCode"])
+        self.assertEqual(42, integrated["completedAtMs"])
+        self.assertEqual(1, proof["exec-plan"][1]["tests"][0]["shellExitCode"])
+        with mock.patch.object(stage, "git", return_value=""):
+            log("agent", dict(child, forked_from_id="parent"), dict(start, turn_id="child"),
+                dict(end, turn_id="child"))
+            inherited = step.execution_evidence.collect(run, ["exec-plan"])
+            self.assertFalse(inherited["exec-plan"][1]["fresh"])
+            (run / "data/codex-sessions/rollout-agent.jsonl").unlink()
+            with self.assertRaisesRegex(ValueError, "missing child"):
+                step.execution_evidence.collect(run, ["exec-plan"])
+
+    def test_partial_claude_trace_distinguishes_shell_status_from_test_output(self):
+        test = "python3 -m unittest tests.test_pipeline"
+        red = "Ran 4 tests in 0.1s\n\nFAILED (errors=1)"
+        calls = [dict(self.call("Bash", command="python3 - <<'PY'\npass\nPY\n" + test + "; echo $?"), result=red),
+                 dict(self.call("Bash", command="echo " + test), result=red.replace("4", "40")),
+                 dict(self.call("Bash", command="cat >> story.md <<'END'\n" + test + "\nEND"), result=""),
+                 self.call("Agent", subagent_type="implementer", description="Execute S01")]
+        run = self.recording("partial", "exec-plan", [calls], toolCallsTruncated=True, toolCallCount=70)
+        stage.write(run / "fixture-head.txt", "base")
+        with mock.patch.object(stage, "git", return_value=""):
+            proof = step.execution_evidence.collect(run, ["exec-plan"])["exec-plan"]
+        self.assertTrue(proof["truncated"])
+        self.assertEqual("Execute S01", proof["agents"][0]["description"])
+        test_run, = proof["unattributedTests"]
+        self.assertTrue(test_run["shellSuccess"])
+        self.assertEqual([red], test_run["unittestSummaries"])
 
     def test_fresh_roles_name_subject_steps(self):
         case = self.root / "roles"
