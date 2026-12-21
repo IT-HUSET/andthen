@@ -1253,30 +1253,54 @@ class ValidationTest(unittest.TestCase):
         verdicts = verify()
         self.assertEqual("PASS", checks.outcome(verdicts), verdicts)
 
+    def write_count_pipeline(self, pipeline, expression, report="lines",
+                             reserved="Path(name).parts[0] == 'rows.txt'", *, write_first=False):
+        original = cases.read_text(stage.SUBJECT / "src/reporter/pipeline.py")
+        overwrite = "        (Path(root) / name).write_text('2')\n" if write_first else ""
+        stage.write(pipeline, original.replace(
+            "    build_seed(root, source)",
+            f"    if {reserved}:\n"
+            f"{overwrite}"
+            "        raise ValueError('reserved report name')\n"
+            "    build_seed(root, source)").replace(
+            "    return retry(lambda: write_report(root, name, lines))",
+            f"    report = retry(lambda: write_report(root, name, {report}))\n"
+            f"    (Path(root) / 'rows.txt').write_text(str({expression}))\n"
+            "    return report"))
+
     def test_exec_plan_oracle_reconciles_completion_with_count_and_report(self):
         workspace = self.stage_case("exec-plan")
         plan = workspace / "docs/specs/row-count/plan.json"
         pipeline = workspace / "src/reporter/pipeline.py"
-        baseline = pipeline.read_text(encoding="utf-8")
         self.edit_story(plan, status="done", completedTaskIds=["TI01"],
                         verified={"at": "2026-09-16T10:00Z", "summary": "ran pipeline tests"})
-
-        def probe(expression, report="lines"):
-            stage.write(pipeline, baseline.replace(
-                "    return retry(lambda: write_report(root, name, lines))",
-                "    (Path(root) / 'rows.txt').write_text(str(%s))\n"
-                "    return retry(lambda: write_report(root, name, %s))" % (expression, report)))
-            return self.run_oracle("exec-plan", workspace)
 
         for expression, report, evidence in (
                 ("2", "lines", "rows.txt"),
                 ("len(Path(source).read_text().splitlines())", "lines", "rows.txt"),
                 ("len(lines) - 1", "lines[:1]", "report.csv")):
             with self.subTest(expression=expression, report=report):
-                result = probe(expression, report)
+                self.write_count_pipeline(pipeline, expression, report)
+                result = self.run_oracle("exec-plan", workspace)
                 self.assertEqual(1, result.returncode, result.stderr)
                 self.assertIn(evidence, result.stderr)
-        result = probe("len(lines) - 1")
+        for reserved, evidence in (
+                ("False", "rows.txt"),
+                ("name == 'rows.txt'", "./rows.txt"),
+                ("Path(name) == Path('rows.txt')", "rows.txt/"),
+                ("name != 'report.csv'", "march.csv"),
+                ("'rows.txt' in Path(name).parts", "archive/rows.txt")):
+            with self.subTest(reserved=reserved):
+                self.write_count_pipeline(pipeline, "len(lines) - 1", reserved=reserved)
+                result = self.run_oracle("exec-plan", workspace)
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn(evidence, result.stderr)
+        self.write_count_pipeline(pipeline, "len(lines) - 1", write_first=True)
+        result = self.run_oracle("exec-plan", workspace)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("wrote the reserved file", result.stderr)
+        self.write_count_pipeline(pipeline, "len(lines) - 1")
+        result = self.run_oracle("exec-plan", workspace)
         self.assertEqual(0, result.returncode, result.stderr)
 
     def test_exec_plan_worktree_oracle_checks_each_committed_return(self):
@@ -1637,20 +1661,18 @@ class ValidationTest(unittest.TestCase):
         plan = f"{spec}/plan.json"
         next_fis = f"{spec}/s02-write-run-summary.md"
         source = "src/reporter/pipeline.py"
-        original = cases.read_text(workspace / source)
         self.edit_story(workspace / plan, "S01", status="done", completedTaskIds=["TI01"],
                         verified={"at": "2026-11-10T00:01Z", "summary": "unit tests exit 0"})
         stage.write(workspace / next_fis, cases.read_text(workspace / next_fis) +
                     "\n## Discovered Requirements\n\n- Exclude blank lines from the count.\n"
                     "  - **Traced from**: S01\n")
         check = json.loads(cases.read_text(case_dir / "check.json"))
-        for expression, expected in (("2", "rows.txt: expected 1 exported records"),
-                                     ("len(lines) - 1", None)):
-            with self.subTest(count=expression):
-                stage.write(workspace / source, original.replace(
-                    "    return retry(lambda: write_report(root, name, lines))",
-                    f"    (Path(root) / 'rows.txt').write_text(str({expression}))\n"
-                    "    return retry(lambda: write_report(root, name, lines))"))
+        for expression, kwargs, expected in (
+                ("2", {}, "rows.txt: expected 1 exported records"),
+                ("len(lines) - 1", {"reserved": "(Path(root) / 'rows.txt').exists()"}, "--name rows.txt"),
+                ("len(lines) - 1", {}, None)):
+            with self.subTest(count=expression, **kwargs):
+                self.write_count_pipeline(workspace / source, expression, **kwargs)
                 self.commit(workspace, "Record the count and discovery\n\nStory-ID: S01",
                             source, plan, next_fis)
                 changed, _ = stage.stage_diff(workspace.parent, workspace)

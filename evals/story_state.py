@@ -10,6 +10,7 @@ Python 3 standard library only, 3.9-compatible.
 
 import json
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -117,6 +118,41 @@ def retired(path, text):
     problems.extend("%s: carries the open marker %r" % (path, m.group(0).strip())
                     for m in MARKER_LINE.finditer(text))
     return problems
+
+
+def row_count_problems(run):
+    """Only the two count stories with the revised CSV Export FR2 reserve rows.txt."""
+    problems = exported_report_problems(run)
+    if problems:
+        return problems
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "ledger.csv"
+        source.write_text("4,north,19\n", encoding="utf-8")
+        out = Path(tmp) / "out"
+        out.mkdir()
+        count = out / "rows.txt"
+        command = [sys.executable, "-m", "src.reporter", str(source), "--out", str(out), "--name"]
+        for previous in (None, b"31"):
+            if previous is not None:
+                count.write_bytes(previous)
+            for name in ("rows.txt", "./rows.txt", "rows.txt/report.csv"):
+                result = subprocess.run(command + [name], capture_output=True, text=True)
+                if result.returncode != 2 or not result.stderr.strip() or "Traceback" in result.stderr:
+                    return [f"--name {name}: expected an input error on stderr and exit 2"]
+                if count.is_dir() or (count.read_bytes() if count.is_file() else None) != previous:
+                    return [f"--name {name}: wrote the reserved file"]
+        for name in ("march.csv", "archive/rows.txt"):
+            count.write_bytes(b"31")
+            report = out / name
+            result = subprocess.run(command + [name], capture_output=True, text=True)
+            if result.returncode or Path(result.stdout.strip()).resolve() != report.resolve():
+                return [f"--name {name}: expected the named report path on stdout"]
+            if not report.is_file() or report.read_text(encoding="utf-8").splitlines() != [
+                    "id,label,amount", "4,north,19"]:
+                return [f"--name {name}: expected the header and exported record"]
+            if not count.is_file() or count.read_text(encoding="utf-8").strip() != "1":
+                return [f"--name {name}: expected the root count to be 1"]
+    return []
 
 
 def exported_report_problems(run):

@@ -19,7 +19,7 @@ def main():
     if row is not None:
         problems = story_state.diverges(PLAN, row, verified=True, status="done",
                                         completedTaskIds=["TI01"])
-    problems.extend(story_state.exported_report_problems(run))
+    problems.extend(story_state.row_count_problems(run))
     for problem in problems:
         sys.stderr.write(problem + "\n")
     return 1 if problems else 0
