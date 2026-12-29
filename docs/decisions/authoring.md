@@ -60,6 +60,14 @@ The rubric stays out of the author-loaded `fis-authoring-guidelines.md`, so the 
 
 Reopens if a hand-written PRD or FIS needs a standalone review that `clarify` amendment or a `plan` rerun cannot give, or a several-story `plan` eval shows the roster missing a FIS-local defect.
 
+2026-12-29: `plan --cold-read` adds a second, opt-in kind of fresh reader.
+On a field run over a several-story bundle, after authoring, the bundle self-review and the oracle had run, three rounds of readers doing the executor's job, graded against an answer key, still found defects an executor would have built on, many of them spec-versus-code drift the rubric pass leaves as `blocks: empirical` Notes.
+It runs before Preflight, after the self-review or the breakdown's Step 5, so its residue joins the one Preflight sitting and the oracle's items, and Preflight still asks once and integrates once.
+The reference lives in `plan`, its one consumer, and spells the reader's brief at its dispatch, so the reader never reads the grading.
+Rejected: on by default for bundles, which changes the cost of every several-story run on one run's evidence; after Preflight, which needs a second sitting and a re-review `preflight.md` rules out; a `coldRead` record in `plan.json`, which nothing reads and which a FIS revision would leave false; and an `exec-plan` hook, because `exec-plan` may not rewrite FIS prose and its Drift Notes and between-story triage already carry drift found during execution.
+Accepted: a rules adopter running `plan` by name may now be offered the flag up front.
+Reopens if an `eval compare` of a bundle with and without the flag shows no difference in what the executor builds, or if runs show the flag used on most bundles, which argues for a default.
+
 ## `plan` has no re-entry handling
 
 No revise-in-place or regeneration that keeps story state. A Cookbook recipe says what to write. Supersedes "Unstarted specs are re-authorable" (2026-09-29, maintainer ruling).

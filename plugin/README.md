@@ -264,7 +264,7 @@ Makes the technical decisions a solution needs and records them. It sits between
 
 ### `plan`
 
-`[--auto] <description | @<requirements-file> | tracker-item URL | a prd.md or intent.md path, or its directory | story <id> of <plan.json>>`
+`[--auto] [--cold-read] <description | @<requirements-file> | tracker-item URL | a prd.md or intent.md path, or its directory | story <id> of <plan.json>>`
 
 Writes and commits the Feature Implementation Specification (FIS): the blueprint a fresh session implements without asking questions. `plan` decides whether the work is one story or several. Inline text and `story <id> of <plan.json>` are one story each. A written source (a PRD, intent doc, requirements file, or tracker item) is sized: one vertical slice that fits a fresh-context run is one story, anything larger is several, unless you ask for one story ("as one story").
 
@@ -280,6 +280,11 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   Cohesive work can cross modules in one story. A required approval between parts separates the work it gates.
 - **Options**:
   - `--auto` records decisions left to the run as `ASSUMPTION:` lines and commits on the current branch.
+  - `--cold-read` adds a cold read before Preflight.
+    Fresh read-only readers get only the spec paths and the repository, answer what each story's problem, mechanism, first action, ruled-out options, done test and open questions are, and list every place the spec disagrees with the code, another document or itself.
+    `plan` grades them against an answer key it wrote first, applies the mechanical fixes and checks each finding's whole category, and repeats with new readers for up to three rounds.
+    Anything else joins Preflight.
+    It costs up to three rounds of readers, about one per three stories, so use it for a bundle that runs long after planning or touches code you have not read lately.
 - **Before planning**, incorporate any PRD answers the work needs from someone else, even under `--auto`.
 - **Preflight**. `plan` asks about requirements and technical choices every story builds on, runs self-review, then brings the remaining decisions to Preflight with recommendations.
   The report explains each story's approach, any simpler option it beat and what settled each open item.

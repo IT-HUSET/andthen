@@ -210,6 +210,9 @@ The approach, the promise or the story list has changed.
 # same promise, different implementation: revise the pending story
 /andthen:plan "story S02 of docs/specs/workspace-invitations/plan.json – use our existing transaction helper for acceptance. Read S02’s current FIS first. Keep each applicable Discovered Requirement, its Interpretation, the assertions and their test selectors."
 
+# the code moved since planning: revise the pending story and check it against the code
+/andthen:plan --cold-read "story S03 of docs/specs/workspace-invitations/plan.json – the invitation service was refactored since planning. Read S03’s current FIS first and keep its Discovered Requirements."
+
 # the promise changed: amend the PRD first
 /andthen:clarify "docs/specs/workspace-invitations/prd.md – record Mira Lind’s approved 72-hour exception for guest invitations created from 2026-12-01 00:00 UTC. Keep seven days for all others."
 
@@ -222,6 +225,7 @@ The approach, the promise or the story list has changed.
 - `plan` writes a story's FIS afresh from your request and its sources, so name what must survive from the old one, as the first prompt does.
 - A PRD amendment adds a Discovered Requirement to each pending story it affects and prints the command that revises the first. Revise the others before they run.
 - Once a story has started, its row and FIS stay as written. A change to its work, or a story added to a started plan, becomes new stories in the same plan: name the change and the discoveries, checks and proofs that must still hold, even from completed stories.
+- `--cold-read` has fresh readers do the executor's job on the revised FIS against today's code and fixes what they find stale before Preflight. It works on a whole bundle too.
 - To drop a story that is not done from a plan already cut, set its status to `skipped` in `plan.json` by hand, and do the same for each story that depends on it, which otherwise stays blocked.
 - A plan marked `shipped` is history. Plan the change in a free sibling directory against the same requirements. Under `Record: tracker`, give `clarify` the PRD's issue URL instead of `prd.md`.
 - Behavior that breaks the agreement is [a bug](#a-bug-or-a-broken-build), not a revision.
