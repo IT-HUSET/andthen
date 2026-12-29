@@ -1,6 +1,6 @@
 ---
 description: Author the Feature Implementation Specification (FIS) for the work – one story, or plan.json plus a FIS per story when it needs several – from a PRD, a requirements file, a tracker item, or the request, then run fresh-context self-review. Executing it is the andthen:exec-plan skill. Trigger on 'create a spec', 'create a plan', 'break this into stories'.
-argument-hint: "[--auto] <description | @<requirements-file> | tracker-item URL | a prd.md or intent.md path, or its directory | story <id> of <plan.json>>"
+argument-hint: "[--auto] [--cold-read] <description | @<requirements-file> | tracker-item URL | a prd.md or intent.md path, or its directory | story <id> of <plan.json>>"
 ---
 
 # Specify the Work
@@ -12,6 +12,7 @@ Write and commit the FIS an unattended executor runs without asking: one story, 
 `$ARGUMENTS` minus flags is the request: a description, a requirements file (PRD, intent doc, any note) or its directory, a tracker item, or a plan story.
 
 - `--auto` makes the run unattended: read [`unattended-runs.md`](../../references/unattended-runs.md) and follow it.
+- `--cold-read` runs [`cold-read.md`](references/cold-read.md) after the self-review, in a bundle after the breakdown's Step 5, and its Notes join the items Preflight closes.
 - `--batch`, which the breakdown passes its story subagents, writes the FIS and returns the report in Output. It never writes `plan.json` or `prd.md`: the breakdown session is the plan's only writer.
 
 ## Rules
