@@ -34,14 +34,14 @@ Grade each answer against the key:
 - **match** – it leads to the same work;
 - **miss** – it leads to different work, because the spec reads two ways or the key was wrong;
 - **reader-knows-more** – the reader found what the key lacked, so check whether the spec needs it;
-- **stale** – a `STALE:` item, confirmed at its source before any edit, because a reader misreads code too.
+- **stale** – a `STALE:` item, confirmed at its source before any edit, because a reader misreads code and documents too.
 
 ### 4. Fix
 
 Apply only the edits `self-review.md` § The contract's Fix bar allows.
-Like self-review's `Applied:` edits, they are not authoring and get no re-review.
+A Fix-bar edit, like self-review's `Applied:` edits, is not authoring and gets no re-review.
 Every other finding becomes a Note with its `blocks:` value, routed as a self-review Note is.
-Sweep each finding's category across the spec set, every copy string, threshold or citation of its kind, not only the line named, and route each hit as its finding is routed.
+Sweep each finding's category across the spec set, every copy string, threshold or citation of its kind, not only the line named, and treat each hit as a finding of its own.
 
 ### 5. Repeat
 

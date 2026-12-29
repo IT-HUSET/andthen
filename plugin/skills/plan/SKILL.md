@@ -98,7 +98,7 @@ Read by condition:
 - Every run but `--batch`: [`preflight.md`](references/preflight.md), [`plan.schema.json`](../../references/plan.schema.json) and [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites.
 - Several stories: [`breakdown.md`](references/breakdown.md) and all of `plan-schema.md`. Follow the breakdown's own Steps 1–6 to its end, then step 10; steps 4–9 are the one-story path.
 - One story: [`fis-template.md`](references/fis-template.md), [`fis-contract.md`](../../references/fis-contract.md), [`fis-authoring-guidelines.md`](references/fis-authoring-guidelines.md).
-- Named in a subagent's prompt, and read by you only to run the self-review in context or for § The contract under `--cold-read`: [`self-review.md`](../../references/self-review.md), with `fis-contract.md` and `fis-authoring-guidelines.md`.
+- Named in a subagent's prompt, and read by you only for its § The contract under `--cold-read`, or with `fis-contract.md` and `fis-authoring-guidelines.md` to run the self-review in context: [`self-review.md`](../../references/self-review.md).
 
 ### One story
 
