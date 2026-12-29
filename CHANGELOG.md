@@ -16,7 +16,7 @@ Changes to them, including renames and removals, are listed here.
 - **Optional [next-step suggestions](extras/hooks/README.md#next-step-hintpy) for Claude Code and Codex.** A background hook uses Haiku or GPT-6 Luna to suggest one AndThen skill when your goal is still open.
   Install it separately to receive desktop notifications or choose inline delivery.
 - **[`plan --cold-read`](plugin/README.md#plan) checks a spec against the code before you approve it.** Fresh readers do the executor's job on the reviewed FIS or bundle and are graded against an answer key, up to three rounds, catching stale paths, symbols and thresholds and passages that read two ways.
-  Mechanical fixes are applied across their whole category, and anything else joins Preflight.
+  Mechanical fixes are applied, each finding's whole category is checked, and anything else joins Preflight.
 - **Permission settings per workflow step.** `extras/permissions/README.md` says how to run research apart from client code and credentials, limit the URL-fetching tools of `clarify`, `decide` and `plan` in a client repository while keeping search, and put `spike` and reviews of outside pull requests in a container.
 
 ### Changed

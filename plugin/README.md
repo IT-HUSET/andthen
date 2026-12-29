@@ -282,7 +282,7 @@ Writes and commits the Feature Implementation Specification (FIS): the blueprint
   - `--auto` records decisions left to the run as `ASSUMPTION:` lines and commits on the current branch.
   - `--cold-read` adds a cold read before Preflight.
     Fresh read-only readers get only the spec paths and the repository, answer what each story's problem, mechanism, first action, ruled-out options, done test and open questions are, and list every place the spec disagrees with the code, another document or itself.
-    `plan` grades them against an answer key it wrote first, fixes what is mechanical across the whole category, and repeats with new readers for up to three rounds.
+    `plan` grades them against an answer key it wrote first, applies the mechanical fixes and checks each finding's whole category, and repeats with new readers for up to three rounds.
     Anything else joins Preflight.
     It costs up to three rounds of readers, about one per three stories, so use it for a bundle that runs long after planning or touches code you have not read lately.
 - **Before planning**, incorporate any PRD answers the work needs from someone else, even under `--auto`.
