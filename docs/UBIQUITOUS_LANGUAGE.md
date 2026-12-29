@@ -75,6 +75,7 @@
 | Finding | Concrete review issue with severity, evidence, and remediation guidance. | comment, issue |
 | Findings Filter | Calibration pass that challenges candidate findings before final severity and report inclusion. | triage pass |
 | Self-review | The fresh-context reviewer pass an authoring skill runs over the document it just wrote (`clarify`, `plan`), loading a rubric rather than a review lens. | doc review, document review |
+| Cold read | The `andthen:plan` skill's opt-in check under `--cold-read`: fresh readers do the executor's job on the reviewed spec and are graded against an answer key written first. | goldfish read, spec quiz |
 | Gap Review | Review lens comparing implementation against a requirements baseline and emitting the PASS/FAIL contract. | requirement review |
 | Outcome Review | Review lens validating a finished feature against its PRD's problem, users, and success metrics by walking it as those users; readiness on the code-mode scale. | product review, acceptance review, retrospective |
 | Per-story review | The one review inside a story: a fresh reviewer subagent invoking the `andthen:review` skill with `--quick` over the changed paths, on every run. | gate verdict, coordinator diff pass |
