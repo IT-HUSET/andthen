@@ -14,8 +14,9 @@ Infer a missing project name from the directory or package config.
 
 Read [`project-document-templates.md`](../../references/project-document-templates.md) § Index entries for document locations.
 
-- `setup gaps and request` is a scoped setup: when the request asks to resume other work after setup, fill only the setup gaps the user approved, using the parts of Step 2 that fill them, in place of the full setup's questions, offers and follow-up.
-  It runs Step 1's detection, then ends at **Scoped setup**.
+- `setup gaps and request` is a scoped setup, for a request that asks to resume other work after setup.
+  Run Step 1's detection, fill only the setup gaps the user approved, using the parts of Step 2 that fill them, and end at **Scoped setup**.
+  The full setup's questions, offers and follow-up do not run.
 - `seed <Index entry>` is a first write, run by a subagent.
   When the document is missing and has a template there, create it from that template with any content the prompt carries.
   When it exists and its template note says how to merge, merge into it as that note says.
@@ -26,7 +27,7 @@ Read [`project-document-templates.md`](../../references/project-document-templat
 ## Rules
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
-- Until the closing summary, ask only the applicable Step 1 questions, so runs on one repository reach the same files, questions and offers.
+- Until the closing summary, ask only the applicable Step 1 questions.
 - **Non-destructive** – preserve existing content; beyond the defaults Step 2b applies, replace only what the user asks to replace.
 
 ## Workflow
@@ -37,7 +38,7 @@ Scan the project for:
 
 - **The existing setup** – root agent instruction files (`CLAUDE.md`, `AGENTS.md`), `docs/` and its documents, each non-empty folder at its default path in `project-document-templates.md` § Index entries, guidelines in `docs/guidelines/`, and the package manifest for the project name and tech stack.
   The `*discovered.md` drafts the `andthen:describe` skill writes are unvalidated, never an AndThen document, so they get no Index entry.
-  ADRs kept elsewhere count as the `ADRs` folder: the folder `.adr-dir` names, else one whose files are decision records, because a `decisions/` folder may hold other notes.
+  ADRs kept elsewhere count as the `ADRs` folder: the folder `.adr-dir` names, else one whose files are decision records.
   `CONTRIBUTING.md` at the root, in `.github/` or in `docs/` counts as `Contributing`.
 - **A monorepo or workspace** – note the workspace tool and list the sub-projects.
 - **A test suite and a served UI** – a test directory or a manifest test script; a UI framework dependency, HTML templates, or a dev or serve script.
@@ -67,14 +68,13 @@ Generate the root agent instruction file(s) from [`CLAUDE.template.md`](template
 Keep the Project Document Index and the Project-Specific Guidelines and Rules sections intact.
 Append the line from `project-document-templates.md` § Index entries for each AndThen document or folder Step 1 found, at the path where it was found.
 
-Leave no `TODO` placeholder behind: resolve each from the project context or delete its section, since an instruction file is read on every turn of every session.
+Leave no `TODO` placeholder behind: resolve each from the project context or delete its section.
 
 Append `.agent_temp/` and `*-andthen-*-review-*.md` to `.gitignore` when absent, creating the file if missing.
 
 When Step 1 found a manifest, derive per-story `fast` checks (with package or component selectors in a workspace), integrated `full` sweeps and the run-one-test command from it and the project's task runner or CI.
 
 After editing the instruction files, delegate seeding to one subagent and wait for it.
-This keeps the templates out of the session.
 
 - Start each subagent with no inherited conversation history.
 - Use `worker` if installed, else a generic subagent on the session's model and effort.

@@ -1,6 +1,7 @@
 # Board Model Schema (`event-storm`)
 
-Canonical schema for the typed board the `andthen:domain` skill emits in `--mode event-storming`: the session's board – stickies on a timeline, the flows between them, and the candidates the level harvests. The committed board is the session's record, the report is its write-up, and a board view draws the JSON.
+The typed board the `andthen:domain` skill emits in `--mode event-storming`: stickies on a timeline, the flows between them, and the candidates the level harvests.
+The committed board is the session's record, and the report is its write-up.
 
 The board uses 2-space indent, schema-document key order, and POSIX repo-relative paths.
 
@@ -41,21 +42,19 @@ The board uses 2-space indent, schema-document key order, and POSIX repo-relativ
 }
 ```
 
-| Collection | Field | Required | Notes |
-|---|---|---|---|
-| `meta` | `project`, `generatedBy`, `date`, `revision` | yes | `generatedBy` is `andthen:domain`. |
-| `meta` | `level` | yes | Brandolini's level the session ran at. |
-| `meta` | `scope` | yes | One line, the report's scope. |
-| `meta` | `source` | yes | The PRD or intent path the session was driven from, or `brownfield`. |
-| `lanes[]` | `id`, `label`, `order` | yes | Optional collection; a board may have one lane or none. |
-| `stickies[]` | `id`, `kind`, `label`, `order` | yes | `kind` is one of `event`, `command`, `actor`, `policy`, `read-model`, `aggregate`, `external-system`, `hotspot`; `label` is the verbatim domain term; `order` is a column every lane shares. |
-| `stickies[]` | `note`, `lane`, `pivotal`, `attachedTo`, `cluster` | no | `pivotal` cuts every lane at its column; `attachedTo` names the sticky the question hangs on; `cluster` names the candidate the sticky belongs to. |
-| `flows[]` | `from`, `to`, `kind` | yes | `triggers`, `emits`, `handles`, `reads` – the command → aggregate → event → policy chains of Process Modeling and Design Level. |
-| `candidates[]` | `id`, `kind`, `label`, `rationale`, `members` | yes | `subdomain`, `workflow-boundary`, or `aggregate`; `members` are sticky ids. |
-| `candidates[]` | `invariants` | no | The rules that force their members into one transaction. |
-| `candidates[]` | `root`, `entities`, `valueObjects` | no | Verbatim terms: the entity commands enter through, the other entities, the values held. Commands are `triggers` flows into its aggregate sticky, events `emits` flows out of it. |
+What the schema does not say:
 
-**The level bounds the board.** Big Picture carries events, actors, external systems, and hotspots and harvests `subdomain` candidates; Process Modeling adds commands, policies, and read models and harvests `workflow-boundary`; Design Level adds aggregates and harvests `aggregate`. A sticky or candidate outside its level is a validation error, because the board would claim a depth the session never reached.
+- `meta.scope` is the report's scope.
+- `label`, `root`, `entities` and `valueObjects` are verbatim domain terms.
+- `stickies[].order` is a column every lane shares, and a `pivotal` event cuts every lane at its column.
+- `attachedTo` names the sticky the question hangs on, and `cluster` the candidate the sticky belongs to.
+- `flows` carry the command → aggregate → event → policy chains of Process Modeling and Design Level.
+  An aggregate's commands are `triggers` flows into its sticky, and its events `emits` flows out of it.
+- `members` are sticky ids, and `invariants` the rules that force them into one transaction.
+- `root` is the entity commands enter through, `entities` the other entities, and `valueObjects` the values held.
+
+**The level bounds the board.** Big Picture carries events, actors, external systems, and hotspots and harvests `subdomain` candidates; Process Modeling adds commands, policies, and read models and harvests `workflow-boundary`; Design Level adds aggregates and harvests `aggregate`.
+A sticky or candidate outside its level is a validation error.
 
 **Cross-field invariants.** Ids unique per collection; `lane`, `attachedTo`, `cluster`, `flows[].from`/`to`, and `members` resolve; `order` unique within a lane (stickies without a lane form their own); `pivotal` only on events; `attachedTo` only on hotspots; `invariants`, `root`, `entities`, and `valueObjects` only on aggregates.
 

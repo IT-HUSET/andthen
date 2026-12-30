@@ -32,9 +32,8 @@ Use these names in the CSS export.
 - Layout: `--container`, `--mobile: 640px`, `--tablet: 768px`, `--desktop: 1024px`
 - Effects: `--shadow-{level}` (3 levels), `--radius[-{variant}]` (3 variants), `--transition`
 
-Choose distinctive typography and a dominant color with clear accents.
-Avoid generic AI aesthetics and default stacks.
 Use semantic colors (success, error, warning) only when needed.
+Avoid generic AI aesthetics and default font stacks.
 
 ### Phase 4: Component styles
 

@@ -13,7 +13,7 @@ Assign one writer per file, combining conventions and commands when they share a
 `Architecture` and `Key Dev Commands` are derived documents: merge an existing one, never overwrite it.
 Give each one's writer its template and the Regeneration contract from `project-document-templates.md` before it writes.
 
-Under `IS_MONOREPO`, give every subagent the sub-project list, and have it organize findings by sub-project boundary, documenting shared aspects once and per-sub-project specifics only where they differ.
+Under `IS_MONOREPO`, give every subagent the sub-project list, and have it organize findings by sub-project, documenting shared aspects once.
 
 #### Architecture
 
@@ -58,7 +58,7 @@ Spawn a generic subagent with the DECISIONS template and both output contracts b
 - **External dependencies** – third-party API contracts, infrastructure and environment requirements.
 - **Non-functional characteristics** – caching, rate limiting, error handling, logging, performance optimizations.
 
-The same subagent identifies the **load-bearing implicit decisions** visible in the code – framework choice, persistence shape, boundary lines between modules, build and test tooling, deployment topology – and any ADRs already under `ADRs`. They constrain future work even when no ADR was ever written.
+The same subagent identifies the **load-bearing implicit decisions** visible in the code – framework choice, persistence shape, boundary lines between modules, build and test tooling, deployment topology – and any ADRs already under `ADRs`.
 
 Output `OUTPUT_DIR/requirements-discovered.md`, compatible with the `andthen:plan` skill's input, with these sections and entry shapes:
 
@@ -82,13 +82,9 @@ Output `OUTPUT_DIR/decisions-discovered.md` in the `DECISIONS.md` template shape
 Existing in-tree ADRs go in **Current ADRs**; implicit load-bearing decisions go in **Still Current** with brief evidence (a file path or pattern).
 **Superseded** and **Pending** stay empty unless evidence supports an entry.
 
-**Gate**: both discovered documents are written in their shapes.
-
 ### 3. Sub-project instruction files
 
 In a monorepo, write a lightweight agent instruction file, matching the root choice (`CLAUDE.md`, `AGENTS.md`, or both), for each sub-project that lacks one: name and description, an inline table of key development commands, and sub-project-specific notes.
-
-**Gate**: every sub-project has an instruction file.
 
 ## Output
 

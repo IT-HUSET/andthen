@@ -12,14 +12,14 @@ Commit shared writes on `BASE_BRANCH` as one `chore` without story trailers so n
 
 Create each new worktree yourself with `git worktree add -b story/{id} {path} {BASE_BRANCH}` in the session temp directory.
 Dispatch the story into that root, with `FIS_PATH` and every other path absolute under it, because a relative path resolves against the main checkout and silently edits it.
-Never let the agent host isolate the subagent in a worktree of its own making, because its teardown removes that worktree and leaves the branch behind.
+Never let the agent host isolate the subagent in a worktree of its own making.
 Rerun a failed story in its preserved worktree and branch, never in a new worktree beside them.
 
 Pass the main root and `BASE_BRANCH`, the distinct story root, branch and expected tip (base at creation, story tip on resume).
 Require the executor to:
 
 - Check first that `git rev-parse --show-toplevel` differs from the main root and that `HEAD` is the expected tip.
-  If either check fails, stop without touching anything and return a `## Failed Story Report` saying so, because a story that resets its own base hides the misplacement.
+  If either check fails, stop without touching anything and return a `## Failed Story Report` saying so.
 - Work only in its worktree, checks included, whatever checkout a `sharedDecisions` entry or FIS line names.
   Give each subagent it dispatches paths absolute under that worktree.
 - Edit only its own row's lines in `plan.json`, in place, leaving every other line byte-identical.
@@ -43,7 +43,6 @@ Run fast on each merged batch before branching again and repair failures per pla
 ## Cleanup
 
 After the merge, check that the worktree is the one you created and that its tip is the merged `story/{id}` tip.
-For a worktree already merged, retry only its cleanup, never the merge.
 Before removal, copy each file in the worktree that a story return or FIS cites as evidence, gitignored files included, to a local path the removal does not touch.
 Point each citation at its copy and commit the integrated FIS with the changed references.
 Keep a worktree that holds uncommitted, untracked or ignored files the story did not write, or files a report or FIS still cites.

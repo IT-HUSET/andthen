@@ -1,7 +1,5 @@
 # Offers
 
-The procedures behind Step 4.
-
 ## Role agents
 
 Compare what is installed at both levels, for the hosts in play, against the templates.
@@ -17,12 +15,12 @@ Definitions load at session start, so the roles take effect next session.
 
 ## Project rules
 
-Adopt into the project instruction file by default, so the policy travels with the checkout into CI and containers.
+Adopt into the project instruction file by default.
 An existing policy – custom, referenced, or a copy of the template – is replaced only when the user asks for an update, with the diff shown first.
 
 **Adopt** – place the guideline body in the root instruction file (`AGENTS.md` in the shared layout, never the thin `CLAUDE.md`) under its own `# Critical Rules and Guardrails` heading.
 Rewrite only from that heading to the next heading, of any level, that is not one of the guideline's own, so surrounding content and customizations survive.
-A symlinked instruction file is never written through: report it and stop, since the target lives outside the project.
+A symlinked instruction file is never written through: report it and stop.
 
 **Skip** – add the standalone marker `<!-- AndThen critical rules: skipped -->` to each owning instruction file where adoption was declined (`AGENTS.md` alone in the shared layout).
 
@@ -56,8 +54,7 @@ Tell the user configuration changes take effect next session.
 
 For each sub-project taken up, generate a lightweight agent instruction file: the sub-project's name and description, its key development commands (inline table), and any conventions that differ from the root.
 
-Mirror the root file choice – `CLAUDE.md`, `AGENTS.md`, or both.
-Both uses the same thin-import pattern.
+Mirror the root file choice – `CLAUDE.md`, `AGENTS.md`, or both with the same thin import.
 `@` paths resolve relative to the importing file, so the sub-project `CLAUDE.md` imports its sibling `AGENTS.md`.
 
 Update the root `Key Dev Commands` document (**Project Document Index**), if created, with per-sub-project sections.

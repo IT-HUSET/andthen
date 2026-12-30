@@ -6,7 +6,7 @@ Until execution begins (the story leaves `pending`), the owning `andthen:plan` s
 
 During execution, everything above the FIS's two tail sections, `## Discovered Requirements` then `## Implementation Observations`, is read-only except through a design-change amendment. The agent appends to the tail sections with its own editor. A tail section the FIS lacks is created on first append, Discovered Requirements above an existing Implementation Observations.
 
-Task progress lives in the story record of the FIS's plan, never in the FIS.
+Task progress lives in the plan's story row, never in the FIS.
 
 ## Discovered Requirements
 

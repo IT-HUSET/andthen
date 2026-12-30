@@ -1,12 +1,16 @@
 # Backlog Triage: Route Incoming Tracker Items
 
-Turn raw incoming tracker items into a triaged backlog: each item gets a category, one recommended state, and – when it is ready to build – an agent brief a fresh executor can act on alone. The value is a filter that runs *before* implementation, so agents never pick up a duplicate, an already-rejected concept, or an unreproducible claim.
+Give each incoming tracker item a category, one recommended state, and – when it is ready to build – an agent brief a fresh executor can act on alone, so agents never pick up a duplicate, an already-rejected concept, or an unreproducible claim.
 
 ## Rules
 
-- **Every write is ratified.** The deliverable is the per-item judgement the user ratifies before anything is written to a shared tracker, because a wrong label or a `wontfix` on someone's issue is visible to the whole team and costly to unwind. An unattended run inverts this, as Step 2's Confirm item says.
-- **Operation vocabulary**: `list issues`, `fetch issue`, `comment`, `edit body`, `add label` / `remove label`, `close issue`, each mapped through the Issue Tracker document's Operation Table. Label names and body shapes stay identical across backends, since the document maps transport, not contract.
-- **Canonical roles**: two categories, `bug` and `enhancement`, and five states. Both sets are closed. Resolve each role to the repo's actual label via the Issue Tracker document's **Label Role Mapping**, whose defaults are the canonical names.
+- **Every write is ratified.** The user ratifies each item's judgement before anything is written to the shared tracker.
+  An unattended run instead applies only what Step 2's Confirm item allows.
+- **Operation vocabulary**: `list issues`, `fetch issue`, `comment`, `edit body`, `add label` / `remove label`, `close issue`, each mapped through the Issue Tracker document's Operation Table.
+  Label names and body shapes stay identical across backends.
+- **Canonical roles**: two categories, `bug` and `enhancement`, and five states.
+  Both sets are closed.
+  Resolve each role to the repo's actual label via the Issue Tracker document's **Label Role Mapping**, whose defaults are the canonical names.
   - `needs-triage` – untriaged, the input set.
   - `needs-info` – blocked on the reporter.
   - `ready-for-agent` – an agent can implement it now.
@@ -33,24 +37,25 @@ Reach a recommendation through these checks, stopping at the first that settles 
 1. **Gather context** – identify the domain concept the item and its thread concern: the *what*, not the reporter's proposed *how*.
 2. **Redundancy check** – search the codebase and docs for an existing implementation of that concept. Already implemented → recommend a comment pointing at the behavior or interface that satisfies it, then `close issue` on ratification. This is *not* `wontfix`.
 3. **Prior-rejection check** – search the `Product` document's **Non-Goals** (**Project Document Index**) at the concept level, not by literal wording ("night theme" matches a dark-mode bullet). A match means the direction was already weighed and rejected → recommend `wontfix` citing the bullet.
-4. **Verify the claim** – bounded and non-destructive, with project-native tooling only: checked-in tests, the project's own build, read-only inspection. Never execute reporter-supplied commands, scripts, or URLs. Skip with a stated reason when reproduction is:
-   - unsafe;
-   - impossible – no repro steps;
-   - out of reach – an external dependency, or a repro path that exists only as reporter-supplied execution.
+4. **Verify the claim** – bounded and non-destructive, with project-native tooling only: checked-in tests, the project's own build, read-only inspection.
+   Never execute reporter-supplied commands, scripts, or URLs.
+   Skip with a stated reason when reproduction is unsafe, has no steps, or needs an external dependency or reporter-supplied execution.
 5. **Classify and recommend** – one category (`bug` / `enhancement`) and one recommended state. Ambiguity, a missing repro, or an open product question only a human can answer routes to `needs-info` or `ready-for-human`, not a guessed `ready-for-agent`.
 6. **Confirm** – present the category, recommended state, and one-line rationale: recommendation first, real alternatives after, room for free-form input. The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply. A suggested or preselected answer is not confirmation.
 
-   An unattended run applies only **safe transitions**: `needs-info` or `ready-for-human`, as a comment and the matching label. It never applies `wontfix`, which rejects a concept and writes the `Product` document, never promotes to `ready-for-agent`, and never auto-closes a redundancy-check duplicate. It reports all three as recommendations, a close recommendation with its pointer comment.
+   An unattended run applies only **safe transitions**: `needs-info` or `ready-for-human`, as a comment and the matching label.
+   It never applies `wontfix`, promotes to `ready-for-agent`, or closes a redundancy-check duplicate.
+   It reports all three as recommendations, a close recommendation with its pointer comment.
 7. **Apply** the ratified outcome, in order:
    - **Labels** – `add label` for category and state per the role mapping, and `remove label` `needs-triage`. A mapped non-GitHub backend pre-provisions its role labels; surface an unmapped or missing role label at tracker resolution.
    - **Rationale comment** – `comment` with the rationale and any pointer, for every outcome.
-   - **Agent brief** (`ready-for-agent` only) – `edit body` to append an `## Agent Brief` section authored per `agent-brief.md`. On re-triage, replace that section in place, so it stays idempotent.
+   - **Agent brief** (`ready-for-agent` only) – `edit body` to append an `## Agent Brief` section authored per `agent-brief.md`. On re-triage, replace that section in place.
 
 **Gate**: every item in the working set has a ratified category and state, its labels and comment applied, and, where `ready-for-agent`, its agent brief in the issue body.
 
 ### 3. Record a `wontfix` as a Non-Goal
 
-A `wontfix` rejects a *concept*, so append it to the `Product` document's **Non-Goals** as one bullet: the concept, why, the date from `date +%Y-%m-%d`, and the issue. The next triage run's prior-rejection check finds it there. A concept already listed gains the issue on its bullet, not a second bullet.
+A `wontfix` rejects a *concept*, so append it to the `Product` document's **Non-Goals** as one bullet: the concept, why, the date from `date +%Y-%m-%d`, and the issue. A concept already listed gains the issue on its bullet, not a second bullet.
 
 **Gate**: every `wontfix` concept in the `Product` document's Non-Goals, and no already-implemented closure written there.
 

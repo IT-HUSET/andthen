@@ -39,7 +39,7 @@ Mockups may change the layout without listing the changes.
 #### 2.2 Parallel creation
 
 Dispatch one implementer subagent per inventory page in parallel.
-Each writes only its page, never re-entering this mode because that repeats inventory and validation per page.
+Each writes only its page, never re-entering this mode.
 
 Give each subagent
 

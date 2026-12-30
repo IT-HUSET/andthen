@@ -6,10 +6,11 @@ The subject is whatever needs sharpening: a feature before its PRD, or a decisio
 
 **Step 1** – an existing `intent.md` is amended in place, touched sections only, never rewritten. For a non-feature subject, use the intent doc sections as the gap list and recommend the narrowest coherent framing once the need is clear.
 
-**Step 2** – the interview may stop earlier than a PRD's, where the user says the picture is clear enough to share. What is still open becomes the intent doc's Open Questions, not a gap to close here, and the gate takes each one recorded there in place of "no blocking ambiguity". The document replaces only the closing confirmation, never the rounds before it: its edit is the correction.
+**Step 2** – the interview may stop earlier than a PRD's, where the user says the picture is clear enough to share.
+What is still open goes to the intent doc's Open Questions, which satisfies the gate's "no blocking ambiguity".
+The editable document replaces only the closing confirmation, never the rounds before it.
 
-**Step 3** – write `OUTPUT_DIR/intent.md` from intent-template.md, including the `Decisions Log`, with `> **Source**:` as the body states.
-Include a recommendation and alternatives for each open requirements choice.
+**Step 3** – write `OUTPUT_DIR/intent.md` from intent-template.md, with `> **Source**:` as the body states.
 
 **Steps 4–8 do not run.** Verify only the `Source` line and the body's sharpness test on Open Questions.
 

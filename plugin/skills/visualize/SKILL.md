@@ -5,7 +5,7 @@ argument-hint: "<artifact path or name> [what the page should bring out]"
 
 # Visualize
 
-Draw one AndThen artifact as a self-contained HTML page whose figures are inline SVG, and look at the rendered page before handing it over. The JSON models and boards AndThen writes have no other public reader, so this page is how a user sees what they hold.
+Draw one AndThen artifact as a self-contained HTML page whose figures are inline SVG, and look at the rendered page before handing it over.
 
 ## Input
 
@@ -17,7 +17,7 @@ Draw one AndThen artifact as a self-contained HTML page whose figures are inline
   Web fonts need a fallback stack.
 - **Progressive enhancement.** Lay out static SVG figures by hand, without a diagram library, template or layout script.
   Use scripts only for interaction.
-- **Draw what the artifact says.** Add no claim it does not make, and show its path and the date or revision it carries, so a reader can tell a stale view.
+- **Draw what the artifact says.** Add no claim it does not make, and show its path and the date or revision it carries.
 
 ## Workflow
 
@@ -31,13 +31,13 @@ The Domain Map is Markdown and lists no terms, so show a subdomain's terms from 
 ### 2. Write the page
 
 Write the page as `visualize/<artifact-stem>.html` under the location the `Agent Temp` Index entry names, default `.agent_temp/`.
-Keep this derived copy out of committed docs because it drifts from its source.
+Keep this derived copy out of committed docs.
 
 ### 3. Render and look
 
 Render the page in a headless browser where one is available, otherwise in any browser you can reach, and look at the result.
 Fix overlapping shapes or labels, clipped text, arrows whose ends or direction cannot be read, and interactions that do nothing, then render again.
-Read the browser console too, because one script error disables every control on a page that still looks right.
+Fix any error in the browser console too.
 
 **Gate**: a render showing none of these defects, or no browser reached.
 

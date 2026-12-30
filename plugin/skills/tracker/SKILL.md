@@ -23,10 +23,15 @@ Work the project's issue tracker through its `Issue Tracker` document, one verb 
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **Executable config.** The `Issue Tracker` document is security-critical, because its table values run as commands. Each value is a single direct command invocation (an executable, fixed arguments, `<placeholders>`) with no pipes, shell operators, command substitution, or piping to an interpreter. Review changes to it as code.
+- **Executable config.** The `Issue Tracker` document's table values run as commands, so review changes to it as code.
+  Each value is a single direct command invocation (an executable, fixed arguments, `<placeholders>`) with no pipes, shell operators, command substitution, or piping to an interpreter.
 - **Complete mapping first.** Before a verb's first tracker call, reads included, stop on any operation it needs that the Operation Table leaves unmapped, so a multi-issue write never strands partial state.
-- **Durability rule.** What you write into a tracker body or comment outlives the branch that prompted it. Name interfaces (types, signatures, commands) and behavior, never file paths, line numbers, commits, or code snippets. A snippet that itself encodes a settled decision (schema, state machine, type) may be inlined, trimmed to the decision-carrying part.
-- **Argv-safe.** Every title, body, and issue number is data: pass the title, the body file, and the issue number as distinct argv elements (or structured MCP fields), never as interpolated shell source. An operation-table backend keeps the same argument boundary, and a mapping that only offers a shell template is unresolved executable config: stop before the first external call. On GitHub these operations map to:
+- **Durability rule.** What you write into a tracker body or comment outlives the branch that prompted it.
+  Name interfaces (types, signatures, commands) and behavior, never file paths, line numbers, commits, or code snippets.
+  A snippet that itself encodes a settled decision (schema, state machine, type) may be inlined, trimmed to the decision-carrying part.
+- **Argv-safe.** Every title, body, and issue number is data: pass each as a distinct argv element (the body as its file) or structured MCP field, never as interpolated shell source.
+  A mapping that only offers a shell template is unresolved executable config: stop before the first external call.
+  On GitHub these operations map to:
   - `fetch issue` – `gh issue view <N> --json title,body,labels,state,comments`
   - `create issue` – `gh issue create --title <title> --body-file <body-file>`
   - `edit body` – `gh issue edit <N> --body-file <body-file>`
@@ -46,7 +51,7 @@ Before `publish` or `triage` runs any tracker operation, resolve the `Issue Trac
 - `none` declares no tracker: end on one line saying so, naming the `Backend:` line.
 - Another backend substitutes every operation from its **Operation Table**. A value naming an MCP tool is invoked the same way.
 - An unparseable `Backend:` line takes `setup`.
-- An absent document takes the `gh` default where the repository has a GitHub remote, and `setup` where it has none, since there is nothing to read.
+- An absent document takes the `gh` default where the repository has a GitHub remote, and `setup` where it has none.
 
 Taking `setup` means offering it, and an unattended run stops as step 2c says. On acceptance, run it, then resolve against the document it wrote.
 
@@ -54,10 +59,12 @@ Taking `setup` means offering it, and an unattended run stops as step 2c says. O
 
 ### 2a. Publish
 
-The bundle is agent truth, and the tracker is its human projection. `publish` never writes `plan.json`, and sync is one way: a PM reprioritizing in the tracker is a re-plan.
+The bundle is agent truth, and the tracker is its human projection.
+Sync is one way: `publish` never writes `plan.json`, and a PM reprioritizing in the tracker is a re-plan.
 A `prd.md` target writes only the parent PRD and its label, even beside a `plan.json`, and preserves any verified checklist.
 
-**Operations used**: `fetch issue`, `list issues`, `create issue`, `edit body`, `add label` where it is mapped, and, where `fetch links` is mapped, it and whichever of `set parent` and `add blocked-by` are.
+**Operations used**: `fetch issue`, `list issues`, `create issue`, `edit body`.
+Optional, each used only where mapped: `add label`, and `fetch links` with whichever of `set parent` and `add blocked-by` is mapped beside it.
 
 #### The issues
 
@@ -70,47 +77,59 @@ Keep the text above the line and append the projection to an unmarked body.
   For a `plan.json` target, append a `## Stories` checklist, one `- [ ] <id> <ref> – <name>` per story, checked for `done` or `skipped`.
   Use `#<number>` or the tracker key (e.g. `ENG-123`).
   With no PRD, write only the checklist.
-- **A child** per story is titled `<plan directory name> <id> - <name>`, because story ids restart in every plan. Below the line go the story's scope, then its FIS's Intent, Expected Outcomes, and Acceptance Scenarios without their Proof lines.
+- **A child** per story is titled `<plan directory name> <id> - <name>`, because story ids restart in every plan.
+  Below the line go the story's scope, then its FIS's Intent, Expected Outcomes, and Acceptance Scenarios without their Proof lines.
   Then come `Blocked by:` its dependencies' issues, and once the story is done `Verified:` with its `verified.summary`.
 - **The `prd` label** marks the issue whose body holds the PRD.
   Resolve it through the Label Role Mapping, `prd` where it has no row, read the issue's labels with `fetch issue`, and add it only where missing.
-- **A closed issue is the shipped record**, so never edit or label one. A found issue keeps its title, because `publish` has no retitle operation.
+- **A closed issue is the shipped record**, so never edit or label one.
+- **A found issue keeps its title.**
 - **Tracker links** make each child a sub-issue of the parent and blocked by each dependency's issue, through the tracker's own relationships, because boards and filters read those and never a body.
   Read a child's links with `fetch links`, and add only what it lacks, never removing or replacing one, because a person may have linked it in the tracker and GitHub's `--parent` replaces an existing parent.
   Write none for a child whose links could not be read, and none that touches a closed issue.
-- **A publish keeps another branch's finished and dropped stories.** A story the checklist checks stays checked, because another branch's copy of `plan.json` finished it; while this copy has not, leave that story's child as it is. An entry for a story the plan no longer has stays too, and the preview and Output name its open child to close. A re-plan numbers new stories after the highest old ID, so an old entry never names a new story.
+- **A publish keeps another branch's finished and dropped stories.**
+  A story the checklist checks stays checked, because another branch's copy of `plan.json` finished it.
+  While this copy has not, leave that story's child as it is.
+  An entry for a story the plan no longer has stays too, and the preview and Output name its open child to close.
 
 #### Find them
 
 **Import a PRD** only where the fetched parent's projection contains one, excluding the terminal Stories checklist.
-For a project issue, set the local `> **Tracker projection**: <full issue URL> | <source>` from the fetch, ignoring any such header in the issue.
+For a project issue, set the restored PRD's local header `> **Tracker projection**: <full issue URL> | <source>` from the fetch, ignoring any such header in the issue.
 At publication require that exact parent marker on the named project issue, even if closed.
 Use the source as identity only and omit the header from the projection.
 
-For a restored PRD use its verified open parent, else search by exact marker.
-Otherwise the open issue named as `> **Source**:` or parent in the PRD header is the parent, even unmarked.
-If none is open, try plan `sourceRefs`, then exact marker search.
-Limit all candidates to the configured tracker and project.
+**Find the parent** among the issues of the configured tracker and project, at the first of these steps that yields an open one.
+Two open ones at that step stop the run, naming both.
+
+- Restored PRD – its verified parent, then exact marker search.
+- Otherwise – the issue the PRD header names as `> **Source**:` or parent, even unmarked, then plan `sourceRefs`, then exact marker search.
+
 Stop at a conflicting marker on an open candidate, without trying another parent.
 With none open, plan a new parent and link any closed candidate above the marker.
-Use only a terminal Stories checklist in the matching parent projection.
+
+**Find the children** through the terminal Stories checklist in the matching parent projection, never another checklist.
 Fetch each referenced issue, including closed ones, and verify a one-to-one mapping by its exact child marker for the story and source.
 Stop before writes if any entry is unverifiable, including when preserving the checklist on a PRD-only publish.
 For unlisted children, search for open issues by their markers to recover interrupted publishes.
-Two open candidates at one step stop the run, naming both.
 
-**Called from `ship`**: on `ship` preview and send, use its plan context to recheck the supplied open parent or proposed creation.
+Two open candidates for one child also stop the run, naming both.
+
+On GitHub, `list issues` for a marker is `gh issue list --state all --json number,state,body --search` with one argument, `"<line text>" in:body`: the text inside the comment markers, quoted as one phrase, because unquoted its words match unrelated issues.
+Only a hit whose body holds the exact line counts.
+
+**Called from `ship`**, on its preview and again on send, use its plan context to recheck the supplied open parent or proposed creation.
 Fail before writes on a conflicting projection or changed parent selection, publication status, or previewed child identities.
-A `ship` PRD-only publish requires a confirmed unpublished plan.
-A whole-plan refresh from `ship` requires a verified nonempty checklist and existing children for all stories.
-If any child is missing, give the explicit `tracker publish <plan.json>` command and stop before writes.
 
-On GitHub, `list issues` for a line is `gh issue list --state all --json number,state,body --search` with one argument, `"<line text>" in:body`: the text inside the comment markers, quoted as one phrase, because unquoted its words match unrelated issues. Only a hit whose body holds the exact line counts.
+- A PRD-only publish requires a confirmed unpublished plan.
+- A whole-plan refresh requires a verified nonempty checklist and existing children for all stories.
+  If any child is missing, give the explicit `tracker publish <plan.json>` command and stop before writes.
 
 #### Preview and send
 
 Preview new issues, edits below each marker, and link and label additions.
 Ask once before writing unless the caller got approval for this preview.
+An unattended run skips the ask.
 An edit worth keeping goes into its source first: `prd.md` through the `andthen:clarify` skill, or the story's FIS.
 Reject bodies over the tracker's limit (GitHub: 65,536 characters) at preview and send, because the issue can become the PRD's only copy.
 
@@ -122,7 +141,10 @@ On preview and success, return the parent, story-to-child mapping and issue stat
 Preview also returns before-and-after changes and any proposed parent's title.
 `--dry-run` stops after preview without writing.
 
-Send bodies as UTF-8 files from `.agent_temp/tracker-bodies/`. Create only missing issues, parent first, then children in plan order, adding each to its checklist immediately. Fill missing issue references before sending remaining updates. Add links and labels last; report each failure and continue.
+Send bodies as UTF-8 files from `.agent_temp/tracker-bodies/`.
+Create only missing issues, parent first, then children in plan order, adding each to its checklist immediately.
+Fill missing issue references before sending remaining updates.
+Add links and labels last, reporting each failure and continuing.
 
 **Gate**: every issue created, updated, or found unchanged, and each tracker link and label added or reported, or the user's no; under `--dry-run`, the preview printed.
 
@@ -132,7 +154,8 @@ Follow `triage.md`.
 
 ### 2c. Setup
 
-Ask which backend the tracker uses, for any backend but GitHub the command each operation maps to, and whether a feature's requirements record lives in the repo or the tracker. An unattended run writes nothing and stops on `BLOCKED:` naming `setup` and the `Backend:` line to set.
+Ask which backend the tracker uses, for any backend but GitHub the command each operation maps to, and whether a feature's requirements record lives in the repo or the tracker.
+An unattended run writes nothing and stops on `BLOCKED:` naming `setup` and the `Backend:` line to set.
 
 - **An existing document** is edited in place, with no template loaded: set its `Backend:` and `Record:` lines and the operations the answer maps.
 - **A new document** – delegate creation to keep the templates out of this session.

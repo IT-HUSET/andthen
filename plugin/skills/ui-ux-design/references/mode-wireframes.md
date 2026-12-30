@@ -27,8 +27,7 @@ Include complex modals and overlays, and error, empty and loading states that ne
 
 #### 2.1 Wireframe principles
 
-Show layout and hierarchy with grayscale boxes and placeholders only.
-Position major sections, containers (panels, cards), primary navigation and key CTAs with realistic content proportions.
+Show layout and hierarchy with grayscale boxes and placeholders only, in realistic content proportions.
 
 **HTML structure**
 
@@ -42,7 +41,7 @@ Position major sections, containers (panels, cards), primary navigation and key 
 #### 2.2 Parallel creation
 
 Dispatch one implementer subagent per inventory page in parallel.
-Each writes only its page, never re-entering this mode because that repeats inventory and validation per page.
+Each writes only its page, never re-entering this mode.
 
 Give each subagent
 
@@ -52,8 +51,7 @@ Give each subagent
 
 Each returns its file path.
 
-**Gate** – 100% page coverage, with a separate wireframe for each page and distinct state in the inventory.
-Skipping a "similar" one leaves that surface undesigned.
+**Gate** – every page and distinct state in the inventory has a separate wireframe, "similar" ones included.
 
 ### Phase 3: Validation
 

@@ -11,17 +11,18 @@ Leave the executor's own review, visual capture and validation, and changelog an
 
 - behavior – its Acceptance Scenario;
 - a non-behavioral invariant – its Structural Criterion;
-- a boundary no scenario refuses, and the story owning the other side – *What We're NOT Doing*;
-- a cross-cutting or framework-level trap – *Constraints & Gotchas*;
+- a boundary no scenario refuses that an executor could plausibly build, with its reason, and the story owning the other side – *What We're NOT Doing*;
+- a cross-cutting trap (≥2 tasks, a shared harness or ordering included) or a non-obvious framework one – *Constraints & Gotchas*;
+- a task-local concern – its task;
 - a choice the source underdetermines – *Architecture Decision*;
 - a code pattern to follow – the `file#symbol` on each task that follows it;
 - a referenced source's content – that source, cited, never paraphrased.
 
-A task adds only what none of those carries. **Intent** says why the feature exists, never a scope summary.
+A task adds only what none of those carries.
+**Intent** says why the feature exists, never a scope summary.
 
 ## Cross-Document References
 
-Prefer a durable test, symbol or design to an extract.
 Keep requirement links in the story's `sourceRefs`.
 In Required Context:
 - Add sources and exceptions the story's `plan.json` row misses.
@@ -38,13 +39,13 @@ These rules apply to every reference in the FIS:
 
 One scenario per behavior the user would notice.
 
-**Problem-domain language** – Given/When/Then states what a user or caller observes, in domain terms (the `Ubiquitous Language` document's, where one exists) with concrete values. It names a mechanism or surface – a transport, UI control, storage layout, or code symbol – only where that is the requirement: a mechanism per *Mechanism Fidelity*, or a surface something outside the change depends on (a published API, a CLI flag or output, a file format, a control or copy the PRD or design contract fixes). A scenario that names its solution is a design, and breaks on the first better one.
+**Problem-domain language** – Given/When/Then states what a user or caller observes, in domain terms (the `Ubiquitous Language` document's, where one exists) with concrete values. It names a mechanism or surface – a transport, UI control, storage layout, or code symbol – only where that is the requirement: a mechanism per *Mechanism Fidelity*, or a surface something outside the change depends on (a published API, a CLI flag or output, a file format, a control or copy the PRD or design contract fixes).
 
 What the user notices only when it breaks is a Structural Criterion, an invariant this story's own diff could break.
 
 **Walking skeleton** – its own end-to-end path is a `[runtime]` scenario, not a project-wide sweep. Its proof is a sociable test with doubles only at trust boundaries, each playing the outside party over the real protocol with the credentials the system issues it, and the project's suite never skips it.
 
-**Negative-path checklist** – after drafting, add one scenario for the riskiest gap in each category still uncovered, not one per parameter: omitted optional inputs, no-match cases (a lookup matching nothing and falling through), rejection paths.
+**Negative-path checklist** – one scenario for the riskiest gap in each category still uncovered, not one per parameter: omitted optional inputs, no-match cases (a lookup matching nothing and falling through), rejection paths.
 
 Articulate each scenario at one of three levels:
 
@@ -52,26 +53,24 @@ Articulate each scenario at one of three levels:
 - **Fully bound** – precise title + Proof, only where the title alone states every acceptance-significant precondition, action, observable outcome, and required mechanism.
 - **Supplemented** – the missing Given/When/Then detail before Proof, never a transcription of the test.
 
-**Mechanism Fidelity** – for a required mechanism (an LLM turn, an algorithm, an external call), the title or GWT distinguishes it from a trivial substitute, and Proof verifies that mechanism. Without it a stub satisfies the scenario.
+**Mechanism Fidelity** – for a required mechanism (an LLM turn, an algorithm, an external call), the title or GWT distinguishes it from a trivial substitute, and Proof verifies that mechanism.
 
 ## Architecture Decision
 
-Three or four lines: one `**Approach**:` line, and a `**Why this over the floor**:` line whenever the approach is not the floor (do nothing, or extend what exists), naming the floor and the requirement clause that rules it out – the clause the self-review prices each component against. Trade-off analysis past that is upstream work: reference an ADR from the `andthen:decide` skill. The optional `**Flow**:` block (~10 lines, outside the cap) is the one home of component or step order and seams; a rationale there is trade-off analysis leaking past the cap.
+Three or four lines: one `**Approach**:` line, and a `**Why this over the floor**:` line whenever the approach is not the floor (do nothing, or extend what exists), naming the floor and the requirement clause that rules it out. Trade-off analysis past that is upstream work: reference an ADR from the `andthen:decide` skill. The optional `**Flow**:` block (~10 lines, outside the cap) is the one home of component or step order and seams, never of rationale.
 
 ## Tasks
 
 Before tasks for a cross-cutting rename or restructure, search the repo case-insensitively for every literal; replacing a shared seam (a token or identity, a registry, a schema constant, a default) also needs each reader of what the old one provided, which no literal match finds.
 Each match and each reader maps to a task whose Verify exercises it through the new seam, or to a documented exclusion.
 
-1. **Outcomes, not code changes** – each task states what is TRUE when done, and the executor chooses the implementation: "Replace foo with bar" becomes "Module X uses bar (foo retired)".
-2. **Brevity** – the outcome in one clause, a pattern reference (`file#symbol`) where one applies, a dependency on an earlier task, `Verify`, `SATISFIES`. More means too large (split) or too detailed (state the outcome).
-3. **`Verify`** is one of the *Runnable Proof Forms* plus the assertion proving the outcome, never build success alone. **`SATISFIES`** lists the `S<NN>` and `SC<NN>` the task advances: the one trace from work to acceptance.
-4. **Coverage is clause-level.** A `Verify` covers every acceptance-significant clause of what its `SATISFIES` names. It may name a target whole only when that test asserts every clause, and then states only how it is observed and any clause it adds. A task satisfying "the record is created *and* linked to its owner" whose Verify proves only creation leaves the join unbuilt and still completes green.
-5. **Assertions name outcomes.** Literal values belong only to contracts (column names, mandated errors), per *Diff-scoped leanness*: ``**Verify**: `cmd: traces list --limit 1` – output includes columns IN_TOKENS, OUT_TOKENS, CACHE_R, CACHE_W``.
+1. **Outcomes, not code changes** – each task states what is TRUE when done, and the executor chooses the implementation.
+2. **Brevity** – the outcome in one clause, a pattern reference (`file#symbol`) where one applies, a dependency on an earlier task, `Verify`, `SATISFIES`.
+3. **`Verify`** is one of the *Runnable Proof Forms* plus the assertion proving the outcome, never build success alone. **`SATISFIES`** lists the `S<NN>` and `SC<NN>` the task advances.
+4. **Coverage is clause-level.** A `Verify` covers every acceptance-significant clause of what its `SATISFIES` names. It may name a target whole only when that test asserts every clause, and then states only how it is observed and any clause it adds.
+5. **Assertions name outcomes.** Literal values belong only to contracts (column names, mandated errors), per *Diff-scoped leanness*.
 
 Past ~6,000 words with the task count in range, the problem is prose: apply **Single source of truth** first, each cut naming the home that keeps its clause, and signal `OVERSIZE:` only on what remains.
-
-*What We're NOT Doing* lists exclusions an executor could plausibly build, with reasons. *Constraints & Gotchas* holds only what is cross-cutting (≥2 tasks, a shared harness or ordering included) or a non-obvious framework trap; a task-local concern lives in its task.
 
 ## Plan-Spec Alignment Check
 
@@ -88,10 +87,9 @@ An item with no source is phantom scope.
 Remove it or ask the user and, on approval, add a scope note for amendment.
 A `--batch` run reports it as `PHANTOM_SCOPE`.
 With no plan or PRD, only a user- or business-observable outcome counts.
-"Uses X library" is phantom absent a user-facing reason.
 
 ## Self-Check
 
-- **Task ↔ Scenario coverage** – every task's `SATISFIES` names ≥1 existing `S<NN>` or `SC<NN>`: a task naming nothing is unproven scope, one naming a missing target is broken wiring.
+- **Task ↔ Scenario coverage** – every task's `SATISFIES` names ≥1 existing `S<NN>` or `SC<NN>`.
 - **Verify lines stay unrun** – they are exec-time checks; authoring proves the design of the surface, never its result. A `cmd:` absence check is `test -z "$(<search>)"`, which exits 1 on a match, since `! a | grep -qv b` misreads the pipeline's status.
 - **Prose-vs-Verify scope** – Verify covers the whole stated scope ("rename all X" needs more than a sample) without imposing extra restrictions.

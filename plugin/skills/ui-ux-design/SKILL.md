@@ -50,7 +50,7 @@ Apply **Level** to that selection before running it.
   Explain in the mode announcement that mockups need the design-system mode first.
 
 Ask only for missing required input or unresolved intent (no match after applying **Level**, or competing matches without a dominant intent or explicit sequence).
-Clarify an ambiguous "prototype" because working code belongs to the `andthen:spike` skill.
+Clarify an ambiguous "prototype": working code belongs to the `andthen:spike` skill.
 
 **Gate** – once modes and inputs are settled, announce the modes and why in one line so the user can redirect.
 
@@ -58,12 +58,12 @@ Clarify an ambiguous "prototype" because working code belongs to the `andthen:sp
 
 Read and follow the selected references from the table in the requested order, each mode feeding the next.
 
-**Research** – identify users, pain points, flows and constraints, and define the information architecture.
+**Research** – identify users, pain points, flows and constraints, and write five outputs:
 
 - **Job-to-be-done** – one sentence: what the interface must make easy.
 - **Primary journeys** – the 2–5 flows carrying most of the value, each an ordered list of user intents and system responses.
-- **IA sketch** – the hierarchy and navigation model; prefer shallow, legible hierarchies.
-- **Constraints** – accessibility (tap targets, contrast, focus, safe areas), platform, performance, localization length.
+- **IA sketch** – the hierarchy and navigation model.
+- **Constraints** – accessibility, platform, performance, localization length.
 - **Open questions** – the few decisions design cannot proceed without, or `none`.
 
 **Research gate** – all five outputs are written.
@@ -81,4 +81,4 @@ Close on one `Next (fresh session):` line for the first case that applies, never
 - **A design system, wireframes, or Mockups drawn from a PRD or other requirements document** – the `andthen:plan` skill on it.
 - **Otherwise** – no line: a next mode runs here, since research findings live in this conversation.
 
-When the input came with a revision request, add that request and the design paths to the `Next` line, because the `andthen:plan` skill must plan on them, never on the PRD alone.
+When the input came with a revision request, add that request and the design paths to the `Next` line.

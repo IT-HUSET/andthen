@@ -34,7 +34,7 @@ Without an import graph, use structured declarations in project documents and ma
 Reserve judgment for clustering, naming, summaries and tours.
 Use the indexed `Architecture` and `Domain Map` for clustering.
 
-Every context and edge states where its claim came from, so a reader can weigh it:
+Every context and edge states where its claim came from:
 
 | Value | Applies to | Claim |
 |---|---|---|
@@ -43,17 +43,13 @@ Every context and edge states where its claim came from, so a reader can weigh i
 | `declared` | contexts, edges | Stated in project documentation – a Domain Map, ADR, or architecture doc. |
 | `inferred` | contexts, edges | Agent judgment from reading the code. |
 
-Summaries may be reworded on regeneration.
-
 ## Persistence and precedence
 
-The model is a committed projection of the code.
-Regenerate it when stale.
-Never hand-edit it.
+The model is a committed projection of the code, regenerated when stale and never hand-edited.
 
 Take each `bounded-context` ID and name from the Domain Map's Bounded Contexts section when present.
 Otherwise mark the grouping by its evidence.
-`layer`, `subsystem` and `external` contexts take no ID or name from the Domain Map, because they describe code structure, not strategic design.
+`layer`, `subsystem` and `external` contexts take no ID or name from the Domain Map.
 
 ## Altitude
 
@@ -64,7 +60,7 @@ Collapse parallel relationships into one weighted edge and model a shared compon
 ## Formatting conventions
 
 - **Indent**: 2 spaces; trailing newline at EOF.
-- **Key order**: schema-document order within each object shape – diffs then reflect content, not ordering drift.
+- **Key order**: schema-document order within each object shape.
 - **Paths**: POSIX separators, repo-relative.
 
 ## Validation

@@ -10,13 +10,9 @@ At playback, replace the which-feature-first question with a proposed split of t
 **Step 3** – write the product template in product-template.md at the resolved `Product` path, in place of a `prd.md`.
 For a missing local `Roadmap`, write one line per feature of that theme, then one per later theme.
 
-**Step 4** – validates the saved document as the body states, minus the checks that are PRD-shaped (user stories, Success Metrics rows, problem-solution fit, Executive Summary). It is this mode's only validation.
+**Step 4** – validates the saved document as the body states, minus the checks that are PRD-shaped (user stories, Success Metrics rows, problem-solution fit, Executive Summary).
 
-**Step 5 does not run.**
-
-**Step 6 does not run** – this mode writes `Non-Goals` in Step 3.
-
-**Step 7 does not run.**
+**Steps 5–7 do not run.** Step 3 writes `Non-Goals`.
 
 **Follow-up** – an Open Question marked `For:` closes on the `andthen:clarify` skill on `"<Product document> – <their answers, or where they are>"`, run once they answer.
 Otherwise offer the `andthen:clarify` skill in `--mode feature` on the first local `Roadmap` entry, else the first feature confirmed in playback, if known.

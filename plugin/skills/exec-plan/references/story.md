@@ -1,8 +1,7 @@
 # Story Run
 
 - **The FIS is the source of truth – execute its whole intent.**
-  Where detail falls short, take the best defensible reading subject to the Resolution Ladder.
-  Record it as an `ASSUMPTION:` under `## Implementation Observations`, or as a Discovered Requirement if it adds one.
+  Where detail falls short, follow the Resolution Ladder, with each `ASSUMPTION:` under `## Implementation Observations`.
 - **Surgical scope.** Every changed line traces to a FIS task, an accepted finding, the story's simplification, or a Boy Scout tidy.
   A Boy Scout tidy is behavior-preserving cleanup in an edited function or doc section.
   - Elsewhere, limit cleanup to minor changes that are mechanical, touch only comments or docs, or have checks that would catch a mistake.
@@ -24,7 +23,9 @@
    A skipped dependency or unmet prerequisite blocks this story.
    If a `dependsOn` story is not yet `done` and nothing else blocks this one, ask whether to run anyway, recommending no.
    Under `--auto`, stop.
-4. **Shared decisions and discoveries.** Applicable `sharedDecisions` and the FIS's Discovered Requirements (read through their Interpretation) are execution input and outrank FIS text contradicting them: record that text as a `spec-stale` `#### DRIFT` line, and the scenario's bound Proof follows the outranking reading.
+4. **Shared decisions and discoveries.** Applicable `sharedDecisions` and the FIS's Discovered Requirements (read through their Interpretation) are execution input and outrank FIS text contradicting them.
+   Record that text as a `spec-stale` `#### DRIFT` line.
+   The scenario's bound Proof follows the outranking reading.
 
 ## Step 2: Implement
 
@@ -38,12 +39,12 @@ What it shows then is foreign, except on a re-run of this story the changes impl
 Never revert, stash, or stage a foreign change.
 Set a pending row `in-progress` before task edits.
 
-- **Tasks in FIS order, implemented yourself** (`plan` sizes a story to one run), each passing its `Verify` before the next – in a dispatched story run, only the part the next bullet keeps.
-- **A dispatched story runs only what proves its own Acceptance Scenarios and Structural Criteria**, in the fast tier and every `Verify`, `Proof`, and checklist item, because the plan run runs broad checks once on the combined revision.
-  - Run the tests covering them, or the whole command where they cannot be isolated.
-    Split a mixed command keeping its setup, selectors, and assertions.
-  - Every other part is a broad check, deferred even where the item's assertion names it ("the suite stays green") or it runs the changed code.
-    A scenario's bound `Proof` runs whole.
+- **Tasks in FIS order, implemented yourself**, each passing its `Verify` before the next.
+- **A dispatched story runs only its local checks**: the parts of the fast tier and of each `Verify`, `Proof` and checklist item that prove its own Acceptance Scenarios and Structural Criteria.
+  The plan run runs the rest once on the combined revision.
+  - A scenario's bound `Proof` runs whole.
+  - Split a mixed command, keeping its setup, selectors and assertions, or run it whole where it cannot be split.
+  - Defer every other part, even where the item's assertion names it ("the suite stays green") or it runs the changed code.
   - A scenario or criterion left with no local proof gets a focused one.
   - Record each deferred check under `## Implementation Observations` with its source item, exact command, and assertion, marked deferred to plan-final verification.
 - **Tests go through the `andthen:testing` skill** for every unbound scenario.
@@ -52,20 +53,21 @@ Set a pending row `in-progress` before task edits.
   A task that fixes a defect, and any defect surfaced mid-run, takes a failing test that proves the defect: it precedes the fix and stays as the regression guard.
 - **UI work with no design contract in the FIS** writes one to `.agent_temp/ui-spec-<feature>.md` before the first screen is built, sourced from the design system, then the UX guidelines, then defaults.
 - **The FIS changes only as `fis-mutability.md` allows.** A pivot records its ADR with the `andthen:decide` skill before the amendment.
-- **Simplify once the last task's `Verify` passes**, before the Direct Checks, which must see what it deletes.
-  A fresh implementer subagent invokes the `andthen:simplify-code` skill with `--auto`:
-  - on only this story's hunks, which you name, since whole-file edits conflict at merge;
-  - naming `<absolute FIS_FILE_PATH>`, with the story's checks and their green results as its baseline;
-  - leaving its edits uncommitted.
 
-  Where no subagent can be spawned, run it yourself.
-- **Direct Checks before Step 3**: the substance and wiring scans of `verification-evidence.md`, and test integrity:
-  - **Falsifiability** – removing the protected behavior makes its owning test fail.
-  - A suppression this diff adds needs a recorded reason.
-  - A deleted test whose behavior still ships is a red objective gate.
+Once the last task's `Verify` passes, in this order:
 
-Close with the **Chain Attestation**: one sentence per Expected Outcome over its `[OC<NN>]`-tagged scenarios and the tasks whose `SATISFIES` name them, and one per Discovered Requirement it did not append itself, over its proof.
-A missing link in that chain is unfinished work.
+1. **Simplify once.** A fresh implementer subagent invokes the `andthen:simplify-code` skill with `--auto`:
+   - on only this story's hunks, which you name;
+   - naming `<absolute FIS_FILE_PATH>`, with the story's checks and their green results as its baseline;
+   - leaving its edits uncommitted.
+
+   Where no subagent can be spawned, run it yourself.
+2. **Direct Checks**: the substance and wiring scans of `verification-evidence.md`, and test integrity:
+   - **Falsifiability** – removing the protected behavior makes its owning test fail.
+   - A suppression this diff adds needs a recorded reason.
+   - A deleted test whose behavior still ships is a red objective gate.
+3. **Chain Attestation**, for the story reviewer: one sentence per Expected Outcome over its `[OC<NN>]`-tagged scenarios and the tasks whose `SATISFIES` name them, and one per Discovered Requirement this story did not append itself, over its proof.
+   A missing link is unfinished work.
 
 ## Step 3: Verify and review
 
@@ -88,10 +90,8 @@ A missing link in that chain is unfinished work.
    It captures for itself because your measurements, summaries, and earlier verdicts frame it toward a pass.
    Scope re-validation to the affected views and add only the finding or coverage gap to that handoff.
 4. **Route what came back:**
-   - An objective failure is Step 2 work until green.
-   - For UI work, every required view needs a passing visual verdict before Step 4:
-     - fix each P1 Critical and P2 Major finding and re-validate;
-     - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
+   - **Fix until green** every objective failure, and each P1 Critical or P2 Major visual finding, then re-validate.
+   - **Every required view needs a passing visual verdict before Step 4.** Recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
    - The fixes the review applied are the story's one repair round.
      Re-run every check from Step 3.1 the fixes invalidated, even after self-review.
      A further review needs a separate request.
@@ -102,13 +102,14 @@ A missing link in that chain is unfinished work.
 
 ## Step 4: Complete
 
-1. **Triage**, in a direct story run, per `between-stories.md` § Discovery triage, before the row, so a question waiting on the person leaves no `done` row uncommitted.
+1. **Triage**, in a direct story run, per `between-stories.md` § Discovery triage, before the row is written.
 2. **Write the story's row** in `PLAN_FILE_PATH`.
    Record every verified task in `completedTaskIds`, then `verified: {at, summary}`, then `status: done`.
    `at` is a UTC ISO-8601 minute.
    `summary` is one line quoted from Step 3's output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`).
 3. **Write what the project keeps**: a changelog entry for a user-facing change where the project keeps a changelog, and each story-level trap as one `Learnings` bullet under its fitting topic, admitted against its header note.
-4. **Commit** the change set, the review's applied fixes, the FIS, `plan.json`, and the writes of Steps 4.1 and 4.3, per `verification-evidence.md` § The commit rule. The message is a subject and two trailers with no body, because a squash merge can list every commit's message:
+4. **Commit** the change set, the review's applied fixes, the FIS, `plan.json`, and the writes of Steps 4.1 and 4.3, per `verification-evidence.md` § The commit rule.
+   The message is a subject and two trailers with no body:
 
    ```
    {type}({STORY_ID}): <the FIS title, lowercased>

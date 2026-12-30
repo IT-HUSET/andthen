@@ -2,8 +2,6 @@
 
 ## Baseline Inputs
 
-Identify the requirements baseline and implementation target before reviewing.
-
 - **Directory path** – search it and its parent for `plan.json` (canonical; `plan-schema.md`), `prd.md`, and co-located FIS files (`s01-*.md`, …). The Project Document Index may point further.
 - **Plan file** – combine its `prd`, the stories' `sourceRefs` and applicable `bindingConstraints` with any additional requirements in each FIS's Required Context.
   Without a readable upstream source the pass is unavailable.
@@ -20,19 +18,21 @@ If neither lookup works:
 - Under `--auto` in a chain – report the gap pass as unavailable, naming the item and its impact.
 - Under `--auto` with the gap lens alone – close on `BLOCKED:` naming the `andthen:tracker` skill's `setup` and the `Backend:` line to set.
 
-**FIS baseline** – its three proof surfaces in the distinct roles `fis-contract.md` defines: Acceptance Scenarios as behavioral requirements, Structural Criteria as non-behavioral properties proved by task Verify lines, Work Areas as forward-coverage anchors. Upstream context for a FIS resolves per `fis-contract.md` § Consuming Upstream Context. Each `## Discovered Requirements` bullet is a requirement too, read through its Interpretation and outranking FIS text it contradicts.
+**FIS baseline** – its three proof surfaces in the distinct roles `fis-contract.md` defines: Acceptance Scenarios as behavioral requirements, Structural Criteria as non-behavioral properties proved by task Verify lines, Work Areas as forward-coverage anchors.
+Upstream context for a FIS resolves per `fis-contract.md` § Consuming Upstream Context.
+Each `## Discovered Requirements` bullet is a requirement too, read through its Interpretation and outranking FIS text it contradicts.
 
 **Decisions** – the baseline also holds each `Accepted` ADR and Still Current line of the `Decisions` document (**Project Document Index**) that binds the change: those a story's `assetRefs` or its FIS cite, and any other whose `Scope` or topic covers a changed surface.
-A FIS states only what it adds to them, so a decision it builds on has no FIS line to check the code against.
 
 
 ## Coverage Matrix
 
-The lens succeeds by proving coverage, not by summarizing requirements: in the report's Coverage Matrix, one row per primary Acceptance Scenario, Structural Criterion, Discovered Requirement, Work Area, Expected Outcome, and baseline decision, beside the changed proof and user-facing/data surfaces.
+In the report's Coverage Matrix, give one row per primary Acceptance Scenario, Structural Criterion, Discovered Requirement, Work Area, Expected Outcome, and baseline decision, beside the changed proof and user-facing/data surfaces.
 
-Re-attack Acceptance Scenarios against their `[OC<NN>]` outcomes and Intent; a claimed test or register proof that lacks the relevant falsifier is itself a gap, and external task progress proves effort, not conformance.
+Re-attack Acceptance Scenarios against their `[OC<NN>]` outcomes and Intent.
+A claimed test or register proof that lacks the relevant falsifier is itself a gap, and external task progress proves effort, not conformance.
 
-Verification evidence strengthens the matrix – build/package checks, tests, lint/types, the substance and wiring scans in `verification-evidence.md`, refactor-invariants when triggered, security tooling when applicable – run or reused.
+Run or reuse the project's checks, the substance and wiring scans in `verification-evidence.md`, refactor-invariants when triggered, and security tooling when applicable.
 A load-bearing check that failed on the reviewed change is a finding.
 
 
@@ -51,8 +51,6 @@ Record gaps by failure mode:
   - For `design-changed` or departure from a binding decision without a recording ADR, add a reconciliation finding for the `andthen:decide` skill.
 - **Consistency/domain language** – changed artifacts drift from project patterns, architecture, terminology, locale pairs, or user-facing copy requirements.
 - **Verification depth** – tests/checks pass but do not fail for the bad state the requirement exists to prevent.
-
-**Critic angles for this lens** – attack the matrix rows as concrete requirement paths walked end-to-end, not a second checklist.
 
 
 ## Findings Filter Values

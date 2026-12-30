@@ -28,10 +28,9 @@ Find what to change in the project or the way work is done, and what already pre
 Use the named project or the current one, keeping any task, revision and time limits.
 
 - Under `--auto`, examine project documents unless the request chooses a focus.
-- In an attended run:
-  - If the focus is open, offer project documents (recommended), a delivery, agent work including local transcripts, or a combination in one question.
-  - Ask a follow-up only when the answer would change the recommendation.
-  - The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
+- In an attended run with an open focus, offer project documents (recommended), a delivery, agent work including local transcripts, or a combination in one question.
+  The asking turn ends on the question, never on a report of what was produced: use the host's structured user-input tool wherever it holds the turn for the answer, otherwise the reply.
+- Ask a follow-up only when the answer would change the recommendation.
 
 **Gate**: the target, time boundary and outcome to improve are clear.
 
@@ -41,13 +40,12 @@ For a project-wide retro, resolve the Project Document Index and look for source
 Account for custom paths, topic files, tracker records and deliberate cleanup.
 For a narrower request, follow only the relevant paths.
 
-- **Structure.** Starting with a real request, where would a fresh agent look first, and can it reach the governing source before it acts?
+- **Structure.** Starting from a real request, can a fresh agent reach the governing source before it acts?
 - **Content.** Compare instructions, decisions and requirements with the behavior and proof they govern.
-  For each changed workflow in scope, start from decisions still marked current, including untouched ones.
-  Test what each says must or cannot happen against today's permitted actions and exceptions.
+  Test decisions still marked current against what each changed workflow in scope permits today, including decisions the change left untouched.
   Trace competing answers back to the change that separated them and identify which one applies now.
 - **Reading cost.** Measure what the task requires each role to load, separating repeated material from optional lookups.
-  For duplicated or distracting guidance, identify which decision each copy serves before proposing a cut, a move closer to use or a pointer.
+  Before proposing to cut or move guidance, identify which decision each copy serves.
 
 **Gate**: account for the paths checked and the gaps, distinguishing required reading from observed use.
 
@@ -55,14 +53,10 @@ For a narrower request, follow only the relevant paths.
 
 For a broad retro, sample ordinary work as well as a correction, abandoned attempt or difficult handoff where available.
 For a delivery, compare the surviving or proposed record with its defining requirement, review, fixes and verification, using the plan and FIS where available.
+For agent work, find matching local sessions and linked subagents by project, task and time within the user's scope, and leave unrelated sessions and private details out of the report.
 
-For agent work, find matching local sessions and linked subagents by project, task and time within the user's scope.
-Leave unrelated sessions and private details out of the report.
-
-- Trace the request to the first consequential decision, what the agent actually saw by then, its action and the result.
-  Look for detours before finding the right source, irrelevant material that steered the work elsewhere and context lost between agents.
-- Check what changed between attempts and what each handoff contributed.
-  Pair calls with recorded outcomes before counting them, because an attempted call may never start.
+- Trace the request to the first consequential decision: what the agent actually saw by then, its action and the result.
+- Pair calls with recorded outcomes before counting them, because an attempted call may never start.
   Count shared history once and allow for concurrent work when attributing delay.
 - Test the suspected cause against a smoother comparable run or another explanation.
   Distinguish user corrections from planned questions and repeated work from independent verification.
@@ -76,8 +70,7 @@ Check existing entries in scope against behavior and controls at the target revi
 For a project-wide retro, cover the Learnings index and follow relevant topic files.
 
 - Propose retiring advice superseded by a change or an enforced check.
-  For a check, compare the entry's full claim with the inputs the check selects and where it runs before the harm.
-  Check whether the next addition is covered automatically or still needs someone to opt it in.
+  For a check, compare the entry's full claim with the inputs the check selects, where it runs before the harm, and whether the next addition is covered automatically.
 - Where only part is covered, give the shorter wording that preserves the uncovered case or the decision needed before the check runs.
 - Where coverage is uncertain, keep the advice and name the counterexample that would settle it.
 
@@ -85,8 +78,7 @@ For a project-wide retro, cover the Learnings index and follow relevant topic fi
 
 ### 5. Follow up
 
-Check earlier attempts to solve the same problem in the project's history or a prior report.
-Did the change land, reach the next comparable task and improve the result at the same verification bar?
+Check earlier attempts to solve the same problem in the project's history or a prior report: did the change land, reach the next comparable task and improve the result at the same verification bar?
 No opportunity leaves the effect unknown.
 
 **Gate**: distinguish a first observation from a recurring failure, a resolved case, a change that never reached its reader and an untested proposal.
@@ -97,7 +89,7 @@ Report only in the conversation, leading with the decisions that would change th
 
 - Cite the evidence and consequence for each change.
 - Propose the smallest change where the problem starts and name what to compare next time.
-- Include the safeguard to preserve so a shorter path cannot count as a win by shifting work to the user or missing a defect.
+- Name the safeguard to preserve, so a shorter path cannot count as a win by shifting work to the user or missing a defect.
 
 Distinguish sources merely located from claims checked against behavior.
 Name the tasks sampled and what remains unchecked or unavailable, even if nothing warrants action.

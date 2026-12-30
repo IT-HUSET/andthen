@@ -38,11 +38,11 @@ Save distinct captures under the requested path, else where the `Visual Validati
 
 - On a live UI, capture each scoped interaction's response before scrolling or moving focus, then scroll the page and its containers to expose hidden content and fixed overlays.
 - Record an interaction, transition, or flow when the request or the `Visual Validation` document asks for one, besides the stills each view needs.
-  You cannot watch video, so a recording is evidence only through frames you open.
-  A contact sheet is a downsampled composite, so judge a defect on a full-size frame or still, extracting a frame with ffmpeg where needed.
+  A recording is evidence only through frames you open.
+  Judge a defect on a full-size frame or still, never on a contact sheet, extracting a frame with ffmpeg where needed.
 - Open every capture, and recapture any that misses the intended state, viewport, or flow's result, or cannot be read.
 - Inspect the whole composition, then each region.
-  Keep reference and subject as separate images, because a side-by-side composite is downsampled as one image.
+  Keep reference and subject as separate images, never a side-by-side composite.
 
 **Gate**: each required view, comparison, or interaction has opened evidence covering it, or a `not judged` entry with the reason.
 
@@ -56,8 +56,7 @@ Inspect every region even where the reference matches or none exists:
 
 - Look inside containers and at their edges for missing, clipped, overlapping, truncated, or unintentionally wrapped content.
 - Check readability, contrast, target size, focus and state treatment, and whether the primary action and its response are visible in the relevant state.
-- Report every visible defect and every mismatch with an expectation for this state and viewport.
-- Give the location, expected and observed appearance, and severity supported by the visible or exercised impact, or the named decision allowing the deviation.
+- Report every visible defect and every mismatch with an expectation for this state and viewport: its location, expected and observed appearance, and severity supported by the visible or exercised impact, or the named decision allowing the deviation.
 
 Severities:
 

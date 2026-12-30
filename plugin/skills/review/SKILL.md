@@ -98,11 +98,9 @@ A pass that could not run is recorded with the coverage lost and its impact.
 
 Run `review-calibration.md` § Findings Filter yourself as `Findings Filter reviewing {lens} findings` with that lens's questions and calibrations.
 Judge the returned evidence, reopening details only for gaps, contradictions or disputed claims.
-Keep the withdrawal floor and under `--quick` the note `Findings Filter inline (quick)`.
+Under `--quick`, add the note `Findings Filter inline (quick)`.
 
 Read the governing FIS's `#### DRIFT` Notes before filtering. Declared drift routes `Note` rather than being re-raised as a fresh blocker, and only `code-defect` feeds the verdict.
-
-**Gate**: the counted `Filter summary` line closes it.
 
 ## Output
 

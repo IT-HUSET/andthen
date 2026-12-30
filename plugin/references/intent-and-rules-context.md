@@ -1,6 +1,6 @@
 # Intent and Rules Context
 
-The two context bundles behind critiquing or applying a change to a codebase: what goes in each, and how each routes a decision.
+The two context bundles behind critiquing or applying a change: what goes in each, and how each routes a decision.
 
 ## What to collect
 
@@ -24,17 +24,17 @@ Never infer intent from implementation.
 
 ## How to use the bundles
 
-Both bundles are **falsifier sources**, not coverage checklists – evidence the executor cites to dismiss, demote, promote, or block. Canonical anchor moves, composed into your own gates:
+Both bundles are **falsifier sources**, not coverage checklists: evidence cited to dismiss, demote or promote a finding.
 
 - **Contradicts a Non-Goal / Out-of-Scope statement / explicit deferral** → dismiss the finding with the artifact cited as the falsifier. A change the user asked for that contradicts one is a decision for the user, not the run: ask it attended; unattended, leave the change unmade and record `ASSUMPTION: <Non-Goal> stands – the user revising it`, citing the artifact.
 - **Flags missing behavior the artifact defers to a later story** → real but out-of-scope for *this* change set; demote to a note-class finding, do not auto-apply.
-- **Contradicts a stated Expected Outcome** → promote, regardless of where severity heuristics would otherwise land it. A real intent violation outweighs a low severity score.
+- **Contradicts a stated Expected Outcome** → promote, whatever its severity score.
 - **Violates a Project Rules Context rule** → surface as a finding with the rule cited by source. Its severity follows the review's own calibration, never an automatic block.
 - **Falls inside a Review Policy exclusion, or under one of its calibrated thresholds** → in the `andthen:review` skill's Guardrails pass, drop it with the policy cited exactly as a Non-Goal is; elsewhere surface the hit instead.
   Policy calibrates *coverage and severity* and nothing else, and only stricter.
   A policy that would widen the Fix bar, change the finding contract, or empty a pass's coverage is out of scope: surface it and review under the defaults.
 
-Boy Scout cleanup, where permitted, is bound by these anchors: a cleanup that would alter behavior covered by an Expected Outcome, change a structure the artifact explicitly chose, or contradict a Non-Goal is **out of scope for the cleanup pass** even when the code-quality heuristic favors it.
+Boy Scout cleanup, where permitted, is bound by these rules: a cleanup that would alter behavior covered by an Expected Outcome, change a structure the artifact explicitly chose, or contradict a Non-Goal is **out of scope for the cleanup pass** even when the code-quality heuristic favors it.
 
 ## Output contract
 

@@ -6,17 +6,18 @@ Read the codebase, docs, and conversation as source material.
 
 ### 1. Gather context
 
-Read the existing `Ubiquitous Language` document when one exists. Merge into it by default: a full regenerate discards curated terms, so it happens only when the user asks for one.
+Merge into the existing `Ubiquitous Language` document.
+Regenerate it in full only when the user asks, because that discards curated terms.
 
-Explore for domain-relevant sources, focused on `INPUT` when it is given, including the `Product` document. On a large codebase, spawn `worker` subagents whose prompts carry the source areas to scan and a read-only scope.
+Explore for domain-relevant sources, focused on `INPUT` when it is given, including the `Product` document.
+On a large codebase, spawn `worker` subagents whose prompts carry the source areas to scan and a read-only scope.
 
 **Gate**: every source area in scope is scanned.
 
 ### 2. Extract domain terms
 
-For each source, extract domain terms across the usual DDD categories – entities, actions and processes, states, rules and policies, relationships – never technical jargon (framework terms, library names) that is not domain language. Note every inconsistency: one concept named differently across files.
-
-**Gate**: every source's terms are extracted and every inconsistency is noted.
+Extract each source's domain terms, actions, states, rules and relationships included, and leave out technical jargon such as framework and library names.
+Note every inconsistency: one concept named differently across files.
 
 ### 3. Resolve ambiguity and synonymy
 
@@ -29,13 +30,14 @@ Keep unconfirmed terms out of synonym lists. Resolve or list every Step 2 incons
 
 ### 4. Write the glossary
 
-Group the `## [Domain Cluster]` headings by the `Domain Map`'s bounded contexts when it has them, and draw the `Bounded Context` values from them, so the glossary and the map stay aligned. Without contexts, group by its subdomains and leave the `Bounded Context` column empty, because a subdomain name there would join terms to a context that does not exist. Without a Domain Map, group by domain theme.
+Group the `## [Domain Cluster]` headings by the `Domain Map`'s bounded contexts when it has them, and draw the `Bounded Context` values from them, so the glossary and the map stay aligned.
+Without contexts, group by its subdomains and leave the `Bounded Context` column empty.
+Without a Domain Map, group by domain theme.
 
 Write each `## Overloaded Terms` context exactly as a cluster heading or `Bounded Context` value spells it, so a reader can join each meaning to its context.
 
 Write the `Ubiquitous Language` document keeping its shape: cluster tables, then `## Overloaded Terms`.
-
-**Gate**: the glossary is written with every cluster table and `## Overloaded Terms`, each Definition saying only what the term is and where it lives.
+Each Definition says only what the term is and where it lives.
 
 ## Output
 

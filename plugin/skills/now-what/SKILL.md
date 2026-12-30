@@ -16,7 +16,7 @@ Find the next action for the user's goal.
 - **Progressive disclosure.** Use the user's words, introducing "FIS" or "PRD" at handoff.
   Ask only what the project and prior answers leave open.
 - Before committing to a route, ask two questions at most and offer no menu of routes: one to hear the idea, one to disambiguate.
-  Then commit to the likeliest route, because the downstream skill redirects if it is wrong.
+  Then commit to the likeliest route.
 - For discussion, answer in conversation and stop.
   Answer what a skill does from its `description`, or its SKILL.md for flag or mode depth, never from memory, because the installed version may differ.
   When the user asks for advice, give one recommendation and do not run it.
@@ -28,8 +28,7 @@ Find the next action for the user's goal.
 
 Match the outcome the user asks for, or their answer to an earlier question, against the Project Document Index and existing work, including older plans.
 Without an Index, check conventional locations and search for plans.
-Check every current plan's summary and story scopes.
-Where overlap is still unclear, read that plan's requirements and FIS files.
+Check every current plan's summary and story scopes, and its requirements and FIS files where overlap is still unclear.
 For a match, follow its PRD and source references even outside the plan folder.
 Treat a request that only touches a module an existing plan also touches as independent work, even when that plan is ready or blocked.
 
@@ -40,7 +39,7 @@ Count as active:
 - `intent.md`, `prd.md`, `plan.json`, FIS files (`s[0-9][0-9]-*.md`)
 - review reports with unaddressed findings (`*-review-*.md`; a clean or remediated report alone, or one whose `**Target**` names a `plan.json` that no longer exists, is retained evidence, not active state)
 - the most recent architecture or domain report (`*-architecture-*.md`, `*-domain-*.md`)
-- ui-ux-design output (wireframes, Mockups, design system) that differs from the default branch's, until it is implemented and any wireframes or Mockups among it are visually validated on this branch, because merged or finished output is a standing document
+- ui-ux-design output (wireframes, Mockups, design system) that differs from the default branch's, until it is implemented and any wireframes or Mockups among it are visually validated on this branch
 
 Exclude bundles marked `shipped` and standalone PRDs stamped `Shipped` from continuation.
 The requirements of an excluded bundle still bind new work where they apply.
@@ -67,7 +66,7 @@ Where two fit, choose the one whose job is what the request still leaves uncerta
 
 ### 3. Continue or reconcile
 
-When continuing work, do not onboard: no recap.
+When continuing work, give no recap.
 For delivery, report the last confirmed stage and next action.
 Before suggesting a retry of a delivery step, check what the Git host shows for it.
 
@@ -141,7 +140,7 @@ Put in it, apart from the target, what the started session cannot read from the 
 Prefix plan handoffs and shipping offers with `Next (fresh session):`.
 For shipping, distinguish source branch from PR base and end the run after that line.
 End each blocked item with `Next: blocked –` naming what is missing, who owes it and what waits.
-Omit its command, even as a later example, because a pasted command starts a fresh session without the warning.
+Omit its command, even as a later example.
 Continue only with independent work the user authorized.
 
 ## Follow-up

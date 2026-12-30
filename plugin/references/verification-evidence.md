@@ -28,16 +28,7 @@ A writing run creates a missing `Key Dev Commands` at the resolved location from
 
 Lead with the result: the change, its checks, what is uncertain, and the next action with its owner, if any.
 
-Completion reports name each check and its numbers:
-
-- **Build** – exit code or status.
-- **Tests** – pass and fail counts.
-- **Linting/types** – error and warning counts.
-- **Visual validation** – when UI changed.
-- **Runtime** – when the app was started or a flow exercised.
-
-Name the tier that ran, and any applicable check skipped and why.
-Skills may add fields, never drop an applicable one.
+Name each check that applies – build, tests, lint and types, visual validation, runtime – with its exit status, plus pass and fail counts for tests and error and warning counts for lint and types, the tier that ran, and any applicable check skipped and why.
 
 For each Expected Outcome, give the check that proves it, its result and the revision it ran on, or say that no check proves it.
 When that check ran on uncommitted changes, name those changes.

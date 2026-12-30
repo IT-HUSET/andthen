@@ -15,7 +15,19 @@ In doubt, omit a new line unless failure would be destructive.
 
 Keep what only the author knows about the product, audience, environment, quality bar, contracts and judgment calls.
 Give a reason in one clause only where a rule overrides the model's default.
-Justify a cut by the pattern it removes from the loaded path.
+
+### What, not how
+
+Sort each instruction before judging its words, because the two kinds have different bars.
+
+| Kind | Holds | Bar for a cut |
+|---|---|---|
+| **What** | Purpose, outcome and gate; a person's decisions; authority and guards; dispatches; parsed contracts; project facts; a rule against the model's default; a `plugin/README.md` promise | Shorten, never lose; withdrawing it is a named decision |
+| **How** | Technique, checklists of common craft, order that protects nothing, planning scaffolds, rationale for a default, a case the general rule decides, an off-path case short of a destructive guard | Goes once the outcome, gate or guard it served stands on that path |
+| Unsure | – | Keep, shortened |
+
+Where the table leaves doubt, text is how when removing it changes neither which files are written nor a parsed contract, and no question, dispatch, stop or report line, on any path.
+Method written for today's model becomes a ceiling for the next one.
 
 ### What no longer belongs
 
@@ -249,14 +261,14 @@ Compare instructions in both directions.
 
 1. **Old to new.**
    Give each removed or replaced instruction a row.
-   Record when it applies, who must, may or must not do what, and where each affected path preserves it.
+   Record when it applies and who must, may or must not do what, and for a what, where each affected path preserves it.
    Include inherited conditions, exceptions and required order even for heading or load-site edits.
    Quote lost or renamed leading words, project terms and parsed tokens and locate their surviving wording or the decision to change them.
 2. **New to old.**
    Give each addition a row with every carrying file, aspect, what it serves and its cause (§ Changing a skill).
    Include new conditions on retained actions.
 3. **Boundary cases.**
-   Test both sides of any changed or unclear condition, order or authority.
+   For a changed what, test both sides of any changed or unclear condition, order or authority.
    Record the distinguishing input and both outcomes where they differ.
    Each difference needs a decision.
    An unresolved reading cannot serve as a keeper.
@@ -268,16 +280,17 @@ Cut off-path cases however well tested, except for destructive guards.
 Judge unreleased text as an addition.
 A test or rubric grading a sentence gives no reason to keep it.
 
-- Name each cut's **keeper** on every affected path, including modes, flags, attended and unattended runs, first runs, reruns and dispatches.
-  Locate the retained instruction, reference or host rule loaded there before use, or substantiate a model default below.
+- Name the **keeper** of each cut or merged what on every affected path, including modes, flags, attended and unattended runs, first runs, reruns and dispatches.
+  Locate the retained instruction, reference or host rule loaded there before use.
   Exclude a dispatched skill’s body, unshipped notes, project documents and READMEs.
+- For a cut how, name the outcome, gate or guard it served, or `model default`.
+  It needs no eval of its own; the changed skill's cases run once on the finished text (§ Proof).
 - Any behaviour stated in `plugin/README.md` counts as user-visible.
   For shipped, user-visible main-path behaviour, loss is silent when no criterion grades it unprompted and no downstream gate or reviewer would catch it.
   When in doubt, keep silent behaviour.
   Restore a cut in one sentence on the evidence required by § Changing a skill.
-- Claiming the model's default as keeper for shipped, user-visible behaviour requires an `eval compare` deciding no difference with and without the text.
-  Use the criterion in `docs/TESTING-STRATEGY.md` § Promises and Their Proof or a dedicated first-reply case.
-  Without that evidence, keep the text or explicitly withdraw the behaviour.
+- The model's default is no keeper for a what, because `eval compare` seldom settles that two versions are equal (`evals/README.md`).
+  Keep the text or explicitly withdraw the behaviour.
 - Withdrawing behaviour means cutting without a keeper.
   Name the decision in the commit and update or retire the eval in that commit.
   For user-visible withdrawals, also name them in `CHANGELOG.md` and remove the promise from `plugin/README.md` or explain how to request it.
@@ -295,8 +308,9 @@ The `skill-review` skill’s `--fix` follows this sequence.
 
 1. Before editing, establish the baseline on the most capable model the file meets.
    Run cases several times in parallel on Claude and the smoke tier on Codex.
-2. Draft the purpose and main flow from scratch, then restore what the ledger keeps.
-   Write only enough to fix observed failures, retain the cases and test the other tiers.
+2. Delete first, leaving survivors as they are, so the diff shows what went.
+   Then merge and reword only where several lines carry one rule or a step no longer reads clearly.
+   Test the other tiers.
 3. Diff code spans by command to verify byte-exact parsed contracts.
    Have a fresh reviewer locate each kept row.
    For disputes, derive actions independently from both versions on identical boundary inputs before comparing.
@@ -342,4 +356,5 @@ Update the eval with an explicitly approved behaviour change (§ Branch ledger).
 
 - Skills: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices, https://agentskills.io/specification, https://code.claude.com/docs/en/skills, https://developers.openai.com/codex/skills, https://developers.openai.com/codex/guides/agents-md
 - Prompting: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5, the migration and prompt-audit guides bundled with the Claude Code `claude-api` skill, Claude Code's `/doctor prompt-audit`, https://claude.dev/blog/unhobbling-agent-harnesses/ (Anthropic, 2026-12-08), and https://developers.openai.com/api/docs/guides/latest-model (Astra, with the tested snippets)
+- What, not how: Sutton, The Bitter Lesson, http://www.incompleteideas.net/IncIdeas/BitterLesson.html, and Miessler, https://danielmiessler.com/blog/good-and-bad-harness-engineering
 - Evidence: IFScale, arXiv:2507.11538; Instruction Stacking Collapse, arXiv:2608.02639; Instruction Adherence in Coding Agent Configuration Files, arXiv:2605.10039; ETH SRI, Evaluating AGENTS.md (2026); The Few-shot Dilemma, arXiv:2509.13196

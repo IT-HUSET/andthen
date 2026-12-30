@@ -87,8 +87,6 @@ Read each selected mode's reference and its additional files from **Input**.
 
 Follow each reference in declared order, reusing earlier results.
 
-**Gate** – each selected mode has completed its workflow and has the material its Output requires.
-
 ### 4. Filter the findings
 
 Skip this step unless `contexts` or `event-storming` ran.
@@ -100,14 +98,12 @@ Pass the reviewer
 - domain, project description and primary language,
 - scale and stage from `Product` Proportionality where available,
 - mode and scope, tagging each finding in a chain by mode,
-- only findings and recommendations, excluding everything the user confirmed at a gate.
-
-Ask the reviewer to apply the filter to each item.
-
-1. What collected evidence or named framework supports it?
-2. Are severity and confidence proportional given the project's constraints and plausible alternative boundaries or classifications?
-3. Does it fit the project's scale, maturity and team capability?
-4. Would acting on it improve the model in practice?
+- only findings and recommendations, excluding everything the user confirmed at a gate,
+- these questions for each item:
+  1. What collected evidence or named framework supports it?
+  2. Are severity and confidence proportional given the project's constraints and plausible alternative boundaries or classifications?
+  3. Does it fit the project's scale, maturity and team capability?
+  4. Would acting on it improve the model in practice?
 
 **Gate** – receive the reviewer's `Filter summary` line and apply its verdicts before writing the report.
 

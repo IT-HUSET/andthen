@@ -16,7 +16,7 @@ Route the session's durable fragments to their homes, then write the document a 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **Reference, don't duplicate.** Point to artifacts named in the **Project Document Index** by path; the next session reads them directly.
-- **Redact secrets; omit when unsure.** Tokens, keys, credentials, PII, and shell output that may carry them become `[REDACTED:<kind>]`, or the entry is dropped, because `.agent_temp/` is not private.
+- **Redact secrets; omit when unsure.** Tokens, keys, credentials, PII, and shell output that may carry them become `[REDACTED:<kind>]`, or the entry is dropped.
 - **No per-mutation confirmation.** Keep every write idempotent.
 - **Compress to what changes the next session's decisions.**
 
@@ -29,7 +29,7 @@ Bin each substantive fragment.
 | Bin | Examples | Where it goes |
 |---|---|---|
 | **Defensive knowledge** | "Watch out for X", error → root cause patterns, tooling gotchas with clear scope | One bullet under the fitting topic of the `Learnings` document, admitted against its header note; uncertain entries stay as recommendations |
-| **Settled load-bearing choice** | A decision taken with no real alternative – no trade-off left to weigh, no ADR warranted | Recommend one bullet under the `Decisions` document's **Still Current** |
+| **Settled load-bearing choice** | A decision taken with no real alternative, so no ADR is warranted | Recommend one bullet under the `Decisions` document's **Still Current** |
 | **Structural decision needing rationale** | "We chose X over Y because…" with real trade-offs and consequences | Recommend the `andthen:decide` skill |
 | **Transient context** | Open questions, hypotheses, things tried, failed approaches, a story blocked or stopped mid-way, next-session priming | The handoff doc itself |
 
@@ -39,8 +39,7 @@ Write the `Learnings` bullets Step 1 admitted, creating the document per the Ind
 
 ## Output
 
-Save to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u +%Y%m%d-%H%M%S`.
-Use the template below.
+Save the template below to `.agent_temp/handoff/handoff-<UTC-ts>.md`, where `<UTC-ts>` is `date -u +%Y%m%d-%H%M%S`.
 Keep the opening warning and `Next session focus`.
 Omit empty sections and index only paths not already cited.
 
@@ -56,7 +55,7 @@ Omit empty sections and index only paths not already cited.
 <for plan work, the user's order and stopping point, approvals with source and scope, working root, branch and tip>
 
 ## Where we are
-<active feature, artifact and phase by path; each uncommitted file; current choices>
+<active feature, artifact and phase by path; each uncommitted path this session changed, with the change in a few words; current choices>
 
 ## Open questions
 - <each tied to a concrete next action where possible>

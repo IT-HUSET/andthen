@@ -29,7 +29,7 @@ Nest any Given/When/Then lines under the bullet. Append ``- **Proof**: `<runnabl
 
 **Proof-of-Work** – title plus any GWT is the complete articulated contract. Proof is executable evidence and never owns acceptance semantics.
 
-`[OC<NN>]` closes Intent → Outcomes → Scenarios forward. Each task's `SATISFIES` closes Scenarios and Structural Criteria back to the work: every one is named by ≥1 task, and `SATISFIES` is the only link a Structural Criterion has. Upstream acceptance criteria are seeds: each retained seed maps to ≥1 Acceptance Scenario.
+`[OC<NN>]` closes Intent → Outcomes → Scenarios forward. Each task's `SATISFIES` closes Scenarios and Structural Criteria back to the work: every one is named by ≥1 task. Upstream acceptance criteria are seeds: each retained seed maps to ≥1 Acceptance Scenario.
 
 ## Runnable Proof Forms
 

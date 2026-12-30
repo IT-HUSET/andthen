@@ -60,11 +60,8 @@ For a review handoff, settle only the choices it names.
 
 For a `decisions-discovered.md` input, attended, ask one confirm-or-reopen question over its Still Current lines. Unattended, corroborate them against the project before recording.
 
-**Gate**: every decision point sorted, settled ones cited.
-
 ### 2. Settle the choices
 
-Resolve choices in dependency order.
 Attended, ask in rounds, one round for all choices whose prerequisites are settled.
 When the user wants questions to hand to someone else, list them and name each follow-up's prerequisite answer.
 Stress-test each load-bearing choice for cost, failure at 10x and reversal effort.
@@ -82,7 +79,7 @@ Before recording, take one second opinion on the one-way doors the run decided, 
 
 Attended, play back each decision with its rationale and cost, any objection it was kept over and why, and what stays open, in the user's words. Ask whether that is it and offer `Accepted` or `Proposed` ADRs, recommending `Accepted`. A correction reopens the affected choices.
 
-**Gate**: each choice has an answer or a named missing prerequisite, and the one-way-door second opinion has returned when applicable. Attended, the user confirmed the settled set and ADR status.
+**Gate**: each choice has an answer or a named missing prerequisite. Attended, the user confirmed the settled set and ADR status.
 
 ### 3. Record
 
@@ -98,12 +95,13 @@ Record each decision at its weight:
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for an attended decision parked as open or a choice still missing a technical prerequisite after investigation.
 
-Register each ADR, and each one a `decisions-discovered.md` lists, in `Decisions` with a **Current ADRs** row – `ID` linked to the file, `Title`, `Status`, `Scope` (one phrase) – idempotent on ID, updating an existing row in place. When it supersedes a prior decision, move the prior row to **Superseded** with `Prior Decision` (linked), `Superseded By` (linked to the new ADR), and `Notes` (one-line reason).
+Register each ADR, and each one a `decisions-discovered.md` lists, in `Decisions` with a **Current ADRs** row – `ID` linked to the file, `Title`, `Status`, `Scope` (one phrase), updating an existing row in place.
+When it supersedes a prior decision, move the prior row to **Superseded** with `Prior Decision` (linked), `Superseded By` (linked to the new ADR), and `Notes` (one-line reason).
 
 A PRD or the `Product` document among the inputs: each line that parks a decision this run settled keeps its text and names the ADR or Still Current line that settles it.
 Nothing else in it changes.
 
-**Gate**: every decision written and registered, such an input's settled lines pointing at them, and each path printed relative to the project root.
+**Gate**: every decision written and registered, and each path printed relative to the project root.
 
 ## Follow-up
 
@@ -124,5 +122,4 @@ Close on one `Next (fresh session):` line for the first match.
 - **The run served a PRD whose `Decisions Log` puts design before planning, and no wireframes or Mockups cover it yet** – the `andthen:ui-ux-design` skill on `<prd-dir>`, requesting the design-system mode first where the project has none.
 - **The run served a PRD** – the `andthen:plan` skill on `<prd-dir>`.
 - **`Product` input** – the `andthen:clarify` skill in `--mode feature` on the named feature or first local `Roadmap` entry, if known.
-  For tracker items follow § ROADMAP.md.
 - **Otherwise** – the recorded paths, and no line.

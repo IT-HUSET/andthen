@@ -22,6 +22,21 @@ Reopens if the Agent Skills spec standardizes a path variable; upstream `openai/
 
 One 40-word sentence copied into five skills costs less than five links to an 850-word canonical.
 
+## Skill text says what and leaves the how
+
+By 2026-12-30, 34 commits to `plugin/` since 1.5.0 had taken the shipped text from 81,745 to 78,514 words, although several set out to tighten it.
+A cut that relied on the model's default needed an `eval compare` deciding no difference, and `evals/README.md` computes that verdict for two equal arms in 16% of runs at a 0.9 pass rate and 55% at 0.95.
+Writers therefore reworded method text rather than remove it, and reviewers restored precision.
+
+An `oracle` second opinion on 2026-12-30 backed the split and rejected rewriting each file from its contract: such a diff rewords every survivor and cannot be reviewed, and the contracts leave out behaviour such as `exec-plan`'s UI gate and `implement-fix`'s annotation order.
+Hence delete first, reword second, and a fresh reviewer who restores only a lost what.
+
+The first pass under this rule took every skill and shared reference to about 73,600 words, and the reviewers' restorations were nearly all a condition lost while regrouping, not a cut technique.
+
+Rejected: a word target, which cost `clarify` and `now-what` behaviour earlier in 1.6.0, and dropping the ledger.
+
+Reopens when behaviour cut as how is missed in real use, or an eval case confirms a failure that traces to such a cut.
+
 ## An added instruction needs a cause, and a requirement is none
 
 Of the 36 additions to 1.6.0 that passed the Decision Rule, 18 sat off the main path and passed as silent, most on runs from research sessions staged on 2026-12-15, and five rule systems built from passing units were rewritten whole afterwards (2026-12-19).

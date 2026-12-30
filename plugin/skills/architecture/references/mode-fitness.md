@@ -18,10 +18,10 @@ New fitness functions are written in the same PR as the ADR and link both ways �
 
 Organize proposals by the 4-level governance stack:
 
-- **Level 1 – fast deterministic** (every commit, < 30s): dependency-direction rules, cycle detection at zero tolerance, naming conventions, import restrictions, CVE scan.
-- **Level 2 – structural** (every PR, 1-5 min): layer-violation tests, module-boundary assertions, coupling thresholds, interface/implementation isolation, test-ratio regression.
-- **Level 3 – integrative** (nightly/weekly): contract tests and schema compatibility, DORA trends, build-time budget, full graph analysis, consumer-waste analysis.
-- **Level 4 – continual** (production): latency budgets, error-rate thresholds, SLO compliance, resource bounds, security event monitoring.
+- **Level 1 – fast deterministic** (every commit, < 30s): dependency and import rules, cycles, naming, CVE scan.
+- **Level 2 – structural** (every PR, 1-5 min): layer and module-boundary tests, coupling thresholds, test-ratio regression.
+- **Level 3 – integrative** (nightly/weekly): contract and schema tests, DORA trends, build-time budget, full graph and consumer-waste analysis.
+- **Level 4 – continual** (production): latency, error-rate, SLO and resource bounds, security events.
 
 Default thresholds to propose unless the project's own evidence says otherwise:
 
@@ -38,7 +38,7 @@ Each proposal gives:
 - name;
 - what it checks;
 - threshold;
-- implementation approach, in the stack's tooling (`review-output.md` § Language Tooling); without an architecture-test library, compose it from the stack's graph and analyzer tools;
+- implementation approach, in the stack's tooling (`review-output.md` § Language Tooling);
 - which ADR it enforces;
 - severity if violated;
 - the failure message, which says what to do instead.
@@ -47,7 +47,8 @@ Each proposal gives:
 
 Rank by: (1) blast radius if violated, (2) likelihood of accidental violation, (3) implementation effort.
 
-Start with 3 fitness functions and grow; 5–6 actively governed dimensions is a mature codebase, not a starting bar. Fitness functions that enforce seams are runway investment – roughly 2–4 sprints of prepared capacity is the calibration, below which teams pay architecture tax continuously and above which it is speculative.
+Start with 3 fitness functions; 5–6 actively governed dimensions is a mature codebase.
+Fitness functions that enforce seams are runway investment, sized at roughly 2–4 sprints of prepared capacity.
 
 ## Output
 

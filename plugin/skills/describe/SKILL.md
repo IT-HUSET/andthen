@@ -31,7 +31,6 @@ Map the whole project without modifying its code.
 ## Workflow
 
 Read only the applicable parts of [`project-document-templates.md`](../../references/project-document-templates.md) below.
-If you cannot read only the parts you need, read the whole file.
 
 - With either model flag and no `Models` Index entry, use `project-document-templates.md`'s Index rules and its `Models` row to add the entry yourself.
 - For documentation, take the opening rules, applicable Index rules and rows, Regeneration contract and templates for Architecture, DEVELOPMENT and DECISIONS.

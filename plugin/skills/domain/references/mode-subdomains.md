@@ -5,11 +5,15 @@ Classify the business's subdomains as core, supporting, or generic, and record t
 ## Workflow
 
 ### Step 1 – Subdomain Classification
-For each capability the scope covers, name the subdomain, classify it as exactly one of core (maximal investment, full tactical DDD) / supporting (fit-for-purpose) / generic (off-the-shelf behind an anticorruption layer), and attach a one-line rationale referencing business differentiation and model complexity. Name what it owns. When the call is genuinely contested (a capability core today but generic in 18 months), plot it on the Core Domain Chart (DDD Crew, Tune) and name both sides for Open Questions; its Subdomains row carries the type it holds today.
+For each capability the scope covers, name the subdomain, what it owns, exactly one type (core, supporting or generic), and a one-line rationale referencing business differentiation and model complexity.
+
+When the call is genuinely contested, plot it on the Core Domain Chart (DDD Crew, Tune) and name both sides for Open Questions.
+Its Subdomains row carries the type it holds today.
 
 Add Relationships (how subdomains relate, in domain language) and a Worked Example (named instances, a scenario across subdomains, and the rules it shows) only when the run has the material.
 
-**Gate**: the classification, confirmed or corrected by the user before Step 2 writes it, because whether a capability sets the business apart is the user's knowledge and the code does not carry it. An unattended run writes nothing: it prints the proposal with each assumption as an `ASSUMPTION:` line.
+**Gate**: the classification, confirmed or corrected by the user before Step 2 writes it.
+An unattended run writes nothing: it prints the proposal with each assumption as an `ASSUMPTION:` line.
 
 ### Step 2 – Write the Domain Map
 - Write Subdomains, Open Questions when Step 1 found a contested call, and Relationships and Worked Example when Step 1 produced them. A missing section this mode owns is added under its own heading.

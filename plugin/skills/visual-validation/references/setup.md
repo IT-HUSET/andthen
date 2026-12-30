@@ -4,14 +4,13 @@ Write the project's `Visual Validation` document at its Project Document Index l
 
 ## Rules
 
-- Leave severity, verdict rules, and report format out of the document, because the skill owns them.
+- Leave severity, verdict rules, and report format out of the document.
 
 ## Workflow
 
 ### 1. Establish coverage
 
-Trace the project's user journeys through its routes, requirements, and design inventories.
-Identify the layouts that actually change across supported viewports and content, including non-default states users reach along the way.
+Identify the project's user journeys, and the layouts that actually change across supported viewports and content, including non-default states users reach along the way.
 
 **Gate**: every identified journey maps to the views under **Routes and states**, including any with no known capture path.
 

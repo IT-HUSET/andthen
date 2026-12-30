@@ -15,9 +15,11 @@ A **spike** answers exactly one design question with throwaway runnable code.
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **Evidence, not product.** Spike code **never merges and is never reused directly**. Reusing it would carry the shortcuts a spike is allowed to take – skipped tests, hard-coded inputs, ignored edge cases – into production.
-- **The caller's checkout is not yours.** Other work – the user's dirty files, a concurrent session's edits – lives in the checkout you were invoked from, so the spike runs in its own worktree with every file-writing tool bound to that root. Never stash, clean, switch, or stage the caller checkout: a stash or `git add -A` there swallows work that arrived after you looked. If isolation cannot be established, stop before writing anything.
-- **Exempt from testing and review discipline.** The code is throwaway, so the test-first, review, and coverage gates do not apply: optimize for reaching the answer fast.
+- **Evidence, not product.** Spike code **never merges and is never reused directly**.
+- **The caller's checkout is not yours.** The spike runs in its own worktree with every file-writing tool bound to that root.
+  Never stash, clean, switch, or stage the caller checkout, because it may hold uncommitted work, another session's included.
+  If isolation cannot be established, stop before writing anything.
+- **Exempt from testing and review discipline.** The test-first, review, and coverage gates do not apply.
 
 ## Workflow
 
@@ -41,8 +43,10 @@ An orchestrating skill's pre-named question needs no confirmation without `--del
 ### 2. Open the spike worktree
 
 1. Derive a kebab-case `<slug>` from the question.
-2. Create it: `git worktree add <caller-root>/.agent_temp/spike/<slug> -b spike/<slug>`. Any failure stops the run with the verbatim git error before a byte is written.
-3. Bind every tool to that root with the host's worktree mechanism when it has one (Claude Code's `EnterWorktree`); without one, write through absolute paths under the spike root. Confirm with `git rev-parse --show-toplevel` from inside that every write lands there.
+2. Create it: `git worktree add <caller-root>/.agent_temp/spike/<slug> -b spike/<slug>`.
+   Any failure stops the run with the verbatim git error before a byte is written.
+3. Bind every tool to that root with the host's worktree mechanism when it has one (Claude Code's `EnterWorktree`); without one, write through absolute paths under the spike root.
+   Confirm with `git rev-parse --show-toplevel` from inside that every write lands there.
 
 **Gate**: `spike/<slug>` is checked out in its own worktree, every file-writing tool resolves paths under it, and the caller checkout is untouched.
 
@@ -51,14 +55,14 @@ An orchestrating skill's pre-named question needs no confirmation without `--del
 Build and run the smallest experiment that produces the deciding observation, including the whole feature journey when the answer depends on how its parts work together.
 Capture the result or the failure you observed.
 
-Commit the files the spike owns by path, bypassing repo hooks, since throwaway code must not fight them.
-Run `git add <spike paths>`, then, as its own command, `git commit --no-verify -m "spike: <question>" -- <spike paths>`, so an approval prompt shows one action.
+Commit the files the spike owns by path, bypassing repo hooks: run `git add <spike paths>`, then, as its own command, `git commit --no-verify -m "spike: <question>" -- <spike paths>`.
 
 **Gate**: the experiment ran and any spike code is committed on `spike/<slug>`.
 
 ### 4. Return and report
 
-Remove the worktree and keep the branch: `git worktree remove <spike root>`, with `--force` only for build artifacts and scratch output that reproduce nothing. Report a removal failure; never work around it with a clean or checkout in the caller checkout.
+Remove the worktree and keep the branch: `git worktree remove <spike root>`, with `--force` only for build artifacts and scratch output that reproduce nothing.
+Report a removal failure; never work around it with a clean or checkout in the caller checkout.
 
 **Gate**:
 
@@ -82,4 +86,5 @@ If cleanup failed, use the surviving worktree in those commands.
 
 ## Follow-up
 
-When the decision is load-bearing, register it durably so it outlives the branch: an ADR through the `andthen:decide` skill, or, for a FIS-local choice, the decision stated in the FIS prose it governs, through the owning `andthen:plan` skill. Register the *decision and its evidence pointer*, never the code.
+When the decision is load-bearing, register it durably: an ADR through the `andthen:decide` skill, or, for a FIS-local choice, the decision stated in the FIS prose it governs, through the owning `andthen:plan` skill.
+Register the *decision and its evidence pointer*, never the code.

@@ -7,7 +7,6 @@ The calling skill names where each answer lands.
 
 - Do no detection pass of your own.
 - For a required sign-off, ask when to stop if the source leaves it open.
-  An agent cannot sign off for a person.
   Report the stop and record it per `plan-schema.md` § Story prerequisites.
 - A mechanical defect, such as a broken anchor or a form-less proof, is fixed, never asked.
 
@@ -31,7 +30,6 @@ Ask what survives once, in one sitting:
 - Never offer a defer, skip or later option, nor say what happens without an answer.
 - Offer a deeper skill to a user who wants its record, per the Note's `blocks:` value: an ADR (the `andthen:decide` skill, recommended when the choice binds beyond this work or is costly to reverse), a spike (the `andthen:spike` skill), or a PRD amendment (the `andthen:clarify` skill).
   An accepted one goes under `Decided:` with its command, which quotes the answer it records, and the run does not stop for it.
-- A scope trade writes nothing unless accepted, and an accepted one is a requirements answer.
 
 **Integrate once** – each answer into the prose that owns it, with no patch transcript, decision-history section or re-review.
 
@@ -39,8 +37,7 @@ Ask what survives once, in one sitting:
   Ratification counts as an answer.
 - When the run stopped to ask and a question stayed unanswered, record its recommendation as an `ASSUMPTION:` line – one it continued past was not asked, however the question was sent.
 - An item never put to the user has no assumption without `--auto` or a route the caller names.
-- Never assume scope trades.
-  Keep the source's scope unless a narrower reading is approved.
+- Never assume a scope trade or a narrower reading: the source's scope stands until the user accepts one, and an accepted one is a requirements answer.
 
 **Ending** – the closing reply gives these blocks, then the skill's Follow-up:
 

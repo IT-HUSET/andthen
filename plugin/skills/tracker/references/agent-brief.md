@@ -1,6 +1,7 @@
 # Agent Brief
 
-The handoff payload triage appends to the issue body when an item reaches `ready-for-agent`. A fresh executor (the `andthen:implement-fix`, `andthen:plan`, or `andthen:clarify` skill) reads the brief alone – it must carry enough for that executor to start without re-reading the whole thread.
+Triage appends it to the issue body when an item reaches `ready-for-agent`.
+It must carry enough for a fresh executor (the `andthen:implement-fix`, `andthen:plan`, or `andthen:clarify` skill) to start from the brief alone.
 
 ## Rules
 

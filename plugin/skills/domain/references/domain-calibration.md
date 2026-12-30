@@ -4,17 +4,18 @@ Boundary and domain heuristics and misfire traps for the domain modes, applied o
 
 ## Boundary and Domain Calibration
 
-**Bounded contexts** are a linguistic boundary, not a deployment one – a context map applies inside a modular monolith too. One team owns one or more whole contexts, never a fraction of one: a team boundary cutting across a context boundary predicts a distributed monolith. A God-object aggregate at the centre says the context is too broad.
+**Bounded contexts** are a linguistic boundary, not a deployment one, so a modular monolith has them too.
+One team owns one or more whole contexts, never a fraction of one.
+A God-object aggregate at the centre says the context is too broad.
 
-**Integration patterns.** Every pair in a context map names its pattern from the nine – Evans' eight plus Big Ball of Mud as a quarantine wrapper. Move up that list (Partnership, Shared Kernel) when teams are aligned and models stable; move down it (Conformist, Anticorruption Layer, Separate Ways) when teams are distant, models incompatible, or the upstream cannot be negotiated with.
+**Integration patterns.** Every pair in a context map names its pattern from the nine – Evans' eight plus Big Ball of Mud as a quarantine wrapper.
+Favour Partnership and Shared Kernel when teams are aligned and models stable, and Conformist, Anticorruption Layer and Separate Ways when teams are distant, models incompatible, or the upstream cannot be negotiated with.
 
-**Aggregates.** An invariant is a rule enforced *at commit*; a rule that only has to hold eventually never justifies widening an aggregate. To test a cluster, list the aggregates one use case modifies and name the invariant forcing them into a single transaction – no invariant, break the cluster. The rules describe a steady state, so a migration step may violate them transiently.
+**Aggregates.** Only an invariant enforced *at commit* justifies widening an aggregate.
+Without one forcing the aggregates a use case modifies into a single transaction, break the cluster.
+A migration step may violate this transiently.
 
-**CQRS** only when read and write shapes genuinely diverge, query load is a real constraint, or different teams own the two paths – never for CRUD.
-
-**Event sourcing** only when audit or temporal queries are first-class, or state is fully derivable from history; schema versioning becomes permanent operational work.
-
-**Ubiquitous language.** Domain class names are the terms an expert uses unprompted; weasel suffixes are the smell (`UserInfo`, `OrderData`, `PaymentManager`, `CustomerEntity`), with infrastructure classes the exception.
+**Ubiquitous language.** Weasel suffixes are the smell in a domain class name (`UserInfo`, `OrderData`, `PaymentManager`, `CustomerEntity`), with infrastructure classes the exception.
 
 **Sizing.**
 
@@ -32,4 +33,4 @@ Check the matching trap before recording a finding: each marks where an anti-pat
 
 1. **Premature decomposition** – boundaries redrawn more than twice mean the domain is not understood well enough to split.
 2. **False-invariant aggregate** – grouped by navigational convenience; the symptom is that most use cases touch only a subset.
-3. **Leaky integration event** – internal aggregate structure published as a public contract, so consumers break on internal refactors. Domain events stay inside their context; integration events are purpose-built, versioned additively, published after persistence via an outbox, and consumed idempotently.
+3. **Leaky integration event** – internal aggregate structure published as a public contract, so consumers break on internal refactors. Domain events stay inside their context, and integration events are purpose-built and versioned additively.

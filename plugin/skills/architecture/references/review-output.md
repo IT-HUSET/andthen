@@ -6,15 +6,15 @@ The language tooling and the finding and report contract for `review`; `decompos
 
 The tooling is examples – prefer what the project already runs. `lizard` measures cyclomatic complexity for every language here but Dart.
 
-| Indicator | Language | Tooling |
-|-----------|----------|---------|
-| `pubspec.yaml` | Dart | `lakos` (metrics + cycles), `dart pub deps --json`, `dart analyze` |
-| `package.json` | JavaScript/TypeScript | `dependency-cruiser` (rules + metrics), `madge` (cycles) |
-| `go.mod` | Go | `go mod graph`, custom cycle detection |
-| `pom.xml` / `build.gradle` | Java/Kotlin | ArchUnit (architecture tests), JDepend (metrics) |
-| `*.csproj` / `*.sln` | C#/.NET | NetArchTest, NDepend |
-| `pyproject.toml` / `setup.py` | Python | Deptry, pydeps, import-linter |
-| `Cargo.toml` | Rust | `cargo tree`, `cargo udeps` |
+| Language | Tooling |
+|----------|---------|
+| Dart | `lakos` (metrics + cycles), `dart pub deps --json`, `dart analyze` |
+| JavaScript/TypeScript | `dependency-cruiser` (rules + metrics), `madge` (cycles) |
+| Go | `go mod graph`, custom cycle detection |
+| Java/Kotlin | ArchUnit (architecture tests), JDepend (metrics) |
+| C#/.NET | NetArchTest, NDepend |
+| Python | Deptry, pydeps, import-linter |
+| Rust | `cargo tree`, `cargo udeps` |
 
 ## Finding Structure
 
@@ -36,9 +36,10 @@ The fitness function enforcing a finding breaks the build for CRITICAL, fails th
 ## Report Structure
 
 1. **Executive Summary** – overall health in one sentence, counts by severity, the most critical issue, the most impactful recommendation.
-2. **How to Read This Report** – a compact legend for an informed non-specialist, expanding only the shorthand this report actually uses: package and graph metrics, C4 levels, package principles, zone labels, connascence forms; every abbreviation is defined here or on first use.
+2. **How to Read This Report** – a compact legend for an informed non-specialist, expanding only the metrics, principles, labels and abbreviations this report uses.
 3. **Metrics Dashboard** – per-package table `Package | LOC | Ca | Ce | I | A | D | Zone | Notes`, plus mean cyclomatic complexity and CCD / ACD / NCCD when the tooling produced them.
 4. **Findings** – the structure above, sorted by severity (CRITICAL first), then by dimension.
 5. **Dependency Graph** – the condensed DAG (SCCs collapsed) in text: edge direction, which packages are leaves (I ≈ 1), which are foundations (I ≈ 0), and any cycles, each also a finding.
 6. **Decomposition Recommendations** – only when findings drive one; each names the findings behind it.
-7. **Proposed Fitness Functions** – the primary actionable output. Per function: name, what it checks, threshold, governance level, language-specific implementation, the findings it addresses, and the failure message, which says what to do instead, because the agent that trips the check reads that message and nothing else. On an existing codebase carrying many violations, propose a **frozen-rules** baseline (ratchet) rather than a zero-tolerance rule nobody can adopt.
+7. **Proposed Fitness Functions** – the primary actionable output. Per function: name, what it checks, threshold, governance level, language-specific implementation, the findings it addresses, and the failure message, which says what to do instead.
+   On an existing codebase carrying many violations, propose a **frozen-rules** baseline (ratchet) rather than zero tolerance.

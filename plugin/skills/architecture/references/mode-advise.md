@@ -1,18 +1,16 @@
 # Architecture – Advise Mode
 
-Guidance for architectural questions, greenfield design, refactors, and mentoring, as text. A question that needs a context map, a discovery session, or glossary work goes to the `andthen:domain` skill in `--mode contexts`, `--mode event-storming`, or `--mode glossary` rather than being answered shallower.
+Guidance for architectural questions, greenfield design, refactors, and mentoring, as text.
+A question that needs a context map, a discovery session, or glossary work goes to the `andthen:domain` skill in `--mode contexts`, `--mode event-storming`, or `--mode glossary`.
 
 ## Rules
 
-Every recommendation names the framework or principle driving it ("Per SDP (Martin) …", "Per Ford/Richards' scalability driver …"), the trade-off (what is gained, what is lost), and the counter-argument or the condition under which the principle bends.
-
-Farley's complexity tools are the vocabulary for naming what a design costs: modularity, cohesion, separation of concerns, information hiding, and coupling. Two Farley probes supply the evidence:
-
-- What must be built or mocked to test the component. Test friction is coupling, though a deep module is still tested through its interface (the calibration's testability trap).
-- Which dependency lengthens the path from a change to confident production. Deployable is not releasable, because a business release gate is not coupling.
+Every recommendation names the framework or principle driving it ("Per SDP (Martin) …"), what is gained and lost, and the counter-argument or the condition under which the principle bends.
 
 Lenses:
 
+- **Farley's complexity tools** name what a design costs, on two probes: what must be built or mocked to test the component, and which dependency lengthens the path from a change to confident production.
+  A business release gate is not coupling.
 - **CUPID** (Dan North) is an assessment lens: rate each property 1–5 with concrete observations.
 - **DDD**, strategic and tactical, on the calibration's Boundary and Domain terms and its traps.
 - **Deep modules** (Ousterhout) for in-process module, class, and public-API questions, on the calibration's Deep Modules terms.
@@ -20,4 +18,5 @@ Lenses:
 
 ## Output
 
-The answer in its project context, with concrete examples from this codebase and its constraints. For a design question, the viable approaches assessed with the lenses, the recommendation, and how to validate it. Then its implications and direct next steps.
+The answer in its project context, with concrete examples from this codebase and its constraints, its implications and direct next steps.
+For a design question, also the viable approaches assessed with the lenses, the recommendation, and how to validate it.

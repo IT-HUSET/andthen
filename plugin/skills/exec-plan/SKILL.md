@@ -23,41 +23,24 @@ Execute a FIS, or a plan with one fresh subagent per story, verify against its p
 
 ### Stop-the-Line
 
-Fix every failing check before delivery, including builds, tests, lint, type checks, substance or wiring scans and task `Verify` checks.
+Fix every failing check before delivery, substance and wiring scan hits included.
 
 - Invoke the `andthen:triage` skill if progress stalls.
 - Stop on failure only if a repair through the `andthen:triage` skill fixes none of the failing checks.
-- Finish partial subagent work and intermediate refactors, even if the story is difficult or should have been split.
 - Never write `Done` on a broken tree.
-- Stop on an open question only at the last step of the Resolution Ladder.
 
 ### Resolution Ladder
 
-For conflicting artifacts or ambiguity you cannot resolve locally, investigate in order.
-Stop at the first step that resolves the issue and name it.
+For conflicting artifacts or ambiguity you cannot resolve locally, widen the search to the governing PRD, ADRs, decisions and code before settling on a reading.
 
-1. **Re-read** the intent anchor, story sources and any Required Context.
-   Re-reading can confirm an interpretation but adds no evidence.
-
-2. **Widen** the search to the governing PRD, ADRs, decisions and code.
-   - Weigh authority and trust first.
-   - Use specificity and recency only to break ties among peers.
-   - Resolve conflicts across authorities through an amendment or a user decision.
-
-3. **Delegate** according to the question.
-   - Investigation or documentation lookup → a worker subagent.
-   - Design → the `andthen:architecture` skill.
-   - Feasibility → an experiment with the `andthen:spike` skill.
-     Skip the spike during parallel work on a shared checkout.
-
-4. **Work around** the issue through an approved amendment process if available.
-   Otherwise use the narrowest defensible reading.
-   - Never use a workaround to bypass a gate.
-   - Record a discrepancy between code and FIS as a Drift Note.
-   - Record an outcome-neutral reading as an `ASSUMPTION:` line or a Discovered Requirement.
-
-5. **Stop** if the issue remains unresolved and no reading is defensible.
-   Name the steps you tried.
+- Weigh authority and trust first, and use specificity and recency only to break ties among peers.
+- Resolve a conflict across authorities through an approved amendment or a user decision, if available.
+- Take a question the sources leave open to the `andthen:architecture` skill for design or the `andthen:spike` skill for feasibility.
+  Skip the spike during parallel work on a shared checkout.
+- Where neither settles it, take the narrowest defensible reading.
+  Record a discrepancy between code and FIS as a Drift Note, and any other reading as an `ASSUMPTION:` line or, if it adds a requirement, a Discovered Requirement.
+- Never use a reading to bypass a gate.
+- Stop on an open question only when no reading is defensible, naming what you tried.
 
 ### Subagents
 
@@ -81,7 +64,7 @@ Read [`plan-schema.md`](../../references/plan-schema.md) § Story prerequisites 
 Use the first matching mode.
 
 - **Dispatched story run**: a FIS, where your request says you are a story subagent of an `andthen:exec-plan` plan run.
-- **Direct story run**: any other FIS, even with a `plan.json` beside it, as one sits beside every FIS the `andthen:plan` skill writes.
+- **Direct story run**: any other FIS, even with a `plan.json` beside it.
 - **Plan run**: a plan directory or its `plan.json`.
 
 Read every file marked for your mode, then follow its procedure to the end.
@@ -116,8 +99,7 @@ Never run it or offer a menu or question.
 
 Plan-level review uses the `andthen:review` skill on `{plan.json}`:
 
-- The user ordered the review, whether this run starts it or hands it off → omit `--fix` unless they ordered repairs too.
-  Use a fresh independent reviewer session on the verified revision and return its report and findings.
-- No review was ordered → recommend it with `--fix`.
-
-After an unattended review repair, follow the original report on its target and lenses.
+- **The user ordered it** – omit `--fix` unless they ordered repairs too.
+  Whether this run starts it or hands it off, use a fresh independent reviewer session on the verified revision and return its report and findings.
+- **Nobody ordered it** – recommend it with `--fix`.
+- **This run follows an unattended review repair** – make it a follow-up of that review's report, on its target and lenses.

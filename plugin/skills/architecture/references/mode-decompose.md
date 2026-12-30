@@ -1,6 +1,6 @@
 # Architecture – Decompose Mode
 
-There is no correct granularity – the recommendation is the least worst combination of trade-offs, argued from evidence.
+The recommendation is the least worst combination of trade-offs, argued from evidence.
 
 ## Workflow
 
@@ -13,11 +13,12 @@ Map all coupling points crossing the proposed boundary.
 Score Ford/Richards' six disintegration drivers and four integration drivers. Each gets **Strong / Moderate / Weak / N/A** with its evidence.
 
 Qualifiers that decide whether a driver counts:
+
 - Service scope and function is **never sufficient alone** – it needs a second driver.
-- Code volatility is scored from commit history per subdirectory, not from impressions.
+- Code volatility is scored from commit history per subdirectory.
 - Scalability is scored from measured load; a subsystem needing ~10x the resources of its neighbours is the signal.
 - Fault tolerance may be satisfied by container-level isolation without any logical split.
-- Extensibility counts only with *actual* extension consumers, not hypothetical ones.
+- Extensibility counts only with *actual* extension consumers.
 - Shared code scores as an integration driver only when it is genuinely reusable infrastructure rather than a missing service.
 
 ### Step 3 – Connascence at Boundary
@@ -26,7 +27,8 @@ Classify the connascence type of each cross-boundary coupling point and compute 
 
 ### Step 4 – Consumer Analysis _(libraries and SDKs)_
 
-Define 3-5 concrete consumer profiles – real use cases with code – and trace each profile's dependency tree to compute **forced LOC waste** (imported but unused) and the true shared kernel across profiles. Report per profile as `Profile | Use case | LOC needed | LOC forced | Waste %`, graded on the calibration's consumer-waste thresholds.
+Trace the dependency tree of 3-5 consumer profiles, real use cases with code, to compute each one's **forced LOC waste** (imported but unused) and the shared kernel across them.
+Report per profile as `Profile | Use case | LOC needed | LOC forced | Waste %`, graded on the calibration's consumer-waste thresholds.
 
 ### Step 5 – Evaluation Matrix
 
@@ -37,9 +39,9 @@ Apply the 4-criteria check:
 - (c) acyclic dependency graph post-split;
 - (d) low breaking-change cost – mechanical migration under ~5 files.
 
-A **package or library extraction** needs all of a+b+c: a split that fails any of them recreates the coupling it claims to remove. A **service split** is gated by Step 2's driver scores plus (c): a cycle across a service boundary is a distributed monolith in disguise.
-
-(d) is not gating. It is a strength signal that raises confidence, while a high breaking-change cost downgrades confidence or pushes toward **Defer**, never toward **Keep**.
+A **package or library extraction** needs all of a+b+c.
+A **service split** is gated by Step 2's driver scores plus (c).
+(d) is not gating: a low cost raises confidence, and a high one lowers it or pushes toward **Defer**, never toward **Keep**.
 
 ### Step 6 – Recommendation
 
@@ -50,9 +52,9 @@ Produce one of **Split** / **Merge** / **Keep** / **Defer** with a confidence le
 
 Once a split is decided, name the migration path:
 
-- component-based decomposition where a modular structure already exists, verifying quantum independence and SDP-correct direction in the new graph;
-- tactical forking for a big ball of mud, each service starting as a full copy and deleting what it does not use;
-- Strangler Fig or Branch by Abstraction over big-bang extraction whenever the old path must keep serving traffic.
+- component-based decomposition where a modular structure already exists, verifying quantum independence and SDP in the new graph;
+- tactical forking for a big ball of mud;
+- Strangler Fig or Branch by Abstraction whenever the old path must keep serving traffic.
 
 A **Defer** verdict is only complete with its decomposition triggers – the conditions that reopen it: a third consumer with different needs, an external contributor maintaining a subsystem, a barrel or a profile's consumer waste past the calibration's split threshold, a subsystem reused outside the original project, or a pre-1.0 review.
 

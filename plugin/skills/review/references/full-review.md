@@ -32,6 +32,7 @@ For each earlier finding or open FIS observation:
 
 - Cite the evidence for its current state against the original failure, even if marked resolved.
 - Reopen a resolved finding only when its original failure recurs, even at a new site.
+  A shared symptom or invariant alone does not reopen it.
 - Send open or regressed findings to Step 4, except MEDIUM or LOW ones marked `SURFACED` or `DEFERRED` in the earlier report's `## Remediation Status` or summary.
   Keep their Coverage Matrix rows and list them in the summary with their mark, without blocking readiness or triggering another fix round.
 
@@ -46,23 +47,16 @@ Cite it in applicable matrix rows and assign fresh attacks to the rest of Step 1
 Resolve the lenses by the first rule that applies:
 
 - **Explicit `--mode`**: run those lenses, a chain in declared order for reporting. `mixed` is a resolved lens set, never an explicit value: `code`, `gap`, `security` when its trigger fires, and `outcome` with a PRD baseline (`lens-outcome.md` § Baseline).
-- **No `--mode`, but the request names review concerns**: map them to lenses in mention order.
-  - `security` – security, vulnerability, authz, injection, secrets
-  - `code` – correctness, bug, logic, edge case, docs, README, comments
-  - `gap` – spec, requirements, acceptance, "matches the spec", conformance
-  - `outcome` – solves the problem, user need, success metrics, product fit
-
+- **No `--mode`, but the request names review concerns**: map them to lenses in mention order: "matches the spec" and requirements conformance to `gap`, solving the user's problem to `outcome`, docs and comments to `code`.
   A concern names what to *check*. A topic noun naming what the target is *about* is not one ("review the docs for the auth feature" → `code`, not `security`).
 - **No `--mode` and no named concern**: requirements-vs-implementation fit or a broad audit → `mixed`; a PR, code, or implementation audit with no baseline, a docs-only change set included → `code`. Neighboring requirements docs are context, not a baseline – only the fit question makes them one.
 
-Only the `--mode` flag is explicit. A concern- or signal-derived lens set still gains `security` when a `lens-security.md` escalation trigger fires.
+A lens set resolved without `--mode` still gains `security` when a `lens-security.md` escalation trigger fires.
 
 Route a bare PRD, plan, or FIS with nothing implemented against it to the self-review of the `andthen:clarify` or `andthen:plan` skill.
 Here a requirements document is only the baseline `gap` and `outcome` read.
 
 Stop only when no declared lens can resolve a required target or baseline, an unsafe external action is required, or publication cannot proceed.
-
-**Gate**: target map, lens set, rules/intent context, and recorded drift are explicit.
 
 
 ### 2. Plan Coverage
@@ -87,10 +81,8 @@ Assign each surface a falsifier that could disprove its positive proof.
 
 `not reviewed` on an in-scope primary surface becomes a finding unless a cited Intent/Non-Goal/deferral or a Review Policy exclusion removes it from scope.
 
-**Test-contract falsification.** When any proof-bearing artifact above changed, ask for each important assertion: “What bad state would still pass?” A missing probe is a finding when it threatens the story intent.
-
-Group falsifiers by threatened invariant and cover relevant equivalence classes together.
-Distinct defects can break the same invariant, so a shared symptom alone does not reopen a finding.
+**Test-contract falsification.** When any proof-bearing artifact above changed, ask for each important assertion what bad state would still pass.
+A missing probe is a finding when it threatens the story intent.
 
 Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
 Otherwise give it one bounded inspection, then route it `Note`.
@@ -102,21 +94,21 @@ Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out 
 
 A caller who asks to keep it inline suppresses it, and the report line is contract: `Fan-out suppressed; inline review over <N>-file diff`.
 
-**Gate**: coverage plan exists and high-risk surfaces have falsifiers assigned.
-
 
 ### 3. Run Find-Passes
 
-The **lens pass** is the unit of work, and one pass carries every resolved lens. Inside the pass:
+One **lens pass** carries every resolved lens and runs:
 
-1. **The Guardrails check** runs first, once, against diff-verifiable Project Rules Context. Each violation counts toward `Guardrails Coverage: N checked, M findings`. A missing or zeroed line means the check did not run.
-2. **Each lens** runs against the coverage plan, in the Critic posture.
-3. **`refactor-invariants.md`** runs its triggered checks when a deletion, rename, relocation, cache, codegen, schema, or parameter-threading trigger fires.
+1. **The Guardrails check**, first and once, against diff-verifiable Project Rules Context.
+   Each violation counts toward `Guardrails Coverage: N checked, M findings`.
+   A missing or zeroed line means the check did not run.
+2. **Each lens** against the coverage plan, in the Critic posture.
+3. **`refactor-invariants.md`**, its triggered checks, when a deletion, rename, relocation, cache, codegen, schema, or parameter-threading trigger fires.
 
 Below Step 2's trigger a chain uses one fresh reviewer covering every lens.
 Above it, partition the review per `large-diff-fanout.md`, including the boundary pass (inline or one final subagent for a very large diff).
 
-**Gate**: the Guardrails check, every resolved lens with its Critic posture, the triggered refactor-invariant checks, and any partition and boundary pass completed, or explicitly marked unavailable with impact.
+**Gate**: each of these, and any partition and boundary pass, has completed or is marked unavailable with its impact.
 
 
 ### 4. Filter, Classify, Route
@@ -151,9 +143,8 @@ Name the file `<feature>-andthen-<suffix>-<agent>-<YYYY-MM-DD>.md`:
 | `outcome` | `outcome-review` | `outcome` |
 | any chain | `mixed-review` | `mixed` |
 
-Write it from `report-template.md` – header, sections, finding blocks, and verdict line in the template's literal shapes and order – because downstream tooling parses the file by them. Verdict and readiness values come from `review-verdict.md`.
-
-**Gate**: one consolidated parseable result delivered.
+Write it from `report-template.md` in the template's literal shapes and order, because downstream tooling parses the file by them.
+Verdict and readiness values come from `review-verdict.md`.
 
 
 ## Follow-up

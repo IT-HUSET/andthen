@@ -1,35 +1,40 @@
 # Domain – Contexts Mode
 
-Discover or audit the software half of the domain: bounded contexts, the subdomains each owns, and the integration patterns between them. Outputs a textual report with the current and target maps as tables, and registers the accepted map in the `Domain Map`.
+Discover or audit bounded contexts, the subdomains each owns, and the integration patterns between them, report the maps as tables, and register the accepted one in the `Domain Map`.
 
 ## Workflow
 
 ### Step 1 – Baseline
-Read the classification from the `Domain Map`'s Subdomains section. Under `--auto` the earlier `subdomains` proposal stands in for it, in the report only.
+Read the classification from the `Domain Map`'s Subdomains section.
+Under `--auto` the earlier `subdomains` proposal stands in for it, in the report only.
 
 Report any divergence between the context ids and names in `architecture-model.json` under `Models` and the accepted map.
 
 ### Step 2 – Bounded Context Discovery and Sizing
-Propose bounded contexts. For each context: name, purpose (one sentence), the subdomains it owns, the owning team and code location (or "to be determined"), and the sizing rationale. Apply the calibration's bounded-context and sizing heuristics; when sizing is contested, its cognitive-load ceiling settles it.
+Propose bounded contexts, each with its name, purpose (one sentence), the subdomains it owns, the owning team and code location (or "to be determined"), and the sizing rationale.
+Size them on the calibration's heuristics. When sizing is contested, its cognitive-load ceiling settles it.
 
 Fill the Bounded Context Canvas (DDD Crew, Tune) as a per-context appendix for a context the report's Bounded Contexts table cannot carry.
 
 For brownfield: name observed contexts (modules, services, packages) and note the gap to the target context list.
 
-When the context analysis contradicts a classification, propose the reclassification alongside the context list. Step 7 writes it, and under `--auto` it stays in the report.
+When the context analysis contradicts a classification, propose the reclassification alongside the context list.
+Step 7 writes it, and under `--auto` it stays in the report.
 
-**Gate**: the context list and any proposed reclassification, confirmed or corrected by the user before Step 3 builds on them, because the classification and the boundaries are the user's knowledge, which the code does not carry.
+**Gate**: the context list and any proposed reclassification, confirmed or corrected by the user before Step 3 builds on them.
 
 ### Step 3 – Integration Patterns
-Build the map as a table: every ordered pair of contexts that exchange data, the named pattern from the calibration's nine, and a one-line rationale. When the same pair has multiple integration channels with different patterns, list them as separate rows, each naming its channel. A symmetric pattern (Partnership, Shared Kernel, Separate Ways) is one row naming its peers.
+Build the map as a table: every ordered pair of contexts that exchange data, the named pattern from the calibration's nine, and a one-line rationale.
+A pair with several channels under different patterns gets a row per channel, naming it.
+A symmetric pattern (Partnership, Shared Kernel, Separate Ways) is one row naming its peers.
 
-For brownfield, produce two tables: **Current** (what exists in code today) and **Target** (what it should look like). The delta drives the Drift Findings section.
+For brownfield, produce two tables: **Current** (what exists in code today) and **Target** (what it should look like).
 
 ### Step 4 – Ubiquitous-Language Touchpoints
-For each context, name the 3–8 vocabulary items whose meaning is contested or load-bearing – terms that mean different things across contexts, terms that have drifted between business and engineering use, and terms with no agreed-on definition yet.
+For each context, name the 3–8 vocabulary items whose meaning is contested or load-bearing.
 
 ### Step 5 – Drift Findings _(brownfield only)_
-For each delta across three inputs – the code-observed Current table, the registered `Domain Map` document (when one exists), and the proposed Target table – name the gap, the likely root cause (vocabulary collision, Conway's-Law mismatch, premature decomposition, accidental coupling, or drift from the registered map), and the smallest move that would close it.
+For each delta across three inputs – the code-observed Current table, the registered `Domain Map` document (when one exists), and the proposed Target table – name the gap, the likely root cause, and the smallest move that would close it.
 
 ### Step 6 – Recommendations
 Synthesize:
@@ -40,7 +45,8 @@ Synthesize:
 - which contexts are sized wrong;
 - which UL touchpoints are blocking communication.
 
-Each recommendation names a framework or principle (Evans, Khononov, Tune, the 9-pattern catalog) and a concrete next step – typically a hand-off to another mode or skill. Hand-off catalog:
+Each recommendation names a framework or principle (Evans, Khononov, Tune, the 9-pattern catalog) and a concrete next step.
+Hand-offs:
 
 - Bounded-context boundary contested, or a generic mechanism to extract from a core context → the `andthen:architecture` skill in `--mode decompose`.
 - Strategic decisions need fitness-function enforcement → the `andthen:architecture` skill in `--mode fitness`.
@@ -49,9 +55,10 @@ Each recommendation names a framework or principle (Evans, Khononov, Tune, the 9
 
 ### Step 7 – Register in the Domain Map
 
-Register the **accepted Target** map, or **Current** when a brownfield audit confirms it is the intended shape, in the `Domain Map` document, the record later runs and other skills read first.
+Register the **accepted Target** map, or **Current** when a brownfield audit confirms it is the intended shape, in the `Domain Map` document.
 
-Gate on explicit user acceptance, because the map has organizational implications the user owns. An unattended run skips this step, and its completion summary carries `domain map not registered – needs acceptance`.
+**Gate**: explicit user acceptance of the map.
+An unattended run skips this step, and its completion summary carries `domain map not registered – needs acceptance`.
 
 - Write the **Bounded Contexts** rows (each with its Subdomains owned, Team, and Code location) and the **Integration Patterns** rows from the accepted map. A Bounded Contexts table without the Subdomains owned, Team, or Code location column gains it.
 - Edit no section `subdomains` owns, except to write an accepted reclassification into Subdomains and a declined one under Open Questions. Leave every other section of a hand-curated map byte-identical.

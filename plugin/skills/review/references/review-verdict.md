@@ -40,7 +40,7 @@ Severity counts plus a readiness verdict:
 | Readiness | When |
 |-----------|------|
 | **PASS** | None of the FAIL conditions above applies, and there is no CRITICAL or HIGH finding and no group of three or more MEDIUM findings requiring rework. |
-| **FAIL** | Anything else. Severity and the failing check stay in the findings and the evidence, so the verdict carries no level of its own. |
+| **FAIL** | Anything else. |
 
 ### Security mode (`--mode security`)
 
@@ -48,7 +48,9 @@ The code-mode scale: LOW/MEDIUM items are hardening and defense-in-depth opportu
 
 ### Outcome mode (`--mode outcome`)
 
-Use the code-mode scale with the lens's § Severity. PRD findings (`spec-stale`, `ambiguous-intent`) count toward readiness only at CRITICAL or HIGH. Leave lesser PRD decisions to the user.
+Use the code-mode scale with the lens's § Severity.
+PRD findings (`spec-stale`, `ambiguous-intent`) count toward readiness only at CRITICAL or HIGH.
+Leave lesser PRD decisions to the user.
 
 ### Mixed mode (a resolved multi-lens set)
 

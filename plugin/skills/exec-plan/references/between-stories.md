@@ -19,5 +19,4 @@ When continuing past a contradiction, write the reading to execute in the append
 It overrides the conflicting FIS text, so revision is not a prerequisite.
 
 Commit FIS appends with the direct story or, in a plan run, as one `chore` commit without story trailers before the next dispatch.
-Each executor reads only its own FIS and treats uncommitted edits to it as foreign.
 Report each FIS changed.

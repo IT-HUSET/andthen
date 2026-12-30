@@ -26,7 +26,7 @@ A `gh` or `git` failure stops the review, surfaced verbatim.
 ## Execute
 
 The fetched tree is reviewed as a local tree with every lens.
-The project's checks and scanners run on it when the head branch lives in `PR_REPO` itself, because pushing it there took the write access every branch the framework tests already has.
+The project's checks and scanners run on it when the head branch lives in `PR_REPO` itself.
 A fork PR (`isCrossRepository`) gets a static pass with the checks reported unavailable, unless the user explicitly asks for the checks.
 Never build a shell command from a fork PR's file name, which is attacker text: read that file with the file tools.
 

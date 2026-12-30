@@ -26,7 +26,7 @@
 ## Ship summary
 
 > This section ends the body, running from its heading to the next `## ` heading or the body's end.
-> It restates facts the prose above it already gives, so a viewer can join the pull request to its requirements, proof, and reviews without an agent run.
+> It restates facts the prose above it already gives.
 > Text added to the body later goes above it, outside its `<details>` block.
 > Where the host renders no `<details>`, leave out the block's three tag lines.
 
@@ -53,7 +53,7 @@ PRD: {{the requirements file's path at the pull request's head, its tracker issu
 | outcome | {{PASS / FAIL / not reviewed}} | {{Revision}} | {{yes / -}} |
 
 > All four rows, in this order. Each takes the latest review report that ran the lens: the PASS or FAIL its verdict gives the lens, and its `**Revision**` verbatim, a `-dirty` suffix kept.
-> Remediated is `yes` on every row a report carrying a `**Remediated**:` line supplies, a mixed report's included, because its verdict predates the fixes and no review has re-run the lens since.
+> Remediated is `yes` on every row a report carrying a `**Remediated**:` line supplies, a mixed report's included.
 > A lens no report gave a verdict is `not reviewed` with commit and Remediated `-`, and gets an `unchecked` row below. A story's `Reviewed:` line is a quick pass and gives no lens a verdict.
 
 | Read closely | Files | Note |

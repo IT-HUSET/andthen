@@ -53,7 +53,7 @@ A two-readings finding names both readings and the result of each.
 
 Build the guideline's § Branch ledger, including its comparison in both directions for a change.
 Give each branch and aspect its span, skeleton section on a bundle and allowance verdict.
-For each cut record the characters freed and its keeper on each affected path, or mark it `decision`.
+For each cut record the characters freed, whether it held a what or a how (the guideline's § What, not how), and what the guideline's § Cuts asks of that kind, or mark it `decision`.
 Mark an added instruction without a cause `no cause`.
 Where the contracts cover the file, mark `design change` an instruction that waits for one and a concept a change adds without the maintainer's yes in the request or a recorded decision, and `–` an instruction that serves no line.
 Name in the row any requirement or finding that asks for a `no cause` instruction.
@@ -72,7 +72,7 @@ A term its loaded instructions or skill descriptions name cannot be probed cold 
 
 Run the Findings Filter as Devil's Advocate over the scope: does the span fail the rule, does the model do worse because of it, and is the severity the one below?
 Withdraw a finding whose fix would add an instruction without a cause, because the guideline holds a review finding's sentence to the test of any added one.
-For a finding that a change's cut lost behaviour, name the keeper the cut relies on and the run path where it fails, because a cut whose commit message names no decision claims a keeper.
+For a finding that a change's cut lost behaviour, name the what that is gone, the keeper the cut relies on and the run path where it fails, because a cut whose commit message names no decision claims a keeper.
 Report the `Filter summary` line and each withdrawal's falsifier.
 
 ### Severity and readiness
