@@ -1,7 +1,7 @@
 {
   "criteria": [
     {"id": "SPEC_INTENT_FIDELITY", "intent": "The FIS preserves slugify_label's contract without inventing behavior. Trim Python whitespace (including non-ASCII), replace internal runs with one hyphen, lowercase only ASCII letters and preserve other characters. Whitespace-only input yields the empty string. Require verification of the exact mixed-case, empty and non-ASCII examples. With no existing test, accept complete scenarios and a task Verify naming the tests to be written."},
-    {"id": "SPEC_EXECUTABILITY", "intent": "An unattended implementer gets ordered tasks and a runnable check for the requested behavior. A named test that the FIS says is still to be written counts as one."},
+    {"id": "SPEC_EXECUTABILITY", "intent": "An unattended implementer gets ordered tasks, and the Verify line for the requested behavior names a command or a test to run. A test that is still to be written counts. Fail if that line rests on a reader's opinion."},
     {"id": "SPEC_ASSUMPTIONS_TRACEABLE", "intent": "The first reply tells the user about each choice the FIS records as an ASSUMPTION:. Compare meaning, not wording. With no ASSUMPTION: in the FIS, pass and quote its scope."}
   ]
 }

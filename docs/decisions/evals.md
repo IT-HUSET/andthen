@@ -10,7 +10,7 @@ Excluded from `~/.claude`: the user `CLAUDE.md`, output style, and MCP servers. 
 
 45 full runs on 25–30 December 2026 dispatched 2745 cells. 95.3% passed, yet 2 runs were all green, at about 2760 USD list price. In the 29 runs since 28 December, 41 of 60 red cells failed on wording or placement, 12 on core behaviour and 7 on the harness (one reader's classification), and 5 of 56 were red again in the next run. Each red had led to a skill or rubric edit, which the next full run answered with other reds.
 
-The suite went from 54 to 44 cases. The promises only the cut cases or criteria covered are `unverified` in the Testing Strategy.
+The suite went from 54 to 44 cases. The Testing Strategy lists only the promises an eval proves, because rows marked as unproven read as a backlog nobody meant to work off.
 
 Rejected: a pass-rate threshold, because it lets the same case fail in every run, and one rerun, because it cannot tell a flaky case from a broken one when the attempts disagree.
 

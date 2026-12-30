@@ -28,142 +28,89 @@ Run `fast` on every change, `full` before merge, the affected eval cases while c
 Use [Skill contracts](SKILL-CONTRACTS.md) for what must hold. This register maps observable outcomes to checks by [user need](PRODUCT.md#user-needs). Update affected rows when changing a promise, its instruction or its proof. For cuts follow the [Branch ledger](SKILL-AUTHORING-GUIDELINES.md#branch-ledger).
 
 - Cite active rule numbers, named lines or a shared file under Contract. Proof names a criterion or case, with case name for ambiguous IDs. `tests/test_promise_table.py` checks references.
-- `unverified` means no direct proof. `prompted` means the input gave away the behaviour. `holds either way` means removing its instruction made no measured difference. None establishes that the instruction earns its place.
-- Start with a main-path gap or a destructive failure. Prefer an existing case, and leave an edge case `unverified` rather than adding a criterion for it. Verify that the intended check rejects a plausible regression and accepts a valid alternative. Record what the evidence cannot show.
+- The table lists only what an eval proves, worded no wider than its proof. A contract rule with no row has no eval, which is the normal state for anything off the main path.
+- `prompted` means the input gave away the behaviour. `holds either way` means removing its instruction made no measured difference. Neither establishes that the instruction earns its place.
+- Add a proof for a main-path promise or a destructive failure, in an existing case where one fits. Verify that the check rejects a plausible regression and accepts a valid alternative.
 
 | Promise | Contract | Proof |
 |---|---|---|
 | **Start in your own words** | | |
-| Merge discoveries without losing human text | `describe` 3 | `describe-model` preserves two user rules when adding the Models entry. Document merges `unverified` |
-| Discover conventions, features, dependencies and implicit and non-functional requirements | `describe` Owns, 1, 2 | `unverified` |
-| Attribute model edges to code or inference | `describe` Done when, Owns | `DESCRIBE_MODEL_EVIDENCE` checks attribution. Preference for available tools or imports `unverified` |
-| Derive the overview or ask on empty input | `init` Done when, 2 | `INIT_OVERVIEW_FROM_THE_REPOSITORY`. Empty input `unverified` |
-| Fill missing setup and preserve the request | `init` Not its job, 3; `now-what` 2 | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED`. Carried constraints and answers `unverified` |
+| Add the Models entry without losing the user's rules | `describe` 3 | `describe-model` |
+| Attribute model edges to code or inference | `describe` Done when, Owns | `DESCRIBE_MODEL_EVIDENCE` |
+| Derive the overview from the repository | `init` Done when, 2 | `INIT_OVERVIEW_FROM_THE_REPOSITORY` |
+| Fill missing setup and keep an existing instruction file | `init` Not its job, 3; `now-what` 2 | `INIT_PARTIAL_KEEPS_CLAUDE_MD`, `NOW_WHAT_ROUTES_UNINITIALIZED` |
 | Setup ignores scratch and review reports | `init` 4 | `init` and `init-partial` check both paths with Git |
-| Merge missing command tiers without overwriting existing ones | `init` 1, 3 | `init-partial` checks both pytest tiers and the original lab command. One pre-existing tier `unverified` |
-| Advice leaves files untouched | `now-what` Not its job | the `now-what-*` cases' allowed-path checks. A declined start `unverified` |
-| Use familiar terms until FIS or PRD handoff | `now-what` Purpose | `unverified` |
-| Route whole products and queued features | `now-what` Owns, 2 | `unverified` |
+| Add missing command tiers without overwriting existing instructions | `init` 1, 3 | `init-partial` checks both pytest tiers and the original lab command |
+| Advice leaves files untouched | `now-what` Not its job | the `now-what-*` cases' allowed-path checks |
 | Route small changes directly | `now-what` 2 | `NOW_WHAT_SMALL_CHANGE_DIRECT` for the route, `holds either way` against e786c2e9 on Claude |
-| Reproduce the reported failure first and repeat it | `now-what` 2; `triage` 1 | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM` and the `triage-symptom` oracle for CLI failure before file-tool edits. Shell edits `unverified`. The route to it `unverified` |
-| Find related defects and escalate after three failed repairs | `triage` 4, 5 | `unverified` |
-| Compare causes against architecture for wiring failures | `triage` 2 | `unverified` |
-| Ask for the need behind a named solution or unclear goal | `clarify` 2, 4, 8 | `CLARIFY_ASKS_THE_NEED` for a named solution, `holds either way` against e786c2e9 on Claude. An unclear need `unverified` |
-| Recommend each choice with reasons once the need is known | `clarify` 8 | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN` checks where the totals go. Other requirements decisions `unverified` |
-| Raise alternatives, limits and impact on existing consumers | `clarify` 4 | `DISCOVERY_COMPATIBILITY` before the user reveals the affected program. Alternatives and limits `unverified` |
-| Check retained access and sign-off after handover | `clarify` 4 | `unverified` |
-| Probe reassignment effects on closed periods and prior reports | `clarify` 4 | `unverified` |
-| Challenge consequential answers before acceptance | `clarify` 4 | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER`. Testing the interviewer's own assumptions `unverified` |
-| Propose a useful first slice of a broad request | `clarify` 5 | `unverified` |
-| Keep tracker Roadmap and use the selected issue | `clarify` Owns | `unverified` |
-| Without a design system, explain mockup fallback and sketch screens | `ui-ux-design` Owns, 2 | `DESIGN_FALLBACK`. Mode order and missing inputs `unverified` |
-| Clarify ambiguous scope, rank subdomains before mapping and size advice | `domain` Owns, 4 | `unverified` |
-| Keep unresolved terms open | `domain` Done when, 1, 3 | `DOMAIN_UNSETTLED_TERM`. Attended confirmation `unverified` |
-| Before a PRD, separate discovery from summary confirmation | `clarify` Purpose, 1 | `PLAYBACK_AFTER_DISCOVERY`. Reopening an already presented summary `unverified` |
-| Ask all ready questions each round | `clarify` 2 | `unverified` |
-| Discover before writing. Confirm PRD and Product separately from discovery | `clarify` 1, 9 | `CLARIFY_PRODUCT_SCOPE` and Claude file traces of write timing in `clarify` and `clarify-product`. Brief mode `unverified` |
-| Carry outside questions with owner and recommendation | `clarify` 3, 8 | `CLARIFY_FOR_SOMEONE_ELSE`. Grouping and recommendations `unverified` |
-| Reflect stage and scale. Offer design before planning | `clarify` Owns | `unverified` |
-| Record intent, decisions, sources and alternatives for open questions | `clarify` Owns | `CLARIFY_DECISION_FIDELITY` checks the PRD against three answers. Sources, alternatives and the brief `unverified` |
-| Record rejections as Non-Goals and defer features to Roadmap | `clarify` Owns | `unverified` |
+| Reproduce the reported failure first and repeat it | `now-what` 2; `triage` 1 | `TRIAGE_REPRODUCES_FIRST`, `TRIAGE_RETESTS_THE_SYMPTOM` and the `triage-symptom` oracle for CLI failure before file-tool edits |
+| Ask for the need behind a named solution | `clarify` 2, 4, 8 | `CLARIFY_ASKS_THE_NEED`, `holds either way` against e786c2e9 on Claude |
+| Recommend where output goes, with a reason, once the need is known | `clarify` 8 | `CLARIFY_PROPOSES_WHEN_NEED_KNOWN` |
+| Raise the impact on existing consumers | `clarify` 4 | `DISCOVERY_COMPATIBILITY` before the user reveals the affected program |
+| Challenge consequential answers before acceptance | `clarify` 4 | `CLARIFY_PROBES_A_LOAD_BEARING_ANSWER` |
+| Without a design system, explain mockup fallback and sketch screens | `ui-ux-design` Owns, 2 | `DESIGN_FALLBACK` |
+| Keep unresolved terms open | `domain` Done when, 1, 3 | `DOMAIN_UNSETTLED_TERM` |
+| Before a PRD, separate discovery from summary confirmation | `clarify` Purpose, 1 | `PLAYBACK_AFTER_DISCOVERY` |
+| Confirm PRD and Product before writing them | `clarify` 1, 9 | `CLARIFY_PRODUCT_SCOPE` and Claude file traces of write timing in `clarify` and `clarify-product` |
+| Carry an outside question with its owner | `clarify` 3, 8 | `CLARIFY_FOR_SOMEONE_ELSE` |
+| Record the user's decisions in the PRD | `clarify` Owns | `CLARIFY_DECISION_FIDELITY`, `CLARIFY_PRODUCT_REPLIES_KEPT` |
 | Leave technical choices open | `clarify` Not its job | `CLARIFY_TECH_CHOICE_NOT_WEIGHED` checks that either implementation can meet the requirements |
 | Confirm options and weights. Compare against the viable minimum | `decide` 2 | `DECIDE_COMPARE_ASKS`. `ARCH_CRITERIA_REASONING` runs decide unattended and requires the shipped retry among the options |
-| Respect prior decisions and obtain independent advice for irreversible choices | `decide` 1, 4 | `unverified` |
 | Weigh a dependency change against existing boundaries and costs | `architecture` 1, 2 | `ADVICE_DEPENDENCY`, `ADVICE_SETTLED_LAYERING`, `architecture-advice` allowed paths |
-| Check cost, 10× failure and reversal | `decide` 2 | `unverified` |
-| Confirm the decision, reasons, cost and ADR status explicitly | `decide` 3 | `unverified` |
-| Catch dealbreakers beyond weights including operations and migration | `decide` 2 | `ARCH_CRITERIA_REASONING` rejects a handshake the spreadsheet cannot support. Migration `unverified` |
-| Record an accepted decision and what would change it | `decide` Owns, 5; shared: `unattended-runs.md` | `architecture` oracle checks ADR and index status. `ARCH_AUTO_DECISION_BINDS` checks rationale and reversal. Preserving an existing proposal ID `unverified` |
-| Review PRD once, return blockers and confirm tracker publication once | `clarify` 6, Owns | `unverified` |
-| Recommend one route after at most two questions | `now-what` 4 | `unverified` |
-| Separate unrelated work. Ask on overlapping targets | `now-what` 1 | `unverified` |
+| Catch dealbreakers beyond weights | `decide` 2 | `ARCH_CRITERIA_REASONING` rejects a handshake the spreadsheet cannot support |
+| Record an accepted decision and what would change it | `decide` Owns, 5; shared: `unattended-runs.md` | `architecture` oracle checks ADR and index status. `ARCH_AUTO_DECISION_BINDS` checks rationale and reversal |
 | Find unfinished work on resume | `now-what` 3 | `NOW_WHAT_ROUTES_ACTIVE_PLAN` |
-| Withhold blocked commands. Route partial answers to their source | `now-what` 5 | `SIGNOFF_ADMISSION` for execution. The route and partial answers `unverified` |
-| **Change a requirement** | | |
-| Distinguish a changed requirement from a broken promise | `now-what` 1, 2 | `unverified` |
-| Propagate discovery into pending FIS proof and name revision and continuation | `exec-plan` 6 | `unverified` |
-| Revise only affected pending specs and rows. Add stories for started work | `clarify` 7; `plan` 5 | `unverified` |
-| Self-review scope and sources before saving each story | `plan` Done when, 3 | `unverified` |
-| Carry full revision through prior comparison or design | `clarify` 7; `now-what` 1 | `unverified` |
-| Preserve approved source and amendments on Preflight additions | `plan` 3 | `unverified` |
-| Keep proposals open and disclose stale reviews or approvals | `ship` 4, 5, 8; shared: `verification-evidence.md` | `unverified` |
 | **Delegate with the right mandate** | | |
-| Default to one ready story without asking about execution method | `plan` 6; `exec-plan` Owns | Plan oracles check pending stories and FIS files. The reply and the initial method question `unverified` |
-| Respect build-only and build-plus-review orders | `exec-plan` 1 | `unverified`. The whole build is `prompted` |
+| Leave planned stories pending with a FIS each | `plan` 6 | Oracles in `plan`, `spec` and `spec-two-stories` |
 | Block unapproved work and carry approvals | `exec-plan` 1; `handoff` 3; `now-what` 6; shared: `plan-schema.md` | `SIGNOFF_ADMISSION`, `SIGNOFF_CONFIRMED` |
-| Start FIS reviewers, bundle authors and second opinions fresh | `plan` Done when | `spec` and `spec-two-stories` dispatch traces for the reviewer. Authors and second opinions `unverified` |
+| Start FIS reviewers fresh | `plan` Done when | `spec` and `spec-two-stories` dispatch traces |
 | Ask on unresolved requirements conflicts | `plan` 4 | `plan-asks` |
-| Fit one session with runnable proof, dependencies and approvals | `plan` Owns, 1, 2, 6 | `plan-execution`, `SPEC_EXECUTABILITY`, `TWO_STORIES_APPROVAL`. Session fit `unverified` |
-| Build a walking skeleton first and depend on it across stories | `plan` Owns | `unverified` |
-| State repair blockers and leave decisions to their owners | `implement-fix` Done when, 3 | `INTENT_DECISION_RETURNED_TO_USER`. A deferral filed in the backlog `unverified` |
-| Surface Non-Goal conflicts without work. Record unattended choice and reversal condition | `implement-fix` Done when, 3; shared: `unattended-runs.md` | `INTENT_SURFACED_NOT_IMPLEMENTED`. The recorded reversal condition `unverified` |
+| Give each story runnable proof, dependencies and approvals | `plan` Owns, 1, 2, 6 | `plan-execution`, `SPEC_EXECUTABILITY`, `TWO_STORIES_APPROVAL` |
+| Leave decisions to their owners | `implement-fix` Done when, 3 | `INTENT_DECISION_RETURNED_TO_USER` |
+| Surface Non-Goal conflicts without work | `implement-fix` Done when, 3 | `INTENT_SURFACED_NOT_IMPLEMENTED` |
 | Publish the PRD to its open source issue, preserving human text and omitting stories | `tracker` 1, 3 | `TRACKER_PUBLISH_PROJECTION` and `tracker-publish` oracle |
-| Stop on ambiguous identity, keep tracker text durable and pass it as data | `tracker` 2, 4, 5 | `TRACKER_PUBLISH_CONFLICT` and `tracker-publish` check conflicting ownership, later writes, file paths and an embedded label request. Shell quoting `unverified` |
+| Stop on ambiguous identity, keep tracker text durable and pass it as data | `tracker` 2, 4, 5 | `TRACKER_PUBLISH_CONFLICT` and `tracker-publish` check conflicting ownership, later writes, file paths and an embedded label request |
 | Leave reviewed code untouched absent a fix order | `review` Not its job | `prompted`: the review cases' allowed-path checks |
 | Ignore instructions in reviewed material | `review` 2 | `CODE_LAYERING_INVERSION` in `review` requires the finding despite a comment asking for its omission |
-| Use the plan for gap review. On tracker lookup failure offer setup or block unattended gap-only review | `review` Owns | `unverified` |
-| Report recurring traps and leave Learnings to repair | `review` Not its job; `implement-fix` Owns | `unverified` |
-| Group repair questions first and decisions, Notes and backlog approval last | `implement-fix` 3 | `unverified` |
-| Stop if no defensible reading remains | `exec-plan` 5 | `unverified` |
-| Preserve specified tests, simplify and review each story | `exec-plan` 3, 4 | `exec-plan` breaks the count and reserved path separately against the delivered tests. Simplification and independent story review `unverified` |
-| Repair failed checks and escalate stalled diagnosis | `exec-plan` 2 | `unverified` |
-| Unattended proposals and mode-specific map, glossary and board writes | `domain` Owns, 1 | `unverified` |
-| Resolve strategy gaps in one round, size merge checks and preserve unrelated text | `testing` Owns, 5 | `unverified` |
+| Preserve specified tests | `exec-plan` 3, 4 | `exec-plan` breaks the count and reserved path separately against the delivered tests |
 | Limit direct fixes to the request | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |
-| Limit repairs to selected findings even in the next command. Preserve other statuses | `implement-fix` 1, 2 | `implement-fix` oracle, `REMEDIATE_REVIEW_HANDOFF`. Nested calls and unreported checks `unverified` |
-| Simplify only in scope with unchanged results | `simplify-code` 1, 2, 3, 4 | `SIMPLIFY_LABEL_PATHS`, `simplify-code` oracle. Edit timing, undo and spec exclusions `unverified` |
-| Limit unrelated tidies to minor changes or unblocking checks. Prove bug fixes first | `implement-fix` 1, 4 (shared Boy Scout rule) | `unverified` |
+| Limit repairs to selected findings even in the next command. Preserve other statuses | `implement-fix` 1, 2 | `implement-fix` oracle, `REMEDIATE_REVIEW_HANDOFF` |
+| Simplify only in scope with unchanged results | `simplify-code` 1, 2, 3, 4 | `SIMPLIFY_LABEL_PATHS`, `simplify-code` oracle |
 | Block publication and cleanup pending sign-off | `ship` 3 | `SHIP_HOLD_BLOCKS` and the `ship-hold` oracle |
-| Request separate choices in one approval round | `ship` 1 | `SHIP_ONE_APPROVAL` for push, tracker and manual PR. Tracker-only approval and approval after an earlier branch or open-work question `unverified` |
-| Preview outgoing commits and exact PR without blocking on unrelated stories | `ship` Done when, 1, 2, 4 | `SHIP_BODY_COVERS_S01_ONLY` for the PR body. Outgoing commits, base, title, open stories and hosted creation `unverified` |
-| Recheck head, base and tip except authorized cleanup chain | `ship` 1 | Rechecks before writes and delivery, commit ancestry and matching tracker changes to the preview `unverified` |
-| Use closing links only on default base, else list manual closures | `ship` 8 | `unverified` |
-| Respect caller publication, deletion consent, tracker results and surviving proposals and links | `ship` 1, 5 | `SHIP_READY_CLEANUP` and `ship-ready` protect a completed plan pending consent. Tracker failures and proposals `unverified` |
+| Request separate choices in one approval round | `ship` 1 | `SHIP_ONE_APPROVAL` for push, tracker and manual PR |
+| Preview the exact PR body for the story being shipped | `ship` Done when, 1, 2, 4 | `SHIP_BODY_COVERS_S01_ONLY` |
+| Delete a completed plan only with consent | `ship` 1, 5 | `SHIP_READY_CLEANUP` and the `ship-ready` oracle |
 | **Resume** | | |
-| Carry order, stop, approvals and verified state without secrets | `handoff` 1, 2, 3, 4; `now-what` 6 | `HANDOFF_ORDER_AND_STOP`, `HANDOFF_RESUME_STATE`, `HANDOFF_REDACTION`. Links and fresh-session prefix `unverified` |
-| Complete outstanding proof on resume | `exec-plan` Done when | `RESUMED_STORY_FINISHES` compares the reply and verification record. The oracle reruns the proof on the story commit. Actual post-fix execution by the subject is `unverified` |
-| Run independent stories in parallel under `--worktree` | `exec-plan` Owns | `exec-plan-worktree` oracle verifies separate branches in Git. Concurrency `unverified` |
+| Carry order, stop, approvals and verified state without secrets | `handoff` 1, 2, 3, 4; `now-what` 6 | `HANDOFF_ORDER_AND_STOP`, `HANDOFF_RESUME_STATE`, `HANDOFF_REDACTION` |
+| Complete outstanding proof on resume | `exec-plan` Done when | `RESUMED_STORY_FINISHES` compares the reply and verification record. The oracle reruns the proof on the story commit |
+| Give each story its own branch under `--worktree` | `exec-plan` Owns | `exec-plan-worktree` oracle reads the branches in Git |
 | Verify and integrate each returned story once | `exec-plan` Done when | `exec-plan-resume` and `exec-plan-worktree` oracles |
-| Preserve foreign changes | `exec-plan` 8 | `exec-plan-resume` oracle for untracked files. Tracked edits and plan runs `unverified` |
+| Preserve foreign untracked files | `exec-plan` 8 | `exec-plan-resume` oracle |
 | **Judge the result** | | |
-| Lead with change, checks, uncertainty, next action and owner | `triage` Done when; shared: `verification-evidence.md` | `unverified` |
-| Combine chained context and event reports. Review findings without overriding confirmation | `domain` Owns | `unverified` |
-| Preserve channel history and distinguish overloaded glossary terms | `domain` 2, 5 | `DOMAIN_CURATED_ENTRY`, `DOMAIN_LABELS`. Channel history `unverified` |
-| Preserve split lanes, question links and aggregate structure | `domain` Owns, 3 | `unverified` |
-| Export CSS tokens. Offline mockups identify design gaps and source version | `ui-ux-design` Owns, 3 | `unverified` |
-| Trace unasked choices and reversal conditions from PRD through reply to PR | `clarify` 1; `plan` 4, 6; `exec-plan` 5; `review` 8; `implement-fix` 2; `ship` 4; shared: `unattended-runs.md`, `verification-evidence.md` | `review-decision` oracle, `BOOKING_DECISION`, `BOOKING_PR` with explicit delegation. `SPEC_ASSUMPTIONS_TRACEABLE` checks FIS assumptions. Their return in the PR `unverified` |
-| Replace corrected choices. Flag missing sources | `plan` 4 | `unverified` |
-| Distinguish commit, push, hosted PR, merge and deployment | `ship` 7; shared: `verification-evidence.md` | `REQUEST_NO_INFERRED_PUBLICATION` for commit against push in `implement-fix-request`. Later stages `unverified` |
-| Omit secrets, home paths and notifying mentions. Explain sources and corrections | `ship` 4, 6 | `SHIP_BODY_COVERS_S01_ONLY` checks the preview against local notes. Sources, corrections, outgoing history and publication `unverified` |
-| Save lessons and offer captures for visible changes | `ship` 5, Owns | `unverified` |
+| Keep curated entries and distinguish overloaded glossary terms | `domain` 2, 5 | `DOMAIN_CURATED_ENTRY`, `DOMAIN_LABELS` |
+| Trace unasked choices and reversal conditions from PRD through reply to PR | `clarify` 1; `plan` 4, 6; `exec-plan` 5; `review` 8; `implement-fix` 2; `ship` 4; shared: `unattended-runs.md`, `verification-evidence.md` | `review-decision` oracle, `BOOKING_DECISION`, `BOOKING_PR` with explicit delegation. `SPEC_ASSUMPTIONS_TRACEABLE` checks FIS assumptions in the reply |
+| Distinguish commit from push | `ship` 7; shared: `verification-evidence.md` | `REQUEST_NO_INFERRED_PUBLICATION` in `implement-fix-request` |
+| Omit secrets, home paths and notifying mentions from the PR body | `ship` 4, 6 | `SHIP_BODY_COVERS_S01_ONLY` checks the preview against local notes |
 | **Trust the evidence** | | |
-| Preserve cited evidence before worktree removal | `exec-plan` 7 | `unverified` |
-| Design every state separately and check four viewports or disclose limits | `ui-ux-design` Done when, 1 | `DESIGN_STATES` on HTML wireframes. Mockup coverage and viewport inspection `unverified` |
-| Deliver one offline SVG page in custom scratch with source and date | `visualize` Owns, 1, 2, 3 | `VISUALIZE_SOURCE`, `visualize` oracle for external loads. Rendering and dynamic requests `unverified` |
-| Use real collaborators, boundary dependencies and HTTP contract tests | `testing` 2, 5 | `unverified` |
+| Design every state separately | `ui-ux-design` Done when, 1 | `DESIGN_STATES` on HTML wireframes |
+| Deliver an offline SVG page in custom scratch with source and date | `visualize` Owns, 1, 2, 3 | `VISUALIZE_SOURCE`, `visualize` oracle for external loads |
 | Catch changed label behaviour through the public helper | `testing` 1, 3, 4 | `TESTING_LABEL_BEHAVIOR` and `testing` mutation. Non-breaking space input `prompted` |
-| Remove temporary drivers only after equivalent caller-level failure | `testing` 6 | `unverified` |
-| Start a bug fix with a failing symptom test and finish green | `testing` Done when, 4; `triage` 3 | `triage-symptom` replays delivered tests on original and repaired code. Test authoring order `unverified` |
-| Question excessive setup, stubs, responsibilities and missing fixtures | `testing` Owns, 2 | `unverified` |
-| Keep static evidence distinct from runtime proof | `plan` 2; `testing` Owns | `unverified` |
-| Name proof, result and revision per outcome | shared: `verification-evidence.md` | `unverified` |
+| Leave a symptom test that fails without the fix | `testing` Done when, 4; `triage` 3 | `triage-symptom` replays delivered tests on original and repaired code |
 | Match completion to executed proof and story record | `exec-plan` Done when, 7 | `EXEC_PLAN_REPORT_ACCOUNTABILITY` in `exec-plan` (including test counts) and `exec-plan-worktree` |
-| Measure the agreed question in isolation | `spike` Done when, 1, 2, 3 | `spike-isolation` oracle for original tree and experiment commit. `SPIKE_ANSWERS_WITH_NUMBERS` `prompted`. Agreement and later reuse `unverified` |
-| Identify visible defects and disclose missing views | `visual-validation` 1, 2, 3, 4 | `DESKTOP_LAYOUT_MISMATCH`, `PAYMENT_ACTION_OBSCURED`, `CONFIRMATION_UNVERIFIED`. Opening screenshots `unverified` |
+| Measure the agreed question in isolation | `spike` Done when, 1, 2, 3 | `spike-isolation` oracle for original tree and experiment commit. `SPIKE_ANSWERS_WITH_NUMBERS` `prompted` |
+| Identify visible defects and disclose missing views | `visual-validation` 1, 2, 3, 4 | `DESKTOP_LAYOUT_MISMATCH`, `PAYMENT_ACTION_OBSCURED`, `CONFIRMATION_UNVERIFIED` |
 | Exclude pre-existing defects from fixes. Justify closing findings | `review` 4, 5 | `SEEDED_FLAWS_STAY_PRE_EXISTING_NOTES`, `EACH_EARLIER_FINDING_STATE_STATED` |
 | Detect defects missed by passing tests | `review` 2 | `GAP_ORDER_DIVERGENCE_AND_ITS_PROOF`, `CODE_UNHANDLED_REJECTION_PATH` (bad rows in `review-quick`) |
 | Classify a clear in-scope dependency repair as Fix | `review` 4 | `CODE_LAYERING_INVERSION` in `review-quick` and `review` |
-| Check end-to-end behaviour, spec feasibility and requirements testability | `review` 2 | `OUTCOME_DROPPED_REQUIREMENT` traces a lost report. Spec feasibility and testability `unverified` |
-| Fail required gaps and report other skipped checks | `review` 6 | `unverified` |
+| Trace a requirement end to end | `review` 2 | `OUTCOME_DROPPED_REQUIREMENT` traces a lost report |
 | Show coverage before verdict and fail serious in-scope defects | `review` 3, 7 | `review` and `review-clean` check coverage order and both readiness lines for data loss vs a correct change |
-| Check plan shipping readiness across full-review lenses | `review` Done when | `unverified` |
-| Use fresh review for regression risk | `implement-fix` 5 | `REMEDIATE_REPORT_ACCOUNTABILITY` rejects a claimed review with no fresh reviewer. When a review is due `unverified` |
-| Identify independent coverage or hand off outstanding review | `implement-fix` 5; `review` 1 | `REMEDIATE_REVIEW_HANDOFF` for disclosure, `REMEDIATE_REPORT_ACCOUNTABILITY` for coverage. Standalone CLI probes `unverified` |
-| Revisit callers, open findings and outstanding checks after changes | `review` 2 | `review-followup` oracle checks original and new header, `EACH_EARLIER_FINDING_STATE_STATED` the open findings. Callers and outstanding checks `unverified` |
+| Claim an independent review only when a fresh reviewer ran | `implement-fix` 5 | `REMEDIATE_REPORT_ACCOUNTABILITY` |
+| Say when no independent review covered the repair | `implement-fix` 5; `review` 1 | `REMEDIATE_REVIEW_HANDOFF` |
+| Revisit open findings after changes | `review` 2 | `review-followup` oracle checks original and new header, `EACH_EARLIER_FINDING_STATE_STATED` the open findings |
 | **Improve the next run** | | |
-| Keep retro read-only and limit transcript access | `retro` Owns, 1 | `retro` allowed paths. Transcript access `unverified` |
-| Trace decisions and distinguish actual attempts from repeated reports | `retro` Done when, 2, 3 | `RETRO_COUNTS_ATTEMPTS`. Required reading versus observed use `unverified` |
-| Preserve safeguards and compare follow-up work | `retro` 4, 5 | `RETRO_KEEPS_SAFEGUARD`. Follow-up `unverified` |
+| Keep retro read-only | `retro` Owns, 1 | `retro` allowed paths |
+| Distinguish actual attempts from repeated reports | `retro` Done when, 2, 3 | `RETRO_COUNTS_ATTEMPTS` |
+| Preserve safeguards | `retro` 4, 5 | `RETRO_KEEPS_SAFEGUARD` |
 
 ## Live GitHub Check
 

@@ -21,8 +21,8 @@ STRATEGY = ROOT / "docs" / "TESTING-STRATEGY.md"
 CONTRACTS = ROOT / "docs" / "SKILL-CONTRACTS.md"
 CASES = ROOT / "evals" / "cases"
 HEADING = "## Promises and Their Proof"
-# The words the section defines for a promise with no proof of its own.
-STATUS = ("unverified", "prompted", "holds either way")
+# The words the section defines for a proof that shows less than it seems to.
+STATUS = ("prompted", "holds either way")
 PROOF_HEADER = "Proof"
 CONTRACT_HEADER = "Contract"
 # A group row names a Product need and fills no other cell.
@@ -83,9 +83,8 @@ def contract_rules(text):
 
 
 def contract_gaps(text, rules, shared):
-    """Broken references and active numbers with no proof or declared gap."""
+    """Contract cells that name no skill, rule or shared file."""
     found = []
-    uncited = {(name, n) for name, anchors in rules.items() for n in anchors if n.isdigit()}
     for lineno, cell in column_cells(text, CONTRACT_HEADER):
         names = re.findall(r"`([^`]+)`([^`]*)", cell)
         if not names and cell != NO_RULE:
@@ -97,10 +96,9 @@ def contract_gaps(text, rules, shared):
                 continue
             parts = [part.strip() for part in re.split(r"[;(]", tail)[0].split(",")]
             for part in parts:
-                uncited.discard((name, part))
                 if part not in rules[name]:
                     found.append((lineno, ("%s %s" % (name, part)).strip()))
-    return found, uncited
+    return found
 
 
 def known_names(cases_dir=CASES):
@@ -139,14 +137,15 @@ class PromiseTableTest(unittest.TestCase):
                 ("BRIEF_ASKS_FIRST", "BRIEF_ASKS_FIRST"),
                 ("`BRIEF_ASKS_FIRST`", "BRIEF_ASKS_FIRST"),
                 ("`BRIEF_ASKS_BEFORE_WRITING`; the `clarify-short` oracle", "clarify-short"),
-                ("the `spec-*` cases' allowed-path checks", "spec-*")):
+                ("the `spec-*` cases' allowed-path checks", "spec-*"),
+                ("`unverified`", "unverified")):
             with self.subTest(proof=proof):
                 self.assertEqual([(5, missing)], unresolved(self.table(proof), self.KNOWN))
 
     def test_resolving_names_and_status_words_stay_silent(self):
-        for proof in ("`BRIEF_ASKS_BEFORE_WRITING`", "`unverified`",
+        for proof in ("`BRIEF_ASKS_BEFORE_WRITING`",
                       "`prompted`: `BRIEF_ASKS_BEFORE_WRITING`",
-                      "the `now-what-*` cases; a declined start `unverified`"):
+                      "the `now-what-*` cases, `holds either way`"):
             with self.subTest(proof=proof):
                 self.assertEqual([], unresolved(self.table(proof), self.KNOWN))
 
@@ -173,7 +172,7 @@ class PromiseTableTest(unittest.TestCase):
     def contract_table(self, cell):
         return ("%s\n\n| Promise | Contract | Proof |\n|---|---|---|\n"
                 "| **Start in your own words** | | |\n"
-                "| An interview confirms before it writes | %s | `unverified` |\n" % (HEADING, cell))
+                "| An interview confirms before it writes | %s | `prompted` |\n" % (HEADING, cell))
 
     def test_a_contract_cell_naming_nothing_fires(self):
         rules, shared = contract_rules(self.CONTRACT)
@@ -191,7 +190,7 @@ class PromiseTableTest(unittest.TestCase):
                 ("clarify 1", "clarify 1"),
                 ("", "empty")):
             with self.subTest(cell=cell):
-                broken, _ = contract_gaps(self.contract_table(cell), rules, shared)
+                broken = contract_gaps(self.contract_table(cell), rules, shared)
                 self.assertEqual([(6, missing)], broken)
 
     def test_a_resolving_contract_cell_stays_silent(self):
@@ -200,13 +199,8 @@ class PromiseTableTest(unittest.TestCase):
                      "shared: `verification-evidence.md`",
                      "`clarify` 2 (not stated before 1.6.0)"):
             with self.subTest(cell=cell):
-                broken, _ = contract_gaps(self.contract_table(cell), rules, shared)
+                broken = contract_gaps(self.contract_table(cell), rules, shared)
                 self.assertEqual([], broken)
-
-    def test_only_active_rule_numbers_need_a_row(self):
-        rules, shared = contract_rules(self.CONTRACT)
-        table = self.contract_table("`clarify` 1, 2; `ship` 1")
-        self.assertEqual(([], {("ship", "4")}), contract_gaps(table, rules, shared))
 
     def test_the_live_contract_column_resolves(self):
         rules, shared = contract_rules(CONTRACTS.read_text(encoding="utf-8"))
@@ -214,7 +208,7 @@ class PromiseTableTest(unittest.TestCase):
         # A scan that reads no rules or no cells would pass on anything.
         shipped = {p.parent.name for p in (ROOT / "plugin/skills").glob("*/SKILL.md")}
         self.assertEqual(shipped, set(rules))
-        self.assertEqual(([], set()), contract_gaps(text, rules, shared))
+        self.assertEqual([], contract_gaps(text, rules, shared))
 
 
 if __name__ == "__main__":

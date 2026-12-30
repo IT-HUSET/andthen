@@ -2,7 +2,7 @@
 
 - [Skill contracts](SKILL-CONTRACTS.md) define what every skill must do.
 - `SKILL.md` and the files it loads implement that behaviour.
-- [Testing Strategy](TESTING-STRATEGY.md) § Promises and Their Proof maps each promise to evidence and gaps.
+- [Testing Strategy](TESTING-STRATEGY.md) § Promises and Their Proof maps each promise an eval proves to its evidence.
 
 ## The one test
 
@@ -197,7 +197,7 @@ Follow `docs/ARCHITECTURE.md` § Reference Syntax in Skill Prompts.
 ## Changing a skill
 
 Read the affected contract and shared rules in `docs/SKILL-CONTRACTS.md`.
-Locate proof or gaps in **Testing Strategy** § Promises and Their Proof.
+Locate its proof in **Testing Strategy** § Promises and Their Proof, where a rule with no row has no eval.
 Change the contract by design before adding a main-path rule or taking over a decision the contract assigns to the user or another skill.
 A one-sentence guard against a destructive failure needs no contract line.
 
