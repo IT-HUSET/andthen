@@ -4,7 +4,7 @@ Who may change a FIS, when, and through which channel.
 
 Until execution begins (the story leaves `pending`), the owning `andthen:plan` skill and explicit mechanical review remediation may rewrite FIS prose. Another story's run, its plan run, or a `clarify` amendment only appends under `## Discovered Requirements`.
 
-During execution, everything above the FIS's two tail sections, `## Discovered Requirements` then `## Implementation Observations`, is read-only except through a design-change amendment. The agent appends to the tail sections with its own editor. A tail section the FIS lacks is created on first append, Discovered Requirements above an existing Implementation Observations.
+During execution, everything above the FIS's two tail sections, `## Discovered Requirements` then `## Implementation Observations`, is read-only except through a design-change amendment. The agent appends to the tail sections with its own editor, and a `clarify` amendment appends under `## Discovered Requirements`. A tail section the FIS lacks is created on first append, Discovered Requirements above an existing Implementation Observations.
 
 Task progress lives in the plan's story row, never in the FIS.
 
@@ -29,7 +29,7 @@ A scenario-only amendment changes title and Given/When/Then only. Its tags and i
 A test a FIS `Proof` runs that exists before the change starts is its scenario's executable form, so its assertions follow the scenario's text, never the code. Agents rewrite a test they cannot pass, so they change only when:
 
 - the scenario changes by amendment;
-- an outranking reading the executing skill admits – a `sharedDecision`, or a Discovered Requirement appended before the change started – is recorded as a `spec-stale` `#### DRIFT` line naming the test;
+- an outranking reading the executing skill admits – a `sharedDecision`, or a Discovered Requirement appended before the change started or traced from a `PRD amendment` – is recorded as a `spec-stale` `#### DRIFT` line naming the test;
 - an assertion contradicts the scenario's title or Given/When/Then. Correct it to the text, never past it, and record it under `## Implementation Observations`, quoting the clause.
 
 Setup and harness change freely. A Drift Note never excuses an assertion moved toward the code: review judges the reading it cites.

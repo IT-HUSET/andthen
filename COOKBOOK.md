@@ -221,7 +221,7 @@ The approach, the promise or the story list has changed.
 
 - `plan` writes a story's FIS afresh from your request and its sources, so name what must survive from the old one, as the first prompt does.
 - A PRD amendment adds a Discovered Requirement to each pending story it affects and prints the command that revises the first. Revise the others before they run.
-- Once a story has started, its row and FIS stay as written. A change to its work, or a story added to a started plan, becomes new stories in the same plan: name the change and the discoveries, checks and proofs that must still hold, even from completed stories.
+- Once a story has started, its row and FIS stay as written. A change to one in progress is added to its FIS as a Discovered Requirement, and you resume it. A change to a finished one, or a story added to a started plan, becomes new stories in the same plan: name the change and the discoveries, checks and proofs that must still hold, even from completed stories.
 - To drop a story that is not done from a plan already cut, set its status to `skipped` in `plan.json` by hand, and do the same for each story that depends on it, which otherwise stays blocked.
 - A plan marked `shipped` is history. Plan the change in a free sibling directory against the same requirements. Under `Record: tracker`, give `clarify` the PRD's issue URL instead of `prd.md`.
 - Behavior that breaks the agreement is [a bug](#a-bug-or-a-broken-build), not a revision.

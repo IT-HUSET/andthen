@@ -34,7 +34,7 @@ Changes to them, including renames and removals, are listed here.
 - **Publish the PR you previewed.** `ship` offers separate choices for delivery, tracker updates and cleanup in one approval round and withholds delivery if outgoing commits expose secrets or home paths.
   Under `--no-push` the host needs approval for the prepared head, base and commit, with a fresh preview and handoff if any change.
   The bundle of a plan that is not ready always stays.
-- **A started plan stays in place when its requirements change.** `clarify` no longer moves the plan and FIS files into `superseded/`: a change to started work, or a story added to a started plan, is planned as new stories in the same plan, and started stories keep their rows and FIS files.
+- **A started plan stays in place when its requirements change.** `clarify` no longer moves the plan and FIS files into `superseded/`: a change to a story in progress is added to its FIS and applies when the story resumes, and a change to a finished story, or a story added to a started plan, is planned as new stories in the same plan.
   `ship`, `now-what` and `review` no longer treat a `superseded/` folder specially, so if a plan in progress has one, copy what its FIS Implementation Observations should teach into Learnings and delete it, or move its files back where no replacement plan exists yet.
 - **See what changed and who acts next.** Results lead with checks and risks, including who can unblock your task after a `triage` fix. Delivery reports name the confirmed branch and revision, and the PR gives the planner’s and fixer’s choices, reasons and consequences and lists your corrections separately.
 

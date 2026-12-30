@@ -265,7 +265,7 @@ When amending, skip this step if the `andthen:plan` skill invoked this run or an
 
 Reconcile even partial answers with the active plan naming this PRD, excluding `shipped` history.
 For an active plan read [`plan-schema.md`](../../references/plan-schema.md) § Story revision and § Story prerequisites.
-For changes confined to existing pending stories, append the amendment to each affected FIS as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
+Append the amendment to the FIS of each affected `pending` or `in-progress` story as a Discovered Requirement (`Traced from: PRD amendment`), which outranks its scenarios until revised.
 
 ## Follow-up
 

@@ -127,7 +127,8 @@ It is what the started session cannot read from the project files: the user's or
 Use the supplied revision request or prepare one:
 
 - Changes confined to existing pending stories – read the first FIS needing revision and use `"story <id> of <plan.json> – <change and retained obligations>. Revise its FIS."`
-- Stories added or removed, or started work changed – use the active plan's directory.
+- An `in-progress` story changed – its FIS is not revised. Resume it with the `andthen:exec-plan` skill on that FIS, carrying the change in the command unless the FIS already holds it as a Discovered Requirement.
+- Stories added or removed, or a `done` story's work changed – use the active plan's directory.
 
 For a new story list, read the plan and every retained story's brief and FIS, including completed stories whose behavior must hold.
 Pass the current governing source, the full revised scope of work not yet started, destination and applicable shared decisions and checks.

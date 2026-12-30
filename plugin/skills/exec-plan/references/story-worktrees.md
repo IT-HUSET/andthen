@@ -14,6 +14,7 @@ Create each new worktree yourself with `git worktree add -b story/{id} {path} {B
 Dispatch the story into that root, with `FIS_PATH` and every other path absolute under it, because a relative path resolves against the main checkout and silently edits it.
 Never let the agent host isolate the subagent in a worktree of its own making.
 Rerun a failed story in its preserved worktree and branch, never in a new worktree beside them.
+First copy into its FIS each Discovered Requirement the `BASE_BRANCH` copy gained since.
 
 Pass the main root and `BASE_BRANCH`, the distinct story root, branch and expected tip (base at creation, story tip on resume).
 Require the executor to:
@@ -35,7 +36,7 @@ From the main checkout on `BASE_BRANCH`, check each successful return in order:
 - Unless the tip is already merged, require commits past `BASE_BRANCH` (`git rev-list --count {BASE_BRANCH}..story/{id}` above `0`), then merge the verified tip with `git merge --no-ff story/{id}`.
 
 On a mismatch, fail the story as misplaced and keep its worktree unmerged.
-For conflicts solely appending to the changelog or `Learnings`, keep both additions.
+For conflicts solely appending to the changelog, `Learnings` or the story's own FIS, keep both additions, a shared one once.
 Otherwise `git merge --abort`, preserve the failed story's worktree and report conflicting paths and both FIS paths.
 
 Run fast on each merged batch before branching again and repair failures per plan-run Step 3.

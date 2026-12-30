@@ -23,7 +23,8 @@
    A skipped dependency or unmet prerequisite blocks this story.
    If a `dependsOn` story is not yet `done` and nothing else blocks this one, ask whether to run anyway, recommending no.
    Under `--auto`, stop.
-4. **Shared decisions and discoveries.** Applicable `sharedDecisions` and the FIS's Discovered Requirements (read through their Interpretation) are execution input and outrank FIS text contradicting them.
+4. **Shared decisions and discoveries.** Append an approved change to this story's requirements that the request carries and its FIS does not yet hold, as a Discovered Requirement (`Traced from: PRD amendment`).
+   Applicable `sharedDecisions` and the FIS's Discovered Requirements (read through their Interpretation) are execution input and outrank FIS text contradicting them.
    Record that text as a `spec-stale` `#### DRIFT` line.
    The scenario's bound Proof follows the outranking reading.
 
@@ -35,7 +36,7 @@ Keep FIS references, including local IDs, out of the code, tests, and lasting do
 When a durable ADR or requirement explains a non-obvious implementation choice, give the reason and cite that source at the choice.
 
 Baseline `git status` before the first edit.
-What it shows then is foreign, except on a re-run of this story the changes implementing its FIS tasks.
+What it shows then is foreign, except on a re-run of this story the changes implementing its FIS tasks, and a requirement change recorded in its FIS and PRD.
 Never revert, stash, or stage a foreign change.
 Set a pending row `in-progress` before task edits.
 
@@ -108,7 +109,7 @@ Once the last task's `Verify` passes, in this order:
    `at` is a UTC ISO-8601 minute.
    `summary` is one line quoted from Step 3's output: the proof command, its exit status, and the runner's own result line (`{cmd} -> exit=0, Ran 4 tests, OK`).
 3. **Write what the project keeps**: a changelog entry for a user-facing change where the project keeps a changelog, and each story-level trap as one `Learnings` bullet under its fitting topic, admitted against its header note.
-4. **Commit** the change set, the review's applied fixes, the FIS, `plan.json`, and the writes of Steps 4.1 and 4.3, per `verification-evidence.md` § The commit rule.
+4. **Commit** the change set, the review's applied fixes, the FIS and any uncommitted PRD change it records, `plan.json`, and the writes of Steps 4.1 and 4.3, per `verification-evidence.md` § The commit rule.
    The message is a subject and two trailers with no body:
 
    ```

@@ -173,7 +173,8 @@ Leave gitignored files uncommitted.
 Name each FIS `s{NN}-{name}.md` beside its plan, with zero-padded number and kebab-case name.
 Its `**Plan**:` is project-root-relative POSIX without `./`, its `**Story-ID**:` the row ID.
 Number new stories above the highest existing ID for this work, else start at S01.
-A story past `pending` keeps its row and FIS as written: a change to its work is a new story.
+A story past `pending` keeps its row and FIS as written.
+A change to a `done` story's work is a new story, and a change to an `in-progress` one follows `plan-schema.md` § Story revision.
 For new work at a destination holding a `shipped` plan, use a free sibling directory and keep `prd` pointing to the governing PRD.
 
 - A plan story: its canonical FIS path beside the existing plan.

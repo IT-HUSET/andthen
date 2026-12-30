@@ -73,7 +73,7 @@ Questions and confirmations below describe attended runs. Only skills supporting
 4. Challenge consequential answers and raise unmentioned alternatives and limits.
 5. Recommend the smallest useful first feature for broad work.
 6. Have a fresh reviewer check the PRD once. Raise blockers with the user. Unattended, resolve them from evidence or block the amendment.
-7. Record the change, scope and approver at the source. For delegated choices cite the `--auto` request and its named gaps. For pending-only changes annotate affected specs. Route changes to started work to `plan` as new stories.
+7. Record the change, scope and approver at the source. For delegated choices cite the `--auto` request and its named gaps. For changes to unfinished stories annotate affected specs. Route changes to finished work to `plan` as new stories.
 8. Ask openly about an unknown need or missing facts. Once the need is clear, lead each requirements choice with a recommendation and reason.
 9. State scope before interviewing. Use product scope for a whole product when Product does not yet describe it.
 

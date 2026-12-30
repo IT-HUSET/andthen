@@ -23,7 +23,7 @@ Attack the change set's tests and proofs with four falsifiers:
   - A test a FIS `Proof` runs that exists before the change keeps its assertions, with three exceptions:
     - they contradicted the scenario's title or Given/When/Then;
     - a scenario amendment changed them;
-    - an outranking reading changed them – a `sharedDecision` or a Discovered Requirement predating the change, recorded as a `spec-stale` DRIFT line naming the test.
+    - an outranking reading changed them – a `sharedDecision` or a Discovered Requirement predating the change or traced from a `PRD amendment`, recorded as a `spec-stale` DRIFT line naming the test.
   - An assertion moved toward the code rather than the scenario's text is a `code-defect` routed `Fix`, whatever line records it; a correct but unrecorded correction routes `Note`.
 
 

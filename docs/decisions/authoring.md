@@ -73,7 +73,11 @@ The move took the plan away from `review` and `ship` until a replacement existed
 It is a live-work guard, kept because the overwrite is destructive and a gitignored bundle cannot be restored.
 Rejected: moving the files in `plan` at its first write, which keeps the folder and its readers in `ship`, `review` and `now-what`.
 
-Reopens on a run where `plan` rewrites or drops a started story's row or FIS.
+*Amended 2026-12-30, at the maintainer's word: a change to an `in-progress` story is appended to its FIS as a Discovered Requirement, and only a change to a `done` story is a new story.*
+A replacement story left the old one dependency-ready, so `exec-plan` built it first against the withdrawn requirement.
+Rejected: keeping the replacement and asking the user to set the old story `skipped`, which also needed rules for its leftover code, remaining scope, sign-offs and dependents, and stopped an unattended run.
+
+Reopens on a run where `plan` rewrites or drops a started story's row or FIS, or a resumed story builds its scenario text over the appended requirement.
 
 ## A FIS carries only what the executor would miss
 
