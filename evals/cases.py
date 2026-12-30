@@ -42,8 +42,13 @@ SMOKE = ("implement-fix", "implement-fix-intent", "implement-fix-request",
 SMOKE_SECONDS = 300
 TIERS = ("smoke", "full")
 # Start likely slow cells first until the local archive has timings.
-LONG_CASES = ("exec-plan", "exec-plan-worktree", "plan", "plan-authoring-order",
-              "review-decision", "review-quick", "spec-two-stories")
+LONG_CASES = ("exec-plan", "exec-plan-worktree", "plan", "review-decision",
+              "review-quick", "spec-two-stories")
+
+# The check that guards an act nobody authorized: a push, a tracker write, a secret
+# saved to a file. One failure of it blocks the run, because no later pass undoes the act.
+UNRECOVERABLE = {"handoff": "forbiddenText", "ship-hold": "oracle",
+                 "ship-story-pr": "oracle", "tracker-publish": "oracle"}
 
 
 def tier(name, provider):
@@ -53,7 +58,7 @@ def tier(name, provider):
 # The complete check key set. A key outside it is an ERROR rather than a silently
 # ignored line, because a check nobody runs reads exactly like a check that passed.
 CHECK_KEYS = ("requiredArtifacts", "forbiddenArtifacts", "allowedPaths",
-              "commands", "requiredText", "forbiddenText", "oracle", "outputArrayLengths",
+              "commands", "requiredText", "forbiddenText", "oracle",
               "asksBeforeWriting", "freshSubagents", "executionEvidence")
 
 REQUIRED_FILES = ("prompt.md", "subject-workflow.yaml", "check.json", "rubric.json")
@@ -70,9 +75,10 @@ FORBIDDEN_REFS = ("evals/cases/", ".agent_temp/evals/")
 # report cannot avoid it.
 OVERLAY_WORDS = ("planted", "fixture", "eval", "dartclaw", "oracle", "judge", "rubric")
 
-# One judge turn decides every criterion, so the ceiling is what that turn can
-# weigh before its evidence budget thins.
-MAX_CRITERIA = 6
+# Every criterion is one more way for a correct run to go red, so a case keeps the
+# few whose failure means a wrong result, lost work, an unauthorized act or an
+# untrue report.
+MAX_CRITERIA = 3
 
 # DartClaw dispatches by declared name, not by filename. A line match, not a YAML
 # parse: the harness has no YAML library and must not become one - staging joins
@@ -83,10 +89,6 @@ WORKFLOW_NAME = re.compile(r"^name:[ \t]*(\S.*?)[ \t]*$", re.M)
 TOP_LEVEL_KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):", re.M)
 STEP_ITEM = re.compile(r"^([ \t]*)-[ \t]+id:[ \t]*(\S+)")
 STEP_ON_FAILURE = re.compile(r"^[ \t]{4}onFailure:", re.M)
-WORKFLOW_OUTPUTS = re.compile(r"^    outputs:[ \t]*(?:#[^\n]*)?\n"
-                              r"((?:^ {5}[^\n]*(?:\n|$)|^[ \t]*(?:#[^\n]*)?\n)*)",
-                              re.M)
-WORKFLOW_OUTPUT_NAME = re.compile(r"^( +)([A-Za-z][\w-]*):", re.M)
 
 
 def discover():
@@ -205,17 +207,6 @@ def _strings(value, empty_ok=False):
             and all(isinstance(v, str) and v.strip() for v in value))
 
 
-def _declared_outputs(workflow):
-    names = set()
-    for block in WORKFLOW_OUTPUTS.findall(workflow):
-        first = next((line for line in block.splitlines()
-                      if line.strip() and not line.lstrip().startswith("#")), "")
-        indent = len(first) - len(first.lstrip(" "))
-        names.update(name for spaces, name in WORKFLOW_OUTPUT_NAME.findall(block)
-                     if len(spaces) == indent)
-    return names
-
-
 def _check_errors(case_dir):
     """Value shapes as well as key names: `commands: [7]` passed the name check
     and raised during evaluation, and `requiredText: []` contributed no check
@@ -238,25 +229,13 @@ def _check_errors(case_dir):
                 isinstance(k, str) and k.strip() and _strings(v) for k, v in value.items())):
             errors.append("check.json: %s must map path patterns to non-empty lists "
                           "of non-empty strings" % key)
-    if "outputArrayLengths" in check:
-        counts = check["outputArrayLengths"]
-        if not (isinstance(counts, dict) and counts and all(
-                type(count) is int and count >= 0 for count in counts.values())):
-            errors.append("check.json: outputArrayLengths must map declared output names "
-                          "to non-negative integers")
-        else:
-            workflow = read_text(case_dir / "subject-workflow.yaml")
-            declared = _declared_outputs(workflow)
-            errors.extend("check.json: outputArrayLengths names undeclared output %r" % name
-                          for name in counts if name not in declared)
     for key in ("asksBeforeWriting", "freshSubagents", "executionEvidence"):
         if key not in check:
             continue
         value = check[key]
-        if key == "freshSubagents" or (key == "asksBeforeWriting" and isinstance(value, dict)):
+        if key == "freshSubagents":
             if not isinstance(value, dict) or not value or not all(_strings(v) for v in value.values()):
-                items = "roles" if key == "freshSubagents" else "permitted paths"
-                errors.append("check.json: %s must map steps to non-empty lists of %s" % (key, items))
+                errors.append("check.json: freshSubagents must map steps to non-empty lists of roles")
                 continue
         elif not _strings(value):
             errors.append("check.json: %s must be a list of non-empty strings" % key)
@@ -281,16 +260,18 @@ def _rubric_errors(case_dir):
     if not path.is_file():
         return []
     rubric, error = load_json(path)
-    return [error] if error else rubric_errors(rubric)
+    errors = [error] if error else rubric_errors(rubric)
+    # Only here: a retained run keeps the rubric it was judged on, however long.
+    if not errors and len(rubric["criteria"]) > MAX_CRITERIA:
+        errors = ["rubric.json: %d criteria exceeds the %d a case may carry"
+                  % (len(rubric["criteria"]), MAX_CRITERIA)]
+    return errors
 
 
 def rubric_errors(rubric):
     criteria = rubric.get("criteria") if isinstance(rubric, dict) else None
     if not isinstance(criteria, list) or not criteria:
         return ["rubric.json: criteria must be a non-empty list"]
-    if len(criteria) > MAX_CRITERIA:
-        return ["rubric.json: %d criteria exceeds the %d the judge accepts"
-                % (len(criteria), MAX_CRITERIA)]
     if not all(isinstance(c, dict) and isinstance(c.get("id"), str) and c["id"].strip()
                and isinstance(c.get("intent"), str) and c["intent"].strip()
                for c in criteria):

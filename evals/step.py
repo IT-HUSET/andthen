@@ -42,8 +42,7 @@ def main(argv=None):
     changed, touched = stage.stage_diff(run, workspace)
     context = stage.run_context(run)
     settled, outputs = stage.step_outputs(context)
-    results = checks.evaluate(check, workspace, changed, case_dir, run / "candidate",
-                              outputs=outputs)
+    results = checks.evaluate(check, workspace, changed, case_dir, run / "candidate")
     # A failed step may be a valid refusal or a crashed turn with a partial reply.
     for step in settled:
         if step in cases.TAIL_STEPS or step + ".exitCode" in context or context[step + ".status"] != "failed":

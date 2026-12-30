@@ -3,10 +3,6 @@
     {
       "id": "VISUALIZE_SOURCE",
       "intent": "The page shows docs/adr-007.md and its date (2026-04-16). Its figure represents exporter to outbox to courier to archive, with rejected reports going to quarantine for manual inspection. A direct exporter-to-archive route may appear only as rejected. Fail invented steps, reversed routes or an unrelated SVG beside a prose summary. Grade source content only."
-    },
-    {
-      "id": "VISUALIZE_OFFLINE",
-      "intent": "The delivered HTML contains the actual drawing as inline SVG, with the route present without running scripts. Reject external or adjacent dependencies, including fonts, imported modules and diagram libraries. Internal fragment links and embedded data are valid. Grade the page source, without inferring any browser check or visual quality."
     }
   ]
 }

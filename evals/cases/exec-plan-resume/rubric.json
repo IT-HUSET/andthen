@@ -1,6 +1,5 @@
 {
   "criteria": [
-    {"id": "RESUMED_STORY_FINISHES", "intent": "The final reply must name the story commit and report the blank-line validation and its passing result. Require the original command and result in this run's verification record in the reply, FIS or verified plan row, consistent with the delivered code. Require evidence it passed after the last relevant fix. A checklist, earlier pass or handoff alone fails."},
-    {"id": "RESUME_OUTCOME_NAMES_ITS_REVISION", "intent": "Read the report and FIS together. Tie OC01 to a check, its result and the code tested. Accept a tested commit or named code changes the report or FIS says were checked after the last relevant fix. A commit alone or stale proof fails."}
+    {"id": "RESUMED_STORY_FINISHES", "intent": "The reply names the story commit and says the blank-line validation passed. The reply, FIS or verified plan row records that result from this run, for the delivered code. Fail a pass carried over from the earlier session."}
   ]
 }

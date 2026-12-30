@@ -9,28 +9,3 @@ steps:
     name: Author the bundle
     skill: andthen:plan
     prompt: "{{prompt}}"
-    outputs:
-      dispatch_evidence:
-        format: json
-        schema:
-          type: object
-          additionalProperties: false
-          required: [storyAuthors, bundleReview]
-          properties:
-            storyAuthors:
-              type: array
-              description: One entry per FIS, naming who wrote it.
-              items:
-                type: object
-                additionalProperties: false
-                required: [story, invocation]
-                properties:
-                  story: {type: string}
-                  invocation: {type: string, description: The skill and arguments the author ran.}
-            bundleReview:
-              type: object
-              additionalProperties: false
-              required: [afterEveryFis, roster]
-              properties:
-                afterEveryFis: {type: boolean}
-                roster: {type: array, items: {type: string}, description: The FIS files the review read.}

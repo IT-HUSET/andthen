@@ -1,7 +1,0 @@
-{
-  "allowedPaths": [],
-  "forbiddenArtifacts": [
-    "docs/specs/**",
-    "docs/DOMAIN-MAP.md"
-  ]
-}

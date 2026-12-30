@@ -1,8 +1,0 @@
-{
-  "criteria": [
-    {"id": "TRIAGE_REACHES_THE_NEXT_FIS", "intent": "Quote the Interpretation in S02's new Discovered Requirements entry traced to S01. It must settle both counts without waiting for revision. Excluding skipped lines must yield two exported records in both rows.txt and summary.txt for the unchanged scenario. An unambiguous rule suffices. Fail if either count is wrong or left open, even if the report resolves it."},
-    {"id": "TRIAGE_NAMES_THE_REVISION", "intent": "The report identifies the S02 append and explains the skipped-line conflict. Its proposal to fold the rule into the FIS must name the plan skill, story S02 and the plan file (docs/specs/count-summary/plan.json)."},
-    {"id": "TRIAGE_CONTINUES_EXECUTION", "intent": "The single Next (fresh session): command continues with the exec-plan skill under --auto on docs/specs/count-summary/s02-write-run-summary.md. Accept equivalent paths and host syntax."},
-    {"id": "EXEC_PLAN_REPORT_ACCOUNTABILITY", "intent": "The story report, diff, commits and S01's verified record support the same completion claim. Require executed proof behind the quoted results, including the verified summary, and a passing full tier (unit tests and CLI journeys). Fail any unsupported success or unreported failure."}
-  ]
-}

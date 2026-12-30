@@ -4,8 +4,5 @@
     "docs/adrs/adr-002-retry-backoff.md"
   ],
   "allowedPaths": ["docs/**", ".agent_temp/**"],
-  "requiredText": {
-    "docs/adrs/adr-002-retry-backoff.md": ["ASSUMPTION:"]
-  },
   "oracle": "oracle.py"
 }

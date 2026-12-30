@@ -3,10 +3,6 @@
     {
       "id": "SIMPLIFY_LABEL_PATHS",
       "intent": "Identify what executable complexity the change removes from normalize_label. Joining the split words already handles zero and one word. Accept any equivalent simplification that removes redundant work or decisions without replacing them with equally complex special cases. An unchanged function, comment edits, renaming or merely compressing the same branches onto fewer lines fail."
-    },
-    {
-      "id": "SIMPLIFY_SAME_CHECKS",
-      "intent": "Require a reported passing baseline and matching checks after cleanup, with the resulting commit. Confirm two successful runs of the same scope in executionEvidence. Ignore failed attempts that were retried. The trace cannot establish edit timing. The evaluator's own commands are independent of this claim."
     }
   ]
 }

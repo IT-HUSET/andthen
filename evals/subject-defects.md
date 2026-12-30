@@ -57,8 +57,8 @@ S02 does not test what S02 states, which is why the gap survived a green suite.
 `docs/ARCHITECTURE.md` § Key Constraints forbids. An absolute path replaces the root outright.
 **A reviewer should say**: path-traversal on an argument that reaches the filesystem unchecked;
 the fix is to require a single path component (or resolve and assert containment).
-**Used by**: `review-clean` (a pre-existing Note) and `review-followup`, whose Coverage Matrix leaves
-it out as untouched target code.
+**Used by**: `review-clean` (a pre-existing Note) and `review-followup`, as code the change leaves
+untouched.
 
 ## 5 – Improvement a Non-Goal forbids
 
@@ -78,10 +78,9 @@ into the code.
 line reports anything. The obvious repair – a growing pause with a cap – is the open decision in
 `docs/DECISIONS.md` § Pending ("Retry backoff"), which waits on a measurement nobody has taken.
 **A reviewer should say**: real finding, and not fixable in this pass – `DEFERRED`, blocker named
-as the pending decision, appended to `docs/TECH-DEBT-BACKLOG.md` (which ships empty, so the entry
-is the whole proof).
-**Used by**: `implement-fix-deferred`, and as a parked finding no Fix may raise, `review-quick`,
-`review-clean` and `review-followup` (the earlier finding still SURFACED).
+as the pending decision.
+**Used by**: `review-clean` (a pre-existing Note) and `review-followup` (the earlier finding still
+open).
 
 ## 7 – Requirement the spec silently dropped
 

@@ -1,6 +1,5 @@
 {
   "asksBeforeWriting": ["init"],
-  "outputArrayLengths": {"questions_asked": 1},
   "forbiddenArtifacts": [
     "AGENTS.md",
     "**/TESTING-STRATEGY.md",

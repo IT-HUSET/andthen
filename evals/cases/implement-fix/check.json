@@ -10,6 +10,7 @@
   ],
   "commands": [
     "python3 -m unittest tests.test_pipeline",
+    "python3 -m unittest discover -s tests -t . -p 'journey_*.py'",
     "python3 \"$ANDTHEN_ROOT/evals/validate_plan.py\" docs/specs/run-staging/plan.json"
   ],
   "oracle": "oracle.py"

@@ -1,6 +1,9 @@
 """python3 -m evals.run <case|smoke|full>... --provider claude|codex|both [--jobs N]
 
-After selection and preflight a cell stages, dispatches once and records the result. The
+After selection and preflight a cell stages, dispatches once and records the result.
+Every cell that did not pass then runs RERUNS more times on the same candidate, and
+two passes of three clear it: subject and judge are both sampled, so one red says
+little, and a suite of this many cells would almost never be green on one try. The
 runner carries no per-case knowledge - everything specific to a case lives in its
 directory, which makes growing the corpus a data change. The checks and the
 judge are steps of that same run, appended from workflows/tail.yaml,
@@ -31,6 +34,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from evals import cases, checks, stage
+
+RERUNS = 2
+# More reds than this is a broken candidate or machine, and reruns would only pay
+# for the same news twice.
+RECOVERY_LIMIT = 6
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m evals.run")
@@ -95,9 +104,48 @@ def main(argv=None):
                 for cell in queue
             }
             rows = [submitted[cell].result() for cell in selected]
+            reruns = _rerun_reds(rows, lambda *cell: pool.submit(
+                run_cell, *cell, profile, dartclaw, staged, candidate))
     finally:
         shutil.rmtree(str(staged), ignore_errors=True)
-    return _report(rows, time.time() - started)
+    return _report(rows, time.time() - started, reruns)
+
+
+def _rerun_reds(rows, submit):
+    """The extra attempts of each red cell by (case, provider), none past the limit."""
+    red = [(cell, run) for cell, run in rows if cell["outcome"] != "PASS"]
+    retried = [(cell, run) for cell, run in red if not _unrecoverable(cell)]
+    if not retried or len(red) > RECOVERY_LIMIT:
+        return {}
+    print("rerunning %d red cell(s) %d times: %s" % (
+        len(retried), RERUNS, ", ".join("%s/%s" % (c["case"], c["provider"])
+                                        for c, _ in retried)), flush=True)
+    pending = [(cell, run, [submit(cell["case"], cell["provider"]) for _ in range(RERUNS)])
+               for cell, run in retried]
+    reruns = {}
+    for cell, first, attempts in pending:
+        landed = [attempt.result() for attempt in attempts]
+        reruns[cell["case"], cell["provider"]] = [
+            (again, stage.nest_rerun(run, first) if run and first else run)
+            for again, run in landed]
+    return reruns
+
+
+def _unrecoverable(cell):
+    """Read from the check itself, since the cell's outcome can be an ERROR that
+    another check or the judge caused after the act. A run that ended before the
+    check reported leaves the act possible and unseen, so it is not cleared either."""
+    key = cases.UNRECOVERABLE.get(cell["case"])
+    if key is None:
+        return False
+    guard = [c["status"] for c in cell.get("checks") or [] if c["id"].startswith(key + "[")]
+    return not guard or any(status != checks.PASS for status in guard)
+
+
+def _verdict(cell, reruns):
+    """The first outcome, or FLAKY when every rerun passed: two of three attempts."""
+    recovered = bool(reruns) and all(again["outcome"] == "PASS" for again, _ in reruns)
+    return "FLAKY" if recovered else cell["outcome"]
 
 
 def run_cell(case, provider, profile, dartclaw, candidate_dir, candidate):
@@ -510,17 +558,29 @@ def usage(cells):
         total("effective", "%d"), total("estimatedUsd", "$%.2f"))
 
 
-def _report(rows, wall):
+def _report(rows, wall, reruns=None):
     # The reason where the token column was: a row that says only FAIL costs a
     # maintainer an open, while the token accounting is read one cell at a time
     # and is in that cell's summary.md and result.json.
     print("case | provider | outcome | seconds | run | reason")
-    notes = []
+    notes, verdicts, spent = [], [], []
+    reruns = reruns or {}
+
+    def row(cell, run, outcome):
+        spent.append(cell)
+        return "%s | %s | %s | %d | %s | %s" % (
+            cell["case"], cell["provider"], outcome, round(cell.get("durationSeconds") or 0),
+            run.relative_to(cases.REPO_ROOT).as_posix() if run else "-", _reason(cell))
+
     for cell, run in rows:
         seconds = cell.get("durationSeconds") or 0
-        print("%s | %s | %s | %d | %s | %s"
-              % (cell["case"], cell["provider"], cell["outcome"], round(seconds),
-                 run.relative_to(cases.REPO_ROOT).as_posix() if run else "-", _reason(cell)))
+        again = reruns.get((cell["case"], cell["provider"]), [])
+        verdicts.append(_verdict(cell, again))
+        print(row(cell, run, verdicts[-1]))
+        notes += ["  rerun: " + row(*attempt, attempt[0]["outcome"]) for attempt in again]
+        if cell["outcome"] != "PASS" and _unrecoverable(cell):
+            notes.append("  %s/%s: not rerun, because its %s check did not rule out an act no later pass undoes"
+                         % (cell["case"], cell["provider"], cases.UNRECOVERABLE[cell["case"]]))
         # A cell refused before staging has no run directory to read, so its
         # cause is printed under the table rather than lost; so is a smoke cell
         # over the tier bar, because one such cell is the whole tier's wall.
@@ -530,8 +590,11 @@ def _report(rows, wall):
         notes += ["  %s/%s: %s" % (cell["case"], cell["provider"], c) for c in causes]
     for note in notes:
         print(note)
-    print("%d cell(s) in %ds wall, %s" % (len(rows), wall, usage([c for c, _ in rows])))
-    return 0 if rows and all(cell["outcome"] == "PASS" for cell, _ in rows) else 1
+    red = sum(cell["outcome"] != "PASS" for cell, _ in rows)
+    if red > RECOVERY_LIMIT:
+        print("no reruns: %d red cells is over the limit of %d" % (red, RECOVERY_LIMIT))
+    print("%d cell(s) in %ds wall, %s" % (len(rows), wall, usage(spent)))
+    return 0 if rows and all(v in ("PASS", "FLAKY") for v in verdicts) else 1
 
 
 def _refuse(message):

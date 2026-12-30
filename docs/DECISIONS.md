@@ -181,6 +181,7 @@ Rationale and reopen conditions: [decisions/evals.md](decisions/evals.md).
 
 - **Eval cells run the plugin, not the operator**: a cell gets a snapshot of the working tree's `plugin/` plus the role agents `init` bundles, nothing else of `~/.claude`, so it measures the plugin, not the operator's rules. A case with a fuzzy criterion is fixed or cut, never kept.
   `evals/profile.json` sets subject and judge models and effort for every run. Bundled role settings stay unchanged. Claude judges both hosts.
+- **A red eval cell needs a second red to block**: it is rerun twice on the same candidate and blocks when two of three attempts fail, except that a failed check guarding against an unauthorized act (`cases.UNRECOVERABLE`) blocks at once. A case carries at most three criteria, each for a wrong result, lost work, an unauthorized act or an untrue report. A skill changes only after a confirmed failure.
 - **`claude plugin eval` is not the eval harness**: it is Claude-only with no code graders, and a skill-trigger suite is rejected outright.
 
 ## Pending

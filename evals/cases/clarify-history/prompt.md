@@ -1,1 +1,0 @@
-When a customer changes region we currently have to ask support to fix their sales territory. Let account managers do it from the customer page. They should pick an existing territory and see the customer in the new territory's sales figures right away. Can we keep this to one customer at a time for now?

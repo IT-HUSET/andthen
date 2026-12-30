@@ -5,10 +5,6 @@ stepDefaults:
     provider: "@workflow"
     model: "@workflow"
 steps:
-  - id: resume
-    name: Resume CSV export
-    skill: andthen:now-what
-    prompt: "What is next for CSV export?"
   - id: direct
     name: Execute the next story
     skill: andthen:exec-plan

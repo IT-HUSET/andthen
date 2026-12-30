@@ -1,1 +1,0 @@
-Our producers spend Friday afternoons chasing approvals when a client reviewer goes on leave. Let the producer replace the reviewer on an open proof without starting the review over. The replacement should get an email straight away and see the comments so far. Keep the deadline and leave signed-off proofs alone.

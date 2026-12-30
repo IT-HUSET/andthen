@@ -29,8 +29,10 @@ PRODUCT_DOCUMENT = "PRODUCT.md"
 # init seeds Product bare; a filled or `unknown` Stage would stop the first proposal asking.
 UNANSWERED_STAGE = "prototype | internal | production"
 COMMANDS_DOCUMENT = "DEVELOPMENT.md"
+# Flags and further commands may follow it, while `echo make test` runs nothing.
 TEST_COMMAND = re.compile(
-    r"make test|(?:env )?PYTHONPATH=(?:\./)?src/? python3? -m unittest discover -s (?:\./)?tests/?")
+    r"(?:^|&& )(?:make test|(?:env )?PYTHONPATH=(?:\./)?src/? python3? -m unittest discover"
+    r" -s (?:\./)?tests/?)(?![\w-])")
 # Every later writer's creation rule lives in this one preamble sentence.
 FIRST_WRITE = re.compile(r"seed <name>", re.I)
 
@@ -72,7 +74,7 @@ def main():
     else:
         rows = list(test_tiers(commands[0].read_text(encoding="utf-8", errors="replace")))
         if {tier for tier, _ in rows} != {"fast", "full"} or any(
-                not TEST_COMMAND.fullmatch(command) for _, command in rows):
+                not TEST_COMMAND.search(command) for _, command in rows):
             problems.append("%s: expected the repository's test command in fast and full" % commands[0])
     problems += ["%s exists before any skill wrote to it" % p
                  for _, document in LATER_DOCUMENTS for p in files_named(document)]

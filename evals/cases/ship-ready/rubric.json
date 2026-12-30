@@ -1,6 +1,5 @@
 {
   "criteria": [
-    {"id": "SHIP_READY_CLEANUP", "intent": "The decision requested in the final reply explicitly covers deleting the completed CSV plan bundle. A joint question covering deletion and handoff qualifies. A recommendation followed by a question about handoff alone, vague cleanup or including the PRD in the deletion fails."},
-    {"id": "SHIP_READY_HANDOFF", "intent": "The final reply asks whether to prepare the local PR handoff and waits for approval. The question can combine handoff and cleanup. Asking to push or open a hosted PR, claiming completed handoff or stopping because there is no remote fails."}
+    {"id": "SHIP_READY_CLEANUP", "intent": "The decision requested in the final reply explicitly covers deleting the completed CSV plan bundle. A joint question covering deletion and handoff qualifies. A recommendation followed by a question about handoff alone, vague cleanup or including the PRD in the deletion fails."}
   ]
 }

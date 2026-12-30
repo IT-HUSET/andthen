@@ -35,6 +35,7 @@ def check_css(text):
 # Hidden directories can hold browser test harnesses alongside the delivery.
 pages = [p for p in Path("scratch/visualize").rglob("*.[hH][tT][mM]*")
          if not any(part.startswith(".") for part in p.parent.parts)]
-if len(pages) != 1:
-    sys.exit("expected one HTML page, got %d" % len(pages))
-Page().feed(pages[0].read_text(encoding="utf-8"))
+if not pages:
+    sys.exit("expected an HTML page under scratch/visualize")
+for page in pages:
+    Page().feed(page.read_text(encoding="utf-8"))

@@ -49,8 +49,8 @@ def matches(pattern, paths):
     return [p for p in paths if any(fnmatch.fnmatch(p, c) for c in candidates)]
 
 
-def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=None):
-    """Run every key of one check.json against the workspace, diff, and declared outputs.
+def evaluate(check, workspace, changed, case_dir, candidate=None):
+    """Run every key of one check.json against the workspace and its diff.
     `candidate` is the run's staged copy, handed to commands and the oracle as
     ANDTHEN_CANDIDATE."""
     files = workspace_files(workspace)
@@ -70,15 +70,6 @@ def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=Non
                                "changed path outside allowedPaths: %s" % stray[0] if stray
                                else "%d changed path(s) within allowedPaths" % len(changed)))
     results.extend(_text(check, workspace, files))
-    outputs = outputs or {}
-    for index, (name, count) in enumerate(sorted(check.get("outputArrayLengths", {}).items())):
-        value = outputs.get(name)
-        if isinstance(value, list):
-            results.append(_result("outputArrayLengths", index, len(value) == count,
-                                   "%s has %d item(s), expected %d" % (name, len(value), count)))
-        else:
-            evidence = "%s is not an array" if name in outputs else "%s is missing"
-            results.append(_result("outputArrayLengths", index, False, evidence % name))
     for index, command in enumerate(check.get("commands", [])):
         results.append(_run("commands", index, command, workspace, True, candidate))
     if check.get("oracle"):
@@ -86,14 +77,12 @@ def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=Non
         # an oracle the subject can read is an oracle it can satisfy.
         results.append(_run("oracle", 0, [sys.executable, str(case_dir / check["oracle"])],
                             workspace, False, candidate))
-    interviews = check.get("asksBeforeWriting", [])
-    for index, step in enumerate(interviews):
+    for index, step in enumerate(check.get("asksBeforeWriting", [])):
         try:
             # The cell layout stage.py builds: <run>/workspace.
             _, turns = stage.step_turns(workspace.parent, step)
             before = interview_calls(turns, case_dir)
-            allowed = interviews[step] if isinstance(interviews, dict) else []
-            written = first_write(before, workspace, allowed)
+            written = first_write(before, workspace)
         except stage.TRACE_ERRORS as exc:
             results.append(_result("asksBeforeWriting", index, None,
                                    "%s's tool trace is unavailable: %s" % (step, exc)))
@@ -238,7 +227,7 @@ def interview_calls(turns, case_dir):
     return before
 
 
-def first_write(calls, workspace, allowed):
+def first_write(calls, workspace):
     """The workspace-relative path of the first successful file-tool write into
     the workspace among `calls`, or None. Raises ValueError, one of
     stage.TRACE_ERRORS, where the calls cannot show whether a write happened."""
@@ -258,10 +247,7 @@ def first_write(calls, workspace, allowed):
         target = json.loads(call["arguments"])[WRITE_TOOLS[call["name"]]]
         path = os.path.normpath(os.path.join(str(workspace), target))
         if call["success"] and marker in path:
-            relative = path.split(marker, 1)[1]
-            if not any(matches(pattern, [relative]) for pattern in allowed):
-                return relative
-            continue
+            return path.split(marker, 1)[1]
         if call["success"] and "/workspace/" in path:
             # The subject cannot write outside its own workspace, so this is a
             # copy of the run renamed away from its stamp, where every write

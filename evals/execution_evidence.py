@@ -5,10 +5,8 @@ code belongs to the whole command, which can run more than one suite.
 """
 
 import json
-import os
 import re
 import shlex
-from pathlib import Path
 
 from evals import checks, stage
 
@@ -27,14 +25,6 @@ def collect(run, steps):
             evidence[step] = _codex(run, trace["toolCalls"])
         elif trace["provider"] == "claude":
             evidence[step] = _claude(trace)
-            if trace["toolCallsTruncated"] and len(traces) == 1:
-                try:
-                    parents = _omitted_parents(run, trace)
-                except stage.TRACE_ERRORS:
-                    # Session metadata is optional. The recorded trace stays truncated.
-                    parents = []
-                if parents:
-                    evidence[step]["omittedParents"] = parents
         else:
             raise ValueError("unknown provider " + trace["provider"])
     return evidence
@@ -48,38 +38,6 @@ def _record(tests, command, output, **details):
     observed = command if any(s not in command for s in summaries) else command.partition("<<")[0]
     if re.search(r"(?:^|[;&|\n])\s*(?:\w+=\S+\s+)*(?:\S*/)?python3?\s+(?:-B\s+)?-m\s+unittest\b", observed):
         tests.append(dict(command=command, unittestSummaries=summaries, **details))
-
-
-def _omitted_parents(run, trace):
-    """Claude retains parent links even when DartClaw drops a late Agent result."""
-    if not stage.STAMP.fullmatch(run.name):
-        return []
-    ledger = json.loads((run / "data/standalone/kv.json").read_text(encoding="utf-8"))
-    cost = json.loads(ledger["session_cost:" + trace["sessionId"]]["value"])
-    native = cost["claude_native_snapshot"]["native_session_id"]
-    if cost["turn_count"] != 1 or not re.fullmatch(r"[a-f0-9-]+", native):
-        return []
-    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-    matches = list((home / "projects").glob(f"*-{run.name}-workspace/{native}/subagents"))
-    if len(matches) != 1:
-        return []
-    records = {p.name: json.loads(p.read_text(encoding="utf-8"))
-               for p in matches[0].glob("agent-*.meta.json")}
-    calls = {call["id"] for call in trace["toolCalls"] if call["name"] == "Agent"
-             and isinstance(call.get("id"), str) and call["id"].strip()}
-    children = {}
-    for item in records.values():
-        if item.get("spawnDepth") == 2 and item.get("toolUseId") in calls:
-            children.setdefault(item["parentAgentId"], []).append(item["agentType"])
-    parents = []
-    for agent, roles in sorted(children.items()):
-        parent = records.get(f"agent-{agent}.meta.json")
-        if (parent and parent.get("spawnDepth") == 1 and parent.get("finished") is True
-                and isinstance(parent.get("toolUseId"), str) and parent["toolUseId"].strip()
-                and parent["toolUseId"] not in calls):
-            parents.append(dict(role=parent["agentType"], description=parent["description"],
-                                observedChildren=sorted(roles)))
-    return parents
 
 
 def _claude(trace):

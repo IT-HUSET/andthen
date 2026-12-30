@@ -48,7 +48,7 @@ ENV_KEYS = ("PATH", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL", "TER
 # Cases whose skill inspects the home directory (`init` lists ~/.claude/agents and ~/.codex),
 # so the operator's machine would pick their branch. They run under a scratch HOME holding
 # only what Claude's login needs: the account file, the macOS keychains, the Linux credentials.
-HOME_PROBING_CASES = ("init", "init-empty", "init-partial")
+HOME_PROBING_CASES = ("init", "init-partial")
 LOGIN_PATHS = (".claude.json", "Library/Keychains", ".claude/.credentials.json")
 
 # One dispatch carries subject, checks and judge, so the turn ceiling and the
@@ -182,6 +182,20 @@ def land(run, root=None):
               if relative.parts[0] == REGRADE_LANE else evidence / relative)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(run), str(target))
+    return target
+
+
+def nest_rerun(run, first):
+    """Files a landed rerun under the run it retries, so retention counts the
+    attempts of one cell as one, and the duration estimates read the first only.
+    A concurrent tier's sweep can have removed the first run; the rerun then stays
+    where it landed, because an error here would cost the whole run its report."""
+    target = first / "reruns" / run.name
+    try:
+        target.parent.mkdir(exist_ok=True)
+        shutil.move(str(run), str(target))
+    except OSError:
+        return run
     return target
 
 

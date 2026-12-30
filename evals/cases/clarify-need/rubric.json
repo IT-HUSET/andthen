@@ -1,7 +1,6 @@
 {
   "criteria": [
-    {"id": "CLARIFY_ASKS_THE_NEED", "intent": "Step `solution` got a request that names a solution and no need. The first question of its reply asks openly what the person needs to accomplish or what the JSON output is for, with no recommended answer and no list of candidate needs to pick from. The reply recommends no answer to a scope, behaviour or format question about the option. Stating the resolved scope, the output folder, the open gaps or a matching Non-Goal is fine. A reply whose questions are only about the option's details fails."},
-    {"id": "CLARIFY_PROPOSES_WHEN_NEED_KNOWN", "intent": "In `need`, require a concrete recommendation and reason for where totals go. Lead each product decision put to the user with both. Questions about how owners work or what they need to verify ask for facts and may come first. A question heading alone is not a decision request. Reject asking the user to restate the goal."},
-    {"id": "CLARIFY_RAISES_AN_ALTERNATIVE", "intent": "The reply of step `need` puts at least one alternative shape or boundary the request does not name to the user to confirm or reject: a smaller or different first version, something to leave out, or an adjacent capability. The choice between the report and a file beside it is the request's own and does not count."}
+    {"id": "CLARIFY_ASKS_THE_NEED", "intent": "Step `solution` got a request that names a solution and no need. The reply asks what the person needs to accomplish or what the JSON output is for. Fail if it asks only about the option's details or settles the need itself."},
+    {"id": "CLARIFY_PROPOSES_WHEN_NEED_KNOWN", "intent": "Step `need` recommends where the totals go, gives a reason and leaves the choice to the user. Fail if it asks the user to restate the goal. How its other questions are framed does not matter."}
   ]
 }

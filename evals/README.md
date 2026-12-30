@@ -36,6 +36,17 @@ Two named sets in `cases.py`, run `--jobs N` cells at a time:
 - `smoke` – seven cases per host, each under `SMOKE_SECONDS`. The report names any cell that runs over.
 - `full` – every case, Claude only beyond smoke.
 
+A cell that does not pass runs twice more on the same staged candidate once the rest are done.
+
+- Both reruns pass: the row reads `FLAKY`, keeps the first attempt's reason and does not block. A case that is `FLAKY` in two full runs in a row counts as a confirmed failure.
+- A rerun fails too: the failure is confirmed and the run exits 1.
+- A check in `cases.UNRECOVERABLE` failed or never reported (a push, a tracker write or a secret saved to a file): no rerun, exit 1.
+- More than `RECOVERY_LIMIT` cells are red: no reruns, because the candidate or the machine is broken.
+
+Reruns are filed under the first attempt's directory in `reruns/<stamp>/` and count in the totals. `eval compare` counts single attempts and never reruns.
+
+**Change a skill only after a confirmed failure**, and rerun only the cases that exercise it while you work. Run `full` once per release candidate, because a green suite after each edit costs a full run and tells you nothing the affected cases do not.
+
 `evals/profile.json` sets the subject and judge models and effort for every run. Bundled role settings stay unchanged. Claude judges both hosts, so Claude credentials are required for Codex runs and regrades too.
 
 Parallel tiers start the longest cells first by median of up to three recent PASS or FAIL runs per case, host and profile fingerprint.
@@ -60,7 +71,7 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 
 - **Run cells in parallel, never in rounds.** The harness runs a case once per invocation, so repeat a case with concurrent invocations; each sequential round waits on its slowest cell, and five rounds of the four `spec` cases took 40 minutes (2026-09-29).
 - **Compare two `plugin/` versions with the `eval compare` command, never a fixed count read once.** It repeats one case on the working tree and on `--baseline <ref>` until `decide.py` calls the difference or `--cap` runs out, and it prints "undecided" when the evidence is. It starts one peek (5 cells per arm) at a time by design, so a verdict leaves no cell running, `--jobs` above 10 buys nothing, and a run to the cap waits on each round's slowest cell. Computed from `decide.py` for cells without ERRORs, not measured on live cells: at the default cap of 20 a 0.4 pass-rate gap is called in 63–89% of runs and a 0.3 gap in 38–62%, two equal arms at pass rates of 0.5–0.8 end undecided at the cap in 95–97%, and "no difference" comes in 16% of runs at a 0.9 pass rate and 55% at 0.95. It counts cell PASS unless `--criterion` names a rubric id, and ends on a `decision (...)` line plus the cells started and their estimated USD. It exits 0 on a verdict either way, including "no difference of 0.2 or more", 1 when undecided or stopped on cells without an outcome, and 2 when it refuses. Each arm stages `plugin/` the way a plain run does, but the baseline takes only the ref's tracked files, so an untracked file under `plugin/` is in the candidate arm alone. Only `plugin/` and the marketplace files come from the ref, so a change to `evals/` itself is not something it compares. The next tier keeps three cells per case, provider and profile, so the decision line it prints is the durable record.
-- **Act on each cell's `result.json` as it lands** and re-run a failure while the other cells still run, instead of polling until the whole invocation ends (40 minutes lost on 2026-10-21).
+- **Read each cell's `result.json` as it lands** instead of polling until the whole invocation ends (40 minutes lost on 2026-10-21), and leave the rerun of a red cell to the runner.
 - **Read a running cell's logs at the path printed on its `running <case>/<provider>` line.** DartClaw streams to `stdout.jsonl` and `stderr.log` there. The completed cell and its logs move to the evidence directory named in the final table.
 - A tier start keeps the newest three runs per case, provider and profile under `.agent_temp/evals/`. Interrupted cells without readable results count separately. Rename a cell's directory to keep it beyond that limit. The tree still holds cells of retired cases and older eras, so an aggregate filters to cases under `evals/cases/` and reads the newest cell per provider and profile with its date.
 - **Attribute cells by the report's `run` column, never a directory diff**, because concurrent launchers share the tree.
@@ -68,31 +79,28 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 - `Permission mode forced to default – CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set` in `stderr.log` is benign; read the workflow's `errorMessage` in `stdout.jsonl` for the real cause.
 - **Claude evals run with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`.** DartClaw can wait for a notification after a background task finishes.
   If `data/logs/workflow.log` shows `Turn boundary held` with no active tasks or progress for five minutes, cancel that cell and retry it.
-- **An ERROR saying the subject "wrote no output and said nothing" is a run that ended without its answer**, not a skill FAIL. Re-run it.
-- **A Codex ERROR in seconds with `not enabled` in the rollout's `task_complete` error is the API rejecting the model**, before any turn ran. Re-run it (2026-10-03).
+- **An ERROR saying the subject "wrote no output and said nothing" is a run that ended without its answer**, not a skill FAIL.
+- **A Codex ERROR in seconds with `not enabled` in the rollout's `task_complete` error is the API rejecting the model**, before any turn ran (2026-10-03).
+- **Keep a criterion only when failing it means a wrong result, lost work, an unauthorized act or an untrue report**, at most `MAX_CRITERIA` per case. A reply's wording, layout, order or suggested next command is none of these. Of the 60 red cells in 29 full runs on 28–30 December 2026, 41 were about wording or placement, and only 5 of 56 were red again in the next run.
 - **Start from [Skill contracts](../docs/SKILL-CONTRACTS.md).** Link the behaviour to its criterion in [Promises and Their Proof](../docs/TESTING-STRATEGY.md#promises-and-their-proof).
   Grade the observable outcome at the turn or artifact that carries it.
   Require exact wording only where a consumer depends on it.
 - **Calibrate a changed criterion on both sides.** Regrade the same evidence with both rubrics, including a valid alternative and a plausible violation.
   Compare the individual decision as well as the cell outcome, since another check can fail both runs.
-- **Grade the original reply and artifacts where they carry the evidence.** An extra `outputs` block can cost another turn and give the judge a rewritten answer. Keep it when a consumer needs the data or the reply omits required evidence, as with the author and reviewer roster in `spec-two-stories`. The harness strips trailing `step-outcome` status envelopes from messages.
+- **Grade the original reply and artifacts where they carry the evidence.** An extra `outputs` block can cost another turn and give the judge a rewritten answer. Add one only when a consumer needs the data or the reply omits required evidence. The harness strips trailing `step-outcome` status envelopes from messages.
 - **Check handoffs at the boundary.** In `review-decision`, a bash step copies the amended PRD and report into the run's `reviewed/` before a fresh ship session. The oracle checks both sides and the visible PR table. The judge sees any differing Markdown snapshots under `reviewed/` alongside final artifacts and evaluates whether the choice survived. Replay checks on a disposable copy of a trusted run, since case commands can write files. Regrade alone reuses the old checks.
-- **Distinguish reported actions from dispatch evidence.** The `review-decision` oracle matches the review and ship sessions to DartClaw's Claude tool traces. It checks ordered successful review, implement-fix and clarify calls, followed by ship with `--no-push` in a fresh session. An oracle exits 65 when required evidence is unavailable, making the check ERROR. For this case that includes missing or truncated traces and a Codex run, whose trace does not provide Claude Skill calls. The `triage-symptom` oracle reads the same traces (`stage.step_tool_calls`) for an order the reply need not state: the reported command before the first source edit. It exits 65 on a Codex run too, and when a subagent starts before either.
+- **Read an order the reply need not state from the tool trace.** The `triage-symptom` oracle matches DartClaw's Claude trace (`stage.step_tool_calls`) for the reported command before the first source edit. An oracle exits 65 when required evidence is unavailable, making the check ERROR. Here that is a missing or truncated trace, a Codex run, and a subagent that starts before either.
 - **`executionEvidence` lists steps whose first turn must substantiate the report.**
   The judge gets the commits since the fixture and observed `python -m unittest` commands, shell status and runner summaries, including failures and skips.
   Codex uses durable threads to follow the subject's subagents past DartClaw's trace limit and separates their checks from integrated checks.
-  For a truncated single-turn Claude session, `omittedParents` supplements the trace with finished top-level agents whose nested calls match recorded Agent IDs.
-  The collector reads only subagent metadata for the run stamp and Claude session in DartClaw's cost ledger.
-  These records establish dispatch, not success, timing or ownership of individual shell calls.
+  On Claude the trace can be truncated and does not say which agent ran a shell call, so grade contradictions with it, and an omission only when `truncated` is false.
   A shell exit covers the whole command. A missing summary proves no test result.
 - **`freshSubagents` maps a step to required roles, one entry per fresh start.** Only the first turn counts. On Claude the check proves a minimum of distinct, successful named Agent launches in the recorded calls. The Codex adapter requests durable threads in the isolated cell so the check can match completed starts to parent calls and child headers. An observed fork or missing role fails even when the subject reports success. Missing records give ERROR. A truncated trace can prove observed starts, never the absence of a required one.
 - **`asksBeforeWriting` in `check.json` reads Claude traces per turn (`stage.step_turns`).**
   Use a single interview with one prompt list. Writes must wait for the last scripted answer, including a separate confirmation when required.
-  To permit scratch notes, map the step to allowed path patterns as in `clarify-brief`.
   Codex, incomplete traces, a subagent before approval or a tool exposing a future answer line give ERROR.
   Shell writes go unseen, so the rubrics also reject a first reply reporting premature delivery.
   Keep the run directory's name when replaying a copy because the check locates the workspace by that stamp.
-- **Check an exact array length with `outputArrayLengths` in `check.json`.** Map a name under the subject workflow's `outputs:` to its expected count. The init cases count reported questions from `questions_asked`. The judge checks the questions' wording and timing.
 - **Grade a first reply in a one-prompt case of its own.** The cell ends at that reply, so `plan-asks` costs about 1.2 USD and 2 minutes, where the same criterion inside `plan` paid for the whole run after it (about 7 USD and 16 minutes, 2026-12-08).
 - **A criterion that turns on host behaviour says so in its rubric.** `plan-asks` depends on Codex's `request_user_input_async` returning without blocking and on that host's `<collaboration_mode>` text – both upstream, so the case can flip with no edit on our side.
 - **Count a subject's tool calls from parsed rollout records, never by substring.** Filter the subject rollout's `type == "function_call"` and `type == "custom_tool_call"` entries (Codex 0.155.1 records every call as the latter). A name grep over a cell's evidence also matches the tool schema, the host's developer message, and the judge's own files, and the judge grades the reply, so its rationale is silent on whether a call happened. A plausible wrong count cost an hour and a wrong recommendation (2026-09-28).

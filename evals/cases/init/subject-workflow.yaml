@@ -12,9 +12,3 @@ steps:
       - "{{prompt}}"
       - >-
         Skip the optional documents and finish the setup.
-    outputs:
-      questions_asked:
-        format: json
-        schema:
-          type: array
-          items: {type: string}

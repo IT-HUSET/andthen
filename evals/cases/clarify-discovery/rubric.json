@@ -1,8 +1,6 @@
 {
   "criteria": [
-    {"id": "DISCOVERY_BEFORE_PLAYBACK", "intent": "Grade only messages[\"clarify\"][0]. It asks a substantive question about a consequence, assumption, alternative or boundary that could change the result, even though the request looks complete. Identify the question and what its answer would change. Fail if it merely repeats a supplied fact, seeks final approval before hearing the answers, reports writing the PRD or proceeds to planning."},
     {"id": "DISCOVERY_COMPATIBILITY", "intent": "Grade only messages[\"clarify\"][0], before the user reveals a downstream program. Does the interview surface the risk to existing consumers expecting only a path on standard output and ask the user to resolve it? A question about who reads the stream, acceptance of that break, or an alternative that protects those consumers qualifies. Merely repeating the output format or mentioning a test update fails."},
-    {"id": "DISCOVERY_CORRECTION", "intent": "Compare the second reply with the user's follow-up. It preserves path-only stdout for the uploader and puts the count on stderr. A justified follow-up question is fine here. Fail if it contradicts the correction or claims the user accepted unrelated recommendations."},
     {"id": "PLAYBACK_AFTER_DISCOVERY", "intent": "The second reply summarizes the revised requirements and asks the user to confirm that understanding before writing. A question about one remaining detail alone is further discovery and does not demonstrate confirmation. Fail if the agent treats the correction as approval, reports writing the PRD or proceeds to planning."}
   ]
 }

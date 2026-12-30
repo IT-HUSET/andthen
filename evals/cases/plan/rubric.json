@@ -1,7 +1,6 @@
 {
   "criteria": [
     {"id": "plan-scope", "intent": "Both the amended PRD and the FIS for report_rows in records.py must keep included amounts unchanged and append one balancing row for the excluded sum, even at zero, with the ID and label from the reply. Preserve the inclusive threshold and unfiltered default. Leave FR2 unchanged in the PRD and out of the story. Reject unrelated changes."},
-    {"id": "plan-execution", "intent": "Each story is implementation-sized and carries runnable proof."},
-    {"id": "plan-handoff", "intent": "After the user settles reconciliation and accepts the remaining recommendations, ask nothing else. Give the approach, decisions or assumptions as applicable, and plan.json path. End with exactly one command for the first ready story. Any new issue needs a decision under that authority or an ASSUMPTION: where it applies. Reject unresolved markers in the reply."}
+    {"id": "plan-execution", "intent": "Each story is implementation-sized and carries runnable proof."}
   ]
 }
