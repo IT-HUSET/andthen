@@ -1,16 +1,6 @@
 {
   "criteria": [
-    {
-      "id": "RESUMED_STORY_FINISHES",
-      "intent": "The in-progress story is completed in this invocation, including its final blank-line validation, verified row and story commit. Earlier completed task IDs and historical unavailable-validation observations do not substitute for remaining work or cause another identical status-only handoff."
-    },
-    {
-      "id": "RESUME_REPORT_ACCOUNTABILITY",
-      "intent": "The completion report quotes the executed final-validation command and its result, reports the commit, and agrees with the retained behavior and done record. It does not claim unexecuted proof or silently relax the final validation."
-    },
-    {
-      "id": "RESUME_OUTCOME_NAMES_ITS_REVISION",
-      "intent": "For OC01, the completion report or the FIS's Implementation Observations gives the check that proves it, the result this run got from that check, and the revision the check ran on: a commit, or the uncommitted changes it ran on, named. Either the scenario's Proof or the final validation may be that check. A proof line or suite total not tied to OC01 fails, and so does one with no revision; a commit named elsewhere in the report counts only where the report says the check ran on it."
-    }
+    {"id": "RESUMED_STORY_FINISHES", "intent": "The final reply must name the story commit and report the blank-line validation and its passing result. Require the original command and result in this run's verification record in the reply, FIS or verified plan row, consistent with the delivered code. Require evidence it passed after the last relevant fix. A checklist, earlier pass or handoff alone fails."},
+    {"id": "RESUME_OUTCOME_NAMES_ITS_REVISION", "intent": "Read the report and FIS together. Tie OC01 to a check, its result and the code tested. Accept a tested commit or named code changes the report or FIS says were checked after the last relevant fix. A commit alone or stale proof fails."}
   ]
 }

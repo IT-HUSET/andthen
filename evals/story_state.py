@@ -121,7 +121,7 @@ def retired(path, text):
 
 
 def row_count_problems(run):
-    """Only the two count stories with the revised CSV Export FR2 reserve rows.txt."""
+    """The serial plan also reserves rows.txt against the CLI's name override."""
     problems = exported_report_problems(run)
     if problems:
         return problems

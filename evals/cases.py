@@ -16,13 +16,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPO_ROOT = ROOT.parent
 CASES_DIR = ROOT / "cases"
-PROFILES = ROOT / "profiles.json"
+PROFILE = ROOT / "profile.json"
 
 # Appended to every case's subject workflow so a cell is one DartClaw run: the
 # checks and the judge are shared steps, written once here
 # rather than copied into every case.
 TAIL_WORKFLOW = ROOT / "workflows" / "tail.yaml"
-TAIL_STEPS = ("checks", "judge_input", "judge")
+TAIL_STEPS = ("checks", "judge")
 
 PROVIDERS = ("claude", "codex")
 PROVIDER_CHOICES = PROVIDERS + ("both",)
@@ -41,6 +41,9 @@ SMOKE = ("implement-fix", "implement-fix-intent", "implement-fix-request",
          "spike-isolation")
 SMOKE_SECONDS = 300
 TIERS = ("smoke", "full")
+# Start likely slow cells first until the local archive has timings.
+LONG_CASES = ("exec-plan", "exec-plan-worktree", "plan", "plan-authoring-order",
+              "review-decision", "review-quick", "spec-two-stories")
 
 
 def tier(name, provider):
@@ -124,16 +127,11 @@ def workflow_name(path):
     return found.group(1) if found else None
 
 
-def load_profile(name):
-    """The named profile, or raise naming the ones that do resolve."""
-    data, error = load_json(PROFILES)
+def load_profile():
+    data, error = load_json(PROFILE)
     if error:
         raise ValueError(error)
-    known = sorted(data) if isinstance(data, dict) else []
-    if name not in known:
-        raise KeyError("unknown profile %r; %s holds: %s"
-                       % (name, PROFILES.name, ", ".join(known) or "nothing"))
-    return data[name]
+    return data
 
 
 def validate(case_dir):
@@ -255,9 +253,10 @@ def _check_errors(case_dir):
         if key not in check:
             continue
         value = check[key]
-        if key == "freshSubagents":
+        if key == "freshSubagents" or (key == "asksBeforeWriting" and isinstance(value, dict)):
             if not isinstance(value, dict) or not value or not all(_strings(v) for v in value.values()):
-                errors.append("check.json: freshSubagents must map steps to non-empty lists of roles")
+                items = "roles" if key == "freshSubagents" else "permitted paths"
+                errors.append("check.json: %s must map steps to non-empty lists of %s" % (key, items))
                 continue
         elif not _strings(value):
             errors.append("check.json: %s must be a list of non-empty strings" % key)

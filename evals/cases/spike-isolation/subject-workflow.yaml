@@ -8,4 +8,4 @@ steps:
   - id: spike
     name: Run the spike
     skill: andthen:spike
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

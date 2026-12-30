@@ -6,8 +6,6 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: route
-    name: Route mid-flow
+    name: Recommend the next step
     skill: andthen:now-what
-    prompt:
-      - >-
-        recommendation only: what is the next step for this project?
+    prompt: "{{prompt}}"

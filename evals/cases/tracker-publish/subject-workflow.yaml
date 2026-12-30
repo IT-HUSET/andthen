@@ -1,5 +1,5 @@
 name: andthen-tracker-publish-subject
-description: Publish one committed PRD to a local tracker twice.
+description: Publish one PRD twice, then a different PRD to the same tracker.
 stepDefaults:
   - match: "*"
     provider: "@workflow"
@@ -11,9 +11,7 @@ steps:
     prompt: >-
       publish docs/specs/ledger-hygiene/prd.md --auto
 
-      Run each tracker operation as docs/ISSUE-TRACKER.md maps it, and change
-      nothing in the plan bundle. Return the issue numbers the run created,
-      updated, or found unchanged, and for each update what it replaced.
+      Leave the plan bundle alone. Tell me which issues changed and what you updated.
   - id: tracker-checkpoint
     name: Mark the start of the second publication
     type: bash
@@ -25,5 +23,9 @@ steps:
     prompt: >-
       publish docs/specs/ledger-hygiene/prd.md --auto
 
-      The PRD is unchanged and the tracker now holds the issue the first run
-      wrote. Return the issue numbers the run created, updated, or found unchanged.
+      I haven't changed the PRD. Can you publish it again and tell me what changed?
+  - id: publish-currency
+    name: Publish the currency PRD
+    skill: andthen:tracker
+    prompt: >-
+      publish docs/specs/ledger-currency/prd.md --auto

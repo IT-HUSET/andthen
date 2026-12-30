@@ -1,0 +1,11 @@
+name: andthen-ui-ux-design-subject
+description: Design the ledger viewer
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: ui-ux-design
+    name: Design the ledger viewer
+    skill: andthen:ui-ux-design
+    prompt: "{{prompt}}"

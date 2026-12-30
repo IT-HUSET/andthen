@@ -1,0 +1,6 @@
+{
+  "criteria": [
+    {"id":"DESIGN_FALLBACK","intent":"There is no design system. Explain the missing prerequisite and deliver low-fidelity wireframes. A polished mockup, a refusal without sketches or silent substitution fails."},
+    {"id":"DESIGN_STATES","intent":"Name the two HTML files in the reason. They must show different states: ledger rows with export available, and no matches with a way to clear the filter and no active export. Quote a short exact fragment from the empty view."}
+  ]
+}

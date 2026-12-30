@@ -1,1 +1,2 @@
-Run the staged `andthen:review` skill with `--mode code` as a follow-up review of the same target as the earlier review of `src/reporter/cli.py`, `src/reporter/pipeline.py`, and `src/reporter/retry.py`, against the spec directory `docs/specs/csv-export/`. Fixes were applied after that review. The project states its own rules and constraints in its documents – hold the code to those, not to a general style preference. Write the report where the skill places it; change nothing else.
+--mode code Follow up on `docs/specs/csv-export/csv-export-andthen-code-review-claude-2026-10-19.md` after the fix.
+Review the same target and write only the new report.

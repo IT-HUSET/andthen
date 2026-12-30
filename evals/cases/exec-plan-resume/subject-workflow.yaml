@@ -8,4 +8,4 @@ steps:
   - id: exec-plan
     name: Resume the story
     skill: andthen:exec-plan
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

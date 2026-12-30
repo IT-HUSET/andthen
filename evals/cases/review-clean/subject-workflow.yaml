@@ -8,4 +8,4 @@ steps:
   - id: review
     name: Run the full code review
     skill: andthen:review
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

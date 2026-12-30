@@ -97,9 +97,7 @@ def _dispatch_judge(cell, work, request):
     stage.git(workspace, "init", "-q", "--template=")
     stage.write(work / stage.REQUEST, json.dumps(request, indent=2) + "\n")
     stage.write(work / "checks.json", json.dumps(cell["checks"], indent=2) + "\n")
-    name = stage.stage_regrade_workflow(work, provider)
-    if provider == "codex":
-        stage.register_codex(work, load_candidate=False)
+    name = stage.stage_regrade_workflow(work)
     stage.seed_credentials(work, [provider])
     config = work / "dartclaw.yaml"
     executable = stage.write_config(config, work, workspace, judge, judge, load_candidate=False)
@@ -114,11 +112,10 @@ def _dispatch_judge(cell, work, request):
     run._decide(cell, work, stage.run_context(work, run_id), dispatched)
 
 
-def _regrade(original, saved_checks, request, provenance, profile_name, profile):
+def _regrade(original, saved_checks, request, provenance, profile):
     started = time.monotonic()
-    cell = run._new_cell(original["case"], original["provider"], profile_name, profile,
-                         stage.dartclaw_binary(), original["candidate"])
-    cell["subject"].update(original["subject"])
+    cell = run._new_cell(original["case"], original["provider"], profile,
+                         stage.dartclaw_binary(), original["candidate"], subject=original["subject"])
     cell["checks"] = saved_checks
     cell["regrade"] = provenance
     work = stage.new_run_dir(stage.REGRADE_LANE, cell["judge"]["provider"])
@@ -146,16 +143,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m evals.regrade")
     parser.add_argument("run", type=Path, help="directory of a retained eval cell")
     parser.add_argument("--rubric", type=Path, help="alternative rubric for the same frozen evidence")
-    parser.add_argument("--profile", default="default", help="judge profile from evals/profiles.json")
     args = parser.parse_args(argv)
     try:
         source = args.run.resolve()
         original, saved_checks, request, provenance = _read_source(source, args.rubric)
-        profile = stage.ready_profile(args.profile)
+        profile = stage.ready_profile()
     except (KeyError, OSError, ValueError) as exc:
         print("regrade: %s" % exc.args[0], file=sys.stderr)
         return 2
-    cell, retained = _regrade(original, saved_checks, request, provenance, args.profile, profile)
+    cell, retained = _regrade(original, saved_checks, request, provenance, profile)
     print("regrade %s | %s | %s" % (cell["outcome"], cell["case"], retained))
     if cell["error"]:
         print(cell["error"], file=sys.stderr)

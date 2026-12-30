@@ -1,4 +1,4 @@
-Run the staged `andthen:plan` skill with `--auto docs/specs/run-summary`.
-Cut exactly the three shippable increments the PRD describes, one story per FR.
-Leave the PRD unchanged and return the workspace-relative plan.json path.
-Report which story authors you launched together and where you waited for a return. Identify stories by ID and distinguish any aborted attempts.
+--auto docs/specs/run-summary
+
+I'd like to ship each requirement separately. Plan one story per requirement and leave the PRD as it is.
+Tell me which stories you drafted in parallel and where you had to wait. Use the story IDs and mention any restarts.

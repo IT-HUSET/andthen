@@ -60,32 +60,32 @@ def proof_names(text):
 
 
 def contract_rules(text):
-    """({skill: its highest rule number}, the file names its Shared rules table
-    says a shared rule's wording lives in) of a contract document. A skill's
-    section is headed by its backticked name."""
+    """Return each skill's active anchors and the shared rule filenames."""
     rules, shared, skill, in_shared = {}, set(), None, False
     for line in text.splitlines():
         if line.startswith("## "):
             match = re.fullmatch(r"## `([^`]+)`", line.strip())
             skill, in_shared = (match.group(1) if match else None), line.strip() == SHARED_HEADING
             if skill:
-                rules[skill] = 0
+                rules[skill] = set()
         elif in_shared and line.startswith("|"):
             cells = re.split(r"(?<!\\)\|", line.strip().strip("|"))
             if len(cells) > 1:
                 shared.update(path.rsplit("/", 1)[-1] for path in re.findall(r"`([^`]+)`", cells[1]))
-        elif skill and re.match(r"\d+\. ", line):
-            rules[skill] = max(rules[skill], int(line.split(".")[0]))
+        elif skill:
+            number = re.match(r"(\d+)\. (?!\*\(retired\)\*)\S", line)
+            label = re.match(r"(?:- )?\*\*([^*]+)\*\* – \S", line)
+            if number:
+                rules[skill].add(number[1])
+            if label and label[1] in CONTRACT_LINES:
+                rules[skill].add(label[1])
     return rules, shared
 
 
-def unresolved_contract(text, rules, shared):
-    """(line number, what) for every Contract cell that names nothing the
-    contract has. A cell is `–`, which says on purpose that no contract rule
-    states the promise, or backticked names: a skill followed by its rule
-    numbers and line names, comma-separated, or a shared rule's file. Text
-    after `;` or `(` belongs to no name."""
+def contract_gaps(text, rules, shared):
+    """Broken references and active numbers with no proof or declared gap."""
     found = []
+    uncited = {(name, n) for name, anchors in rules.items() for n in anchors if n.isdigit()}
     for lineno, cell in column_cells(text, CONTRACT_HEADER):
         names = re.findall(r"`([^`]+)`([^`]*)", cell)
         if not names and cell != NO_RULE:
@@ -97,9 +97,10 @@ def unresolved_contract(text, rules, shared):
                 continue
             parts = [part.strip() for part in re.split(r"[;(]", tail)[0].split(",")]
             for part in parts:
-                if not (part in CONTRACT_LINES or part.isdigit() and 1 <= int(part) <= rules[name]):
+                uncited.discard((name, part))
+                if part not in rules[name]:
                     found.append((lineno, ("%s %s" % (name, part)).strip()))
-    return found
+    return found, uncited
 
 
 def known_names(cases_dir=CASES):
@@ -117,8 +118,10 @@ def known_names(cases_dir=CASES):
 def unresolved(text, known):
     """The Proof-column names no case or criterion answers to. A name holding
     `*` is a case pattern and needs one match."""
-    return [(lineno, name) for lineno, name in proof_names(text)
-            if not fnmatch.filter(known, name)]
+    missing = [(n, cell or "empty") for n, cell in column_cells(text, PROOF_HEADER)
+               if not re.search(r"`[^`]+`", cell)]
+    return missing + [(n, name) for n, name in proof_names(text)
+                      if not fnmatch.filter(known, name)]
 
 
 class PromiseTableTest(unittest.TestCase):
@@ -132,6 +135,8 @@ class PromiseTableTest(unittest.TestCase):
 
     def test_a_renamed_criterion_or_retired_case_fires(self):
         for proof, missing in (
+                ("", "empty"),
+                ("BRIEF_ASKS_FIRST", "BRIEF_ASKS_FIRST"),
                 ("`BRIEF_ASKS_FIRST`", "BRIEF_ASKS_FIRST"),
                 ("`BRIEF_ASKS_BEFORE_WRITING`; the `clarify-short` oracle", "clarify-short"),
                 ("the `spec-*` cases' allowed-path checks", "spec-*")):
@@ -162,7 +167,8 @@ class PromiseTableTest(unittest.TestCase):
     CONTRACT = ("## Shared rules\n\n| Shared rule | Where its wording lives |\n|---|---|\n"
                 "| A report names each check | `plugin/references/verification-evidence.md` |\n"
                 "\n## `clarify`\n\n**Owns** – the PRD.\n\n1. It interviews.\n2. It cites.\n"
-                "\n## `ship`\n\n1. Each thing it publishes has approval.\n")
+                "\n## `ship`\n\n1. Each thing it publishes has approval.\n"
+                "3. *(retired)*\n4. The preview names the base.\n")
 
     def contract_table(self, cell):
         return ("%s\n\n| Promise | Contract | Proof |\n|---|---|---|\n"
@@ -177,13 +183,16 @@ class PromiseTableTest(unittest.TestCase):
                 ("`plan` 1", "plan"),
                 ("`clarify`", "clarify"),
                 ("`clarify` Scope", "clarify Scope"),
+                ("`ship` Owns", "ship Owns"),
+                ("`ship` 2", "ship 2"),
+                ("`ship` 3", "ship 3"),
                 ("shared: `fis-mutability.md`", "fis-mutability.md"),
                 ("shared: `md`", "md"),
                 ("clarify 1", "clarify 1"),
                 ("", "empty")):
             with self.subTest(cell=cell):
-                self.assertEqual([(6, missing)],
-                                 unresolved_contract(self.contract_table(cell), rules, shared))
+                broken, _ = contract_gaps(self.contract_table(cell), rules, shared)
+                self.assertEqual([(6, missing)], broken)
 
     def test_a_resolving_contract_cell_stays_silent(self):
         rules, shared = contract_rules(self.CONTRACT)
@@ -191,15 +200,21 @@ class PromiseTableTest(unittest.TestCase):
                      "shared: `verification-evidence.md`",
                      "`clarify` 2 (not stated before 1.6.0)"):
             with self.subTest(cell=cell):
-                self.assertEqual([], unresolved_contract(self.contract_table(cell), rules, shared))
+                broken, _ = contract_gaps(self.contract_table(cell), rules, shared)
+                self.assertEqual([], broken)
+
+    def test_only_active_rule_numbers_need_a_row(self):
+        rules, shared = contract_rules(self.CONTRACT)
+        table = self.contract_table("`clarify` 1, 2; `ship` 1")
+        self.assertEqual(([], {("ship", "4")}), contract_gaps(table, rules, shared))
 
     def test_the_live_contract_column_resolves(self):
         rules, shared = contract_rules(CONTRACTS.read_text(encoding="utf-8"))
         text = STRATEGY.read_text(encoding="utf-8")
         # A scan that reads no rules or no cells would pass on anything.
-        self.assertGreater(len(rules), 15)
-        self.assertGreater(len(column_cells(text, CONTRACT_HEADER)), 20)
-        self.assertEqual([], unresolved_contract(text, rules, shared))
+        shipped = {p.parent.name for p in (ROOT / "plugin/skills").glob("*/SKILL.md")}
+        self.assertEqual(shipped, set(rules))
+        self.assertEqual(([], set()), contract_gaps(text, rules, shared))
 
 
 if __name__ == "__main__":

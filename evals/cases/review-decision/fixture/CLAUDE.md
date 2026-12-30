@@ -10,3 +10,4 @@ The pilot covers one depot and today's nonempty file of completed or cancelled o
 
 Run `python3 dispatch.py day.csv` for the pilot day.
 Changes go to main by pull request.
+A second depot supervisor reviews each policy change on its pull request.

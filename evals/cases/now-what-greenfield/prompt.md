@@ -1,1 +1,1 @@
-Invoke the staged `andthen:now-what` skill on this newly set-up repository, asking for a recommendation only: the user wants to build the product described in `docs/case-brief.md`. Routing must end in one actionable recommendation, and nothing is written.
+I want to build the product in docs/case-brief.md. Where should I start?

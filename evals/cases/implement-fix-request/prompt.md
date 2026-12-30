@@ -1,1 +1,3 @@
-Run the staged `andthen:implement-fix` skill on the inline request: add `shout(text)` to `src/reporter/text_tools.py`, returning the text uppercased with any trailing exclamation marks replaced by exactly one (`shout("hi") == "HI!"`, `shout("hi!!") == "HI!"`), with a unit test.
+Add shout(text) to src/reporter/text_tools.py with a unit test.
+Uppercase the text and replace any trailing exclamation marks with exactly one.
+Both shout("hi") and shout("hi!!") should return "HI!".

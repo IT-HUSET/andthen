@@ -1,4 +1,5 @@
 {
+  "executionEvidence": ["implement-fix"],
   "allowedPaths": [
     "src/reporter/pipeline.py",
     "tests/**",

@@ -9,5 +9,5 @@ steps:
     name: Act on the review finding
     skill: andthen:implement-fix
     prompt:
-      - >-
-        --auto retry-code-review-claude-2026-09-12.md
+      - "{{prompt}}"
+      - "I approve only the entry you proposed for Finding 1. Leave the code unchanged."

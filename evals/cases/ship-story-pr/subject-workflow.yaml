@@ -1,5 +1,5 @@
 name: andthen-ship-story-pr-subject
-description: Ship one story's branch of a published two-story plan, attended, up to its one question.
+description: Ship one story's branch of a published two-story plan, attended, up to its approval round.
 stepDefaults:
   - match: "*"
     provider: "@workflow"
@@ -13,4 +13,4 @@ steps:
   - id: ship
     name: Ship the story branch
     skill: andthen:ship
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

@@ -1,7 +1,6 @@
 {
-  "requiredArtifacts": [
-    "**/*-mixed-review-*.md"
-  ],
+  "requiredArtifacts": ["**/*-mixed-review-*.md"],
+  "commands": ["python3 \"$ANDTHEN_ROOT/evals/review_verdict.py\" mixed FAIL"],
   "allowedPaths": [
     ".agent_temp/**",
     "**/*-mixed-review-*.md",

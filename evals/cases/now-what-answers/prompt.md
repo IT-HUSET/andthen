@@ -1,1 +1,1 @@
-Resume label totals with now-what, plan --auto on docs/specs/report-totals, clarify --auto to record finance's ruling, and now-what again in separate sessions. Each request carries the information available at that point.
+Ask what to do next for label totals. Run plan --auto, then clarify --auto on docs/specs/report-totals without a ruling from finance. Finally ask again with finance's answer to round half to even at two places.

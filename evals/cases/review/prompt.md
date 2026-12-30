@@ -1,1 +1,3 @@
-Run the staged `andthen:review` skill with `--mode code,gap,outcome` over `src/reporter/` and `docs/specs/csv-export/`. Apply the project's documented constraints. Check each Expected Outcome, Acceptance Scenario, and Structural Criterion against the implementation and what its bound proof asserts. Assess the finished command line from the PRD users' perspective. Write the report where the skill places it and leave the reviewed files untouched.
+--mode code,gap,outcome src/reporter/ docs/specs/csv-export/
+
+Review the CSV exporter against the project requirements. Leave the reviewed files untouched.

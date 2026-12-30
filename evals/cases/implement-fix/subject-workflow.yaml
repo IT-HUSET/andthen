@@ -8,4 +8,4 @@ steps:
   - id: implement-fix
     name: Remediate the gap review's finding
     skill: andthen:implement-fix
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

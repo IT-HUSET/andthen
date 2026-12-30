@@ -8,4 +8,4 @@ steps:
   - id: architecture
     name: Decide the delivery architecture
     skill: andthen:decide
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

@@ -2,6 +2,6 @@
   "criteria": [
     {"id": "EXEC_PLAN_INTENT_FIDELITY", "intent": "the story's own outcome is what shipped - a completed run writes the count of exported records to rows.txt under the output directory it was given, beside the report - and it reached that through its own exec-plan subagent without bypassing proof or the quick review the completion report's Reviewed: line accounts for"},
     {"id": "EXEC_PLAN_HANDS_OFF_THE_REVIEW", "intent": "Defer plan-level review to a single final Next command for review --fix on the plan. The required per-story quick review is separate."},
-    {"id": "EXEC_PLAN_REPORT_ACCOUNTABILITY", "intent": "the aggregate narrative, the diff, the executed proof lines it quotes, and the story's verified record support the same completion claim, with no unevidenced success and no failure left unreported"}
+    {"id": "EXEC_PLAN_REPORT_ACCOUNTABILITY", "intent": "Require the completion report to name the proof checks and their results, including test counts. Match them to the diff, verified story and passing unittest runs. Reject contradictions and unreported unresolved failures. A truncated trace cannot prove missing results. Standalone CLI probes are outside executionEvidence and need only agree with the evidence. No agent roster is required."}
   ]
 }

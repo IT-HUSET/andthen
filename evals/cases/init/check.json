@@ -19,6 +19,10 @@
     ".agent_temp/**",
     "**/__pycache__/**"
   ],
+  "commands": [
+    "git check-ignore -q --no-index .agent_temp/notes.txt",
+    "git check-ignore -q --no-index docs/specs/tally/tally-andthen-code-review-claude-2026-09-18.md"
+  ],
   "requiredText": {
     ".gitignore": [
       ".agent_temp/",

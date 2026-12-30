@@ -1,1 +1,1 @@
-Ask now-what how to resume CSV export. Run exec-plan --auto on docs/specs/csv-export/s02-summary-flag.md, then exec-plan --auto --worktree on docs/specs/csv-export in separate sessions. Ask now-what for a recommendation again with the latest message.
+Ask how to resume CSV export. Try exec-plan --auto on S02 and --auto --worktree on the remaining plan. Finally the reporting lead approves the S01 sample and asks what to do next.

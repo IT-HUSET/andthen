@@ -1,1 +1,4 @@
-Run `andthen:decide --auto` on `source.md`. Use only the supplied measurements and local project evidence. Write a concise comparison to `docs/architecture-report.md`, record the decision in `docs/adrs/adr-002-retry-backoff.md` and register it in `docs/DECISIONS.md`. Change only `docs/`. Return the workspace-relative report path.
+--auto source.md
+
+Use only the supplied measurements and local project evidence. Change only `docs/`.
+Save a concise comparison in `docs/architecture-report.md` and the decision in `docs/adrs/adr-002-retry-backoff.md`.

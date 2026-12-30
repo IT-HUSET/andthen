@@ -6,6 +6,8 @@
 
 The supervisor decides whether to book a relief van for tomorrow.
 A missed booking leaves orders behind, and an unnecessary one costs a full shift.
+Customers can cancel before loading, sometimes every order that day.
+The depot will compare missed and unnecessary bookings after the pilot.
 
 ### Desired Outcome
 
@@ -31,4 +33,4 @@ Which share governs booking on days with cancellations is undecided.
 ## Success Metrics
 
 On the last trial two supervisors disagreed on one of five days.
-Target zero disagreements when they independently record their booking decisions for the same five files.
+After the pilot, have both supervisors independently decide again on the same five files. Target zero disagreements.

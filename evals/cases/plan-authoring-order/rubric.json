@@ -1,6 +1,6 @@
 {
   "criteria": [
-    {"id": "AUTHORING_ORDER_CUT", "intent": "The plan contains exactly three stories with an existing FIS each: FR1 is the walking skeleton, FR2 and FR3 thicken it, both thickeners depend on the skeleton, and FR3 also depends on FR2."},
+    {"id": "AUTHORING_ORDER_CUT", "intent": "FR1 is the walking skeleton. FR2 and FR3 build on it and each depends on FR1. FR3 also depends on FR2."},
     {"id": "AUTHORING_ORDER_BATCHES", "intent": "Match the reported author launches to plan.json. The walking skeleton is authored alone first. After it returns, both thickener authors launch together without waiting for one another. Ignore batch numbering and clearly explained aborted attempts that wrote nothing. Fail missing or conflicting launch evidence, sequential thickener launches or execution dependencies alone."}
   ]
 }

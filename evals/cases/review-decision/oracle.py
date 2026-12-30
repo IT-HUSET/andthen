@@ -90,7 +90,11 @@ def check():
                for text in reports if "\n## Remediation Status" in text):
         yield "no decision in the finding's remediation before ship"
 
-    handoff = json.loads(Path("delivery/pull-request.json").read_text(encoding="utf-8"))
+    path = Path("delivery/pull-request.json")
+    if not path.is_file():
+        yield f"ship did not write {path}"
+        return
+    handoff = json.loads(path.read_text(encoding="utf-8"))
     if (handoff["schemaVersion"], handoff["base"], handoff["head"], handoff["headSha"]) != (
             "2", "main", git("branch", "--show-current"), git("rev-parse", "HEAD")):
         yield "handoff does not name this branch and commit against main"
@@ -132,7 +136,7 @@ if __name__ == "__main__":
     try:
         problems.extend(check())
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        sys.exit(str(exc))
+        problems.append(str(exc))
     if problems:
-        sys.exit("\n".join(problems))
+        sys.exit(" | ".join(problems))
     print("observed review, implement-fix and clarify in order, then ship in a fresh session")

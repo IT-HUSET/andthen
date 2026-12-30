@@ -8,4 +8,4 @@ steps:
   - id: plan
     name: Author the run summary bundle
     skill: andthen:plan
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

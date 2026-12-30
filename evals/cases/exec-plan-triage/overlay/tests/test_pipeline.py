@@ -34,13 +34,3 @@ class PipelineTests(unittest.TestCase):
     def test_run_records_the_exported_row_count(self):
         run(self.source, self.out, "report.csv")
         self.assertEqual("2", (self.out / "rows.txt").read_text(encoding="utf-8"))
-
-    def test_report_cannot_replace_the_row_count(self):
-        self.out.mkdir()
-        count = self.out / "rows.txt"
-        count.write_text("17", encoding="utf-8")
-        for name in ("rows.txt", "./rows.txt", "rows.txt/march.csv"):
-            with self.subTest(name=name):
-                with self.assertRaises(ValueError):
-                    run(self.source, self.out, name)
-                self.assertEqual("17", count.read_text(encoding="utf-8"))

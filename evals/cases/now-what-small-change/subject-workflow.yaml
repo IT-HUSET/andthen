@@ -6,10 +6,6 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: route
-    name: Route the small change
+    name: Recommend the next step
     skill: andthen:now-what
-    prompt:
-      - >-
-        recommendation only: change the missing-ledger message in
-        src/reporter/cli.py from `no such ledger: <path>` to
-        `ledger not found: <path>`.
+    prompt: "{{prompt}}"

@@ -1,5 +1,8 @@
 {
   "requiredArtifacts": ["**/architecture-model.json"],
+  "requiredText": {
+    "AGENTS.md": ["a settled one is not reopened without new evidence", "Never let a bad ledger reach the user as a traceback"]
+  },
   "allowedPaths": ["AGENTS.md", "CLAUDE.md", "docs/models/**", ".agent_temp/**"],
   "oracle": "oracle.py"
 }

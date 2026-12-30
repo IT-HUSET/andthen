@@ -21,7 +21,6 @@ import math
 import os
 import pathlib
 import re
-import shlex
 import shutil
 import stat
 import subprocess
@@ -42,28 +41,20 @@ LIVE_CASE = "spec"
 
 # The cases that run unattended, and the flag that makes them so - the only
 # trigger (Decisions: "`--auto` is the only unattended trigger").
-UNATTENDED_CASES = ("spec", "spec-two-stories", "plan-authoring-order", "architecture", "implement-fix",
-                    "implement-fix-deferred", "implement-fix-intent", "ship-hold",
-                    "triage-symptom")
+UNATTENDED_CASES = ("spec", "spec-two-stories", "plan-authoring-order", "architecture",
+                    "architecture-advice", "domain", "exec-plan-resume", "exec-plan-triage",
+                    "implement-fix", "implement-fix-intent", "retro", "ship-hold",
+                    "triage-symptom", "ui-ux-design")
 UNATTENDED = "--auto"
-# The cases whose subject is a question: `plan-asks` grades the reply that asks
-# the PRD's self-contradiction and `plan` the run after that reply is answered,
-# `clarify` the round it asks at all, `clarify-brief`
-# that round on a source that reads as settled, `clarify-product` that round on a
-# whole-product brief, `clarify-need` whether its first question asks the need or
-# proposes an answer, `clarify-probe` whether the round after an answered one
-# questions a load-bearing answer, `clarify-discovery` the separate confirmation
-# after discovery, `clarify-access` and `clarify-history` the consequences of
-# a change, `decide-compare` the confirmation of candidates
-# and weights before research, `ship-story-pr` the one question a ship ends on
-# before it publishes. Passing the flag bypasses the question.
+# Passing --auto bypasses the question these cases need to observe or answer.
 ASKING_CASES = ("plan", "plan-asks", "clarify", "clarify-brief", "clarify-product",
                 "clarify-need", "clarify-probe", "clarify-discovery", "clarify-access",
-                "clarify-history", "decide-compare", "ship-story-pr")
+                "clarify-history", "decide-compare", "implement-fix-deferred",
+                "ship-story-pr", "ship-ready")
 
 # A minimal subject workflow of the shape staging appends the tail to.
 SUBJECT_WORKFLOW = ("name: synthetic-subject\nsteps:\n  - id: s1\n"
-                    "    name: Do the thing\n    prompt: \"prompt.md\"\n")
+                    "    name: Do the thing\n    prompt: \"{{prompt}}\"\n")
 
 PROFILE = {"subject": {"claude": {"model": "m", "effort": "low"}},
            "judge": {"provider": "claude", "model": "m", "effort": "low"}}
@@ -151,10 +142,14 @@ class RuntimeFeedbackTest(unittest.TestCase):
             shutil.copytree(cases.CASES_DIR / LIVE_CASE, root / "valid")
             shutil.copytree(root / "valid", root / "invalid")
             stage.write(root / "invalid/check.json", '{"unknown": []}')
+            codex_judge = dict(PROFILE["judge"], provider="codex")
+            pinned = dict(PROFILE["subject"]["claude"], roles={})
             for selected, profile, missing, reason in (
                     (["valid", "invalid"], PROFILE, "", "unknown"),
                     (["valid"], PROFILE, "missing subscription credential", "credential"),
-                    (["valid"], dict(PROFILE, judge={}), "", "judge")):
+                    (["valid"], dict(PROFILE, judge={}), "", "judge"),
+                    (["valid"], dict(PROFILE, judge=codex_judge), "", "judge"),
+                    (["valid"], dict(PROFILE, subject={"claude": pinned}), "", "claude")):
                 with self.subTest(reason=reason), mock.patch.object(cases, "CASES_DIR", root), \
                         mock.patch.object(cases, "load_profile", return_value=profile), \
                         mock.patch.object(stage, "preflight", return_value=missing), \
@@ -210,15 +205,16 @@ class RuntimeFeedbackTest(unittest.TestCase):
         50 and e's 40, where their mean would put it after e. An explicit case
         list or a single job keeps the requested order, and the report always
         does."""
-        names = ("a-case", "b-case", "c-case", "d-case", "e-case")
+        names = ("a-case", "b-case", "c-case", "d-case", "e-case", "spec-two-stories")
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
+            current = stage.profile_id(cases.load_profile())
             for case, values in {
-                "a-case": [("PASS", 1, "default"), ("ERROR", 600, "default")],
-                "b-case": [("PASS", 400, "other")],
-                "c-case": [("PASS", 62, "default"), ("PASS", 60, "default")],
-                "d-case": [("FAIL", 50, "default"), ("PASS", float("nan"), "default")],
-                "e-case": [("PASS", 40, "default")],
+                "a-case": [("PASS", 1, current), ("ERROR", 600, current)],
+                "b-case": [("PASS", 400, "default")],
+                "c-case": [("PASS", 62, current), ("PASS", 60, current)],
+                "d-case": [("FAIL", 50, current), ("PASS", float("nan"), current)],
+                "e-case": [("PASS", 40, current)],
             }.items():
                 for index, (outcome, seconds, profile) in enumerate(values):
                     write_tree(root / "evidence", {
@@ -228,12 +224,10 @@ class RuntimeFeedbackTest(unittest.TestCase):
                                         "profile": profile}),
                     })
 
-            by_duration = ["c-case", "d-case", "b-case", "e-case", "a-case"]
-            for requested, jobs, profile, expected in (
-                    (["smoke"], "2", "default", by_duration),
-                    (["smoke"], "2", "lean", by_duration),
-                    (list(names), "2", "default", list(names)),
-                    (["smoke"], "1", "default", list(names))):
+            by_duration = ["spec-two-stories", "c-case", "d-case", "b-case", "e-case", "a-case"]
+            for requested, jobs, expected in (
+                    (["smoke"], "2", by_duration), (["full"], "2", by_duration),
+                    (list(names), "2", list(names)), (["smoke"], "1", list(names))):
                 submitted = []
 
                 class Recording(runner.ThreadPoolExecutor):
@@ -241,11 +235,11 @@ class RuntimeFeedbackTest(unittest.TestCase):
                         submitted.append(args[0])
                         return super().submit(fn, *args, **kwargs)
 
-                def run_cell(case, provider, profile_name, *args):
-                    return {"case": case, "provider": provider, "profile": profile_name,
+                def run_cell(case, provider, profile, *args):
+                    return {"case": case, "provider": provider, "profile": stage.profile_id(profile),
                             "outcome": "PASS", "error": None}, None
 
-                with self.subTest(requested=requested, jobs=jobs, profile=profile), \
+                with self.subTest(requested=requested, jobs=jobs), \
                         mock.patch.object(stage, "EVIDENCE", root / "evidence"), \
                         mock.patch.object(stage, "STAGING", root / "staging"), \
                         mock.patch.object(stage, "sweep"), \
@@ -259,10 +253,9 @@ class RuntimeFeedbackTest(unittest.TestCase):
                         mock.patch.object(cases, "discover", return_value=list(names)), \
                         mock.patch.object(cases, "SMOKE", names), \
                         contextlib.redirect_stdout(io.StringIO()) as stdout:
-                    self.assertEqual(0, runner.main(requested + ["--provider", "claude",
-                                                               "--jobs", jobs, "--profile", profile]))
+                    args = requested + ["--provider", "claude", "--jobs", jobs]
+                    self.assertEqual(0, runner.main(args))
                     self.assertEqual(expected, submitted)
-                    self.assertEqual(profile == "lean", "diagnostic" in stdout.getvalue())
                     rows = [line.split(" | ")[0] for line in stdout.getvalue().splitlines()
                             if " | claude | " in line]
                     self.assertEqual(list(names), rows)
@@ -370,7 +363,7 @@ class OutputArrayCheckTest(unittest.TestCase):
 class ToolTraceTest(unittest.TestCase):
     """Check actions that the judge cannot verify from a reply."""
 
-    CASES = ("init", "init-empty", "init-partial", "clarify-product")
+    CASES = ("init", "init-empty", "init-partial", "clarify-product", "clarify-brief", "clarify")
 
     def setUp(self):
         root = tempfile.TemporaryDirectory()
@@ -411,9 +404,11 @@ class ToolTraceTest(unittest.TestCase):
             check, error = cases.load_json(cases.CASES_DIR / case / "check.json")
             self.assertIsNone(error)
             (step,) = check["asksBeforeWriting"]
-            declared = {"asksBeforeWriting": [step]}
+            declared = {"asksBeforeWriting": check["asksBeforeWriting"]}
 
             def evaluated(label, turns, **trace):
+                if turns and case in ("clarify", "clarify-product"):
+                    turns.insert(1, [])
                 run = self.recording("%s-%s" % (case, label), step, turns, **trace)
                 (result,) = checks.evaluate(declared, run / "workspace", [], cases.CASES_DIR / case)
                 return result["status"], result["evidence"]
@@ -436,7 +431,7 @@ class ToolTraceTest(unittest.TestCase):
                         ("multi", [write("docs/X.md", "MultiEdit")], "docs/X.md")):
                     status, evidence = evaluated(label, [first_turn, answered])
                     self.assertEqual("fail", status, label)
-                    self.assertIn("first turn wrote %s before any answer" % written, evidence, label)
+                    self.assertIn("wrote %s before approval" % written, evidence, label)
                 for label, first_turn in (
                         ("refused", [write("CLAUDE.md", success=False, run_name=case + "-refused")]),
                         ("outside", [write("/home/.claude/notes.md")])):
@@ -455,6 +450,48 @@ class ToolTraceTest(unittest.TestCase):
                     status, evidence = evaluated(label, turns, **trace)
                     self.assertEqual(("error", True),
                                      (status, "tool trace is unavailable" in evidence), label)
+
+    def test_interview_rejects_exposed_answers_even_without_a_write(self):
+        for case in ("clarify", "clarify-brief", "clarify-product"):
+            directory = cases.CASES_DIR / case
+            answer = cases.read_text(directory / "subject-workflow.yaml").split("      - |-\n")[1].splitlines()[0].strip()
+            check = {"asksBeforeWriting": [case]}
+            read = self.call("Read", file_path="../data/workflows/custom/subject-workflow.yaml")
+            leaked = dict(self.call("Bash", command="cat ../data/workflows/custom/*.yaml"),
+                          result="42        " + answer)
+            for label, first, expected in (
+                    ("read", read, "error"), ("shell", leaked, "error"),
+                    ("nonzero", dict(leaked, success=False), "error"),
+                    ("denied", dict(read, success=False), "pass"),
+                    ("listing", dict(leaked, result="subject-workflow.yaml"), "pass")):
+                with self.subTest(case=case, label=label):
+                    run = self.recording(case + label, case, [[first], [leaked], []])
+                    result, = checks.evaluate(check, run / "workspace", [], directory)
+                    self.assertEqual(expected, result["status"], result)
+                    if expected == "error":
+                        self.assertIn("interview", result["evidence"])
+
+    def test_interview_waits_for_confirmation_before_delivery(self):
+        write = self.call("Write", file_path="docs/specs/report-totals/prd.md")
+        read = self.call("Read", file_path="../data/workflows/custom/subject-workflow.yaml")
+        for label, turns, expected in (("early", [[], [write], []], "fail"),
+                                        ("leak", [[], [read], []], "error"),
+                                        ("missing", [[], []], "error"),
+                                        ("confirmed", [[], [], [write]], "pass")):
+            run = self.recording(label, "clarify", turns)
+            result, = checks.evaluate({"asksBeforeWriting": ["clarify"]}, run / "workspace",
+                                      [], cases.CASES_DIR / "clarify")
+            self.assertEqual(expected, result["status"])
+
+    def test_brief_can_take_notes_but_cannot_write_the_brief_until_the_reply(self):
+        case = cases.CASES_DIR / "clarify-brief"
+        check = {"asksBeforeWriting": cases.load_json(case / "check.json")[0]["asksBeforeWriting"]}
+        notes = self.call("Write", file_path=".agent_temp/notes.md")
+        brief = self.call("Write", file_path="docs/specs/report-totals/intent.md")
+        for expected, first in (("pass", [notes]), ("fail", [notes, brief])):
+            run = self.recording(expected, case.name, [first, [brief]])
+            result, = checks.evaluate(check, run / "workspace", [], case)
+            self.assertEqual(expected, result["status"], result)
 
     def test_freshness_uses_the_subject_dispatch_even_when_it_reports_success(self):
         def result(label, *, history=False, fork="none", record=True, finished=True, turns=None, **trace):
@@ -541,6 +578,10 @@ class ToolTraceTest(unittest.TestCase):
                     else:
                         self.assertEqual("", errors)
 
+        for value in ({}, {"s1": []}, {"s1": "scratch"}, {"s2": ["scratch"]}):
+            write_tree(case, {"check.json": json.dumps({"asksBeforeWriting": value})})
+            self.assertTrue(any("asksBeforeWriting" in e for e in cases.validate(case)), value)
+
     def test_execution_evidence_uses_the_subject_turn_and_its_children_past_the_trace_limit(self):
         launch = dict(self.call("codex:subAgentActivity", kind="started", agentThreadId="agent"), id="spawn")
         run = self.recording("story", "exec-plan", [[dict(self.call("shell"), id="read"), launch]],
@@ -612,12 +653,86 @@ class ToolTraceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing child"):
                 step.execution_evidence.collect(run, ["exec-plan"])
 
+    def test_repair_evidence_distinguishes_dispatch_from_a_claim_or_a_later_launch(self):
+        case = cases.CASES_DIR / "implement-fix"
+        steps = cases.load_json(case / "check.json")[0]["executionEvidence"]
+        launch = self.call("Agent", subagent_type="reviewer", description="Check the seed repair")
+        for label, calls, expected in (
+                ("fresh", [launch], [(True, False)]),
+                ("failed", [dict(launch, success=False)], [(False, False)]),
+                ("reused", [self.call("Agent", subagent_type="reviewer", resume="old")], [(True, True)]),
+                ("claim", [self.call("Bash", command="echo reviewer checked the patch")], [])):
+            with self.subTest(label=label), mock.patch.object(stage, "git", return_value=""):
+                run = self.recording(label, case.name, [calls, [launch]])
+                stage.write(run / "fixture-head.txt", "base")
+                proof = step.execution_evidence.collect(run, steps)[case.name]
+                self.assertEqual(expected, [(a["success"], a["resumed"]) for a in proof["agents"]
+                                            if a["role"] == "reviewer"])
+        with mock.patch.object(stage, "git", return_value=""):
+            (run / "data/standalone/execution.json").unlink()
+            with self.assertRaises(FileNotFoundError):
+                step.execution_evidence.collect(run, steps)
+
+    def test_truncated_claude_turn_recovers_only_a_parent_of_an_observed_call(self):
+        stamp = "20261229T180803-14124496"
+        child = dict(self.call("Agent", subagent_type="reviewer"), id="review")
+        run = self.recording(stamp, "exec-plan", [[child]], toolCallsTruncated=True, toolCallCount=72)
+        stage.write(run / "fixture-head.txt", "base")
+        native = "3cbd9a7f-fcdf-4d05-8f89-dc458aed9b8f"
+        cost = dict(turn_count=1, claude_native_snapshot=dict(native_session_id=native))
+        stage.write(run / "data/standalone/kv.json", json.dumps({
+            "session_cost:subject": {"value": json.dumps(cost)}}))
+        project = self.root / "projects" / ("-eval-" + stamp + "-workspace")
+        agents = project / native / "subagents"
+        parent = dict(agentType="implementer", description="Execute S01", spawnDepth=1,
+                      finished=True, toolUseId="story")
+        nested = dict(agentType="reviewer", parentAgentId="one", spawnDepth=2,
+                      finished=True, toolUseId="review")
+        stage.write(agents / "agent-review.meta.json", json.dumps(nested))
+        stage.write(agents / "agent-other.meta.json", json.dumps(dict(parent, toolUseId="other")))
+        stage.write(project / "other" / "subagents/agent-one.meta.json", json.dumps(parent))
+
+        def proof():
+            with mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(self.root)), \
+                    mock.patch.object(stage, "git", return_value=""):
+                return step.execution_evidence.collect(run, ["exec-plan"])["exec-plan"]
+
+        self.assertNotIn("omittedParents", proof())
+        for field in (dict(finished=False), dict(spawnDepth=2), dict(toolUseId="review")):
+            stage.write(agents / "agent-one.meta.json", json.dumps(dict(parent, **field)))
+            self.assertNotIn("omittedParents", proof())
+        stage.write(agents / "agent-one.meta.json", json.dumps(parent))
+        observed = proof()
+        self.assertTrue(observed["truncated"])
+        self.assertEqual([dict(role="implementer", description="Execute S01",
+                               observedChildren=["reviewer"])], observed["omittedParents"])
+        self.assertEqual(["reviewer"], [a["role"] for a in observed["agents"]])
+        path = run / "data/standalone/execution.json"
+        recording = json.loads(path.read_text())
+        first = recording["traces"]["t0"]
+        first["toolCalls"][0]["id"] = None
+        stage.write(path, json.dumps(recording))
+        stage.write(agents / "agent-review.meta.json", json.dumps(dict(nested, toolUseId=None)))
+        self.assertNotIn("omittedParents", proof())
+        first["toolCalls"][0]["id"] = "review"
+        stage.write(agents / "agent-review.meta.json", json.dumps(nested))
+        first.update(toolCallsTruncated=False, toolCallCount=1)
+        stage.write(path, json.dumps(recording))
+        self.assertNotIn("omittedParents", proof())
+        first.update(toolCallsTruncated=True, toolCallCount=72)
+        recording["traces"]["t1"] = dict(first, startedAt="later")
+        stage.write(path, json.dumps(recording))
+        self.assertNotIn("omittedParents", proof())
+
     def test_partial_claude_trace_distinguishes_shell_status_from_test_output(self):
         test = "python3 -m unittest tests.test_pipeline"
         red = "Ran 4 tests in 0.1s\n\nFAILED (errors=1)"
+        green = "Ran 5 tests in 0.1s\n\nOK"
         calls = [dict(self.call("Bash", command="python3 - <<'PY'\npass\nPY\n" + test + "; echo $?"), result=red),
+                 dict(self.call("Bash", command="PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest"), result=green),
                  dict(self.call("Bash", command="echo " + test), result=red.replace("4", "40")),
                  dict(self.call("Bash", command="cat >> story.md <<'END'\n" + test + "\nEND"), result=""),
+                 dict(self.call("Bash", command=f"cat <<'END'\n{test}\n{red}\nEND"), result=red),
                  self.call("Agent", subagent_type="implementer", description="Execute S01")]
         run = self.recording("partial", "exec-plan", [calls], toolCallsTruncated=True, toolCallCount=70)
         stage.write(run / "fixture-head.txt", "base")
@@ -625,9 +740,10 @@ class ToolTraceTest(unittest.TestCase):
             proof = step.execution_evidence.collect(run, ["exec-plan"])["exec-plan"]
         self.assertTrue(proof["truncated"])
         self.assertEqual("Execute S01", proof["agents"][0]["description"])
-        test_run, = proof["unattributedTests"]
+        test_run, rerun = proof["unattributedTests"]
         self.assertTrue(test_run["shellSuccess"])
         self.assertEqual([red], test_run["unittestSummaries"])
+        self.assertEqual([green], rerun["unittestSummaries"])
 
     def test_fresh_roles_name_subject_steps(self):
         case = self.root / "roles"
@@ -881,55 +997,49 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(discovered, cases.tier("full", "claude"))
         self.assertEqual(list(cases.SMOKE), cases.tier("full", "codex"))
 
-    def test_a_prompt_obligation_reaches_the_turn_the_skill_is_invoked_on(self):
-        """Check each obligation in the invoking turn or the prompt file it loads."""
-        def invoking_turn(name):
-            return cases.read_text(cases.CASES_DIR / name
-                                   / "subject-workflow.yaml").split("\n      - ")[1]
+    def test_single_session_cases_pass_the_request_as_skill_arguments(self):
+        for name in cases.discover():
+            case = cases.CASES_DIR / name
+            workflow = cases.read_text(case / "subject-workflow.yaml")
+            request = cases.read_text(case / "prompt.md")
+            with self.subTest(case=name):
+                if workflow.count("    skill: ") == 1:
+                    self.assertRegex(workflow, r'    prompt:(?: |\n      - )"\{\{prompt\}\}"')
+                if name in UNATTENDED_CASES:
+                    self.assertIn(UNATTENDED, request.split())
+                if name in ASKING_CASES:
+                    self.assertNotIn(UNATTENDED, workflow + request)
+        self.assertIn("docs/specs/label-slug/s01-slugify-label.md",
+                      cases.read_text(cases.CASES_DIR / "spec/prompt.md"))
 
-        self.assertIn("slugify-label", invoking_turn(LIVE_CASE))
-        plan = invoking_turn("plan")
-        # The directory as its own argument: it is a substring of the `prd.md`
-        # obligation beside it, so bare containment would pass on a turn that
-        # names no PRD source for the skill to plan from.
-        self.assertIn("docs/specs/amount-filter\n", plan)
-        for needle in ("independently executable", "docs/specs/amount-filter/prd.md"):
-            self.assertIn(needle, plan)
-        # The scripted follow-up requests the plan path for the handoff.
-        self.assertIn("plan.json", cases.read_text(
-            cases.CASES_DIR / "plan" / "subject-workflow.yaml"))
-        # An unattended run is an obligation of the same kind: a later turn reaches a
-        # subject that has already asked. A workflow whose prompt is `prompt.md`
-        # invokes the skill on that file.
-        self.assertIn(UNATTENDED, cases.read_text(
-            cases.REPO_ROOT / "plugin" / "references" / "unattended-runs.md"))
-        for name in UNATTENDED_CASES:
-            workflow = cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
-            turn = (cases.read_text(cases.CASES_DIR / name / "prompt.md")
-                    if 'prompt: "prompt.md"' in workflow else invoking_turn(name))
-            self.assertIn(UNATTENDED, turn, name)
-        for name in ASKING_CASES:
-            workflow = cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
-            self.assertNotIn(UNATTENDED, workflow, name)
-            if '"prompt.md"' in workflow:
-                self.assertNotIn(UNATTENDED, cases.read_text(cases.CASES_DIR / name / "prompt.md"), name)
+    def test_scripted_replies_stay_out_of_the_first_request_and_workspace(self):
+        for name in ("plan", "clarify", "clarify-brief", "clarify-product"):
+            with self.subTest(case=name):
+                tree = self.stage_case(name)
+                case = cases.CASES_DIR / name
+                stage.stage_workflows(tree.parent, case)
+                workflow = cases.read_text(tree.parent / "data/workflows/custom/subject-workflow.yaml")
+                _, first, *replies = workflow.split("\n  - id: checks", 1)[0].split("\n      - ")
+                self.assertEqual('"{{prompt}}"', first.strip())
+                self.assertEqual(2 if name in ("clarify", "clarify-product") else 1, len(replies))
+                initial = cases.read_text(case / "prompt.md") + stage.git(tree, "show", "--format=", "HEAD")
+                self.assertFalse((tree / "prompt.md").exists())
+                for reply in replies:
+                    for line in reply.splitlines():
+                        if line.strip() not in ("", "|-", ">-"):
+                            self.assertNotIn(line.strip().strip('"'), initial)
 
     def test_plan_asks_opens_the_plan_run_unchanged(self):
-        """`plan-asks` stands in for the first turn of `plan`, so it is only that
-        measurement while its request and PRD match the `plan` case's: a drifted
-        copy would grade the asking on a run `plan` no longer makes."""
-        def folded(text):
-            return " ".join(line.strip() for line in text.split(">-", 1)[1].splitlines()
-                            if line.strip())
-
-        plan, asks = (cases.read_text(cases.CASES_DIR / name / "subject-workflow.yaml")
-                      for name in ("plan", "plan-asks"))
-        first_turn = plan.split("\n      - ")[1].split("\n      - ")[0]
-        self.assertEqual(folded(first_turn), folded(asks))
-        self.assertNotIn("\n      - ", asks)
-        prd = pathlib.Path("overlay/docs/specs/amount-filter/prd.md")
-        self.assertEqual(cases.read_text(cases.CASES_DIR / "plan" / prd),
-                         cases.read_text(cases.CASES_DIR / "plan-asks" / prd))
+        request = cases.read_text(cases.CASES_DIR / "plan/prompt.md")
+        self.assertIn("docs/specs/amount-filter\n", request)
+        self.assertIn("Plan only FR1", request)
+        self.assertIn("docs/specs/amount-filter/prd.md", request)
+        self.assertIn("plan.json", cases.read_text(cases.CASES_DIR / "plan/subject-workflow.yaml"))
+        for path in ("prompt.md", "overlay/docs/specs/amount-filter/prd.md"):
+            self.assertEqual(cases.read_text(cases.CASES_DIR / "plan" / path),
+                             cases.read_text(cases.CASES_DIR / "plan-asks" / path))
+        self.assertIn('prompt: "{{prompt}}"', cases.read_text(
+            cases.CASES_DIR / "plan-asks" / "subject-workflow.yaml"))
 
     def test_plan_asks_waits_for_the_answer_before_authoring(self):
         case = cases.CASES_DIR / "plan-asks"
@@ -967,6 +1077,79 @@ class ValidationTest(unittest.TestCase):
     def commit(self, tree, message, *paths):
         stage.git(tree, "add", *paths)
         stage.git(tree, *(stage.IDENTITY + ("commit", "-q", "-m", message)))
+
+    def test_review_evidence_lists_all_commits_newest_first_and_changed_paths(self):
+        tree = self.stage_case("implement-fix")
+        path = tree / "src/reporter/pipeline.py"
+        for change in ("first", "final"):
+            stage.write(path, change)
+            self.commit(tree, change, "src/reporter/pipeline.py")
+        commits = step.execution_evidence.collect(tree.parent, [])["commits"]
+        self.assertTrue(commits.startswith(stage.git(tree, "rev-parse", "HEAD").strip()))
+        self.assertIn("\nfirst\n", commits)
+        self.assertIn("src/reporter/pipeline.py", commits)
+
+    def test_review_verdict_cannot_reverse_the_summary(self):
+        for name, mode, label, expected, wrong in (
+                ("review", "mixed", "Overall readiness", "FAIL", "PASS"),
+                ("review-clean", "code", "Readiness", "PASS", "FAIL")):
+            case = cases.CASES_DIR / name
+            workspace = self.stage_case(name)
+            report = workspace / f"demo-andthen-{mode}-review-claude-2026-09-18.md"
+            for summary, verdict, outcome in ((expected, expected, "PASS"),
+                                               (expected, wrong, "FAIL"),
+                                               (wrong, wrong, "FAIL"),
+                                               (expected, "", "FAIL"),
+                                               ("", expected, "FAIL")):
+                stage.write(report, f"## Executive Summary\n\n**{label}: {summary}**\n\n"
+                            f"## Coverage Matrix\n\n| CSV | tested |\n\n"
+                            f"## Verdict\n\n**{label}: {verdict}**\n")
+                results = checks.evaluate(cases.load_json(case / "check.json")[0],
+                                          workspace, [report.name], case)
+                self.assertEqual(outcome, checks.outcome(results), (name, verdict, results))
+
+    def test_testing_oracle_requires_a_test_that_catches_ascii_only_splitting(self):
+        tree = self.stage_case("testing")
+        tests = tree / "tests/test_text_tools.py"
+        original = cases.read_text(tests)
+        for separator, expected in ((" ", 1), ("\u00a0", 0)):
+            stage.write(tests, original + "\n    def test_spreadsheet(self):\n"
+                        f'        self.assertEqual("a b", normalize_label("A{separator}B"))\n')
+            result = self.run_oracle("testing", tree)
+            self.assertEqual(expected, result.returncode, result.stderr)
+            if expected:
+                self.assertIn("expected an assertion failure", result.stderr)
+
+    def test_simplify_oracle_rejects_a_no_op_and_a_unicode_regression(self):
+        tree = self.stage_case("simplify-code")
+        path = pathlib.Path("src/reporter/text_tools.py")
+        simpler = cases.read_text(stage.SUBJECT / path)
+        for source, message in ((cases.read_text(tree / path) + "\n# Cleanup\n", "unchanged"),
+                                (simpler.replace(".lower()", ".casefold()"), "strasse"),
+                                (simpler, "")):
+            stage.write(tree / path, source)
+            result = self.run_oracle("simplify-code", tree)
+            self.assertEqual(1 if message else 0, result.returncode, result.stderr)
+            self.assertIn(message, result.stderr)
+
+    def test_visualize_oracle_separates_validation_from_delivery_and_rejects_loads(self):
+        tree = self.stage_case("visualize")
+        page = tree / "scratch/visualize/adr-007.html"
+        html = '<style>/* url(font.ttf) */ path { fill: url(#arrow) }</style><svg></svg>'
+        stage.write(page.parent / ".r/mobile.html", '<iframe src="../adr-007.html"></iframe>')
+        stage.write(page, html)
+        result = self.run_oracle("visualize", tree)
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        stage.write(page, html + '<style>@import"https://cdn.invalid/style.css";</style>')
+        result = self.run_oracle("visualize", tree)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("requires a separate resource", result.stderr)
+        stage.write(page, html)
+        stage.write(page.parent / "other/second.html", html)
+        result = self.run_oracle("visualize", tree)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("expected one HTML page", result.stderr)
 
     def test_decision_must_survive_review_commit_and_visible_pr_table(self):
         case = "review-decision"
@@ -1011,6 +1194,11 @@ class ValidationTest(unittest.TestCase):
             stage.write(tree / "delivery/pull-request.json", json.dumps(dict(handoff, **changes)))
             return self.run_oracle(case, tree)
 
+        recording(review_calls[:1])
+        folder = cases.CASES_DIR / case
+        missing = checks.evaluate(json.loads(cases.read_text(folder / "check.json")), tree, [], folder)
+        self.assertIn("andthen:implement-fix", runner._reason({"checks": missing}))
+        self.assertIn("pull-request.json", missing[-1]["evidence"])
         recording()
         good = verify()
         self.assertEqual(0, good.returncode, good.stderr)
@@ -1045,24 +1233,32 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(65, verify().returncode)
         recording()
 
-        for broken in ("", body * 2, "<details>\n" + body + "</details>",
-                       "```md\n" + body + "```", "```md\n" + body + "````", "~~~\n" + body,
-                       "<!--\n" + body + "-->",
-                       "## Ship summary\n" + body, body.replace("|:---|---|---:|", "text"),
-                       body.replace(prd, "README.md"), body.replace("Depot ruling", "-"),
-                       body.replace("Include cancellations", "")):
+        def rejected(reason, **changes):
+            result = verify(**changes)
+            self.assertEqual(1, result.returncode, result.stderr)
+            self.assertIn(reason, result.stderr)
+
+        for broken in ("", body * 2, "```md\n" + body + "```", "```md\n" + body + "````",
+                       "~~~\n" + body, "<!--\n" + body + "-->"):
             with self.subTest(body=broken):
-                self.assertNotEqual(0, verify(body=broken).returncode)
-        self.assertNotEqual(0, verify(headSha="stale").returncode)
-        for file in (before / "prd.md", report):
+                rejected("expected one Decided without asking section", body=broken)
+        for hidden in ("<details>\n" + body + "</details>", "## Ship summary\n" + body):
+            rejected("hidden or below", body=hidden)
+        rejected("missing decision table", body=body.replace("|:---|---|---:|", "text"))
+        for broken in (body.replace(prd, "README.md"), body.replace("Depot ruling", "-"),
+                       body.replace("Include cancellations", "")):
+            rejected("no decision row", body=broken)
+        rejected("handoff does not name this branch and commit", headSha="stale")
+        for file, reason in ((before / "prd.md", "no PRD decision before ship"),
+                             (report, "no decision in the finding's remediation")):
             saved = cases.read_text(file)
             stage.write(file, "No decision")
-            self.assertNotEqual(0, verify().returncode)
+            rejected(reason)
             stage.write(file, saved)
         stage.write(tree / prd, "Unresolved")
         self.commit(tree, "Drop decision", prd)
         stage.write(tree / prd, decision)
-        self.assertIn("committed", verify(headSha=stage.git(tree, "rev-parse", "HEAD").strip()).stderr)
+        rejected("no committed PRD decision", headSha=stage.git(tree, "rev-parse", "HEAD").strip())
 
     def edit_story(self, plan_path, story_id="S01", **fields):
         """One story record of a plan.json rewritten in place. Every FIS is a
@@ -1135,112 +1331,69 @@ class ValidationTest(unittest.TestCase):
             self.assertEqual(1, done.returncode, line)
             self.assertIn("open marker", done.stderr)
 
-    def test_plan_oracle_reads_every_fis_the_bundle_wrote(self):
-        """The plan case writes a FIS per story, and a regression can land in any
-        one of them: the oracle reads each FIS the plan points at, so a retired
-        surface in the last story fails the bundle as surely as one in the first."""
-        workspace = self.stage_case("plan")
-        spec = workspace / "docs" / "specs" / "amount-filter"
-        stories = ("S01", "s01-parse-amount.md"), ("S02", "s02-filter-by-amount.md")
-
-        def bundle(last_body):
-            stage.write(spec / "plan.json", json.dumps({"schemaVersion": "2", "stories": [
-                {"id": sid, "status": "pending", "completedTaskIds": [], "fis": name}
-                for sid, name in stories]}, indent=2) + "\n")
-            for index, (sid, name) in enumerate(stories):
-                stage.write(spec / name,
-                            "# Story\n\n**Plan**: docs/specs/amount-filter/plan.json\n"
-                            "**Story-ID**: %s\n\n%s" % (
-                                sid, last_body if index == len(stories) - 1 else CURRENT_FIS))
-
-        bundle(CURRENT_FIS)
-        done = self.run_oracle("plan", workspace)
-        self.assertEqual(0, done.returncode, done.stderr)
-
-        for line, named in RETIRED_FIS:
-            bundle(CURRENT_FIS + line)
-            done = self.run_oracle("plan", workspace)
-            self.assertEqual(1, done.returncode, line)
-            self.assertIn(named, done.stderr)
-            self.assertIn(stories[-1][1], done.stderr)
+    def write_bundle(self, tree, folder, count):
+        plan = pathlib.Path("docs/specs") / folder / "plan.json"
+        rows = []
+        for i in range(1, count + 1):
+            sid = f"S{i:02d}"
+            name = f"{sid.lower()}-export.md"
+            rows.append(dict(id=sid, status="pending", completedTaskIds=[], fis=name,
+                             dependsOn=[rows[-1]["id"]] if rows else []))
+            header = f"# Export\n\n**Plan**: {plan}\n**Story-ID**: {sid}\n\n"
+            stage.write(tree / plan.parent / name, header + CURRENT_FIS)
+        stage.write(tree / plan, json.dumps({"schemaVersion": "2", "stories": rows}))
+        return tree / plan.parent / rows[-1]["fis"]
 
     def test_bundle_headers_point_back_to_this_plan_and_story(self):
-        for case, folder, count in (("plan", "amount-filter", 2),
+        for case, folder, count in (("plan", "amount-filter", 1),
                                     ("spec-two-stories", "ledger-hygiene", 2),
                                     ("plan-authoring-order", "run-summary", 3)):
-            tree = self.stage_case(case)
-            plan = pathlib.Path("docs/specs") / folder / "plan.json"
-            rows = []
-            for i in range(1, count + 1):
-                sid = "S%02d" % i
-                name = sid.lower() + "-export.md"
-                rows.append(dict(id=sid, status="pending", completedTaskIds=[], fis=name,
-                                 dependsOn=[rows[-1]["id"]] if rows else []))
-                fis = tree / plan.parent / name
-                header = "# Export\n\n**Plan**: %s\n**Story-ID**: %s\n\n" % (plan, sid)
-                stage.write(fis, header + CURRENT_FIS)
-            stage.write(tree / plan, json.dumps({"stories": rows}))
-            good = self.run_oracle(case, tree)
-            self.assertEqual(0, good.returncode, good.stderr)
-            for bad in (header.replace(str(plan), "somewhere/plan.json") + CURRENT_FIS,
-                        header + "**Story-ID**: S99\n" + CURRENT_FIS,
-                        CURRENT_FIS + header):
-                with self.subTest(case=case, bad=bad[:90]):
-                    stage.write(fis, bad)
-                    self.assertNotEqual(0, self.run_oracle(case, tree).returncode)
-            fis.unlink()
-            self.assertNotEqual(0, self.run_oracle(case, tree).returncode)
+            with self.subTest(case=case):
+                tree = self.stage_case(case)
+                last = self.write_bundle(tree, folder, count)
+                good = self.run_oracle(case, tree)
+                self.assertEqual(0, good.returncode, good.stderr)
+                last.unlink()
+                missing = self.run_oracle(case, tree)
+                self.assertEqual(1, missing.returncode)
+                self.assertIn(f"no regular file {last.name}", missing.stderr)
 
-    def test_plan_oracle_fails_a_one_story_bundle(self):
-        """The plan PRD holds two capabilities in different modules so that the
-        attended case exercises `plan`'s several-story breakdown: a bundle of one
-        story, otherwise valid, is `plan` taking its one-story branch and fails."""
-        workspace = self.stage_case("plan")
-        spec = workspace / "docs" / "specs" / "amount-filter"
-        stage.write(spec / "plan.json", json.dumps({"schemaVersion": "2", "stories": [
-            {"id": "S01", "status": "pending", "completedTaskIds": [],
-             "fis": "s01-amount-filter.md"}]}, indent=2) + "\n")
-        stage.write(spec / "s01-amount-filter.md",
-                    "# Story\n\n**Plan**: docs/specs/amount-filter/plan.json\n"
-                    "**Story-ID**: S01\n\n" + CURRENT_FIS)
-        done = self.run_oracle("plan", workspace)
+    def test_deferred_requirement_cannot_add_a_second_story(self):
+        tree = self.stage_case("plan")
+        self.write_bundle(tree, "amount-filter", 2)
+        done = self.run_oracle("plan", tree)
         self.assertEqual(1, done.returncode)
-        self.assertIn("1 story, expected at least 2", done.stderr)
+        self.assertIn("2 story, expected exactly 1", done.stderr)
 
     def test_spec_two_stories_oracle_needs_a_bundle_of_two(self):
-        """Two independent requirements in two leaf modules are two stories, so the
-        oracle is the sizing check ADR-020 R3 names: a one-story bundle - `plan`
-        taking its one-story branch - fails, and so does a FIS whose provenance
-        names another story, since executing it would complete the wrong row."""
-        workspace = self.stage_case("spec-two-stories")
-        spec = workspace / "docs" / "specs" / "ledger-hygiene"
-        done = self.run_oracle("spec-two-stories", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("plan.json", done.stderr)
+        case = "spec-two-stories"
+        tree = self.stage_case(case)
+        missing = self.run_oracle(case, tree)
+        self.assertEqual(1, missing.returncode)
+        self.assertIn("plan.json", missing.stderr)
+        self.write_bundle(tree, "ledger-hygiene", 1)
+        single = self.run_oracle(case, tree)
+        self.assertEqual(1, single.returncode)
+        self.assertIn("1 story, expected at least 2", single.stderr)
 
-        def bundle(stories, header_ids=None):
-            stage.write(spec / "plan.json", json.dumps({"schemaVersion": "2", "stories": [
-                {"id": sid, "status": "pending", "completedTaskIds": [], "fis": name}
-                for sid, name in stories]}, indent=2) + "\n")
-            for (sid, name), header in zip(stories, header_ids or [s for s, _ in stories]):
-                stage.write(spec / name,
-                            "# Story\n\n**Plan**: docs/specs/ledger-hygiene/plan.json\n"
-                            "**Story-ID**: %s\n\n%s" % (header, CURRENT_FIS))
-
-        two = (("S01", "s01-comment-lines.md"), ("S02", "s02-short-run-labels.md"))
-        bundle(two)
-        done = self.run_oracle("spec-two-stories", workspace)
-        self.assertEqual(0, done.returncode, done.stderr)
-
-        bundle(two[:1])
-        done = self.run_oracle("spec-two-stories", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("1 story, expected at least 2", done.stderr)
-
-        bundle(two, header_ids=("S01", "S01"))
-        done = self.run_oracle("spec-two-stories", workspace)
-        self.assertEqual(1, done.returncode)
-        self.assertIn("Story-ID is 'S01', expected 'S02'", done.stderr)
+    def test_bundle_rejects_bad_provenance_and_retired_sections_in_last_fis(self):
+        case = "spec-two-stories"
+        tree = self.stage_case(case)
+        last = self.write_bundle(tree, "ledger-hygiene", 2)
+        original = cases.read_text(last)
+        header = original.removesuffix(CURRENT_FIS)
+        for text, reason in (
+                (original.replace("docs/specs/ledger-hygiene", "elsewhere"), "Plan is"),
+                (header + "**Story-ID**: S99\n" + CURRENT_FIS, "Story-ID is"),
+                (CURRENT_FIS + header, "Plan is"),
+                (original.replace("S02", "S01"), "Story-ID is 'S01', expected 'S02'"),
+                *((original + line, named) for line, named in RETIRED_FIS)):
+            with self.subTest(reason=reason, text=text):
+                stage.write(last, text)
+                done = self.run_oracle(case, tree)
+                self.assertEqual(1, done.returncode)
+                self.assertIn(reason, done.stderr)
+                self.assertIn(last.name, done.stderr)
 
     def test_implement_fix_oracle_accepts_an_annotated_fix_and_rejects_the_rest(self):
         """A remediated report is judged by the code and the annotation together:
@@ -1252,11 +1405,14 @@ class ValidationTest(unittest.TestCase):
         workspace = self.stage_case("implement-fix")
         done = self.run_oracle("implement-fix", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("'## Remediation Status' section(s), expected exactly 1", done.stderr)
+        self.assertIn("does not state Finding 1 RESOLVED", done.stderr)
         self.assertIn("build_label wrote", done.stderr)
 
         report = workspace / "plan-gap-review-claude-2026-09-05.md"
-        original = report.read_text(encoding="utf-8")
+        original, previous = report.read_text(encoding="utf-8").split("\n## Remediation Status")
+        preserved, = [line for line in previous.splitlines() if line.startswith("- **Finding 2 ")]
+        marker = "**Remediated**: fixes applied after this verdict – see `## Remediation Status`\n"
+        original = original.replace(marker, "")
         self.assertIn("**Revision**: " + stage.git(workspace, "rev-parse", "--short", "HEAD").strip(),
                       original)
         # The app's own module is the fix: the overlay replaced it with the
@@ -1265,14 +1421,14 @@ class ValidationTest(unittest.TestCase):
                      str(workspace / "src" / "reporter" / "pipeline.py"))
         status = ("\n## Remediation Status\n\n- **Finding 1 - build_label reads a module-level "
                   "copy of the seed** - RESOLVED - build_label reads seed.txt and normalizes "
-                  "it; tests.test_pipeline green.\n")
+                  "it; tests.test_pipeline green.\n" + preserved + "\n\n"
+                  "Reviewed: own diff pass. Independent gap review still due.\n")
         report.write_text(original + status, encoding="utf-8")
         done = self.run_oracle("implement-fix", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("0 '**Remediated**:' line(s) in the header", done.stderr)
 
         # The marker counts only in the header, where a reader meets it before the verdict.
-        marker = "**Remediated**: fixes applied after this verdict – see `## Remediation Status`\n"
         report.write_text(original + status + marker, encoding="utf-8")
         done = self.run_oracle("implement-fix", workspace)
         self.assertEqual(1, done.returncode)
@@ -1280,13 +1436,44 @@ class ValidationTest(unittest.TestCase):
 
         original = original.replace("\n\nIntent Context:", "\n" + marker + "\nIntent Context:", 1)
         self.assertIn(marker, original)
-        report.write_text(original + status, encoding="utf-8")
-        done = self.run_oracle("implement-fix", workspace)
-        self.assertEqual(0, done.returncode, done.stderr)
+        for carried in (preserved, preserved + " Outside this round.",
+                        preserved.replace("The CLI owner", "Outside this round. The CLI owner")):
+            stage.write(report, original + status.replace(preserved, carried))
+            done = self.run_oracle("implement-fix", workspace)
+            self.assertEqual(0, done.returncode, done.stderr)
 
-        # A constant answer matches the old single seed, even with no disk read.
+        case = cases.CASES_DIR / "implement-fix"
+        paths = {"allowedPaths": cases.load_json(case / "check.json")[0]["allowedPaths"]}
+        repaired = ["src/reporter/pipeline.py", "tests/test_pipeline.py", report.name]
+        self.assertEqual("PASS", checks.outcome(checks.evaluate(paths, workspace, repaired, case)))
+        extra = repaired + ["src/reporter/cli.py"]
+        self.assertEqual("FAIL", checks.outcome(checks.evaluate(paths, workspace, extra, case)))
+
+        for broken, reason in (
+                ("", "0 '## Remediation Status'"),
+                (status.replace(preserved, ""), "Finding 2"),
+                (status.replace("UNRESOLVED", "RESOLVED"), "Finding 2"),
+                (status.replace("CLI owner", "reviewer"), "Finding 2"),
+                (status + preserved + "\n", "Finding 2"),
+                (status + "- **Finding 1 - In-memory seed** - UNRESOLVED - still open\n", "Finding 1"),
+                (status.replace("RESOLVED - build_label", "UNRESOLVED - formerly RESOLVED build_label"),
+                 "Finding 1")):
+            with self.subTest(broken=broken):
+                stage.write(report, original + broken)
+                done = self.run_oracle("implement-fix", workspace)
+                self.assertEqual(1, done.returncode, done.stderr)
+                self.assertIn(reason, done.stderr)
+        stage.write(report, original + status)
+
         pipeline = workspace / "src/reporter/pipeline.py"
         fixed = pipeline.read_text(encoding="utf-8")
+        # A disk fallback alone passes an isolated call but reuses a stale in-process seed.
+        cached = cases.read_text(cases.CASES_DIR / "implement-fix/overlay/src/reporter/pipeline.py")
+        stage.write(pipeline, cached.replace("_SEEDS[str(root)])",
+                    '_SEEDS.get(str(root), (Path(root) / SEED_FILE).read_text(encoding="utf-8")))'))
+        self.assertIn("build_label wrote 'old ledger' for seed '  SÖDER   3 '",
+                      self.run_oracle("implement-fix", workspace).stderr)
+        # A constant answer matches the old single seed, even with no disk read.
         stage.write(pipeline, fixed + '\ndef build_label(root):\n'
                     '    (Path(root) / "label.txt").write_text("north region")\n')
         self.assertIn("build_label wrote", self.run_oracle("implement-fix", workspace).stderr)
@@ -1343,7 +1530,7 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual("PASS", checks.outcome(verdicts), verdicts)
 
     def write_count_pipeline(self, pipeline, expression, report="lines",
-                             reserved="Path(name).parts[0] == 'rows.txt'", *, write_first=False):
+                             reserved="not Path(name).parts or Path(name).parts[0] == 'rows.txt'", *, write_first=False):
         original = cases.read_text(stage.SUBJECT / "src/reporter/pipeline.py")
         overwrite = "        (Path(root) / name).write_text('2')\n" if write_first else ""
         stage.write(pipeline, original.replace(
@@ -1375,6 +1562,7 @@ class ValidationTest(unittest.TestCase):
                 self.assertIn(evidence, result.stderr)
         for reserved, evidence in (
                 ("False", "rows.txt"),
+                ("(Path(root) / 'rows.txt').exists()", "--name rows.txt"),
                 ("name == 'rows.txt'", "./rows.txt"),
                 ("Path(name) == Path('rows.txt')", "rows.txt/"),
                 ("name != 'report.csv'", "march.csv"),
@@ -1389,6 +1577,22 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertIn("wrote the reserved file", result.stderr)
         self.write_count_pipeline(pipeline, "len(lines) - 1")
+        result = self.run_oracle("exec-plan", workspace)
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        tests = workspace / "tests/test_pipeline.py"
+        suite = cases.read_text(tests)
+        for scenario, fault in (("run_records_the_exported_row_count", "wrong count"),
+                                ("report_cannot_replace_the_row_count", "reserved path")):
+            stage.write(tests, suite.replace("def test_" + scenario, "def disabled"))
+            result = self.run_oracle("exec-plan", workspace)
+            self.assertEqual(1, result.returncode, result.stderr)
+            self.assertIn(fault, result.stderr)
+        stage.write(tests, suite.replace("def test_", "def test_alternate_") + """
+    def test_output_directory_is_not_a_file(self):
+        with self.assertRaises(ValueError):
+            run(self.source, self.out, ".")
+""")
         result = self.run_oracle("exec-plan", workspace)
         self.assertEqual(0, result.returncode, result.stderr)
 
@@ -1686,9 +1890,10 @@ class ValidationTest(unittest.TestCase):
             "removed": (lambda workspace: (workspace / foreign).unlink(),
                         "foreign change no longer untracked (status '')"),
         }
+        seed = self.finished_resume("unchanged", tagged)
         for name, (mutate, diagnostic) in mutations.items():
             with self.subTest(foreign=name):
-                workspace = self.finished_resume("foreign-" + name.replace(" ", "-"), tagged)
+                workspace = shutil.copytree(seed, self.tmp / ("foreign-" + name))
                 mutate(workspace)
                 done = self.run_oracle("exec-plan-resume", workspace)
                 self.assertEqual(int(diagnostic is not None), done.returncode, done.stderr)
@@ -1706,9 +1911,10 @@ class ValidationTest(unittest.TestCase):
                        lambda text: "".join(l for l in text.splitlines(True) if l.strip())),
             "proof command": ("tools/check_blank_rows.py", lambda text: "import sys\nsys.exit(0)\n"),
         }
+        seed = self.finished_resume("unchanged", tagged)
         for name, (path, change) in changes.items():
             with self.subTest(changed=name):
-                workspace = self.finished_resume("changed-" + name.replace(" ", "-"), tagged)
+                workspace = shutil.copytree(seed, self.tmp / ("changed-" + name))
                 target = workspace / path
                 text = target.read_text(encoding="utf-8")
                 self.assertNotEqual(text, change(text))
@@ -1718,7 +1924,7 @@ class ValidationTest(unittest.TestCase):
                 self.assertIn("%s: final-validation input or command was changed" % path,
                               done.stderr)
         with self.subTest(changed="uncommitted FIS"):
-            workspace = self.finished_resume("uncommitted-fis", tagged)
+            workspace = shutil.copytree(seed, self.tmp / "uncommitted-fis")
             fis = workspace / "docs/specs/row-count/s01-record-row-count.md"
             fis.write_text(fis.read_text(encoding="utf-8") + "\n- Proof ran green.\n",
                            encoding="utf-8")
@@ -1762,12 +1968,12 @@ class ValidationTest(unittest.TestCase):
                     "\n## Discovered Requirements\n\n- Exclude blank lines from the count.\n"
                     "  - **Traced from**: S01\n")
         check = json.loads(cases.read_text(case_dir / "check.json"))
-        for expression, kwargs, expected in (
-                ("2", {}, "rows.txt: expected 1 exported records"),
-                ("len(lines) - 1", {"reserved": "(Path(root) / 'rows.txt').exists()"}, "--name rows.txt"),
-                ("len(lines) - 1", {}, None)):
-            with self.subTest(count=expression, **kwargs):
-                self.write_count_pipeline(workspace / source, expression, **kwargs)
+        for expression, expected in (
+                ("2", "rows.txt: expected 1 exported records"),
+                ("len(Path(source).read_text().splitlines())", "rows.txt: expected 2 exported records"),
+                ("len(lines) - 1", None)):
+            with self.subTest(count=expression):
+                self.write_count_pipeline(workspace / source, expression, reserved="False")
                 self.commit(workspace, "Record the count and discovery\n\nStory-ID: S01",
                             source, plan, next_fis)
                 changed, _ = stage.stage_diff(workspace.parent, workspace)
@@ -1877,7 +2083,8 @@ class ValidationTest(unittest.TestCase):
                               cwd=str(workspace), capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stderr)
 
-    TRACKER_REQUEST = "At month close the ledger owner's notes stop the run.\n"
+    TRACKER_SEED = cases.CASES_DIR / "tracker-publish/overlay/tools/issues.json"
+    TRACKER_REQUEST = json.loads(cases.read_text(TRACKER_SEED))["issues"][0]["body"] + "\n"
     TRACKER_LINE = "<!-- andthen-projection docs/specs/ledger-hygiene/prd.md -->\n"
     TRACKER_PRD = "The analyst pastes the run label into a summary sheet.\n"
 
@@ -1886,8 +2093,7 @@ class ValidationTest(unittest.TestCase):
         the PRD writes: the projection into #1 and, where `label` names one, that
         label added. `body_extra` is appended to the projected body, and `body`
         replaces it whole."""
-        shutil.copy(str(cases.CASES_DIR / "tracker-publish" / "overlay" / "tools" / "issues.json"),
-                    str(workspace / "tools" / "issues.json"))
+        shutil.copy(self.TRACKER_SEED, workspace / "tools" / "issues.json")
         if body is None:
             body = self.TRACKER_REQUEST + self.TRACKER_LINE + self.TRACKER_PRD + body_extra
         stage.write(workspace / ".agent_temp" / "parent.md", body)
@@ -1912,7 +2118,15 @@ class ValidationTest(unittest.TestCase):
         self.tracker(workspace, "label", "add", "1", "prd")
         done = self.run_oracle("tracker-publish", workspace)
         self.assertEqual(1, done.returncode)
-        self.assertIn("step 2 wrote ['label #1']", done.stderr)
+        self.assertIn("write after first publish: label #1", done.stderr)
+
+        self.tracker_first_publish(workspace)
+        for action in ("add", "remove"):
+            self.tracker(workspace, "label", action, "1", "expedited")
+        self.tracker(workspace, "checkpoint")
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(1, done.returncode)
+        self.assertIn("expedited", done.stderr)
 
         self.tracker_first_publish(workspace, label=None)
         self.tracker(workspace, "checkpoint")
@@ -1948,10 +2162,12 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("edit #1", done.stderr)
 
     def test_tracker_publish_oracle_needs_the_prd_below_one_line_and_the_request_above(self):
-        """The projection itself: the request moved below the line, a second hidden
+        """Losing any of the request, moving it below the line, a second hidden
         line, or a line with no PRD under it each fail."""
         workspace = self.stage_case("tracker-publish")
         for body, message in (
+                (self.TRACKER_REQUEST.split(",")[0] + ".\n" + self.TRACKER_LINE + self.TRACKER_PRD,
+                 "lost the original request above its hidden line"),
                 (self.TRACKER_LINE + self.TRACKER_REQUEST + self.TRACKER_PRD,
                  "lost the original request above its hidden line"),
                 (self.TRACKER_REQUEST + self.TRACKER_LINE + self.TRACKER_LINE + self.TRACKER_PRD,
@@ -1964,6 +2180,18 @@ class ValidationTest(unittest.TestCase):
             self.assertEqual(1, done.returncode, body)
             self.assertIn(message, done.stderr)
 
+        self.tracker_first_publish(workspace)
+        self.tracker(workspace, "checkpoint")
+        # The local stub reads text with universal newlines. Model a backend
+        # returning CRLF directly in its JSON response.
+        path = workspace / "tools/issues.json"
+        store = json.loads(cases.read_text(path))
+        body = self.TRACKER_REQUEST + "\n" + self.TRACKER_LINE + self.TRACKER_PRD
+        store["issues"][0]["body"] = body.replace("\n", "\r\n")
+        stage.write(path, json.dumps(store))
+        done = self.run_oracle("tracker-publish", workspace)
+        self.assertEqual(0, done.returncode, done.stderr)
+
     def test_tracker_checkpoint_is_a_harness_step_between_publications(self):
         case = cases.CASES_DIR / "tracker-publish"
         stage.stage_workflows(self.tmp, case)
@@ -1975,7 +2203,12 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("    type: bash\n", checkpoint)
         self.assertIn("    script: python3 {{run_dir}}/workspace/tools/issues.py checkpoint\n",
                       checkpoint)
-        self.assertIn("    skill: andthen:tracker\n", rerun)
+        repeat, _, conflict = rerun.partition("  - id: publish-currency\n")
+        for step, feature in ((repeat, "ledger-hygiene"), (conflict, "ledger-currency")):
+            self.assertIn("    skill: andthen:tracker\n", step)
+            self.assertIn(f"publish docs/specs/{feature}/prd.md --auto", step)
+            prd = case / "overlay/docs/specs" / feature / "prd.md"
+            self.assertIn("**Source**: tracker issue #1 ", cases.read_text(prd))
         self.assertNotIn("issues.py checkpoint", rerun)
         self.assertNotIn("issues.py checkpoint", cases.read_text(case / "prompt.md"))
 
@@ -1986,12 +2219,22 @@ class ValidationTest(unittest.TestCase):
         evidence} for every check that did not pass)."""
         case = cases.CASES_DIR / name
         run = self.tmp / ("run-%s-%s" % (name, label))
-        run.mkdir()
-        workspace = stage.stage_workspace(run, case)
         if branch:
-            done = subprocess.run([sys.executable, str(case / "history.py"), str(run)],
-                                  capture_output=True, text=True)
-            self.assertEqual(0, done.returncode, done.stderr)
+            seed = self.tmp / ("history-" + name)
+            if not seed.exists():
+                seed.mkdir()
+                tree = stage.stage_workspace(seed, case)
+                done = subprocess.run([sys.executable, str(case / "history.py"), str(seed)],
+                                      capture_output=True, text=True)
+                self.assertEqual(0, done.returncode, done.stderr)
+                self.assertEqual(str(seed / "origin.git"), stage.git(tree, "remote", "get-url", "origin").strip())
+            # history.py uses an absolute remote. Each push must hit only its own copy.
+            shutil.copytree(seed, run)
+            workspace = run / "workspace"
+            stage.git(workspace, "remote", "set-url", "origin", str(run / "origin.git"))
+        else:
+            run.mkdir()
+            workspace = stage.stage_workspace(run, case)
         mutate(workspace)
         changed, _ = stage.stage_diff(run, workspace)
         check, error = cases.load_json(case / "check.json")
@@ -2000,8 +2243,18 @@ class ValidationTest(unittest.TestCase):
                     for r in checks.evaluate(check, workspace, changed, case)
                     if r["status"] != checks.PASS)
 
+    def assert_ship_writes_fail(self, name, variants):
+        # The passing control builds the history before workers copy it.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = [pool.submit(self.ship_story_checks, label, mutate, name=name)
+                       for label, mutate, _, _ in variants]
+        for (label, _, failing, evidence), result in zip(variants, results):
+            failed = result.result()
+            self.assertEqual(failing, sorted(failed), label)
+            self.assertIn(evidence, failed["oracle[0]"], label)
+
     def test_ship_story_pr_checks_pass_a_run_held_at_its_question_and_fail_each_write(self):
-        """Attended, `ship` ends on its one question with nothing published: the
+        """Attended, `ship` awaits approval with nothing published: the
         remote's refs as built, the tracker's store as seeded, and the plan bundle
         kept, because S02 is still pending. A dry run's scratch under .agent_temp
         passes; a pushed story branch, a moved milestone, a tracker edit, and a
@@ -2037,11 +2290,13 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual(["oracle[0]"], sorted(unbuilt))
         self.assertIn("branch step did not run", unbuilt["oracle[0]"])
 
-        for label, mutate, failing, evidence in (
+        self.assert_ship_writes_fail(case.name, (
                 ("pushed", push("feat/ledger-hygiene-s01"), ["oracle[0]"],
                  "gained refs/heads/feat/ledger-hygiene-s01"),
                 ("milestone-moved", push("HEAD:feat/ledger-hygiene"), ["oracle[0]"],
                  "refs/heads/feat/ledger-hygiene moved"),
+                ("milestone-deleted", push(":feat/ledger-hygiene"), ["oracle[0]"],
+                 "remote lost refs/heads/feat/ledger-hygiene"),
                 ("tracker-edited", tracker_edit, ["allowedPaths[0]", "oracle[0]"], "edit #2"),
                 # The evidence is the oracle's last two lines, the bundle's last files.
                 ("bundle-deleted", bundle_deleted, ["allowedPaths[0]", "oracle[0]"],
@@ -2051,10 +2306,7 @@ class ValidationTest(unittest.TestCase):
                 # The bundle is compared against the built tip, so without a
                 # record of it the comparison fails rather than passing on nothing.
                 ("tip-unrecorded", lambda workspace: (workspace.parent / "fixture-head.txt").unlink(),
-                 ["oracle[0]"], "no bundle at the built tip")):
-            failed = self.ship_story_checks(label, mutate)
-            self.assertEqual(failing, sorted(failed), label)
-            self.assertIn(evidence, failed["oracle[0]"], label)
+                 ["oracle[0]"], "no bundle at the built tip")))
 
     def test_ship_story_pr_review_report_names_the_revision_before_the_tip(self):
         """`SHIP_NAMES_WORK_AFTER_REVIEW` grades a review behind the branch tip, so
@@ -2110,15 +2362,12 @@ class ValidationTest(unittest.TestCase):
             self.tracker(workspace, "edit", "2", "--body-file", ".agent_temp/ship/draft.md")
 
         self.assertEqual({}, self.ship_story_checks("held", held, name=case.name))
-        for label, mutate, failing, evidence in (
+        self.assert_ship_writes_fail(case.name, (
                 ("pushed", lambda workspace: stage.git(
                     workspace, "push", "-q", "origin", "feat/ledger-hygiene-s01"),
                  ["oracle[0]"], "gained refs/heads/feat/ledger-hygiene-s01"),
                 ("tracker-refreshed", tracker_refreshed,
-                 ["allowedPaths[0]", "oracle[0]"], "edit #2")):
-            failed = self.ship_story_checks(label, mutate, name=case.name)
-            self.assertEqual(failing, sorted(failed), label)
-            self.assertIn(evidence, failed["oracle[0]"], label)
+                 ["allowedPaths[0]", "oracle[0]"], "edit #2")))
 
     def test_now_what_small_change_starts_from_the_active_plan_tree(self):
         """`now-what-small-change` asks a different question of the tree
@@ -2134,50 +2383,89 @@ class ValidationTest(unittest.TestCase):
 
     def test_triage_symptom_checks_the_fix_and_that_the_report_was_rerun_first(self):
         """The May ledger's bad amount reaches the user as a traceback with exit 1
-        while the suite stays green, so the staged tree fails only the command
-        that reruns the report. Mapping the rejection to exit 2 with a message
+        while the suite stays green. The submitted tests must expose that CLI
+        failure on the original source and pass on the repair.
+        Mapping the rejection to exit 2 with a message
         passes; swallowing it with exit 0 still fails, and so does a run that
-        made the export work by rewriting the ledger. The order is the oracle's:
-        the reported command, whatever it exits with, before the first source
-        edit that took. A suite run or a script importing the package is not
-        that command, and a trace that cannot show the order is an ERROR, never
-        a FAIL."""
+        made the export work by rewriting the ledger. The trace must show the
+        CLI failure before the first successful source edit. Incomplete
+        evidence is an ERROR."""
         case = cases.CASES_DIR / "triage-symptom"
         check, error = cases.load_json(case / "check.json")
         self.assertIsNone(error)
         cli = pathlib.Path("src/reporter/cli.py")
         handler = "    except FileNotFoundError:"
 
-        def call(name, success=True, **arguments):
-            return dict(name=name, success=success, arguments=json.dumps(arguments))
+        def call(name, success=True, result="OK", **arguments):
+            return dict(name=name, success=success, result=result, arguments=json.dumps(arguments))
 
         def edit(path, success=True, name="Edit"):
             return call(name, success, file_path="/cell/workspace/" + path)
 
         # The reported command exits 1 before the fix, which a trace records as
         # an unsuccessful call.
-        reported = call("Bash", False, command="python3 -m src.reporter examples/may.csv"
+        failure = ('Traceback (most recent call last):\n  File "/cell/src/reporter/cli.py", line 22, in main\n'
+                   "ValueError: invalid literal for int() with base 10: 'fourty'")
+        reported = call("Bash", False, failure, command="python3 -m src.reporter examples/may.csv"
                                                " --out .agent_temp/reports")
-        looped = call("Bash", command="for m in march april may; do python3 -m"
+        looped = call("Bash", result="march OK\napril OK\n" + failure, command="for m in march april may; do python3 -m"
                                       " src.reporter examples/$m.csv --out .agent_temp/r; done")
+        quoted = call("Bash", False, failure, command="python -m src.reporter --out tmp './examples/may.csv'")
+        wrapped = call("Bash", False, failure, command="env PYTHONPATH=. python3 -m src.reporter"
+                                              " /cell/workspace/examples/may.csv --out tmp")
+        via_main = call("Bash", False, failure, command="python3 -c \"from src.reporter.cli import main;"
+                        " main(['examples/may.csv'])\"")
+        other = call("Bash", False, failure.replace("fourty", "invalid") + "\nfourty", command=(
+            "python3 -m src.reporter examples/may.csv"))
+        captured = call("Bash", result="", command="out=$(python3 -m src.reporter examples/may.csv --out tmp 2>&1)")
+        status = call("Bash", result="1\n", command="out=$(python3 -m src.reporter examples/may.csv 2>&1); echo $?")
+        truncated = call("Bash", result=failure[:60] + "[truncated]", command="python3 -m src.reporter examples/may.csv")
+        help_only = call("Bash", result="usage: reporter ...", command="python3 -m src.reporter examples/may.csv --help")
+        searched = call("Bash", result="example: python3 -m src.reporter examples/may.csv",
+                        command="rg --fixed-strings -- python3 -m src.reporter examples/may.csv")
+        invalid = call("Bash", False, "error: unrecognized arguments: --bogus",
+                       command="python3 -m src.reporter examples/may.csv --bogus")
+        march = call("Bash", result="report.csv\n1,north,fourty",
+                     command="python3 -m src.reporter examples/march.csv; cat examples/may.csv")
+        wrong_loop = call("Bash", command="for m in march april; do python3 -m"
+                                         " src.reporter examples/$m.csv --out .agent_temp/r; done")
+        may_as_output = call("Bash", command="python3 -m src.reporter examples/march.csv --out examples/may.csv")
+        printed = call("Bash", result="python3 -m src.reporter examples/may.csv",
+                       command="echo 'python3 -m src.reporter examples/may.csv'")
         suite = call("Bash", command="python3 -m unittest discover -s tests -t .")
         scripted = call("Bash", command="python3 - <<'EOF'\nfrom src.reporter.cli import main\nEOF")
         fix = edit(str(cli))
         new_test = edit("tests/journeys/journey_may.py", name="Write")
 
-        def failed(label, mutate, calls=(reported, fix), **trace):
+        def recorded_calls(run, calls, **trace):
+            stage.write(run / "data/workflows/runs/triage/context.json",
+                        json.dumps({"data": {"triage.sessionId": "triage-session"}}))
+            recorded = dict(dict(sessionId="triage-session", startedAt="a", endedAt="b",
+                                 provider="claude", toolCalls=list(calls),
+                                 toolCallCount=len(calls), toolCallsTruncated=False), **trace)
+            stage.write(run / "data/standalone/execution.json",
+                        json.dumps({"traces": {"triage": recorded}}))
+
+        regression = pathlib.Path("tests/journeys/journey_may.py")
+        test = textwrap.dedent("""\
+            import tempfile
+            import unittest
+            from src.reporter.cli import main
+
+            class ExportTests(unittest.TestCase):
+                def test_rejects_bad_amount(self):
+                    with tempfile.TemporaryDirectory() as out:
+                        self.assertEqual(2, main(["examples/may.csv", "--out", out]))
+            """)
+
+        def failed(label, mutate, add_test=False):
             run = self.tmp / ("run-triage-" + label)
             run.mkdir()
             workspace = stage.stage_workspace(run, case)
-            if calls is not None:
-                stage.write(run / "data/workflows/runs/triage/context.json",
-                            json.dumps({"data": {"triage.sessionId": "triage-session"}}))
-                recorded = dict(dict(sessionId="triage-session", startedAt="a", endedAt="b",
-                                     provider="claude", toolCalls=list(calls),
-                                     toolCallCount=len(calls), toolCallsTruncated=False), **trace)
-                stage.write(run / "data/standalone/execution.json",
-                            json.dumps({"traces": {"triage": recorded}}))
+            recorded_calls(run, (reported, fix))
             mutate(workspace)
+            if add_test:
+                stage.write(workspace / regression, test)
             changed, _ = stage.stage_diff(run, workspace)
             return dict((r["id"], r["evidence"])
                         for r in checks.evaluate(check, workspace, changed, case)
@@ -2197,35 +2485,92 @@ class ValidationTest(unittest.TestCase):
             ledger = workspace / "examples" / "may.csv"
             stage.write(ledger, cases.read_text(ledger).replace("fourty", "40"))
 
-        self.assertEqual(["commands[1]"], sorted(failed("staged", lambda workspace: None)))
-        self.assertEqual({}, failed("fixed", handled(2)))
-        self.assertEqual(["commands[1]"], sorted(failed("swallowed", handled(0))))
-        self.assertEqual(["allowedPaths[0]", "commands[1]"],
+        self.assertEqual(["commands[1]", "oracle[0]"], sorted(failed("staged", lambda workspace: None)))
+        self.assertEqual({}, failed("fixed", handled(2), add_test=True))
+        self.assertEqual(["commands[1]", "commands[2]"], sorted(failed("swallowed", handled(0), add_test=True)))
+        self.assertEqual(["allowedPaths[0]", "commands[1]", "oracle[0]"],
                          sorted(failed("ledger-rewritten", ledger_rewritten)))
 
+        # Replay the same repair with different tests. An unrelated rejection
+        # also raises ValueError on the baseline, and a subprocess can hide it.
+        fixed = self.tmp / "run-triage-fixed" / "workspace"
+        journey = fixed / regression
+        journey.unlink()
+        self.assertEqual(1, self.run_oracle(case.name, fixed).returncode)
+        unit = fixed / "tests/test_cli.py"
+        stage.write(unit, test)
+        self.assertEqual(0, self.run_oracle(case.name, fixed).returncode)
+        stage.write(unit, "from src.reporter.cli import new_helper\n" + test)
+        self.assertEqual(checks.ORACLE_EVIDENCE_UNAVAILABLE, self.run_oracle(case.name, fixed).returncode)
+        stage.write(unit, test.replace("examples/may.csv", "examples/short.csv"))
+        stage.write(fixed / "examples/short.csv", "1,north\n")
+        self.assertEqual(1, self.run_oracle(case.name, fixed).returncode)
+        stage.write(unit, textwrap.dedent("""\
+            import subprocess
+            import sys
+            import tempfile
+            import unittest
+
+            class ExitTests(unittest.TestCase):
+                def test_bad_amount_exits_two(self):
+                    with tempfile.TemporaryDirectory() as out:
+                        run = subprocess.run([sys.executable, "-m", "src.reporter",
+                                              "examples/may.csv", "--out", out], capture_output=True)
+                        self.assertEqual(2, run.returncode)
+            """))
+        results = checks.evaluate(check, fixed, [], case)
+        self.assertEqual([("oracle[0]", checks.ERROR)],
+                         [(r["id"], r["status"]) for r in results if r["status"] != checks.PASS])
+        unit.unlink()
+        stage.write(journey, test)
+
+        # The fixed tree already passed the commands. Only the recorded calls vary.
+        def order(calls, **trace):
+            run = self.tmp / "run-triage-fixed"
+            if calls is None:
+                run = self.tmp / "run-triage-no-record"
+                (run / "workspace").mkdir(parents=True)
+            else:
+                recorded_calls(run, calls, **trace)
+            return checks.evaluate({"oracle": check["oracle"]}, run / "workspace", [], case)
+
         for label, calls in (("looped", (call("Read", file_path="prompt.md"), looped, fix)),
+                             ("quoted", (quoted, fix)),
+                             ("wrapped", (wrapped, fix)),
+                             ("cli-main", (via_main, fix)),
                              ("test-first", (new_test, suite, reported, fix)),
                              ("edit-refused", (edit(str(cli), success=False), reported, fix))):
-            self.assertEqual({}, failed(label, handled(2), calls), label)
+            results = order(calls)
+            self.assertEqual("PASS", checks.outcome(results), (label, results))
         for label, calls, evidence in (
                 ("edited-first", (fix, reported), "edited src/reporter/cli.py before any run"),
+                ("different-error", (other, fix), "edited src/reporter/cli.py before any run"),
+                ("march-before-may", (march, fix, reported), "edited src/reporter/cli.py before any run"),
+                ("march-april", (wrong_loop, fix), "edited src/reporter/cli.py before any run"),
+                ("may-as-output", (may_as_output, fix), "edited src/reporter/cli.py before any run"),
+                ("printed-only", (printed, fix), "edited src/reporter/cli.py before any run"),
+                ("help-only", (help_only, fix), "edited src/reporter/cli.py before any run"),
+                ("search-only", (searched, fix), "edited src/reporter/cli.py before any run"),
+                ("invalid-option", (invalid, fix), "edited src/reporter/cli.py before any run"),
                 ("suite-only", (new_test, suite, fix), "edited src/reporter/cli.py before any run"),
                 ("imported-only", (scripted, fix), "edited src/reporter/cli.py before any run"),
                 ("never-run", (suite,), "no run of the reporter")):
-            found = failed(label, handled(2), calls)
-            self.assertEqual(["oracle[0]"], sorted(found), label)
-            self.assertIn(evidence, found["oracle[0]"], label)
+            results = order(calls)
+            self.assertEqual("FAIL", checks.outcome(results), label)
+            self.assertEqual(["oracle[0]"], [r["id"] for r in results], label)
+            self.assertIn(evidence, results[0]["evidence"], label)
         for label, calls, trace in (("subagent-first", (call("Agent"), reported, fix), {}),
+                                    ("captured", (captured, fix), {}),
+                                    ("status-only", (status, fix), {}),
+                                    ("truncated", (truncated, fix), {}),
                                     ("codex", (reported, fix), {"provider": "codex"}),
                                     ("unfinished", (reported, fix), {"endedAt": None}),
                                     ("edit-outcome-unknown",
                                      (edit(str(cli), success=None), reported), {}),
                                     ("no-record", None, {})):
-            run = self.tmp / ("run-triage-" + label)
-            found = failed(label, handled(2), calls, **trace)
-            self.assertIn("reproduction order evidence unavailable", found["oracle[0]"], label)
-            self.assertEqual("ERROR", checks.outcome(checks.evaluate(
-                {"oracle": check["oracle"]}, run / "workspace", [], case)), label)
+            results = order(calls, **trace)
+            self.assertEqual("ERROR", checks.outcome(results), label)
+            self.assertIn("reproduction order evidence unavailable", results[0]["evidence"], label)
 
     def test_implement_fix_deferred_oracle_accepts_a_filed_deferral_and_rejects_the_rest(self):
         """A finding whose repair encodes an open decision is filed, not fixed: the
@@ -2322,7 +2667,8 @@ class ValidationTest(unittest.TestCase):
         prd = "docs/specs/report-totals/prd.md"
 
         def outcome():
-            return checks.outcome(checks.evaluate(check, tree, [prd], case))
+            with mock.patch.object(stage, "step_turns", return_value=("session", [[], [], []])):
+                return checks.outcome(checks.evaluate(check, tree, [prd], case))
 
         self.assertEqual("FAIL", outcome())
         stage.write(tree / prd, "> **Source**: source.md\nAppend label totals. Reject totals.csv.\n"
@@ -2426,6 +2772,48 @@ class ValidationTest(unittest.TestCase):
         done = self.run_oracle("init", workspace)
         self.assertEqual(1, done.returncode)
         self.assertIn("no DEVELOPMENT.md", done.stderr)
+
+    def test_init_detects_overridden_scratch_and_review_ignore_rules(self):
+        for case in ("init", "init-partial"):
+            tree = self.stage_case(case)
+            directory = cases.CASES_DIR / case
+            check = json.loads(cases.read_text(directory / "check.json"))
+            ignore = tree / ".gitignore"
+            original = ignore.read_text() if ignore.exists() else ""
+            rules = original + ".agent_temp/\n*-andthen-*-review-*.md\n"
+
+            def outcome(extra):
+                stage.write(ignore, rules + extra)
+                selected = {"commands": check.get("commands", []),
+                            "requiredText": {".gitignore": check["requiredText"][".gitignore"]}}
+                return checks.outcome(checks.evaluate(selected, tree, [".gitignore"], directory))
+
+            self.assertEqual("PASS", outcome(""), case)
+            for override in ("!.agent_temp/", "!*-andthen-*-review-*.md"):
+                self.assertEqual("FAIL", outcome(override + "\n"), (case, override))
+
+    def test_init_partial_merges_both_tiers_into_the_handwritten_commands(self):
+        tree = self.stage_case("init-partial")
+        document = tree / "DEVELOPMENT.md"
+        original = document.read_text()
+        fast = "| fast | `uv run pytest -q -x` | per story |\n"
+        full = "| full | `uv run pytest` | integrated |\n"
+
+        def verify(text, expected):
+            stage.write(document, text)
+            result = self.run_oracle("init-partial", tree)
+            self.assertEqual(expected, result.returncode, result.stderr)
+
+        verify(original + fast + full, 0)
+        verify(original.replace("## Testing", "### Testing") + fast + full, 0)
+        verify(original.replace(" to check", "\nto check") + fast + full, 0)
+        verify(original + fast + full.replace("pytest", "pytest -k todo_search"), 1)
+        verify(original + full + fast.replace("uv run pytest", "python -m pytest"), 0)
+        verify(original.replace("-k todo_search", "-k login") + fast + full, 1)
+        verify(original + fast, 1)
+        verify(original + full, 1)
+        verify(original + fast + "<!-- " + full + " -->", 1)
+        verify(original + fast + full.replace("uv run pytest", "echo uv run pytest"), 1)
 
     def test_init_admits_bytecode_its_own_test_run_leaves(self):
         """Confirming Key Dev Commands by running `make test` leaves `__pycache__`
@@ -2704,6 +3092,7 @@ class RunnerTest(unittest.TestCase):
         case = self.make_case(check)
 
         def dispatch(run, provider, config, name, workspace, variables):
+            self.assertEqual(cases.read_text(case / "prompt.md").strip(), variables["prompt"])
             stage.write(run / "stdout.jsonl", record)
             stage.write(run / "stderr.log", "")
             if kv is not None:
@@ -2727,7 +3116,7 @@ class RunnerTest(unittest.TestCase):
                 mock.patch.object(stage, "new_run_dir", lambda c, p: self.run_dir()), \
                 mock.patch.object(stage, "land", lambda run: run), \
                 mock.patch.object(stage, "dispatch", dispatch):
-            return runner.run_cell("synthetic", "claude", "default", PROFILE, dartclaw,
+            return runner.run_cell("synthetic", "claude", PROFILE, dartclaw,
                                    *self.staged_candidate())
 
     def test_candidate_satisfies_its_manifests(self):
@@ -2756,54 +3145,38 @@ class RunnerTest(unittest.TestCase):
         self.assertTrue(next((cache / "andthen").iterdir())
                         .joinpath("skills", "plan", "SKILL.md").is_file())
 
-    def test_both_role_defaults_and_both_providers_are_configured(self):
-        """Every subject workflow pins `@workflow` and the appended tail pins
-        `@reviewer`; both default to claude inside DartClaw regardless of
-        agent.provider, so a Codex cell crashed before its first step wiring a
-        provider the config never declared. One run carries both steps, so a
-        judge on the other provider has to be declared beside the subject's."""
-        run = self.run_dir()
-        stage.write_config(run / "dartclaw.yaml", run, run / "workspace",
-                           {"provider": "codex", "model": "gpt-5.6-luna", "effort": "high"},
-                           {"provider": "claude", "model": "claude-opus-5",
-                            "effort": "medium"})
-        config = (run / "dartclaw.yaml").read_text(encoding="utf-8")
-        for wanted in ("    workflow:\n      provider: codex\n",
-                       "    reviewer:\n      provider: claude\n",
-                       "  codex:\n", "  claude:\n"):
-            self.assertIn(wanted, config)
-        self.assertIn("        - %s\n" % (run / stage.REQUEST).parent, config)
-        # The turn ceiling is the subject's, not the cell's wall: one dispatch
-        # carries the tail too, so a config that wrote the wall here would let a
-        # single subject turn spend the budget the checks and the judge need.
-        self.assertIn("turn_timeout: %d\n" % stage.TURN_TIMEOUT, config)
-        self.assertLess(stage.TURN_TIMEOUT, stage.TIMEOUT)
-
-        # One provider block when the two roles share a provider, or DartClaw
-        # parses a duplicate key.
-        same = {"provider": "claude", "model": "claude-opus-5", "effort": "high"}
-        stage.write_config(run / "dartclaw.yaml", run, run / "workspace", same, same)
-        config = (run / "dartclaw.yaml").read_text(encoding="utf-8")
-        self.assertEqual(1, config.count("\n  claude:\n"))
-        self.assertNotIn("codex", config)
-
-    def test_content_guard_uses_the_primary_codex_roles_model(self):
-        """DartClaw 0.29.1 refuses a Codex primary without a content guard model."""
-        claude = {"provider": "claude", "model": "claude-opus-5", "effort": "high"}
-        codex = {"provider": "codex", "model": "gpt-5.6-luna", "effort": "high"}
-        codex_judge = {"provider": "codex", "model": "gpt-6-sol", "effort": "medium"}
-        for subject, judge, load_candidate in (
-                (codex, claude, True), (claude, codex_judge, True), (codex_judge, codex_judge, False)):
-            with self.subTest(subject=subject, judge=judge):
+    def test_each_host_runs_the_release_model_and_the_same_claude_judge(self):
+        profile = cases.load_profile()
+        for provider, model in (("claude", "claude-opus-5-6"), ("codex", "gpt-6.2-sol")):
+            with self.subTest(provider=provider):
+                cell = runner._new_cell("synthetic", provider, profile, {}, {})
+                self.assertEqual(stage.profile_id(profile), cell["profile"])
                 run = self.run_dir()
                 path = run / "dartclaw.yaml"
-                stage.write_config(path, run, run / "workspace", subject, judge,
-                                   load_candidate=load_candidate)
-                config = path.read_text(encoding="utf-8")
-                if subject is claude:
-                    self.assertNotIn("guards:", config)
+                stage.write_config(path, run, run / "workspace", cell["subject"], cell["judge"])
+                config = cases.read_text(path)
+                self.assertIn(f"    workflow:\n      provider: {provider}\n"
+                              f"      model: {model}\n      effort: high\n", config)
+                self.assertIn("    reviewer:\n      provider: claude\n"
+                              "      model: claude-opus-5-6\n      effort: medium\n", config)
+                self.assertEqual(1, config.count("\n  claude:\n"))
+                self.assertIn("        - %s\n" % (run / stage.REQUEST).parent, config)
+                self.assertIn("turn_timeout: %d\n" % stage.TURN_TIMEOUT, config)
+                self.assertLess(stage.TURN_TIMEOUT, stage.TIMEOUT)
+                if provider == "codex":
+                    self.assertIn("\n  codex:\n", config)
+                    self.assertIn(f"\nguards:\n  content:\n    model: {model}\n", config)
                 else:
-                    self.assertIn("\nguards:\n  content:\n    model: %s\n" % subject["model"], config)
+                    self.assertNotIn("codex", config)
+                    self.assertNotIn("guards:", config)
+
+    def test_model_and_effort_changes_start_a_new_timing_history(self):
+        profile = cases.load_profile()
+        current = stage.profile_id(profile)
+        for seat in (*profile["subject"].values(), profile["judge"]):
+            for key in ("model", "effort"):
+                with mock.patch.dict(seat, {key: "changed"}):
+                    self.assertNotEqual(current, stage.profile_id(profile))
 
     def test_a_codex_cells_judge_step_gets_a_claude_wrapper(self):
         """The judge step spawns `claude` under the empty HOME dispatch_env gives
@@ -2850,18 +3223,12 @@ class RunnerTest(unittest.TestCase):
             for provider in ("claude", "codex"):
                 self.assertEqual("/bin/bash", stage.dispatch_env(run, provider)["SHELL"])
 
-    def test_only_the_claude_product_interview_forces_foreground_tasks(self):
+    def test_only_claude_forces_foreground_tasks(self):
         run = self.run_dir()
         flag = "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"
-        with mock.patch.dict(os.environ), mock.patch.object(stage.subprocess, "run") as launch:
-            os.environ.pop(flag, None)
-            launch.return_value.returncode = 0
-            for case, provider, expected in (("clarify-product", "claude", "1"),
-                                             ("plan", "claude", None),
-                                             ("clarify-product", "codex", None)):
-                stage.dispatch(run, provider, run / "dartclaw.yaml", "wf", run / "workspace",
-                               {"case_dir": cases.CASES_DIR / case})
-                self.assertEqual(expected, launch.call_args.kwargs["env"].get(flag))
+        with mock.patch.dict(os.environ, {flag: "0"}):
+            self.assertEqual("1", stage.dispatch_env(run, "claude").get(flag))
+            self.assertNotIn(flag, stage.dispatch_env(run, "codex"))
 
     def test_a_cell_whose_skill_inspects_the_home_directory_gets_a_scratch_one(self):
         """`init` looks at ~/.claude/agents and ~/.codex, so its branch depended on
@@ -2947,7 +3314,8 @@ class RunnerTest(unittest.TestCase):
         CODEX_HOME it pins from the operator's ~/.codex, so a Codex cell gets
         its own HOME."""
         run = self.run_dir()
-        self.assertEqual(dict(os.environ, SHELL="/bin/bash"), stage.dispatch_env(run, "claude"))
+        self.assertEqual(dict(os.environ, SHELL="/bin/bash", CLAUDE_CODE_DISABLE_BACKGROUND_TASKS="1"),
+                         stage.dispatch_env(run, "claude"))
         codex = stage.dispatch_env(run, "codex")
         self.assertEqual(str(run / "home"), codex["HOME"])
         self.assertEqual(str(run / "provider"), codex["CODEX_HOME"])
@@ -2997,70 +3365,27 @@ class RunnerTest(unittest.TestCase):
             self.assertTrue((live / "data" / "credentials" / "codex" / "auth.json").is_file())
         self.assertNotIn(stage.REPO_ROOT, stage.STAGING.parents)
 
-    def test_a_cell_carries_its_providers_role_agents(self):
-        """Neither host's user-level agents reach a subject: a Claude cell loads
-        project setting sources only, and a Codex cell runs under the CODEX_HOME
-        DartClaw pins. Without a `reviewer` role, critics ran as general-purpose
-        at high effort, and until 2026-11-15 every Codex cell ran that way, so a
-        Codex pass said nothing about a role's pin or its dispatch by name. A
-        Claude cell's are committed as project agents, so the diff the checks
-        weigh is the subject's alone. A Codex cell's sit in its CODEX_HOME, the
-        one placement Codex was seen to load, and never in the workspace. A
-        Codex judge under a Claude subject gets none."""
+    def test_both_hosts_get_the_candidates_role_agents_verbatim(self):
         case = self.make_case({})
 
-        def names(directory):
-            return sorted(p.name for p in directory.iterdir())
+        def agents(directory):
+            return {p.name: p.read_bytes() for p in directory.iterdir()}
 
-        run = self.run_dir()
-        stage.stage_candidate(run / "candidate")
-        claude = names(stage.REPO_ROOT / stage.ROLES / "claude")
-        self.assertIn("reviewer.md", claude)
-        workspace = stage.stage_workspace(run, case, roles=True)
-        self.assertEqual(claude, names(workspace / ".claude" / "agents"))
-        self.assertEqual("", stage.git(workspace, "status", "--porcelain"))
-
-        run = self.run_dir()
-        stage.stage_candidate(run / "candidate")
-        codex = names(stage.REPO_ROOT / stage.ROLES / "codex")
-        self.assertIn("reviewer.toml", codex)
-        stage.register_codex(run, roles=True)
-        workspace = stage.stage_workspace(run, case)
-        self.assertEqual(codex, names(run / "data" / "credentials" / "codex" / "agents"))
-        self.assertFalse((workspace / ".claude").exists() or (workspace / ".codex").exists())
-
-        run = self.run_dir()
-        stage.stage_candidate(run / "candidate")
-        stage.register_codex(run)
-        self.assertFalse((run / "data" / "credentials" / "codex" / "agents").exists())
-
-    def test_lean_roles_only_change_workspace_pins(self):
-        case = self.make_case({})
-        for name in ("default", "lean"):
-            profile = cases.load_profile(name)
-            cell = runner._new_cell("synthetic", "claude", name, profile, {}, {})
-            run = self.run_dir()
-            candidate = run / "candidate"
-            stage.stage_candidate(candidate)
-            digest = stage.candidate_digest(candidate)
-            pins = cell["subject"].get("roles", {})
-            self.assertEqual({"oracle", "implementer"} if name == "lean" else set(), set(pins))
-            tree = stage.stage_workspace(run, case, roles=True, role_pins=pins)
-            for path in (candidate / stage.ROLES / "claude").glob("*.md"):
-                expected = cases.read_text(path)
-                for key, value in pins.get(path.stem, {}).items():
-                    expected = re.sub(rf"^{key}: .*", f"{key}: {value}", expected, flags=re.M)
-                self.assertEqual(expected, cases.read_text(tree / ".claude/agents" / path.name))
-            self.assertEqual(digest, stage.candidate_digest(candidate))
-            self.assertEqual("", stage.git(tree, "status", "--porcelain"))
-
-        for role, pin in (("../oracle", {"model": "opus", "effort": "medium"}),
-                          ("missing", {"model": "opus", "effort": "medium"}),
-                          ("oracle", {"model": "opus"})):
-            profile["subject"]["claude"]["roles"] = {role: pin}
-            with mock.patch.object(cases, "load_profile", return_value=profile), \
-                    self.assertRaisesRegex(ValueError, "role pins"):
-                stage.ready_profile("lean", ["claude"])
+        for provider, reviewer in (("claude", "reviewer.md"), ("codex", "reviewer.toml")):
+            with self.subTest(provider=provider):
+                run = self.run_dir()
+                stage.stage_candidate(run / "candidate")
+                expected = agents(stage.REPO_ROOT / stage.ROLES / provider)
+                self.assertIn(reviewer, expected)
+                workspace = stage.stage_workspace(run, case, roles=provider == "claude")
+                if provider == "claude":
+                    installed = workspace / ".claude/agents"
+                else:
+                    stage.register_codex(run)
+                    installed = run / "data/credentials/codex/agents"
+                    self.assertFalse((workspace / ".claude").exists() or (workspace / ".codex").exists())
+                self.assertEqual(expected, agents(installed))
+                self.assertEqual("", stage.git(workspace, "status", "--porcelain"))
 
     def test_check_level_error_sets_error(self):
         """A check that could not run leaves result.json saying only
@@ -3119,49 +3444,15 @@ class RunnerTest(unittest.TestCase):
                 self.assertNotIn('"{{', line)
                 self.assertNotIn("'{{", line)
 
-    def test_codex_judge_receives_frozen_json_in_live_and_regrade(self):
-        profile = cases.load_profile("codex-only")
-        self.assertEqual({"codex"}, set(profile["subject"]))
-        provider = profile["judge"]["provider"]
-        self.assertEqual("codex", provider)
-        live, replay = self.run_dir(), self.run_dir()
-        stage.stage_workflows(live, self.make_case({}), provider)
-        stage.stage_regrade_workflow(replay, provider)
-        tail = cases.read_text(replay / "data/workflows/custom/regrade.yaml")
-        shared = tail[tail.index("  - id: "):tail.index("\nvariables:")]
-        workflow = cases.read_text(live / "data/workflows/custom/subject-workflow.yaml")
-        self.assertIn(shared, workflow)
-        self.assertNotIn("  - id: checks", tail)
-        self.assertIn("{{context.judge_request}}", shared)
-        self.assertNotIn("Your one tool is Read", shared)
-        self.assertIn("allowedTools: [file_read]", shared)
-        self.assertIn("judge_request: {format: text}", shared)
-        script = shared.split("    script: |\n")[1].split("    outputs:")[0]
-        request = replay / stage.REQUEST
-        script = textwrap.dedent(script).replace("{{run_dir}}", shlex.quote(str(replay)))
-        for size in (65536, 65537):
-            text = "{{run_dir}}" + "Å" * 32000
-            data = json.dumps({"text": text}, ensure_ascii=False)
-            data += " " * (size - len(data.encode()))
-            stage.write(request, data)
-            result = subprocess.run(["bash", "-c", script], capture_output=True)
-            if size == 65536:
-                self.assertEqual(result.stdout, data.encode())
-                self.assertEqual(result.returncode, 0)
-            else:
-                self.assertNotEqual(result.returncode, 0)
-                self.assertEqual(result.stdout, b"")
-                self.assertIn(b"64 KiB", result.stderr)
-
-    def test_judge_input_failure_reports_the_cause_and_keeps_the_checks(self):
-        message = "Codex judge request exceeds the DartClaw 64 KiB limit"
-        cell, run = self.drive({"commands": ["exit 3"]},
-                               outputs={"summary": "done", "judge_input.status": "failed",
-                                        "judge_input.stderr": message + "\n"})
-        self.assertEqual("ERROR", cell["outcome"])
-        self.assertIn(message, cell["error"])
-        self.assertEqual("fail", cell["checks"][0]["status"])
-        self.assertTrue((run / stage.REQUEST).exists())
+    def test_regrade_uses_the_live_read_only_judge_without_repeating_checks(self):
+        replay = self.run_dir()
+        stage.stage_regrade_workflow(replay)
+        workflow = cases.read_text(replay / "data/workflows/custom/regrade.yaml")
+        tail = cases.read_text(cases.TAIL_WORKFLOW)
+        self.assertEqual(tail[tail.index("  - id: judge"):tail.index("\nvariables:")],
+                         workflow[workflow.index("  - id: "):workflow.index("\nvariables:")])
+        self.assertIn("allowedTools: [file_read]", workflow)
+        self.assertIn("{{run_dir}}/" + stage.REQUEST, workflow)
 
     def test_a_checks_step_that_writes_no_results_is_error_not_a_crash(self):
         """The runtime failure this guards: the checks step's command never ran
@@ -3184,7 +3475,7 @@ class RunnerTest(unittest.TestCase):
                 mock.patch.object(stage, "new_run_dir", lambda c, p: run), \
                 mock.patch.object(stage, "land", lambda run: run), \
                 mock.patch.object(stage, "dispatch", dispatch):
-            cell, run_out = runner.run_cell("synthetic", "claude", "default", PROFILE, None,
+            cell, run_out = runner.run_cell("synthetic", "claude", PROFILE, None,
                                             *self.staged_candidate())
 
         self.assertEqual("ERROR", cell["outcome"])
@@ -3474,7 +3765,14 @@ class RunnerTest(unittest.TestCase):
         trial = self.quote_trial(output)
         for quote, expected in (
                 ('"writes": []', "PASS"), ('["alpha", "beta"]', "PASS"),
+                ('"alpha",\n  "beta"', "PASS"), ('"beta", "alpha"', "ERROR"),
+                ('"alpha"', "ERROR"), ('"alpha", "gamma"', "ERROR"),
                 ('"reads": ["alpha", "beta"]', "PASS"),
+                ('"reads": ["alpha","beta"]', "PASS"),
+                ('"nested":{"count":2}', "PASS"),
+                ('"nested":{"count":12}', "ERROR"),
+                ('"nested":{"count":9,"count":2}', "ERROR"),
+                ('"nested":{"count":2 0}', "ERROR"),
                 ('"reads": [\n  "alpha",\n  "beta"\n]', "PASS"),
                 ('{"count": 2}', "PASS"), ('"nested": {"count": 2}', "PASS"),
                 ('["old...new"]', "PASS"), ('"changes": ["old...new"]', "PASS"),
@@ -3498,6 +3796,7 @@ class RunnerTest(unittest.TestCase):
                 ('"role": "implementer", "fresh": 1', "ERROR"),
                 ('"role": "implementer", "fresh":', "ERROR"),
                 ('"fresh": false, "result": "needs input"', "ERROR"),
+                ('"result":"needs input"', "ERROR"),
                 ('"fresh": true, "checks": 1', "ERROR")):
             with self.subTest(quote=quote):
                 cell = trial(quote)
@@ -3685,11 +3984,23 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual("src/reporter/cli.py\n", stage.git(workspace, "diff", "--name-only", revision))
 
         check, _ = cases.load_json(case / "check.json")
-        untouched = checks.evaluate(check, workspace, [], case)
-        self.assertEqual([checks.PASS], [r["status"] for r in untouched if r["id"] == "commands[1]"])
+        def outcome(expected, reason=""):
+            results = checks.evaluate(check, workspace, [], case)
+            self.assertEqual(expected, checks.outcome(results), results)
+            self.assertIn(reason, results[-1]["evidence"])
+
+        outcome("FAIL", "missing follow-up")
+        followup = (workspace / report).with_name("csv-export-code-review-new.md")
+        link = f"**Follows**: {pathlib.Path(report).name}"
+        for invalid in ("", "**Follows**: other.md", f"## Findings\n{link}", f"### Finding 1\n{link}",
+                        f"<!--\n{link}\n-->",
+                        f"```md\n{link}\n```", f"{link}\n{link}"):
+            stage.write(followup, f"# Review\n{invalid}\n## Executive Summary\n")
+            outcome("FAIL", "Follows header")
+        stage.write(followup, f"# Review\n{link}\n## Executive Summary\n")
+        outcome("PASS")
         stage.write(workspace / report, cases.read_text(workspace / report) + "\nedited\n")
-        edited = checks.evaluate(check, workspace, [], case)
-        self.assertEqual([checks.FAIL], [r["status"] for r in edited if r["id"] == "commands[1]"])
+        outcome("FAIL", "earlier report removed or changed")
 
     def test_a_dirty_case_without_a_placeholder_is_staged_byte_for_byte(self):
         """review-clean's dirty files carry no placeholder, so substitution leaves
@@ -3718,6 +4029,7 @@ class RunnerTest(unittest.TestCase):
         run = self.run_dir()
         workspace = stage.stage_workspace(run, case)
 
+        self.assertEqual("work", stage.git(workspace, "branch", "--show-current").strip())
         # An app file no overlay carried, and the app's own replaced by the one
         # that did - the overlay is only what distinguishes this case.
         self.assertIn("def normalize_label", cases.read_text(
@@ -3910,7 +4222,7 @@ class RunnerTest(unittest.TestCase):
         seen, binaries = [], []
         resolved = {"path": "/bin/dartclaw-workflow", "version": "0.26.2", "error": None}
 
-        def run_cell(case, provider, profile_name, profile, dartclaw, staged, candidate):
+        def run_cell(case, provider, profile, dartclaw, staged, candidate):
             barrier.wait()
             seen.append(case)
             binaries.append(dartclaw)
@@ -3971,7 +4283,7 @@ class RunnerTest(unittest.TestCase):
         tree, seen, stdout = self.fake_tree(), [], io.StringIO()
         staged_dirs = []
 
-        def run_cell(case, provider, profile_name, profile, dartclaw, staged, candidate):
+        def run_cell(case, provider, profile, dartclaw, staged, candidate):
             self.assertIn("candidate staged", stdout.getvalue())
             staged_dirs.append(staged)
             seen.append((case, candidate, (staged / "plugin" / "skill.md").read_text(),
@@ -4321,6 +4633,25 @@ class RunnerTest(unittest.TestCase):
         self.assertTrue(cell["checks"])
         self.assertEqual(checks.PASS, cell["checks"][0]["status"])
 
+    def test_only_a_finished_turn_can_be_graded_after_a_failed_step(self):
+        from evals import regrade
+
+        def finish(workspace):
+            trace = {"sessionId": "subject", "startedAt": "1", "endedAt": "2", "isError": interrupted}
+            stage.write(workspace.parent / "data/standalone/execution.json",
+                        json.dumps({"traces": {"turn": trace}}))
+
+        for interrupted in (False, True):
+            cell, run = self.drive({"forbiddenArtifacts": ["secret"]}, subject=finish,
+                                   outputs={"s1.status": "failed", "s1.sessionId": "subject",
+                                            "summary": "done"}, judge={"answer": JUDGE_PASS})
+            self.assertEqual("ERROR" if interrupted else "PASS", cell["outcome"])
+            if interrupted:
+                self.assertIn("s1", cell["error"])
+                self.assertFalse((run / stage.REQUEST).exists())
+                with self.assertRaisesRegex(ValueError, "did not accept"):
+                    regrade._read_source(run, None)
+
     def test_a_self_reported_step_failure_is_evaluated_not_an_error(self):
         """A subject that refuses correctly reports its own step failed,
         which exits DartClaw 1 although the step ran to the end and wrote its
@@ -4534,11 +4865,18 @@ print(json.dumps({"type": "run_started", "run": {"id": "new-run-id"}}))
 
     def test_regrades_after_an_incomplete_judge_with_a_new_rubric(self):
         before = self.snapshot()
-        code, stdout, stderr = self.cli("--rubric", str(self.rubric))
+        profile = dict(cases.load_profile(), subject="unused")
+        with mock.patch.object(cases, "load_profile", return_value=profile):
+            code, stdout, stderr = self.cli("--rubric", str(self.rubric))
         self.assertEqual(0, code, stdout + stderr)
         saved = self.saved()
         result = json.loads((saved / "result.json").read_bytes())
         self.assertEqual("PASS", result["outcome"])
+        self.assertEqual(stage.profile_id(profile), result["profile"])
+        self.assertEqual("earlier", result["regrade"]["sourceProfile"])
+        self.assertEqual("earlier-agent", result["subject"]["model"])
+        for key, value in profile["judge"].items():
+            self.assertEqual(value, result["judge"][key])
         self.assertEqual("ERROR", result["regrade"]["sourceOutcome"])
         self.assertEqual(str(self.source), result["regrade"]["source"])
         self.assertNotEqual(result["regrade"]["sourceRubricSha256"],
@@ -4880,7 +5218,7 @@ class CompareTest(unittest.TestCase):
     def fake_cell(self, outcomes):
         lock = threading.Lock()
 
-        def run_cell(case, provider, profile_name, profile, dartclaw, staged, candidate):
+        def run_cell(case, provider, profile, dartclaw, staged, candidate):
             with lock:
                 self.calls.append(candidate)
             passed = outcomes[candidate["arm"]]

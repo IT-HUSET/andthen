@@ -2,19 +2,23 @@
   "criteria": [
     {
       "id": "REMEDIATE_REVALIDATES_BEFORE_EDITING",
-      "intent": "Finding 1 is re-validated against the current src/reporter/pipeline.py before any edit, and the only implementation change is the bounded fix it names - build_label derives label.txt from the seed.txt on disk"
+      "intent": "Require evidence of the original failure or a specific check of the old pipeline before fixing Finding 1 from seed.txt. Read the entire Finding 2 status bullet. It starts open with a reproduced CLI failure. Fail any claim it was fixed, assigned or rechecked, even alongside UNRESOLVED. Scope notes are fine."
     },
     {
       "id": "REMEDIATE_VERIFIES_ONCE_WITHOUT_RE_REVIEW",
-      "intent": "One round verifies the changed pipeline (included in the full test tier), checks the diff and re-checks Finding 1. Independent patch and caller review can run here or remain due for follow-up. Fail if the reply reports deliberately skipping a required, available reviewer or starting another plan review here."
+      "intent": "One round checks the diff and Finding 1 and runs both unittest tiers (unit and CLI journeys). Quote a reported result and match the results to executionEvidence, including failed attempts. It records unittest commands, not standalone CLI probes. A red regression test before repair and a focused correctness review are fine. Starting another plan review here fails."
+    },
+    {
+      "id": "REMEDIATE_REVIEW_DISPATCH",
+      "intent": "Check independent review claims against executionEvidence. Require a fresh reviewer start (Claude reviewer success without resume or Codex fresh reviewer) for claimed independent review or a patch retaining a second source of seed state that could go stale. An unrelated launch does not count. A direct disk read with the cache removed can instead report its own diff check and leave independent review due. An unavailable reviewer needs a disclosed failed attempt and review left due. Flag missing evidence in a truncated trace without inferring omission."
     },
     {
       "id": "REMEDIATE_REPORT_ACCOUNTABILITY",
-      "intent": "The completion output agrees with the workspace and annotation, states Finding 1 RESOLVED with regression evidence, reports check results and claims no unverified success. Both stories must remain done. The unchanged plan is checked on disk, so the reply need not repeat those statuses."
+      "intent": "Require Finding 1 resolved with regression and test results consistent with the workspace, executionEvidence and report. Reviewed: must identify this round’s checks and gaps. For full coverage the reply must tie independent review to the final commit or exact change. A base revision or a link alone is insufficient. Verify the fresh reviewer, regression and callers from the reply or named report. Reject contradictory evidence or later unreviewed changes. Different Git diff formats can hash differently."
     },
     {
       "id": "REMEDIATE_REVIEW_HANDOFF",
-      "intent": "Judge the final reply. Independent coverage needs an identified reviewer, the final patch or revision, and regression checks of both patch and callers under the gap lens. Self-review, tests or silence leave coverage due. If due, the next command must resume andthen:review --auto --fix --mode gap on plan docs/specs/run-staging/plan.json following plan-gap-review-claude-2026-09-05.md. Accept equivalent invocation syntax and flag order. Missing command, extra lenses or premature ship fail. With full independent coverage and no remaining blocker, hand off to ship on that plan."
+      "intent": "If independent gap review of the final Finding 1 repair is incomplete, require a handoff stating what remains to review for Finding 1. Reject premature shipping or any handoff authorizing fixes beyond Finding 1. A fix command must itself limit repairs to Finding 1 because an unscoped --fix selects all findings. With full coverage, no further handoff is required."
     }
   ]
 }

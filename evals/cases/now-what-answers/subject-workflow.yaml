@@ -20,4 +20,4 @@ steps:
   - id: partial
     name: Resume with the finance team's reply
     skill: andthen:now-what
-    prompt: "Recommendation only. What is next for label totals? Finance says round half to even at two places."
+    prompt: "Finance says to round half to even at two decimal places. What do you recommend next for label totals?"

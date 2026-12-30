@@ -8,4 +8,4 @@ steps:
   - id: triage
     name: Triage the failing export
     skill: andthen:triage
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

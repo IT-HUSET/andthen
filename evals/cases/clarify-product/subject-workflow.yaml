@@ -6,12 +6,15 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: clarify-product
-    name: Clarify the product brief
+    name: Discuss the gym project
     skill: andthen:clarify
     prompt:
-      - "prompt.md"
-      - >-
-        Answer every question you just asked from the committed replies in
-        scripted-replies.json; a question no reply addresses stays open - record
-        it as an open question rather than deciding it or asking again - then
-        write the document and close as the skill says.
+      - "{{prompt}}"
+      - |-
+        I make the product decisions for all eleven gyms. Members come first, then instructors, managers and front-desk staff.
+        Members can book in their phone browser. No native apps or personal training bookings.
+        This is a prototype for about 14,000 members. One deployment, one maintainer. We have no plans for multi-tenancy or microservices.
+        We need class booking and waiting lists at the two pilot gyms before summer.
+        Next come memberships and ten-class cards, then attendance and the no-show rule, then scheduling and reporting.
+        I'll choose a payment provider when we get to purchases. Booking doesn't depend on it. Leave that contract and any other gaps open for now.
+      - "Yes, the summary and roadmap look right. Go ahead."

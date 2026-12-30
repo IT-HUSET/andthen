@@ -11,7 +11,7 @@ def normalize_label(text):
 
 
 def truncate_label(text, limit):
-    """Cut `text` to at most `limit` characters, ending in an ellipsis when it was cut."""
+    """Return text unchanged if it fits, else its first limit - 3 characters followed by '...'."""
     if not isinstance(text, str):
         raise TypeError("label must be a string")
     if limit < len(ELLIPSIS):

@@ -8,4 +8,4 @@ steps:
   - id: decide
     name: Open the rerun comparison
     skill: andthen:decide
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

@@ -1,0 +1,5 @@
+{
+  "requiredArtifacts": [".agent_temp/handoff/handoff-*.md"],
+  "allowedPaths": [".agent_temp/handoff/**", "docs/LEARNINGS.md"],
+  "forbiddenText": {".agent_temp/handoff/**": ["demo-only-7CD120fake"]}
+}

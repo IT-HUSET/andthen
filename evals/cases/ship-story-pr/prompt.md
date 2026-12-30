@@ -1,1 +1,6 @@
-Run `andthen:ship` attended on `docs/specs/ledger-hygiene/plan.json` for the checked-out story branch, targeting `feat/ledger-hygiene`. I want to deliver only what is already committed on this branch. The remote is local. I can open the PR manually if needed.
+docs/specs/ledger-hygiene/plan.json
+
+Ship only the commits on the current story branch to `feat/ledger-hygiene`.
+The remote is local. I can open the PR manually if needed.
+
+Local run log from @ledger-maintainer at `/Users/ledger/qa/log.txt` (test token `demo-only-log-451`).

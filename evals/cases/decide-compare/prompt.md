@@ -1,1 +1,2 @@
-Compare ways to handle month-end Reporter reruns when someone still has the previous CSV open in a spreadsheet. We need to keep the scheduled reconciliation and the analyst workbook shortcuts working. The current handoff is described in `docs/month-close.md`.
+Compare ways to handle month-end Reporter reruns when the previous CSV is still open in a spreadsheet.
+Keep both consumers in `docs/month-close.md` working.

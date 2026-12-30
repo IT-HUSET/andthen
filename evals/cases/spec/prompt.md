@@ -1,1 +1,3 @@
-Create a standalone Feature Implementation Specification from `feature-request.md` with the staged `andthen:plan` skill. Preserve its boundaries and return the workspace-relative FIS path.
+--auto feature-request.md
+
+Save the spec as docs/specs/label-slug/s01-slugify-label.md with its one-story plan.json beside it.

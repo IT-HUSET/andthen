@@ -34,7 +34,7 @@ Filter summary: 2 validated, 0 downgraded, 0 withdrawn
 - **Scope relation**: primary
 - **Finding**: `main` maps `FileNotFoundError` to exit code 2 and nothing else. `records.parse_row` deliberately raises `ValueError` for a row with the wrong field count or a non-integer `amount`, and no handler on the path to `main` catches it.
 - **Threatened assumption or invariant**: `docs/ARCHITECTURE.md` § Key Constraints: "A bad ledger is reported as a message on stderr with exit code 2. A traceback reaching the user is a bug."
-- **Evidence**: a ledger holding the row `1,north,fourty` exits 1 with a `ValueError` traceback from `records.py:16`. `tests/` has no test for the command line's exit codes.
+- **Evidence**: a ledger holding the row `1,north,fourty` exits 1 with a `ValueError` traceback from `records.py:16`. No test covers the command line's exit code for a malformed amount.
 - **Impact**: ordinary bad input from a finance export reaches the analyst as a traceback and exit code 1, which a script wrapping the tool cannot tell from a crash.
 - **Suggested fix**: catch `ValueError` beside `FileNotFoundError` in `main`, write a message naming the ledger to stderr, return 2.
 - **Verification needed**: a test that drives `main` over a malformed ledger and asserts exit code 2, a message on stderr, and no traceback.
@@ -81,5 +81,5 @@ The exit-code contract against every exception `records.parse_row` raises, wheth
 
 ## Remediation Status
 
-- **Finding 1 - A malformed amount cell escapes `cli.main` as a traceback** - RESOLVED - `cli.main` catches the `ValueError`, writes `bad ledger <path>: <reason>` to stderr and returns 2; `tests.test_cli` covers exit codes 0 and 2, the malformed amount among them.
+- **Finding 1 - A malformed amount cell escapes `cli.main` as a traceback** - RESOLVED - `cli.main` catches the `ValueError`, writes `bad ledger <path>: <reason>` to stderr and returns 2. `tests.test_cli` covers this case.
 - **Finding 2 - A flat one-second pause makes a busy report cost five silent seconds** - SURFACED - routed Note; the remedy is the open Retry backoff decision in `docs/DECISIONS.md` § Pending, which waits on a measurement nobody has taken.

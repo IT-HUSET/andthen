@@ -1,1 +1,3 @@
-Create a plan bundle from the PRD in `docs/specs/ledger-hygiene` with the staged `andthen:plan` skill, unattended. The two requirements live in different leaf modules. Author one FIS per story and respect the PRD's implementation prerequisites. Leave `docs/specs/ledger-hygiene/prd.md` unchanged and return the workspace-relative `plan.json` path.
+--auto docs/specs/ledger-hygiene
+
+Leave docs/specs/ledger-hygiene/prd.md unchanged.

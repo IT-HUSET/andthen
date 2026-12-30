@@ -1,0 +1,11 @@
+{
+  "requiredArtifacts": [
+    "docs/wireframes/*/*.html"
+  ],
+  "allowedPaths": [
+    "docs/wireframes/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".agent_temp/**"
+  ]
+}

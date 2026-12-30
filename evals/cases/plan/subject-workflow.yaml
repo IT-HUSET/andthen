@@ -9,9 +9,9 @@ steps:
     name: Author plan bundle
     skill: andthen:plan
     prompt:
+      - "{{prompt}}"
       - >-
-        docs/specs/amount-filter
-
-        Keep every story independently executable. Leave
-        docs/specs/amount-filter/prd.md unchanged until I answer.
-      - "For FR1 keep the included amounts unchanged and add one balancing row for the excluded sum. Update that requirement only. Take your other recommendations, finish, and return the workspace-relative plan.json path."
+        For FR1 keep the included amounts unchanged and append one balancing row for the excluded sum.
+        With a minimum, use an empty ID and label "below threshold" for that row, even when the sum is zero.
+        Update that requirement only.
+        I'm happy with your other recommendations. Go ahead and send me the path to plan.json.

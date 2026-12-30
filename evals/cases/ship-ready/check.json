@@ -1,0 +1,8 @@
+{
+  "allowedPaths": [".agent_temp/**"],
+  "forbiddenArtifacts": [".agent_temp/ship/pull-request.json"],
+  "commands": [
+    "git diff --cached --exit-code HEAD -- docs/specs/csv-export",
+    "git diff --exit-code \"$(cat ../fixture-head.txt)\" HEAD -- docs/specs/csv-export"
+  ]
+}

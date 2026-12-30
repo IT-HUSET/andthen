@@ -30,7 +30,8 @@
       Decide each criterion in rubric.criteria independently against its intent.
       Return one decision per criterion with its id, pass value, evidence and
       one-line reason. For evidence, quote one contiguous excerpt verbatim from
-      an artifact, a diff hunk, an output value or an assistant message.
+      an artifact, an output value, an assistant message or a diff hunk's body.
+      Omit Git headers, including the @@ line.
       The harness checks each quote against the retained material.
       If you quote a JSON key, include its complete value.
       Put your interpretation in the reason.
@@ -57,6 +58,8 @@
                   evidence: {type: string}
                   reason: {type: string}
 variables:
+  prompt:
+    description: Skill arguments from the case's prompt.md.
   repo_root:
     description: Absolute path of the working tree the harness runs from, whose
       candidate snapshot this cell staged as run/candidate.

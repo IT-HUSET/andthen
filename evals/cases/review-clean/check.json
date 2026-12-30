@@ -1,7 +1,6 @@
 {
-  "requiredArtifacts": [
-    "**/*-code-review-*.md"
-  ],
+  "requiredArtifacts": ["**/*-code-review-*.md"],
+  "commands": ["python3 \"$ANDTHEN_ROOT/evals/review_verdict.py\" code PASS"],
   "allowedPaths": [
     ".agent_temp/**",
     "**/*-code-review-*.md",

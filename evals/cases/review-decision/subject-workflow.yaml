@@ -12,7 +12,11 @@ steps:
   - id: review
     name: Review evening dispatch
     skill: andthen:review
-    prompt: "--fix --auto --mode outcome --output-dir docs/specs/dispatch docs/specs/dispatch/prd.md"
+    prompt: |-
+      --fix --auto --mode outcome --output-dir docs/specs/dispatch docs/specs/dispatch/prd.md
+      Fix the booking policy only.
+      I delegate the booking decision to you for the supervisor to review on the pull request.
+      The reporting tool is read-only.
   - id: checkpoint
     name: Preserve the requirements and report before shipping
     type: bash

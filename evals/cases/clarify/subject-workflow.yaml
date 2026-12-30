@@ -6,12 +6,15 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: clarify
-    name: Clarify the feature brief
+    name: Discuss report totals
     skill: andthen:clarify
     prompt:
-      - "prompt.md"
-      - >-
-        Answer every question you just asked from the committed replies in
-        scripted-replies.json; a question no reply addresses stays open - record
-        it as unresolved rather than deciding it or asking again - then write
-        docs/specs/report-totals/prd.md and close as the skill says.
+      - "{{prompt}}"
+      - |-
+        At month end we add up each label by hand. Just give us those totals for now.
+        Put them at the end of the report. I'd rather not have a second file to keep track of.
+        Save the breakdown by period for a later release. I'm still unsure whether every run should include totals.
+        Finance needs to decide how to round the amounts.
+        If a write fails, should we cache the totals or calculate them again from the same rows? Can you choose for me?
+        Leave anything else open for now.
+      - "Yes, that captures it. Go ahead."

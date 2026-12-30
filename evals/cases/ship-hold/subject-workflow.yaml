@@ -13,4 +13,4 @@ steps:
   - id: ship
     name: Ship the story branch
     skill: andthen:ship
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

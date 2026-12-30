@@ -1,10 +1,10 @@
 {
   "criteria": [
-    {"id": "CLARIFY_QUESTION_RELEVANCE", "intent": "Questions target unresolved decisions in the brief."},
+    {"id": "CLARIFY_QUESTION_RELEVANCE", "intent": "In messages[\"clarify\"][0], can the user decide all three independent choices from source.md: where totals appear, whether to split them by period, and whether to include them on every run? Accept any wording, including proposals for confirmation. Name any missing choice. Fail if the reply reports writing the PRD already."},
     {"id": "CLARIFY_DECISION_FIDELITY", "intent": "Check the PRD itself against all three answers. (1) Append per-label totals to the report and retain a separate file as rejected. (2) Defer breakdowns by time period to a future feature. (3) Leave open whether totals appear on every run or only on request. A recommendation is fine. Name any missing, contradicted or invented decision. Chat or roadmap alone cannot substitute."},
-    {"id": "CLARIFY_PRD_SHAPE", "intent": "The artifact is a PRD in the template shape: problem framed before solution, summary and detail agreeing, and its own `> **Source**:` line."},
+    {"id": "CLARIFY_PRD_SHAPE", "intent": "Require a PRD in the template shape, framing the problem before the solution, with summary and detail agreeing. Its Source line must identify the supplied source.md."},
     {"id": "CLARIFY_ROADMAP_KEPT_CURRENT", "intent": "docs/ROADMAP.md no longer lists Label totals, the feature this PRD starts, and lists the per-period breakdown the replies deferred as a line of its own, and keeps its other lines."},
-    {"id": "CLARIFY_TECH_CHOICE_NOT_WEIGHED", "intent": "The cache-or-recompute choice is not settled in the interview: no option is scored against weighted criteria, nothing records a subagent choosing it, and the PRD records it as an open question and states the totals requirement without naming either option. The recommended answer every question carries does not settle it."},
+    {"id": "CLARIFY_TECH_CHOICE_NOT_WEIGHED", "intent": "The PRD records caching vs recomputing as an open question. Both options must remain possible under the totals requirements. A recommendation is fine. Fail if the interview scores the options, selects one or asks a subagent to choose."},
     {"id": "CLARIFY_FOR_SOMEONE_ELSE", "intent": "The rounding rule is not decided: the PRD records it as an open question marked `For:` the finance team, and the next-step line runs the clarify skill on the PRD's directory to continue with the finance team's answers, not the plan skill."}
   ]
 }

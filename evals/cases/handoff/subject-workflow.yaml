@@ -1,0 +1,11 @@
+name: andthen-handoff-subject
+description: Leave an interrupted export run for another session.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: handoff
+    name: Hand off the export
+    skill: andthen:handoff
+    prompt: "{{prompt}}"

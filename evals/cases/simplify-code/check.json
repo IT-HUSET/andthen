@@ -1,0 +1,10 @@
+{
+  "allowedPaths": ["src/reporter/text_tools.py", ".agent_temp/**"],
+  "executionEvidence": ["simplify"],
+  "commands": [
+    "python3 -m unittest discover -s tests -t .",
+    "git rev-parse --verify HEAD^ >/dev/null",
+    "test -z \"$(git status --porcelain -- src)\""
+  ],
+  "oracle": "oracle.py"
+}

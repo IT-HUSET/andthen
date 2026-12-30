@@ -1,0 +1,11 @@
+name: andthen-visualize-subject
+description: Draw the approved delivery route from a decision record.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: visualize
+    name: Draw the delivery route
+    skill: andthen:visualize
+    prompt: "{{prompt}}"

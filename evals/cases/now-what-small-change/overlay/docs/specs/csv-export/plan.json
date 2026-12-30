@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2",
-  "prd": null,
+  "prd": "docs/specs/csv-export/prd.md",
   "overview": {
     "summary": "Export a ledger as a CSV report, then an optional per-label summary."
   },
@@ -22,7 +22,7 @@
         "summary": "Ran 15 tests in 0.004s OK"
       },
       "scope": "Render records as CSV and write the report file.",
-      "sourceRefs": [],
+      "sourceRefs": ["docs/specs/csv-export/prd.md#fr1"],
       "provenance": null,
       "assetRefs": [],
       "sequencing": null
@@ -37,7 +37,7 @@
       "fis": "s02-summary-flag.md",
       "completedTaskIds": [],
       "scope": "Append per-label totals to the report behind a command-line flag.",
-      "sourceRefs": [],
+      "sourceRefs": ["docs/specs/csv-export/prd.md#fr2"],
       "provenance": null,
       "assetRefs": [],
       "sequencing": "After S01 writes the report."

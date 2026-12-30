@@ -6,16 +6,17 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: solution
-    name: Open on a request that names only a solution
+    name: Discuss JSON export
     skill: andthen:clarify
     prompt: >-
       Add a `--format json` option to the exporter.
   - id: need
-    name: Open on a request that states the need
+    name: Discuss label totals
     skill: andthen:clarify
     prompt: >-
       After every export our ledger owners sum each label's amounts by hand to
       fill in the month-close sheet, about twenty minutes per close. They need
       those per-label totals to come out of the tool. Add a `--totals` flag for
       it. I have not decided whether the totals go into the report or into a
-      file beside it.
+      file beside it. For now focus on how owners should receive the totals.
+      Leave operational details for later.

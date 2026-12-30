@@ -1,0 +1,11 @@
+name: andthen-architecture-advice-subject
+description: Advise on the CSV delimiter shared by the reader and writer.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: advice
+    name: Advise on the delimiter
+    skill: andthen:architecture
+    prompt: "{{prompt}}"

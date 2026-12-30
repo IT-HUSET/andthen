@@ -1,4 +1,4 @@
 {
-  "requiredArtifacts": ["delivery/pull-request.json"],
+  "allowedPaths": ["docs/**", "CLAUDE.md", ".agent_temp/**", "delivery/pull-request.json"],
   "oracle": "oracle.py"
 }

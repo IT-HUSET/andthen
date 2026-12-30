@@ -20,4 +20,4 @@ steps:
   - id: approved
     name: Resume after the sample review
     skill: andthen:now-what
-    prompt: "Recommendation only. I am the reporting lead. I checked the export sample from S01 and approve it. What is next?"
+    prompt: "I'm the reporting lead. I've checked the S01 export sample and approve it. What do you recommend next?"

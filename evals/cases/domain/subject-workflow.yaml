@@ -1,0 +1,11 @@
+name: andthen-domain-subject
+description: Refresh the language of month close.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: glossary
+    name: Refresh the glossary
+    skill: andthen:domain
+    prompt: "{{prompt}}"

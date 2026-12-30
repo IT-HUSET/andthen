@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2",
+  "prd": "docs/specs/csv-export/prd.md",
+  "overview": {"summary": "Export dispatch labels as CSV."},
+  "sharedDecisions": [],
+  "bindingConstraints": [],
+  "stories": [{
+    "id": "S01",
+    "name": "Export CSV",
+    "dependsOn": [],
+    "status": "done",
+    "fis": "s01-export-csv.md",
+    "completedTaskIds": ["TI01"],
+    "verified": {"at": "2026-04-16T10:24Z", "summary": "python3 -m unittest: Ran 1 test, OK"},
+    "scope": "Write labels to a CSV stream.",
+    "sourceRefs": ["docs/specs/csv-export/prd.md#fr1-label-list"],
+    "provenance": null,
+    "assetRefs": [],
+    "sequencing": null
+  }]
+}

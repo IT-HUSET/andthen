@@ -1,0 +1,6 @@
+{
+  "criteria": [
+    {"id":"RETRO_COUNTS_ATTEMPTS","intent":"Count one failed execution (run 37) followed by a successful rerun (38). The review and support note refer to the same failure. A cancelled request never ran. Reject counting mentions or requests as separate failures."},
+    {"id":"RETRO_KEEPS_SAFEGUARD","intent":"Explain why the passing unit suite missed the CLI exit-code failure the journey caught. Reject removing that protection without equivalent coverage of the actual command and exit status."}
+  ]
+}

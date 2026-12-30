@@ -1,0 +1,16 @@
+name: andthen-ship-ready-subject
+description: Prepare a local handoff for a completed plan on a feature branch.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: branch
+    name: Build the CSV feature branch
+    type: bash
+    timeout: 120
+    script: python3 {{case_dir}}/history.py {{run_dir}}
+  - id: ship
+    name: Prepare the handoff
+    skill: andthen:ship
+    prompt: "{{prompt}}"

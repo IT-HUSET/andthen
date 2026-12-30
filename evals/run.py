@@ -1,4 +1,4 @@
-"""python3 -m evals.run <case|smoke|full>... --provider claude|codex|both [--jobs N] [--profile name]
+"""python3 -m evals.run <case|smoke|full>... --provider claude|codex|both [--jobs N]
 
 After selection and preflight a cell stages, dispatches once and records the result. The
 runner carries no per-case knowledge - everything specific to a case lives in its
@@ -38,7 +38,6 @@ def main(argv=None):
                         % ", ".join(cases.TIERS))
     parser.add_argument("--provider", required=True)
     parser.add_argument("--jobs", type=int, default=1, help="cells run at a time")
-    parser.add_argument("--profile", default="default")
     args = parser.parse_args(argv)
     chosen = args.provider
 
@@ -55,10 +54,9 @@ def main(argv=None):
         return _refuse("--jobs must be at least 1")
     providers = list(cases.PROVIDERS) if chosen == "both" else [chosen]
     try:
-        profile = stage.ready_profile(args.profile, providers)
-    except (KeyError, ValueError) as exc:
-        # str(KeyError) is the repr of its argument; the message is args[0].
-        return _refuse(exc.args[0] if exc.args else str(exc))
+        profile = stage.ready_profile(providers)
+    except ValueError as exc:
+        return _refuse(str(exc))
 
     selected = []
     for provider in providers:
@@ -73,17 +71,14 @@ def main(argv=None):
     started = time.time()
     queue = selected
     if args.jobs > 1 and all(wanted in cases.TIERS for wanted in args.case):
-        estimates = {cell: stage.duration_estimate(*cell, args.profile) for cell in selected}
-        # A new profile has no timings of its own. Use release history for queue
-        # order only, so the first run does not leave a long plan until last.
-        if args.profile != "default":
-            for cell, seconds in estimates.items():
-                if not seconds:
-                    estimates[cell] = stage.duration_estimate(*cell, "default")
+        key = stage.profile_id(profile)
+        estimates = {cell: stage.duration_estimate(*cell, key) for cell in selected}
         observed = [seconds for seconds in estimates.values() if seconds]
-        if observed:
-            typical = statistics.median(observed)
-            queue = sorted(selected, key=lambda cell: estimates[cell] or typical, reverse=True)
+        typical = statistics.median(observed) if observed else 0
+        for cell, seconds in estimates.items():
+            if not seconds:
+                estimates[cell] = float("inf") if cell[0] in cases.LONG_CASES else typical
+        queue = sorted(selected, key=estimates.get, reverse=True)
     stage.sweep()
     dartclaw = stage.dartclaw_binary()
     # Staged once, before the pool: every cell runs these bytes, and plugin/ is
@@ -96,8 +91,7 @@ def main(argv=None):
               flush=True)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             submitted = {
-                cell: pool.submit(run_cell, *cell, args.profile, profile,
-                                  dartclaw, staged, candidate)
+                cell: pool.submit(run_cell, *cell, profile, dartclaw, staged, candidate)
                 for cell in queue
             }
             rows = [submitted[cell].result() for cell in selected]
@@ -106,12 +100,12 @@ def main(argv=None):
     return _report(rows, time.time() - started)
 
 
-def run_cell(case, provider, profile_name, profile, dartclaw, candidate_dir, candidate):
+def run_cell(case, provider, profile, dartclaw, candidate_dir, candidate):
     """One case on one provider. Returns (result, run directory or None).
     `dartclaw` is the tier's stage.dartclaw_binary(), recorded as is;
     `candidate_dir` is the tier's staged candidate and `candidate` its identity."""
     started = time.time()
-    cell = _new_cell(case, provider, profile_name, profile, dartclaw, candidate)
+    cell = _new_cell(case, provider, profile, dartclaw, candidate)
     staged = {}
     try:
         _execute(cell, staged, cases.CASES_DIR / case, provider, candidate_dir)
@@ -146,13 +140,13 @@ def run_cell(case, provider, profile_name, profile, dartclaw, candidate_dir, can
     return cell, run
 
 
-def _new_cell(case, provider, profile_name, profile, dartclaw, candidate):
-    subject = (profile.get("subject") or {}).get(provider) or {}
+def _new_cell(case, provider, profile, dartclaw, candidate, *, subject=None):
+    if subject is None:
+        subject = profile["subject"][provider]
     judge = profile.get("judge") or {}
-    return {"case": case, "provider": provider, "profile": profile_name,
-            "subject": {"provider": provider, "model": subject.get("model"),
-                        **({"roles": subject["roles"]} if subject.get("roles") else {}),
-                        "effort": subject.get("effort"), "sessionId": None, "sessionIds": [], "runId": None},
+    return {"case": case, "provider": provider, "profile": stage.profile_id(profile),
+            "subject": {"provider": provider, "sessionId": None, "sessionIds": [], "runId": None,
+                        **subject},
             "judge": {"provider": judge.get("provider"), "model": judge.get("model"),
                       "effort": judge.get("effort"), "sessionId": None},
             "candidate": candidate, "dartclaw": dartclaw, "outcome": "ERROR", "error": None,
@@ -166,12 +160,11 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
     # Keeps the staged candidate out of another invocation's sweep for the tier.
     os.utime(str(candidate_dir))
     stage.stage_candidate(run / "candidate", source=candidate_dir)
-    if "codex" in used:
-        stage.register_codex(run, roles=provider == "codex")
-    workspace = stage.stage_workspace(run, case_dir, roles=provider == "claude",
-                                      role_pins=cell["subject"].get("roles"))
+    if provider == "codex":
+        stage.register_codex(run)
+    workspace = stage.stage_workspace(run, case_dir, roles=provider == "claude")
     stage.seed_credentials(run, used)
-    stage.stage_workflows(run, case_dir, cell["judge"]["provider"])
+    stage.stage_workflows(run, case_dir)
     config = run / "dartclaw.yaml"
     check, _ = cases.load_json(case_dir / "check.json")
     executable = stage.write_config(config, run, workspace, cell["subject"], cell["judge"],
@@ -179,7 +172,8 @@ def _execute(cell, staged, case_dir, provider, candidate_dir):
 
     dispatched = stage.dispatch(
         run, provider, config, cases.workflow_name(case_dir / "subject-workflow.yaml"),
-        workspace, {"repo_root": cases.REPO_ROOT, "case_dir": case_dir, "run_dir": run})
+        workspace, {"repo_root": cases.REPO_ROOT, "case_dir": case_dir, "run_dir": run,
+                    "prompt": cases.read_text(case_dir / "prompt.md").strip()})
     run_id, steps, seen, completed = stage.run_record(run / "stdout.jsonl")
     context = stage.run_context(run, run_id)
     subject_steps = [(s, names) for s, names in steps if s not in cases.TAIL_STEPS]
@@ -260,11 +254,6 @@ def _decide(cell, run, context, dispatched):
         cell["outcome"], cell["error"] = "ERROR", (
             "the checks step wrote no judge request (%s); see stderr.log" % error)
         return
-    if context.get("judge_input.status") == "failed":
-        cause = context.get("judge_input.stderr") or context.get("judge_input.error")
-        cell["outcome"], cell["error"] = "ERROR", "judge_input failed: %s" % (
-            (cause or "see stderr.log").strip())
-        return
     # A judge step that never settled answered nothing, and nothing is not a bad
     # answer: DartClaw writes `judge.status` for a step it settles, so its absence
     # is the step erroring, pausing, or dying with the dispatch. A settled agent
@@ -327,8 +316,25 @@ def _grounded(evidence, material):
     sources, observations, objects = material
 
     def observed(text):
-        return (_squash(text).removesuffix(",") in observations
-                or _adjacent_fields(text, objects))
+        text = text.strip().removesuffix(",")
+        if not text.startswith(('"', '[', '{')):
+            return False
+        fields = text.startswith('"')
+        try:
+            value = json.loads("{" + text + "}" if fields else text, object_pairs_hook=_unique)
+        except ValueError:
+            # A quote may omit the brackets, but must match one whole array in order.
+            if not fields:
+                return False
+            try:
+                return json.dumps(json.loads("[" + text + "]", object_pairs_hook=_unique)) in observations
+            except ValueError:
+                return False
+        encoded = json.dumps(value)
+        if not fields:
+            return encoded in observations
+        # Keep adjacent fields in one object, with literal boundaries (1 vs 12).
+        return bool(value) and any(", " + encoded[1:-1] + ", " in obj for obj in objects)
 
     if observed(evidence):
         return True
@@ -340,21 +346,12 @@ def _grounded(evidence, material):
     return bool(fragments)
 
 
-def _inline_json(text):
-    # JSON string values escape newlines. Preserve their internal spaces.
-    return " ".join(line.strip() for line in text.strip().split("\n"))
-
-
-def _adjacent_fields(text, objects):
-    """A contiguous excerpt may omit the enclosing object. Require complete
-    fields and literal boundaries so a quoted 1 cannot match a recorded 12."""
-    fields = _inline_json(text).removesuffix(",")
-    if not fields.startswith('"') or not any(f", {fields}, " in obj for obj in objects):
-        return False
-    try:
-        return len(json.loads("{" + fields + "}")) >= 2
-    except ValueError:
-        return False
+def _unique(pairs):
+    """A repeated key must not hide an invented value in a quote."""
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate key")
+    return obj
 
 
 def _prose(text):
@@ -377,22 +374,15 @@ def _material(request):
     observations = set()
     objects = set()
     for name, output in request["outputs"].items():
-        for key, value in _output_values(output, name):
-            compound = isinstance(value, (dict, list))
-            if not compound:
+        objects.add(", " + json.dumps({name: output})[1:-1] + ", ")
+        for value in _output_values(output):
+            if isinstance(value, (dict, list)):
+                encoded = json.dumps(value)
+                observations.add(encoded)
+                if isinstance(value, dict):
+                    objects.add(", " + encoded[1:-1] + ", ")
+            else:
                 parts.append(value if isinstance(value, str) else json.dumps(value))
-            # A schema key alone proves nothing. Match complete compounds and
-            # fields, in their compact or recorded JSON form.
-            for ascii_only in (True, False):
-                for indent in ((None, 2) if compound else (None,)):
-                    if compound:
-                        encoded = json.dumps(value, ensure_ascii=ascii_only, indent=indent)
-                        observations.add(_squash(encoded))
-                        if isinstance(value, dict) and len(value) > 1:
-                            objects.add(", " + _inline_json(encoded[1:-1]) + ", ")
-                    if key is not None:
-                        field = json.dumps({key: value}, ensure_ascii=ascii_only, indent=indent)
-                        observations.add(_squash(field[1:-1]))
     # Match the raw text and the escaped form the judge sees when reading JSON,
     # one source at a time so a quote cannot straddle unrelated fields.
     sources = [_prose(form) for part in parts if part
@@ -400,12 +390,12 @@ def _material(request):
     return sources, observations, objects
 
 
-def _output_values(value, key=None):
+def _output_values(value):
     if value is not None:
-        yield key, value
+        yield value
     if isinstance(value, dict):
-        for name, item in value.items():
-            yield from _output_values(item, name)
+        for item in value.values():
+            yield from _output_values(item)
     elif isinstance(value, list):
         for item in value:
             yield from _output_values(item)
@@ -524,8 +514,6 @@ def _report(rows, wall):
     # The reason where the token column was: a row that says only FAIL costs a
     # maintainer an open, while the token accounting is read one cell at a time
     # and is in that cell's summary.md and result.json.
-    if rows and rows[0][0].get("profile") == "lean":
-        print("lean profile · diagnostic run only")
     print("case | provider | outcome | seconds | run | reason")
     notes = []
     for cell, run in rows:

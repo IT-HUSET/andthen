@@ -1,0 +1,11 @@
+name: andthen-simplify-code-subject
+description: Simplify label normalization.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: simplify
+    name: Clean up the label helper
+    skill: andthen:simplify-code
+    prompt: "{{prompt}}"

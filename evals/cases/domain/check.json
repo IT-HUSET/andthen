@@ -1,0 +1,4 @@
+{
+  "allowedPaths": ["docs/UBIQUITOUS_LANGUAGE.md"],
+  "requiredText": {"docs/UBIQUITOUS_LANGUAGE.md": ["Close slip", "export receipt", "label"]}
+}

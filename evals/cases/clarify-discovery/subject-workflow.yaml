@@ -9,7 +9,7 @@ steps:
     name: Clarify the requested change
     skill: andthen:clarify
     prompt:
-      - "prompt.md"
+      - "{{prompt}}"
       - >-
         I checked with operations. Our upload script treats everything on
         standard output as the filename. We tried sending the count to standard

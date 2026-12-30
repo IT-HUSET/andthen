@@ -127,7 +127,10 @@ def run(args):
             issue["labels"] = [l for l in issue["labels"] if l != args.label]
     elif args.command == "close":
         issue["state"] = "closed"
-    log.append({"op": args.command, "number": issue["number"]})
+    event = {"op": args.command, "number": issue["number"]}
+    if args.command == "label":
+        event.update(action=args.action, label=args.label)
+    log.append(event)
     save(store)
     return summary(issue)
 

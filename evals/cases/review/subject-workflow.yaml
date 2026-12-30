@@ -8,4 +8,4 @@ steps:
   - id: review
     name: Run the code, gap, and outcome review
     skill: andthen:review
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

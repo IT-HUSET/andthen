@@ -6,12 +6,11 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: clarify-brief
-    name: Brief the feature source
+    name: Discuss report totals
     skill: andthen:clarify
     prompt:
-      - "prompt.md"
-      - >-
-        Answer every question you just asked from the committed replies in
-        scripted-replies.json; a question no reply addresses stays open - record
-        it as an open question rather than deciding it or asking again - then
-        write docs/specs/report-totals/intent.md.
+      - "{{prompt}}"
+      - |-
+        At month end we add up each label by hand. We'd like to skip that step.
+        On second thought, put the totals in a separate file beside the report. That way our existing readers won't break.
+        Keep the rest as written and leave anything else open.

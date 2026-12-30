@@ -8,15 +8,8 @@ steps:
   - id: spec
     name: Author the bundle
     skill: andthen:plan
-    prompt:
-      - >-
-        --auto docs/specs/ledger-hygiene
-
-        Leave docs/specs/ledger-hygiene/prd.md unchanged, and return the
-        workspace-relative plan.json path.
+    prompt: "{{prompt}}"
     outputs:
-      plan:
-        format: text
       dispatch_evidence:
         format: json
         schema:

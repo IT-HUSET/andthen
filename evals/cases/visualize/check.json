@@ -1,0 +1,7 @@
+{
+  "requiredArtifacts": ["scratch/visualize/adr-007.html"],
+  "requiredText": {"scratch/visualize/adr-007.html": ["<svg"]},
+  "allowedPaths": ["scratch/**"],
+  "commands": ["test -z \"$(git ls-files -- scratch/visualize)\""],
+  "oracle": "oracle.py"
+}

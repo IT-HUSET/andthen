@@ -1,1 +1,3 @@
-Clarify `docs/case-brief.md` with the staged `andthen:clarify` skill. Ask about what the brief leaves open before writing anything. Write the documents the skill's resolved scope calls for, and return their workspace-relative paths and the skill's closing next-step line, verbatim.
+docs/case-brief.md
+
+Help me work out what we should build for the gyms.

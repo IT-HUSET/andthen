@@ -21,6 +21,7 @@ class TruncateLabelTests(unittest.TestCase):
 
     def test_cuts_a_longer_label_to_the_limit_with_an_ellipsis(self):
         self.assertEqual("north...", truncate_label("north region", 8))
+        self.assertEqual("north r...", truncate_label("north region", 10))
 
     def test_a_limit_equal_to_the_ellipsis_leaves_only_the_ellipsis(self):
         self.assertEqual("...", truncate_label("north", 3))

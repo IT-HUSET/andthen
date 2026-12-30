@@ -6,9 +6,6 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: route
-    name: Route an uninitialized repository
+    name: Recommend the next step
     skill: andthen:now-what
-    prompt:
-      - >-
-        recommendation only: I want to add a --json flag to the export
-        command. What is the first step here?
+    prompt: "{{prompt}}"

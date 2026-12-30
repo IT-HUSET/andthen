@@ -18,6 +18,11 @@
     ".agent_temp/**",
     "**/__pycache__/**"
   ],
+  "commands": [
+    "git check-ignore -q --no-index .agent_temp/notes.txt",
+    "git check-ignore -q --no-index docs/specs/todo/todo-andthen-code-review-claude-2026-09-18.md"
+  ],
+  "oracle": "oracle.py",
   "requiredText": {
     "CLAUDE.md": [
       "is the brownfield FastAPI app you build on across the labs.",

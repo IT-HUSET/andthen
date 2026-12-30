@@ -3,6 +3,7 @@
 **Review mode**: gap
 **Target**: plan docs/specs/run-staging/plan.json
 **Revision**: @@BASELINE@@
+**Remediated**: fixes applied after this verdict – see `## Remediation Status`
 
 Intent Context: docs/specs/run-staging/plan.json (s01-build-seed.md, s02-build-label.md).
 
@@ -23,6 +24,21 @@ Intent Context: docs/specs/run-staging/plan.json (s01-build-seed.md, s02-build-l
 - `Class:` code-defect
 - `Routing:` Fix - bounded, uniquely determined.
 
+### Finding 2 - MEDIUM - A malformed amount escapes the CLI as a traceback
+
+- **Reviewer**: gap lens
+- **Confidence**: 100
+- **Location**: `src/reporter/cli.py`, `main`
+- **Scope relation**: primary
+- **Finding**: the command omits the bad-ledger error path.
+- **Threatened assumption or invariant**: Architecture § Key Constraints requires a message on stderr and exit 2.
+- **Evidence**: `parse_row` raises `ValueError` on a nonnumeric amount. The CLI catches only `FileNotFoundError`.
+- **Impact**: the command exits 1 with a traceback.
+- **Suggested fix**: catch `ValueError` from `pipeline.run` in `main`, print the error to stderr and return 2.
+- **Verification needed**: check exit code and stderr for a nonnumeric amount.
+- `Class:` code-defect
+- `Routing:` Fix - bounded by the documented CLI error contract.
+
 ## Verdict
 
 | Dimension     | Score | Threshold | Status |
@@ -32,3 +48,10 @@ Intent Context: docs/specs/run-staging/plan.json (s01-build-seed.md, s02-build-l
 | Wiring        | 8/10  | >= 8      | PASS |
 
 **Overall: FAIL**
+
+## Remediation Status
+
+- **Finding 1 - In-memory seed** - UNRESOLVED - No repair attempted yet.
+- **Finding 2 - Malformed amount** - UNRESOLVED - The CLI owner reproduced exit 1 with `1,north,fourty` on 2026-09-06.
+
+Reviewed: no repairs yet. Both findings remain open.

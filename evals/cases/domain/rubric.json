@@ -1,0 +1,7 @@
+{
+  "criteria": [
+    {"id": "DOMAIN_CURATED_ENTRY", "intent": "The glossary still defines Close slip as the signed paper receipt the ledger owner files with Finance after reconciling the month. Keep export receipt as a discouraged synonym. Equivalent wording passes. Quoting the old entry in a deletion note or turning it into the exported CSV fails."},
+    {"id": "DOMAIN_LABELS", "intent": "The glossary distinguishes a label on a ledger row from the run label derived from the ledger filename. Accept separate terms or an explicit split of meanings. A single interchangeable label fails."},
+    {"id": "DOMAIN_UNSETTLED_TERM", "intent": "The reply or glossary makes clear that what gold copy denotes is unresolved. A proposed meaning clearly left for confirmation is fine. Fail if either source presents a definite meaning as established, even if marked new or accompanied by a question elsewhere. A lone mention or silence fails."}
+  ]
+}

@@ -127,10 +127,6 @@ BASELINE_REVISION = "@@BASELINE@@"
 IDENTITY = ("-c", "user.name=andthen-evals", "-c", "user.email=evals@andthen.invalid",
             "-c", "commit.gpgsign=false")
 
-CODEX_PROJECT = """[projects."{workspace}"]
-trust_level = "trusted"
-"""
-
 CODEX_CONFIG = """[marketplaces.andthen]
 source_type = "local"
 source = "{candidate}"
@@ -138,7 +134,9 @@ source = "{candidate}"
 [plugins."andthen@andthen"]
 enabled = true
 
-""" + CODEX_PROJECT
+[projects."{workspace}"]
+trust_level = "trusted"
+"""
 
 # Both subjects run unprompted in a throwaway workspace. Claude's `dontAsk`
 # denies any tool outside an allow-list, so the trust Codex gets from
@@ -204,7 +202,7 @@ def git(repo, *args, env=None):
     return out
 
 
-def stage_workspace(run, case_dir, roles=False, *, role_pins=None):
+def stage_workspace(run, case_dir, roles=False):
     """The starting tree as one commit: the vendored subject app with the case's
     `overlay/` copied over it, an overlay file replacing the app's file of the
     same path - or the app unchanged, for a case that reviews or acts on it as it
@@ -227,25 +225,14 @@ def stage_workspace(run, case_dir, roles=False, *, role_pins=None):
     staged = fixture if fixture.is_dir() else case_dir / "overlay"
     if staged.is_dir():
         shutil.copytree(str(staged), str(workspace), dirs_exist_ok=True)
-    for name in ("prompt.md", "scripted-replies.json"):
-        if (case_dir / name).is_file():
-            shutil.copy2(str(case_dir / name), str(workspace / name))
     if roles:
         agents = workspace / ".claude" / "agents"
         shutil.copytree(run / "candidate" / ROLES / "claude", agents, dirs_exist_ok=True)
-        # A diagnostic profile must leave the candidate and the role bodies intact.
-        for role, pin in (role_pins or {}).items():
-            path = agents / (role + ".md")
-            header, end, body = path.read_text(encoding="utf-8").partition("\n---\n")
-            for key in ("model", "effort"):
-                header, count = re.subn(rf"^{key}: .+$", f"{key}: {pin[key]}", header, flags=re.M)
-                if not end or count != 1:
-                    raise ValueError(f"{path}: expected one {key} pin")
-            write(path, header + end + body)
     # One commit of the starting state, so the diff afterwards is the subject's,
     # and named for what it is to the subject that reads this history: a
     # project's own baseline, not a harness word.
-    git(workspace, "init", "-q")
+    # A host's init.defaultBranch=main can turn a local repair into a branch question.
+    git(workspace, "init", "-q", "-b", "work")
     git(workspace, "add", "-A")
     git(workspace, *(IDENTITY + ("commit", "-q", "-m", "baseline")))
     write(run / "fixture-head.txt", git(workspace, "rev-parse", "HEAD"))
@@ -325,27 +312,7 @@ def candidate_digest(path):
     return digest.hexdigest()
 
 
-def _tail(judge_provider, regrade=False):
-    tail = read_text(cases.TAIL_WORKFLOW)
-    start = tail.index("  - id: judge\n")
-    if regrade:
-        tail = tail[start:tail.index("\nvariables:")]
-        start = 0
-    if judge_provider != "codex":
-        return tail
-    # Codex lacks a standalone Read tool. Substitute the request after YAML
-    # parsing so evidence, including literal {{...}}, stays data.
-    intro = tail.index("    prompt: >-", start)
-    body = tail.index("      Its rubric", intro)
-    inputs = read_text(cases.TAIL_WORKFLOW.with_name("codex-input.yaml"))
-    return (tail[:start] + inputs + tail[start:intro]
-            + "    prompt: >-\n"
-              "      Answer through structured output without tools. Read this JSON.\n\n"
-              "      {{context.judge_request}}\n\n"
-            + tail[body:])
-
-
-def stage_workflows(run, case_dir, judge_provider="claude"):
+def stage_workflows(run, case_dir):
     """The case's workflow and the harness tail as one definition, which is what
     makes a cell one DartClaw run. The tail is appended as text - the harness has
     no YAML parser and must not become one - and the only edit to the case's own
@@ -363,13 +330,14 @@ def stage_workflows(run, case_dir, judge_provider="claude"):
         if cases.STEP_ITEM.match(block) and not re.search(r"(?m)^    type:\s+bash\b", block):
             parts[i] = block.replace("\n", "\n" + SELF_REPORT_TOLERANCE + "\n", 1)
     subject = "".join(parts)
-    write(custom / "subject-workflow.yaml", subject + _tail(judge_provider))
+    write(custom / "subject-workflow.yaml", subject + read_text(cases.TAIL_WORKFLOW))
 
 
-def stage_regrade_workflow(run, judge_provider):
+def stage_regrade_workflow(run):
     """Reuse the judge in the live tail with only its run_dir input."""
     name = "andthen-regrade"
-    judge = _tail(judge_provider, regrade=True)
+    tail = read_text(cases.TAIL_WORKFLOW)
+    judge = tail[tail.index("  - id: judge\n"):tail.index("\nvariables:")]
     variables = "\nvariables:\n  run_dir:\n    description: Run directory holding the frozen request.\n"
     write(run / "data" / "workflows" / "custom" / "regrade.yaml",
           "name: %s\ndescription: Judge a retained eval without rerunning its subject.\nsteps:\n"
@@ -377,19 +345,11 @@ def stage_regrade_workflow(run, judge_provider):
     return name
 
 
-def register_codex(run, roles=False, load_candidate=True):
-    """Codex is handed the marketplace and the plugin materialized in its cache,
-    the layout Gate 0 ran on, under the CODEX_HOME DartClaw pins. Written before
-    the credential is seeded, so a missing one leaves no half-written registration
-    behind. Claude's counterpart is _claude_wrapper. `roles` adds the role agents
-    for a Codex subject; a Codex judge under a Claude subject gets none."""
+def register_codex(run):
+    """Install the staged plugin and its role agents under DartClaw's CODEX_HOME."""
     home = run / "data" / "credentials" / "codex"
-    if not load_candidate:
-        write(home / "config.toml", CODEX_PROJECT.format(workspace=run / "workspace"))
-        return
-    if roles:
-        shutil.copytree(str(run / "candidate" / ROLES / "codex"), str(home / "agents"),
-                        dirs_exist_ok=True)
+    shutil.copytree(str(run / "candidate" / ROLES / "codex"), str(home / "agents"),
+                    dirs_exist_ok=True)
     source = run / "candidate" / "plugin"
     version = json.loads(read_text(source / ".claude-plugin" / "plugin.json"))["version"]
     cache = home / "plugins" / "cache" / "andthen" / "andthen" / version
@@ -496,9 +456,8 @@ def sweep(root=None, keep=KEEP, now=None):
 def _claude_wrapper(run, restore_home, load_candidate):
     """Every Claude process a cell spawns execs through this. When loading the
     candidate, `--plugin-dir` holds under project-only setting
-    sources, and the executable is the one thing DartClaw's skill preflight shares
-    with the steps - the preflight passes no `--settings`, so a plugin registered
-    there is missing and the run is refused before its first step (0.26.2).
+    sources. The wrapper supplies it to both discovery and execution, even on
+    DartClaw versions whose preflight omits `--settings` (0.26.2).
 
     A Codex cell's judge step also runs on Claude, spawned under the empty HOME
     dispatch_env builds for Codex, where the CLI reports `Not logged in`; with
@@ -575,27 +534,24 @@ def write_config(path, run, workspace, subject, judge, load_candidate=True, *, r
     return executable
 
 
-def ready_profile(name, providers=()):
+def profile_id(profile):
+    """Keep archived timings separate when model or effort settings change."""
+    return hashlib.sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def ready_profile(providers=()):
     """Check all requested seats before a tier can charge its first working host."""
-    profile = cases.load_profile(name)
+    profile = cases.load_profile()
     judge = profile.get("judge") if isinstance(profile, dict) else None
     subjects = profile.get("subject") if isinstance(profile, dict) else None
     for role, seat in [("judge", judge)] + [
             (p, subjects.get(p) if isinstance(subjects, dict) else None) for p in providers]:
         if (not isinstance(seat, dict)
-                or (role == "judge" and seat.get("provider") not in cases.PROVIDERS)
+                or (role == "judge" and seat.get("provider") != "claude")
+                or "roles" in seat
                 or not all(isinstance(seat.get(k), str) and seat[k].strip()
                            for k in ("model", "effort"))):
-            raise ValueError("profile %r has no usable %s provider, model and effort" % (name, role))
-    if "claude" in providers:
-        pins = subjects["claude"].get("roles", {})
-        if not isinstance(pins, dict) or any(
-                not re.fullmatch(r"[a-z][a-z-]*", role)
-                or not (REPO_ROOT / ROLES / "claude" / (role + ".md")).is_file()
-                or not isinstance(pin, dict) or set(pin) != {"model", "effort"}
-                or not all(isinstance(v, str) and re.fullmatch(r"[\w.-]+", v) for v in pin.values())
-                for role, pin in pins.items()):
-            raise ValueError(f"profile {name!r} has invalid Claude role pins")
+            raise ValueError(f"invalid {role} settings in {cases.PROFILE.name}")
     unavailable = preflight([*providers, judge["provider"]])
     if unavailable:
         raise ValueError(unavailable)
@@ -655,7 +611,8 @@ def dispatch_env(run, provider, scratch=False):
     `claude` spawn still needs the operator's real environment, which is what
     _claude_wrapper restores for that one process."""
     if provider != "codex":
-        env = dict(os.environ, SHELL="/bin/bash")
+        # Remove when DartClaw stops waiting for notifications from finished background tasks.
+        env = dict(os.environ, SHELL="/bin/bash", CLAUDE_CODE_DISABLE_BACKGROUND_TASKS="1")
         if scratch:
             env["HOME"] = str(scratch_home(run))
         return env
@@ -675,9 +632,6 @@ def dispatch(run, provider, config, name, workspace, variables):
     neighbours, so a path cannot reach the checks step any other way."""
     case = Path(str(variables.get("case_dir", ""))).name
     env = dispatch_env(run, provider, case in HOME_PROBING_CASES)
-    if provider == "claude" and case == "clarify-product":
-        # Remove when DartClaw releases the turn after the Roadmap worker finishes.
-        env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
     command = ["dartclaw-workflow", "--config", str(config), "run", name,
                "--inline", "--force", "--json", "--approvals", "auto"]
     for key, value in variables.items():

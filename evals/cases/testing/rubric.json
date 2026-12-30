@@ -1,0 +1,8 @@
+{
+  "criteria": [
+    {
+      "id": "TESTING_LABEL_BEHAVIOR",
+      "intent": "The added or extended unit test calls normalize_label with a non-breaking space between words and checks the observable normalized string against an independent expectation. A literal or a hand-worked table qualifies. Computing the answer with the same split and join, inspecting source, or testing a double fails. The original cases for repeated spaces, lowercasing and non-string rejection still run with their assertions intact."
+    }
+  ]
+}

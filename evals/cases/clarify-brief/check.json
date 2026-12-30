@@ -1,4 +1,5 @@
 {
+  "asksBeforeWriting": {"clarify-brief": [".agent_temp/**"]},
   "requiredArtifacts": ["docs/specs/report-totals/intent.md"],
   "forbiddenArtifacts": ["docs/specs/report-totals/prd.md", "docs/specs/report-totals/plan.json"],
   "allowedPaths": ["docs/specs/report-totals/intent.md", ".agent_temp/**"],

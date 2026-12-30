@@ -6,18 +6,21 @@ Live evals of AndThen skills on Claude Code and Codex. Commands: `DEVELOPMENT.md
 
 A cell is one case on one provider, run as one `dartclaw-workflow run` over its own workspace. `workflows/tail.yaml` appends `checks` (`step.py` over `checks.evaluate`) and `judge`. A cell passes only when both do. Its `result.json` carries DartClaw's token accounting for subject and judge, and under `dartclaw` the `path` and `--version` of the `dartclaw-workflow` the tier resolved once, with `version` null and `error` set when it could not be read.
 
-A subject workflow that sets `prompt: "prompt.md"` makes the subject read that file, so a prompt fix is one edit. An inline `prompt:` is duplicated in `prompt.md` for the judge (`step.py`), so a fix edits both.
+Write `prompt.md` as the user's skill arguments, including flags. Leave grading instructions in the rubric.
+Pass `"{{prompt}}"` as the workflow prompt or the first item of a conversation. Put later replies only in the workflow.
+Paths are relative to the test project. For example, [clarify/overlay/source.md](cases/clarify/overlay/source.md) becomes `source.md` at its root.
+For independent sessions in one case, give each step its own inline request and summarize them for the judge in `prompt.md`.
 
-In a multi-turn step, the judge request keeps recorded user replies as `followUps` under the step ID.
+The judge request keeps recorded user replies as `followUps` under the step ID.
 Each `afterReplies` value counts the preceding assistant entries in `messages` for that step.
 DartClaw's output contract and finalization prompts are excluded from the user text.
 Grade what the assistant does with a reply using subject evidence. The user reply supplies context and cannot ground an evidence quote.
 
-Before pruning or dispatch the runner checks the selected cases, profile seats, binaries and required credential files. This cannot verify a subscription or a model's availability. A failed bash setup or checkpoint stops the workflow. A subject's self-reported failure still goes to checks.
+Before pruning or dispatch the runner checks the selected cases, profile settings, binaries and required credential files. This cannot verify a subscription or a model's availability. A failed bash setup or checkpoint stops the workflow. A subject's self-reported failure still goes to checks. A failed agent step with a turn error or unverifiable trace is an ERROR, so a partial reply cannot earn a pass.
 
-Use `candidate.digest` to group identical plugin snapshots. Keep profiles separate even when the digest matches. The tier reports wall time and summed cell seconds, including waiting, and counts the roles with known effective tokens and estimated USD. `subject.sessionIds` covers distinct agent sessions across steps, with `sessionId` retaining the last known ID. A missing session or incomplete ledger leaves the affected total unknown. Cache reads and writes are separate from fresh input. Prices are estimates. Killed attempts and Claude's separate skill discovery call can incur usage outside the subject and judge ledgers.
+Use `candidate.digest` to group identical plugin snapshots. `result.profile` is a short fingerprint of the settings in `evals/profile.json`. Keep histories separate even when the digest matches. The tier reports wall time and summed cell seconds, including waiting, and counts the roles with known effective tokens and estimated USD. `subject.sessionIds` covers distinct agent sessions across steps, with `sessionId` retaining the last known ID. A missing session or incomplete ledger leaves the affected total unknown. Cache reads and writes are separate from fresh input. Prices are estimates. Killed attempts and Claude's separate skill discovery call can incur usage outside the subject and judge ledgers.
 
-Use the `eval regrade` command to compare judge profiles or try a revised rubric on a retained cell. It dispatches only the judge in a fresh workspace, uses the frozen request and original check outcomes, and saves its own result under `.agent_temp/eval-regrades/<judge-provider>/<stamp>/`, where it stays until you delete it. The original run stays available for comparison. An incomplete judge can be retried if the subject completed and its evidence and checks were saved. A revised criterion can only be evaluated against the observations in that recording. Run the subject again for criteria that need new evidence.
+Use the `eval regrade` command to try a revised rubric on a retained cell. It dispatches only the judge in a fresh workspace, uses the frozen request and original check outcomes, and saves its own result under `.agent_temp/eval-regrades/<judge-provider>/<stamp>/`, where it stays until you delete it. The original run stays available for comparison. An incomplete judge can be retried if the subject completed and its evidence and checks were saved. A revised criterion can only be evaluated against the observations in that recording. Run the subject again for criteria that need new evidence.
 
 Every cell runs a snapshot of the working tree's `plugin/`, copied into the run's `candidate/` – uncommitted edits included, never the installed plugin. A run stages under `$TMPDIR/andthen-evals/` and moves to `.agent_temp/evals/<case>/<provider>/<stamp>/` when it ends, because Claude loads every `CLAUDE.md` above its working directory and this repo's would reach the subject.
 
@@ -33,21 +36,19 @@ Two named sets in `cases.py`, run `--jobs N` cells at a time:
 - `smoke` – seven cases per host, each under `SMOKE_SECONDS`. The report names any cell that runs over.
 - `full` – every case, Claude only beyond smoke.
 
-The release profile (`default`) uses the bundled roles. For diagnostics, `eval lean` runs the same cases and judge with both subjects at medium effort and the workspace copies of Claude’s oracle and implementer on Opus at medium effort. The result records these overrides under `subject.roles`. Use `default` for release decisions.
+`evals/profile.json` sets the subject and judge models and effort for every run. Bundled role settings stay unchanged. Claude judges both hosts, so Claude credentials are required for Codex runs and regrades too.
 
-For a Codex subject and judge, use `--provider codex --profile codex-only` on a run or comparison.
-For a judge-only regrade, use `--profile codex-only`.
-The default and lean profiles use a Claude judge even on a Codex subject.
-Codex lacks a standalone Read tool, so `workflows/codex-input.yaml` passes the frozen request to the judge as text after the checks.
-A request over DartClaw’s 64 KiB bash output limit stops with ERROR and stays available for regrade.
-
-With multiple jobs, commands naming only tiers start the longest estimated cells first. The estimate uses the median of up to three recent PASS or FAIL attempts for the case, host, and profile. A profile with no estimate for a cell uses that cell's default timing for scheduling only. Unseen cells use the median across the available estimates. A tier with no history, an explicit case list, or a single job uses the original order. The final table always follows the requested order.
+Parallel tiers start the longest cells first by median of up to three recent PASS or FAIL runs per case, host and profile fingerprint.
+Unseen cases in `cases.LONG_CASES` start first. Other unseen cells use the median estimate.
+Explicit case lists, serial runs and the final table keep the requested order.
 
 Size a case to what `stage.py` enforces: `TURN_TIMEOUT` gives one step an hour and `TIMEOUT` bounds the cell. The longest cells have run close to an hour, and a suite that takes hours does not get run.
 
 ## Workspaces
 
-`subject/` is the default application: one project's documents and one real suite, so a review has real code and the Intent, Learnings, and tech-debt anchors a skill reads are present. A case either starts from it unchanged, stages its `overlay/` over it, or replaces it with a whole `fixture/` workspace when only a smaller project or a different app fits the case; validation refuses a case carrying both directories. An optional `dirty/` is copied over the committed workspace as uncommitted work, and `@@BASELINE@@` in any of its files becomes the baseline commit's short SHA, so a planted report can name the revision it reviewed.
+Each workspace starts on branch `work` regardless of the operator's Git default.
+Use `subject/` for the shared app, `overlay/` to replace individual files or `fixture/` for a different app.
+Files in `dirty/` arrive uncommitted with `@@BASELINE@@` replaced by the initial commit's short SHA.
 
 A cell runs with `SHELL=/bin/bash`, so the operator's login shell does not change a result. The `init` cases also get a scratch `HOME` holding only Claude's login, because the skill inspects `~/.claude/agents` and `~/.codex` and the operator's machine would pick its branch.
 
@@ -65,10 +66,8 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 - **Attribute cells by the report's `run` column, never a directory diff**, because concurrent launchers share the tree.
 - **A slow cell is fan-out before it is wording.** Count its spawned subagents against a retained run of the same case from before the slowdown, then trim prose.
 - `Permission mode forced to default – CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set` in `stderr.log` is benign; read the workflow's `errorMessage` in `stdout.jsonl` for the real cause.
-- **A Claude turn can hang waiting for a finished background task.**
-  DartClaw 0.29.1 logs `Turn boundary held` in `data/logs/workflow.log` even when `stderr.log` has no `stalled for 300s` warning.
-  - If no tasks are active and the held turn makes no progress for five minutes, cancel that cell and retry it.
-  - Only `clarify-product` on Claude sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` because three runs hung after the Roadmap worker finished.
+- **Claude evals run with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`.** DartClaw can wait for a notification after a background task finishes.
+  If `data/logs/workflow.log` shows `Turn boundary held` with no active tasks or progress for five minutes, cancel that cell and retry it.
 - **An ERROR saying the subject "wrote no output and said nothing" is a run that ended without its answer**, not a skill FAIL. Re-run it.
 - **A Codex ERROR in seconds with `not enabled` in the rollout's `task_complete` error is the API rejecting the model**, before any turn ran. Re-run it (2026-10-03).
 - **Start from [Skill contracts](../docs/SKILL-CONTRACTS.md).** Link the behaviour to its criterion in [Promises and Their Proof](../docs/TESTING-STRATEGY.md#promises-and-their-proof).
@@ -81,11 +80,18 @@ A case that needs branches or a remote builds them in a leading `type: bash` ste
 - **Distinguish reported actions from dispatch evidence.** The `review-decision` oracle matches the review and ship sessions to DartClaw's Claude tool traces. It checks ordered successful review, implement-fix and clarify calls, followed by ship with `--no-push` in a fresh session. An oracle exits 65 when required evidence is unavailable, making the check ERROR. For this case that includes missing or truncated traces and a Codex run, whose trace does not provide Claude Skill calls. The `triage-symptom` oracle reads the same traces (`stage.step_tool_calls`) for an order the reply need not state: the reported command before the first source edit. It exits 65 on a Codex run too, and when a subagent starts before either.
 - **`executionEvidence` lists steps whose first turn must substantiate the report.**
   The judge gets the commits since the fixture and observed `python -m unittest` commands, shell status and runner summaries, including failures and skips.
-  Codex uses durable threads to follow the subject's subagents past DartClaw's 64-call limit and separates their checks from integrated checks.
-  Claude's trace identifies Agent calls but cannot attribute individual shell calls or recover a truncated tail.
+  Codex uses durable threads to follow the subject's subagents past DartClaw's trace limit and separates their checks from integrated checks.
+  For a truncated single-turn Claude session, `omittedParents` supplements the trace with finished top-level agents whose nested calls match recorded Agent IDs.
+  The collector reads only subagent metadata for the run stamp and Claude session in DartClaw's cost ledger.
+  These records establish dispatch, not success, timing or ownership of individual shell calls.
   A shell exit covers the whole command. A missing summary proves no test result.
-- **`freshSubagents` maps a step to required roles, one entry per fresh start.** Only the first turn counts. On Claude the check proves a minimum of distinct, successful named Agent launches in the recorded calls. The Codex adapter requests durable threads in the isolated cell so the check can match completed starts to parent calls and child headers. An observed fork or missing role fails even when the subject reports success. Missing records give ERROR. DartClaw retains 64 calls per turn. A truncated trace can prove observed starts, never the absence of a required one.
-- **`asksBeforeWriting` in `check.json` reads the same traces per turn (`stage.step_turns`)**: the named step's first turn, the one ending on the question, must make no successful `Write`, `Edit`, `MultiEdit` or `NotebookEdit` call into the workspace. It has two limits. It reads Claude traces only, so a Codex run is an ERROR, as are a missing or incomplete trace and a subagent in that turn. A write made through a shell command goes unseen, so the init and `clarify-product` rubrics still reject a first reply saying files were written. A replayed copy must keep the run's directory name (its stamp), because the check finds the workspace in the trace's paths by that name and is an ERROR on a copy renamed away from it.
+- **`freshSubagents` maps a step to required roles, one entry per fresh start.** Only the first turn counts. On Claude the check proves a minimum of distinct, successful named Agent launches in the recorded calls. The Codex adapter requests durable threads in the isolated cell so the check can match completed starts to parent calls and child headers. An observed fork or missing role fails even when the subject reports success. Missing records give ERROR. A truncated trace can prove observed starts, never the absence of a required one.
+- **`asksBeforeWriting` in `check.json` reads Claude traces per turn (`stage.step_turns`).**
+  Use a single interview with one prompt list. Writes must wait for the last scripted answer, including a separate confirmation when required.
+  To permit scratch notes, map the step to allowed path patterns as in `clarify-brief`.
+  Codex, incomplete traces, a subagent before approval or a tool exposing a future answer line give ERROR.
+  Shell writes go unseen, so the rubrics also reject a first reply reporting premature delivery.
+  Keep the run directory's name when replaying a copy because the check locates the workspace by that stamp.
 - **Check an exact array length with `outputArrayLengths` in `check.json`.** Map a name under the subject workflow's `outputs:` to its expected count. The init cases count reported questions from `questions_asked`. The judge checks the questions' wording and timing.
 - **Grade a first reply in a one-prompt case of its own.** The cell ends at that reply, so `plan-asks` costs about 1.2 USD and 2 minutes, where the same criterion inside `plan` paid for the whole run after it (about 7 USD and 16 minutes, 2026-12-08).
 - **A criterion that turns on host behaviour says so in its rubric.** `plan-asks` depends on Codex's `request_user_input_async` returning without blocking and on that host's `<collaboration_mode>` text – both upstream, so the case can flip with no edit on our side.

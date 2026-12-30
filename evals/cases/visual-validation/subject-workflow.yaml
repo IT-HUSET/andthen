@@ -8,4 +8,4 @@ steps:
   - id: visual-validation
     name: Review the checkout captures
     skill: andthen:visual-validation
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

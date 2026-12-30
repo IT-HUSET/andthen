@@ -21,6 +21,7 @@
 
 ## Eval harness (DartClaw)
 
+- **A missing session can mean redaction** – DartClaw 0.31.0 dropped the provider session ID after seeing a fake Authorization header or even `HANDOFF_SECRET: pass`. Use a synthetic local password and a neutral criterion ID to test redaction.
 - **Codex can fail to spawn in ephemeral sessions** – DartClaw 0.29.1 defaults to ephemeral threads.
   Codex 0.177.4 reports `collab spawn failed` with `no rollout found` when it tries to copy an unsaved conversation.
   Start the subagent without inheriting the conversation.

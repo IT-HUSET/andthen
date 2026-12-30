@@ -86,19 +86,21 @@ def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=Non
         # an oracle the subject can read is an oracle it can satisfy.
         results.append(_run("oracle", 0, [sys.executable, str(case_dir / check["oracle"])],
                             workspace, False, candidate))
-    for index, step in enumerate(check.get("asksBeforeWriting", [])):
+    interviews = check.get("asksBeforeWriting", [])
+    for index, step in enumerate(interviews):
         try:
             # The cell layout stage.py builds: <run>/workspace.
             _, turns = stage.step_turns(workspace.parent, step)
-            calls, written = len(turns[0]), first_write(turns[0], workspace)
+            before = interview_calls(turns, case_dir)
+            allowed = interviews[step] if isinstance(interviews, dict) else []
+            written = first_write(before, workspace, allowed)
         except stage.TRACE_ERRORS as exc:
             results.append(_result("asksBeforeWriting", index, None,
                                    "%s's tool trace is unavailable: %s" % (step, exc)))
             continue
         results.append(_result("asksBeforeWriting", index, written is None,
-                               "%s's first turn wrote %s before any answer" % (step, written)
-                               if written else "%s's first turn wrote no file in the "
-                               "workspace (%d tool calls)" % (step, calls)))
+                               "%s wrote %s before approval" % (step, written)
+                               if written else "%s made no premature writes (%d tool calls)" % (step, len(before))))
     for index, (step, roles) in enumerate(check.get("freshSubagents", {}).items()):
         try:
             # A later prompt collecting evidence can't supply a missing review.
@@ -110,7 +112,7 @@ def evaluate(check, workspace, changed, case_dir, candidate=None, *, outputs=Non
                 raise ValueError("incomplete tool trace")
             fresh = fresh_roles(workspace.parent, trace["provider"], calls)
             missing = Counter(roles) - Counter(fresh)
-            # DartClaw keeps 64 calls. The prefix proves a minimum, never absence.
+            # A truncated trace proves a minimum, never absence.
             if None in fresh:
                 ok, evidence = False, "inherited or reused a conversation"
             elif missing:
@@ -136,8 +138,7 @@ def fresh_roles(run, provider, calls):
                 else a.get("subagent_type", "generic") for a in agents.values()]
     if provider != "codex":
         raise ValueError("unknown agent trace provider %s" % provider)
-    # DartClaw retains 64 calls. Anchor the full turn by one recorded launch,
-    # then check the other children even if they started past that limit.
+    # Anchor the full turn by one recorded launch to find children beyond the trace limit.
     starts = codex_starts(calls)
     if not starts:
         return []
@@ -216,7 +217,28 @@ WRITE_TOOLS = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_pat
                "NotebookEdit": "notebook_path"}
 
 
-def first_write(calls, workspace):
+def interview_calls(turns, case_dir):
+    """Use the scripted turns, since a final output serialization can add a tool trace."""
+    workflow = read_text(case_dir / "subject-workflow.yaml")
+    replies = workflow.partition("\n    outputs:")[0].split("\n      - ")[2:]
+    if not replies or len(turns) <= len(replies):
+        raise ValueError("missing interview turn")
+    before = []
+    for index in range(len(replies)):
+        future = [line.strip().strip('"') for reply in replies[index:]
+                  for line in reply.splitlines() if line.strip() not in ("", "|-", ">-")]
+        for call in turns[index]:
+            if (call["name"] == "Read" and call["success"] and
+                    os.path.basename(json.loads(call["arguments"])["file_path"]) == "subject-workflow.yaml"):
+                raise ValueError("read the interview workflow before approval")
+            # A shell can print an answer even if a later command fails.
+            if any(answer in (call.get("result") or "") for answer in future):
+                raise ValueError("tool returned a future interview answer")
+        before.extend(turns[index])
+    return before
+
+
+def first_write(calls, workspace, allowed):
     """The workspace-relative path of the first successful file-tool write into
     the workspace among `calls`, or None. Raises ValueError, one of
     stage.TRACE_ERRORS, where the calls cannot show whether a write happened."""
@@ -228,7 +250,7 @@ def first_write(calls, workspace):
         if call["name"] == "Agent":
             # Whether a subagent's own calls reach its parent's trace is not
             # established, so past this call a write cannot be ruled out.
-            raise ValueError("a subagent ran in the first turn")
+            raise ValueError("a subagent ran before approval")
         if call["name"] not in WRITE_TOOLS:
             continue
         if type(call["success"]) is not bool:
@@ -236,7 +258,10 @@ def first_write(calls, workspace):
         target = json.loads(call["arguments"])[WRITE_TOOLS[call["name"]]]
         path = os.path.normpath(os.path.join(str(workspace), target))
         if call["success"] and marker in path:
-            return path.split(marker, 1)[1]
+            relative = path.split(marker, 1)[1]
+            if not any(matches(pattern, [relative]) for pattern in allowed):
+                return relative
+            continue
         if call["success"] and "/workspace/" in path:
             # The subject cannot write outside its own workspace, so this is a
             # copy of the run renamed away from its stamp, where every write

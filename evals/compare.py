@@ -1,5 +1,5 @@
 """python3 -m evals.compare <case> --provider claude|codex --baseline <git-ref>
-    [--cap N] [--criterion ID] [--jobs N] [--profile name]
+    [--cap N] [--criterion ID] [--jobs N]
 
 Repeat one case on two candidates - the working tree's plugin/ and the one at
 <git-ref> - until `evals.decide` calls the difference, or the cap. A fixed number
@@ -43,7 +43,6 @@ def main(argv=None):
     parser.add_argument("--cap", type=int, default=decide.CAP, help="most cells per arm")
     parser.add_argument("--criterion", help="rubric criterion counted (default: cell PASS)")
     parser.add_argument("--jobs", type=int, default=1, help="cells run at a time")
-    parser.add_argument("--profile", default="default")
     args = parser.parse_args(argv)
 
     case_dir = cases.CASES_DIR / args.case
@@ -59,9 +58,9 @@ def main(argv=None):
         return _refuse("criterion %r is not in %s's rubric: %s"
                        % (args.criterion, args.case, ", ".join(identifiers)))
     try:
-        profile = stage.ready_profile(args.profile, [args.provider])
-    except (KeyError, ValueError) as exc:
-        return _refuse(exc.args[0] if exc.args else str(exc))
+        profile = stage.ready_profile([args.provider])
+    except ValueError as exc:
+        return _refuse(str(exc))
     resolved = subprocess.run(["git", "-C", str(cases.REPO_ROOT), "rev-parse", "--verify",
                                "--quiet", args.baseline + "^{commit}"],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -107,8 +106,8 @@ def _queue(args, profile, dartclaw, staged, identity):
             while len(running) < args.jobs and comparison.next_arm():
                 arm = comparison.next_arm()
                 index = comparison.start(arm)
-                running[pool.submit(runner.run_cell, args.case, args.provider, args.profile,
-                                    profile, dartclaw, staged[arm], identity[arm])] = (arm, index)
+                running[pool.submit(runner.run_cell, args.case, args.provider, profile,
+                                    dartclaw, staged[arm], identity[arm])] = (arm, index)
             if not running:
                 return rows, comparison
             done, _ = wait(running, return_when=FIRST_COMPLETED)

@@ -1,0 +1,11 @@
+name: andthen-retro-subject
+description: Assess the May export delivery
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: retro
+    name: Assess the May export delivery
+    skill: andthen:retro
+    prompt: "{{prompt}}"

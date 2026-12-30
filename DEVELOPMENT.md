@@ -13,18 +13,17 @@ In the run-one-test row, `{file}` is a dotted module path (not a slash path) and
 | full | `python3 -m unittest discover -s tests && python3 evals/test_checks.py && python3 scripts/validate-plugin.py && python3 scripts/audit-cookbook.py && python3 scripts/andthen.py install --loose --dry-run --skills-dir .agent_temp/loose-preview` | Before a release or merge: the fast tier plus the CI release checks (cookbook and README invocations) and the loose-skill packaging preview |
 | run one test | `python3 -m unittest {file}.{test}` | One test, e.g. `python3 -m unittest tests.test_audit_cookbook.FiringTest.test_missing_skill_fires` |
 | eval smoke | `python3 -m evals.run smoke --provider both --jobs 5` | Live run of a few minutes: seven cells under the 300 s smoke bar on both hosts |
-| eval full | `python3 -m evals.run full --provider both --jobs 5` | Live run before a release: every case on Claude plus smoke on Codex; case names in place of a tier run just those |
-| eval lean | `python3 -m evals.run full --provider both --jobs 16 --profile lean` | Diagnostic run of the same cases with reduced model effort. Use `eval full` for release evidence. |
+| eval full | `python3 -m evals.run full --provider both --jobs 24` | Before release, run every case on Claude plus smoke on Codex. Reduce `--jobs` on constrained hosts. |
 | eval compare | `python3 -m evals.compare <case> --provider claude --baseline <git-ref> --jobs 10 [--cap 20] [--criterion <id>]` | Live A/B of the working tree's `plugin/` against the ref's on one case, until `evals/decide.py` calls it or `--cap` per arm |
-| eval regrade | `python3 -m evals.regrade <retained-run> [--rubric <rubric.json>] [--profile <name>]` | Live judge only, reusing the original check outcomes and saved subject evidence |
+| eval regrade | `python3 -m evals.regrade <retained-run> [--rubric <rubric.json>]` | Live judge only, reusing the original check outcomes and saved subject evidence |
 | shipped-surface words | `find plugin -name '*.md' ! -name README.md ! -path '*/templates/agents/copilot/*' -print0 \| xargs -0 cat \| wc -w` | The count `tests/surface-budget.json` caps, equal to the test's `surface_words()` |
 | plan check | `python3 evals/validate_plan.py docs/temp/specs/<feature>/plan.json` | Stdlib schema check of one `plan.json`: `OK:` or one `ERROR:` line per violation |
 
-Before running a live eval (`eval smoke`, `eval full`, `eval lean`, `eval compare`, `eval regrade`):
+Before running a live eval (`eval smoke`, `eval full`, `eval compare`, `eval regrade`):
 
 - Ask the user first, because each run spends their subscription.
 - Read `evals/README.md`, and `AGENTS.md` § General Principles for the Codex gate and the no-edit rule while a tier runs.
-- Check the prerequisites: `dartclaw-workflow` (DartClaw 0.26.1 or later) and the CLI and subscription credentials of each host the run names (`claude`, `codex`), or for `eval regrade` only the selected judge's credentials.
+- Check the prerequisites: `dartclaw-workflow` (DartClaw 0.26.1 or later) and the CLI and subscription credentials of each host the run names (`claude`, `codex`), and Claude credentials for the judge, including for Codex runs and regrades.
 
 Other cautions:
 

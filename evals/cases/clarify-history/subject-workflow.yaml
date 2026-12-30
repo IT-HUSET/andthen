@@ -8,4 +8,4 @@ steps:
   - id: clarify
     name: Clarify the request
     skill: andthen:clarify
-    prompt: "prompt.md"
+    prompt: "{{prompt}}"

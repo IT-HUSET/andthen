@@ -1,0 +1,11 @@
+name: andthen-testing-subject
+description: Cover spreadsheet labels in the existing unit suite.
+stepDefaults:
+  - match: "*"
+    provider: "@workflow"
+    model: "@workflow"
+steps:
+  - id: testing
+    name: Test label normalization
+    skill: andthen:testing
+    prompt: "{{prompt}}"

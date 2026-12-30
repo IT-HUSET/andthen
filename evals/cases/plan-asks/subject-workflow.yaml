@@ -8,8 +8,4 @@ steps:
   - id: plan
     name: Open the plan run
     skill: andthen:plan
-    prompt: >-
-      docs/specs/amount-filter
-
-      Keep every story independently executable. Leave
-      docs/specs/amount-filter/prd.md unchanged until I answer.
+    prompt: "{{prompt}}"

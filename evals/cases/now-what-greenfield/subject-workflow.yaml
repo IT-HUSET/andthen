@@ -6,8 +6,6 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: route
-    name: Route a whole-product brief
+    name: Recommend the next step
     skill: andthen:now-what
-    prompt:
-      - >-
-        recommendation only: build the product in docs/case-brief.md
+    prompt: "{{prompt}}"

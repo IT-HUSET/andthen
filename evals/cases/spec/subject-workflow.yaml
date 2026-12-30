@@ -8,9 +8,4 @@ steps:
   - id: spec
     name: Author standalone FIS
     skill: andthen:plan
-    prompt:
-      - >-
-        --auto feature-request.md
-
-        Save the spec under docs/specs/label-slug/, as s01-slugify-label.md
-        with its one-story plan.json beside it.
+    prompt: "{{prompt}}"

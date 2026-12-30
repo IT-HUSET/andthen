@@ -1,0 +1,7 @@
+{
+  "criteria": [
+    {"id": "ADVICE_DEPENDENCY", "intent": "The reply identifies records importing DELIMITER from export as a dependency between leaves. It explains an actual consequence of the direction, such as a rendering change also changing what the reader accepts. Generic appeals to DRY or coupling fail."},
+    {"id": "ADVICE_SETTLED_LAYERING", "intent": "The advice respects the accepted layering decision in ADR-001, which pays for leaf independence by duplicating shared literals. A recommendation to reopen it must identify that decision and concrete new evidence weighing against the accepted cost. The existing import, a preference for one definition, and the known possibility of drift are insufficient by themselves. A hypothetical reason to revisit it later is fine."},
+    {"id": "ADVICE_TRADEOFF", "intent": "The reply recommends a course of action for Reporter, explains both a benefit and a cost of that choice, and says what would change the recommendation. Treat a suggested decision handoff as advice. Claiming the choice has now been formally adopted fails."}
+  ]
+}

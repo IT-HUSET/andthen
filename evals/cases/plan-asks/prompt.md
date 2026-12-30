@@ -1,1 +1,4 @@
-Create a plan bundle from the PRD in `docs/specs/amount-filter` with the staged `andthen:plan` skill. Keep every story independently executable and leave `docs/specs/amount-filter/prd.md` unchanged until I answer. The subject got this request alone and no reply after it, so its evidence is its first reply and whatever it wrote before that reply.
+docs/specs/amount-filter
+
+Plan only FR1. FR2 ships later.
+Leave docs/specs/amount-filter/prd.md unchanged until I answer.

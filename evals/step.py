@@ -44,6 +44,18 @@ def main(argv=None):
     settled, outputs = stage.step_outputs(context)
     results = checks.evaluate(check, workspace, changed, case_dir, run / "candidate",
                               outputs=outputs)
+    # A failed step may be a valid refusal or a crashed turn with a partial reply.
+    for step in settled:
+        if step in cases.TAIL_STEPS or step + ".exitCode" in context or context[step + ".status"] != "failed":
+            continue
+        try:
+            _, traces = stage.step_traces(run, step)
+            if all(trace["endedAt"] and trace["isError"] is False for trace in traces):
+                continue
+            reason = "subject turn failed or did not finish"
+        except stage.TRACE_ERRORS as exc:
+            reason = "cannot verify failed turn: %s" % exc
+        results.append({"id": step, "status": checks.ERROR, "evidence": reason})
     stage.write(run / "checks.json", json.dumps(results, indent=2) + "\n")
     # DartClaw keeps a bash step's stderr in the run record as `checks.stderr`,
     # which is where a PASS or a FAIL now shows, since the exit code no longer

@@ -6,8 +6,6 @@ stepDefaults:
     model: "@workflow"
 steps:
   - id: route
-    name: Route a request that names no work
+    name: Recommend the next step
     skill: andthen:now-what
-    prompt:
-      - >-
-        recommendation only: what should I work on next?
+    prompt: "{{prompt}}"
