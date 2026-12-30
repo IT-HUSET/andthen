@@ -30,7 +30,6 @@ GROUP_ROW = re.compile(r"\*\*.+\*\*$")
 SHARED_HEADING = "## Shared rules"
 # The lines of a skill's contract a promise can rest on besides a numbered rule.
 CONTRACT_LINES = ("Purpose", "Done when", "Owns", "Not its job")
-NO_RULE = "–"
 
 
 def column_cells(text, header):
@@ -87,14 +86,14 @@ def contract_gaps(text, rules, shared):
     found = []
     for lineno, cell in column_cells(text, CONTRACT_HEADER):
         names = re.findall(r"`([^`]+)`([^`]*)", cell)
-        if not names and cell != NO_RULE:
+        if not names:
             found.append((lineno, cell or "empty"))
         for name, tail in names:
             if name not in rules:
                 if name not in shared:
                     found.append((lineno, name))
                 continue
-            parts = [part.strip() for part in re.split(r"[;(]", tail)[0].split(",")]
+            parts = [part.strip() for part in tail.split(";")[0].split(",")]
             for part in parts:
                 if part not in rules[name]:
                     found.append((lineno, ("%s %s" % (name, part)).strip()))
@@ -114,10 +113,10 @@ def known_names(cases_dir=CASES):
 
 
 def unresolved(text, known):
-    """The Proof-column names no case or criterion answers to. A name holding
-    `*` is a case pattern and needs one match."""
+    """The Proof cells that name no case or criterion, and the names nothing
+    answers to. A name holding `*` is a case pattern and needs one match."""
     missing = [(n, cell or "empty") for n, cell in column_cells(text, PROOF_HEADER)
-               if not re.search(r"`[^`]+`", cell)]
+               if all(name in STATUS for name in re.findall(r"`([^`]+)`", cell))]
     return missing + [(n, name) for n, name in proof_names(text)
                       if not fnmatch.filter(known, name)]
 
@@ -138,6 +137,7 @@ class PromiseTableTest(unittest.TestCase):
                 ("`BRIEF_ASKS_FIRST`", "BRIEF_ASKS_FIRST"),
                 ("`BRIEF_ASKS_BEFORE_WRITING`; the `clarify-short` oracle", "clarify-short"),
                 ("the `spec-*` cases' allowed-path checks", "spec-*"),
+                ("`prompted`", "`prompted`"),
                 ("`unverified`", "unverified")):
             with self.subTest(proof=proof):
                 self.assertEqual([(5, missing)], unresolved(self.table(proof), self.KNOWN))
@@ -195,9 +195,8 @@ class PromiseTableTest(unittest.TestCase):
 
     def test_a_resolving_contract_cell_stays_silent(self):
         rules, shared = contract_rules(self.CONTRACT)
-        for cell in ("`clarify` 1, 2", "`clarify` Owns, 2; `ship` 1", "–",
-                     "shared: `verification-evidence.md`",
-                     "`clarify` 2 (not stated before 1.6.0)"):
+        for cell in ("`clarify` 1, 2", "`clarify` Owns, 2; `ship` 1",
+                     "shared: `verification-evidence.md`"):
             with self.subTest(cell=cell):
                 broken = contract_gaps(self.contract_table(cell), rules, shared)
                 self.assertEqual([], broken)

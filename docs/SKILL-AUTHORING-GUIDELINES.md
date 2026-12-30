@@ -197,7 +197,7 @@ Follow `docs/ARCHITECTURE.md` § Reference Syntax in Skill Prompts.
 ## Changing a skill
 
 Read the affected contract and shared rules in `docs/SKILL-CONTRACTS.md`.
-Locate its proof in **Testing Strategy** § Promises and Their Proof, where a rule with no row has no eval.
+Locate its proof in **Testing Strategy** § Promises and Their Proof.
 Change the contract by design before adding a main-path rule or taking over a decision the contract assigns to the user or another skill.
 A one-sentence guard against a destructive failure needs no contract line.
 
