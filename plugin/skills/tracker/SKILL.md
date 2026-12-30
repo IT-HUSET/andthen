@@ -31,15 +31,13 @@ Work the project's issue tracker through its `Issue Tracker` document, one verb 
   A snippet that itself encodes a settled decision (schema, state machine, type) may be inlined, trimmed to the decision-carrying part.
 - **Argv-safe.** Every title, body, and issue number is data: pass each as a distinct argv element (the body as its file) or structured MCP field, never as interpolated shell source.
   A mapping that only offers a shell template is unresolved executable config: stop before the first external call.
-  On GitHub these operations map to:
+  On GitHub every operation is a `gh` call, so none is unmapped. These are spelled out because a wrong guess costs something:
   - `fetch issue` – `gh issue view <N> --json title,body,labels,state,comments`
-  - `create issue` – `gh issue create --title <title> --body-file <body-file>`
-  - `edit body` – `gh issue edit <N> --body-file <body-file>`
-  - `comment` – `gh issue comment <N> --body-file <body-file>`
   - `fetch links` – `gh issue view <N> --json parent,blockedBy`
   - `set parent` – `gh issue edit <N> --parent <M>`
   - `add blocked-by` – `gh issue edit <N> --add-blocked-by <M>`
-  - `add label` – `gh issue edit <N> --add-label <label>`; where it fails on a label the repo lacks, run `gh label create <label>` and retry, never with `--force`, which repaints an existing label's color and description
+  - `add label` – `gh issue edit <N> --add-label <label>`, never in one call with `--remove-label`, because a failed edit still removes.
+    Where it fails on a label the repo lacks, create the label and retry, never with `--force`, which repaints an existing label's color and description
 
 ## Workflow
 

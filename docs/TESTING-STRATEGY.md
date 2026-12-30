@@ -122,11 +122,11 @@ Use [Skill contracts](SKILL-CONTRACTS.md) for what must hold. This register maps
 Local tracker evals exercise `tools/issues.py`. Before merging a changed `tracker` GitHub command (including label creation and issue listing), ask permission to write issues, then verify it live.
 
 1. Use a scratch project in `.agent_temp/` with only the private sandbox remote. Pass `--repo IT-HUSET/andthen-sandbox` on every manual `gh` call. Exercise each changed command and its failure exit.
-2. Copy `evals/cases/tracker-publish/overlay/docs/specs/ledger-hygiene/`. Create an issue from the request and replace #1 in the PRD header with its number. Remove the sandbox `prd` label first.
+2. Copy `evals/cases/tracker-publish/overlay/docs/specs/ledger-hygiene/`. Create an issue from the request and replace #1 in the PRD header with its number. Map the `prd` role to a label the sandbox lacks, and delete that label afterwards.
 3. Have a fresh subagent run `tracker publish <plan.json> --auto` twice and again with S01 done. Expect that issue as parent, the recreated label, children, sub-issue and blocked-by links. Expect no second writes, then changes only to S01's checklist entry and child.
 4. Compare bodies, links and timeline events. Link writes can leave `updatedAt` unchanged. Close all created issues without deleting them.
 
-Observed on gh 2.103.3 and 2.105.0 (Nov–Dec 2026). Re-adding a link exits 1, an existing label 0. Missing labels and duplicate creation without `--force` exit 1. Closed issues accept links. Search lagged by about four seconds. Creation capped bodies at 65,536 characters, editing accepted more. These checks exclude `ship` PR creation and issue reads.
+Observed on gh 2.103.3 and 2.105.0 (Nov–Dec 2026). Re-adding a link exits 1, an existing label 0. Missing labels and duplicate creation without `--force` exit 1. An edit that adds a missing label and removes another exits 1 but still removes. Closed issues accept links. Search lagged by about four seconds. Creation capped bodies at 65,536 characters, editing accepted more. These checks exclude `ship` PR creation and issue reads.
 
 ## Known Gotchas
 
