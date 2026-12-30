@@ -48,7 +48,7 @@ The code-mode scale: LOW/MEDIUM items are hardening and defense-in-depth opportu
 
 ### Outcome mode (`--mode outcome`)
 
-The code-mode scale, severity anchored by the lens's own § Severity. A PRD-side finding (`spec-stale`, `ambiguous-intent`) counts toward readiness only at CRITICAL or HIGH: below that it asks the user for a PRD decision, which no `--fix` round can make.
+Use the code-mode scale with the lens's § Severity. PRD findings (`spec-stale`, `ambiguous-intent`) count toward readiness only at CRITICAL or HIGH. Leave lesser PRD decisions to the user.
 
 ### Mixed mode (a resolved multi-lens set)
 

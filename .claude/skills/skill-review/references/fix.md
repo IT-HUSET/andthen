@@ -15,22 +15,24 @@ After the review, with `--fix`:
    The reviewer reports
    - Each kept row, found or missing.
    - Whether each claimed keeper preserves the cut behaviour on every affected path.
-   - Any behaviour in the copy the ledger missed.
+   - Any difference the ledger missed in either direction, with the input and outcomes that expose it.
 
    Where no subagent can be spawned, check these yourself and say the assurance is weaker.
-7. Verify the rewrite against the copy and the baseline.
+7. Verify the rewrite against the copy and the baseline per the guideline's § Proof.
    - Restore lost contracts and missing kept rows byte-exact from the copy.
      Restore a cut the same way if its claimed keeper is unconfirmed on any affected path.
-   - Give a missed behaviour its row, then restore it or list it under `Decisions`.
+   - Give each missed difference its row.
+     Restore the original behaviour where the change is unclear or unapproved, including unintended additions.
    - Run the named validators, the project's fast tier, the target's own test, and the baseline evals.
-     Restore from the copy when the evals fall below baseline.
+     Restore affected text from the copy on regression or unresolved material risk.
 
 **Gate**:
 - The copy's path, parsed-contract list, and eval baseline from before the first edit.
 - The set diff's command and result.
-- Every kept row found and each claimed keeper confirmed on every affected path or the cut restored.
+- Every kept row found, each keeper confirmed on every affected path and each difference approved or restored.
 - Every cut behaviour under `Decisions`.
 - The size ledger before and after.
-- Validators, fast tier, test, and evals green and at or above baseline, or absent by name.
+- Validators, fast tier, test and evals green, or absent by name.
+- Each retained behaviour matches or beats its baseline. Report approved differences, evidence gaps and what was restored.
 
 One pass, no loop.

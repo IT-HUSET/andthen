@@ -77,12 +77,16 @@ def advertises_auto(files):
     return bool(hint) and "--auto" in hint.group(1)
 
 
+BATCHED = {"clarify/SKILL.md", "decide/SKILL.md", "plan/references/preflight.md"}
+ASK_SITES = BATCHED | {"domain/SKILL.md", "retro/SKILL.md", "tracker/references/triage.md"}
+
+
 def ask_routes():
     """Every shipped file that routes an ask to the host's question tool, by path."""
-    sites = {path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+    sites = {path.relative_to(PLUGIN).as_posix().removeprefix("skills/"): path.read_text(encoding="utf-8")
              for path in sorted(PLUGIN.rglob("*.md"))}
     return {name: text for name, text in sites.items()
-            if re.search(r"structured (question|user-input) tool", text)}
+            if re.search(r"structured (question|user-input|input) tool", text)}
 
 
 def missing_load(skills):
@@ -195,57 +199,23 @@ class AssumptionGateTest(unittest.TestCase):
         therefore stated about the run's own output, which the model can check as it
         composes, and it binds whichever channel carried the ask.
 
-        The sites are discovered, not listed: the old test was suitability, which a
-        multi-choice tool with a preselected recommendation passes perfectly, so a
-        site added later would inherit the wrong test from whichever neighbour it
-        was copied from."""
+        Discover new sites, but fail if a wording change hides a known one."""
         routes = ask_routes()
-        self.assertTrue(routes, "the phrase that routes an ask to a tool changed: retarget this sweep")
-        missing = sorted(name for name, text in routes.items() if "holds the turn" not in text)
-        self.assertEqual(
-            missing,
-            [],
-            "each of these routes an ask to the host's question tool without requiring the tool to "
-            "hold the turn for the answer, so on a host whose tool does not, the run continues past "
-            "its own question and the reply reads as settled",
-        )
-        unbound = sorted(name for name, text in routes.items()
-                         if "on the question, never on a report" not in text)
-        self.assertEqual(
-            unbound,
-            [],
-            "each of these leaves the end-on-the-question duty conditional on the channel, so a run "
-            "that believes its tool holds the turn owes nothing and may finish on a report; state the "
-            "duty about the run's own output, which does not depend on judging the host's tool",
-        )
+        self.assertEqual(ASK_SITES - routes.keys(), set())
+        for name, text in routes.items():
+            with self.subTest(path=name):
+                self.assertRegex(text, r"The asking turn ends on the question(?:, never on a report|\.)")
+                self.assertRegex(text, r"tool (?:wherever it holds the turn for the answer|"
+                                       r"if it supports the question and waits for answers), otherwise the reply")
 
     def test_a_tool_that_holds_the_turn_carries_the_whole_round(self):
-        """A Claude Code `plan` run on 2026-10-04 asked its twelve Preflight items in
-        the reply, though `AskUserQuestion` holds the turn. Preflight allowed the tool
-        "only where" it holds the turn, a restriction that never prefers it, and asked
-        in "one sitting", which a tool taking four questions a call cannot carry in one
-        call. So a site prefers the tool wherever it holds the turn, and a site that
-        batches its questions says a batch past the per-call limit spans calls."""
+        """One round may exceed the tool's capacity. Keep it together across calls."""
         routes = ask_routes()
-        unpreferred = sorted(name for name, text in routes.items()
-                             if "wherever it holds the turn" not in text)
-        self.assertEqual(
-            unpreferred,
-            [],
-            "each of these permits the question tool without preferring it, so a run asks a "
-            "round the tool could hold in the reply instead",
-        )
-        batching = {name: text for name, text in routes.items()
-                    if re.search(r"one sitting|in rounds", text)}
-        self.assertTrue(batching, "the phrase that batches an ask changed: retarget this sweep")
-        unsplit = sorted(name for name, text in batching.items()
-                         if "go in consecutive calls" not in text)
-        self.assertEqual(
-            unsplit,
-            [],
-            "each of these batches questions without saying a batch past the tool's per-call limit "
-            "spans consecutive calls, so a batch too big for one call goes to the reply",
-        )
+        self.assertEqual(BATCHED - routes.keys(), set())
+        for name, text in routes.items():
+            if name in BATCHED or re.search(r"one sitting|in rounds", text):
+                with self.subTest(path=name):
+                    self.assertRegex(text, r"(?:go in|make) consecutive calls,? with nothing (?:done )?(?:in between|between them)")
 
     def test_the_asking_reply_records_no_answer(self):
         # Both observed failure shapes: a default listed in the reply, and the

@@ -12,12 +12,12 @@
 |---|---|---|
 | {{role, choice, reason and concrete effect}} | {{the story ID of the FIS that records it, else the `PRD:` value for the PRD, else that file's `path`}} | {{the `ASSUMPTION:` line's second half, or -}} |
 
-> Explain choices for a reader with only the PR after cleanup and squash.
-> Link surviving accessible sources in prose.
+> Place the table immediately after the heading for parsers. Use one row per choice.
+> Explain each choice in its row for a reader with only the PR after cleanup and squash.
+> Put prose and links to surviving accessible sources outside this section.
 > In Choice, give the origin and access limits of local or deleted evidence.
 > Flag missing attribution or grounds without guessing.
 > In Where, use `-` for a private path.
-> The section is its heading and, directly under it, the table with one row per choice.
 > With none, the line `None recorded.` replaces the table.
 
 <details>

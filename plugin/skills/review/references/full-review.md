@@ -35,10 +35,6 @@ For each earlier finding or open FIS observation:
 - Send open or regressed findings to Step 4, except MEDIUM or LOW ones marked `SURFACED` or `DEFERRED` in the earlier report's `## Remediation Status` or summary.
   Keep their Coverage Matrix rows and list them in the summary with their mark, without blocking readiness or triggering another fix round.
 
-On a narrowed follow-up, limit Coverage Matrix rows to Step 1's scope.
-Give each its own row, grouping equivalent callers.
-Put other code, including unchanged callees, in the relevant row's `Evidence read` cell.
-
 On a narrowed follow-up, credit independent evidence from the earlier round only when both hold:
 
 - its lens, requirements, surface and callers are the ones under review;
@@ -71,13 +67,22 @@ Stop only when no declared lens can resolve a required target or baseline, an un
 
 ### 2. Plan Coverage
 
-For each active lens, check these surfaces within the scope set in Step 1:
+For each active lens, check these surfaces within Step 1's scope:
 
 - FIS/PRD/issue claims, Acceptance Scenarios, Structural Criteria, Work Areas, Expected Outcomes, Non-Goals, and explicit deferrals
 - Changed implementation/config/test/doc artifacts and their obvious callers/consumers
 - Trust boundaries and security-trigger surfaces
 
-Plan the Coverage Matrix rows with the columns `report-template.md` § Coverage Matrix gives.
+Plan the Coverage Matrix per `report-template.md`.
+For a `plan.json` target, test all stories together even on follow-up.
+
+On a narrowed follow-up:
+
+- Give each Step 1 surface a row. Name affected callers and their results in the change’s row or separately.
+- Include only requirements and decisions that bind those surfaces.
+- Limit separate probes to Step 1's scope.
+  Cite outside code, including unchanged callees, only in `Evidence read` when it explains an in-scope result.
+
 Assign each surface a falsifier that could disprove its positive proof.
 
 `not reviewed` on an in-scope primary surface becomes a finding unless a cited Intent/Non-Goal/deferral or a Review Policy exclusion removes it from scope.
@@ -89,8 +94,6 @@ Distinct defects can break the same invariant, so a shared symptom alone does no
 
 Before bespoke harnesses or adjacent tracing, anchor a candidate to Intent, a Project Rule, a documented/public input contract, or a causal regression.
 Otherwise give it one bounded inspection, then route it `Note`.
-
-For a `plan.json` target, test the integrated result of all its stories, even on a narrowed follow-up.
 
 Slice the plan into partitions per `large-diff-fanout.md` only when the fan-out trigger fires, because each partition costs about one full review:
 
@@ -155,11 +158,14 @@ Write it from `report-template.md` – header, sections, finding blocks, and ver
 
 ## Follow-up
 
-**`--fix`** invokes the `andthen:implement-fix` skill once on `<report-path>` with the findings the user selected, adding `--auto` when unattended.
-Skip and say why if there are no findings or, attended, only Notes.
+With **`--fix`**, invoke the `andthen:implement-fix` skill once on `<report-path>` with the selected findings (default all).
+Skip and explain an empty selection or, attended, Notes alone.
+**`--fix --auto` delegates decisions** to that skill. Pass `--auto` even for Notes alone.
+Only that skill settles or defers repairs and writes `## Remediation Status`.
 Commit verified changes per `verification-evidence.md` § The commit rule.
 
-Print the report path relative to the project root, absolute when unattended, and after `--fix` the returned `Decided without asking:` lines.
+Print the project-relative report path (absolute unattended).
+After `--fix`, copy the returned `Decided without asking:` lines in full into the final reply.
 For a PR target, stop after the report.
 Take the first matching `Next` route.
 Print commands as `Next (fresh session):` or return the handoff to the calling skill.

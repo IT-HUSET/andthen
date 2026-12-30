@@ -117,23 +117,22 @@ Carry the result into the output's `Decisions Log`.
 
 ### 2. Discovery & Ideation
 
-- Need unknown, even with a named solution – ask openly what the person needs to accomplish and what changes for them, without suggesting an answer.
-- Need known – recommend a concrete answer from the source, prior answers and existing behavior.
-- Broad work – recommend starting with the smallest useful feature the others build on.
-- Before cutting scope, settle the feature's outcome, end state and how to observe them.
+For broad work, once the need is clear, recommend starting with the smallest useful feature the others build on.
+Before cutting scope, settle the feature's outcome, end state and how to observe them.
 
 **Load-bearing questions** change user-visible behavior, scope or acceptance criteria.
 Offline support, data residency and user-facing limits qualify.
 Library choice, caching strategy and internal API shape belong to implementation.
 Record significant technical constraints in `Constraints & Assumptions` and any implementation the user settles in the `Decisions Log`.
 
-**Technical choices come after the requirements.** Never weigh or choose an implementation in the interview, even when asked to pick one.
-Keep the open choice and the user's full request, including any delegation, in Open Questions so it survives an amendment.
-Write the outcome and constraints the options must meet, even when they favour one option.
+**Leave technical choices open.** Never weigh or choose an implementation in the interview, even on request.
+Keep the choice and the user's full request, including delegation, in Open Questions across amendments.
+State the outcome and constraints each option must meet.
 
 **Anchor on the `Product` document's Proportionality facts.**
 
-- Drop or flag each capability the facts fail to support or a standing technical non-goal forbids, citing the anchor (`flagged: exceeds stage prototype in docs/PRODUCT.md`).
+- Drop or flag capabilities the facts cannot support or a standing technical non-goal forbids. Cite the fact (`flagged: exceeds stage prototype in docs/PRODUCT.md`).
+- For technical options, preserve the exact limit. It can favour an option without requiring it.
 - If the facts are absent, ask for all three together before sizing a proposal.
 - After playback confirmation, save the answers to `Product`'s Proportionality section and mark unanswered facts `unknown`.
 - Assume no scale from missing or `unknown` facts.
@@ -157,17 +156,24 @@ Probe with the technique that fits:
 - Trade-off Forcing
 - Perspective Shift
 
-**Ask in rounds.** Ask the whole **frontier** – every open question whose prerequisites are settled, most consequential first.
-Wait for answers, then recompute the frontier until no consequential branch remains unexplored.
+**Ask in rounds.** Ask every question whose prerequisites are settled, one per gap.
+
+- **Need unknown, even with a named solution** – first ask in free text what the person needs to accomplish and what changes for them.
+  Suggest no answers.
+  Wait before discussing solutions.
+- **Need known** – ask openly for missing facts.
+  Present independent requirements choices together, most consequential first.
+  If only the recommendation depends on another answer, make it conditional and ask now.
+  Lead each choice, including follow-ups, with a recommendation and a one-line reason grounded in the source, prior answers and existing behavior.
+  Offer distinct alternatives and allow free text.
+
+Wait for answers.
+Reassess what's ready until no consequential gaps remain.
 On a baseline, limit discovery and confirmation to new or still-open gaps.
 Keep deliberately parked questions only in Open Questions.
 
-**Recommend, don't decide.** Ask one gap per question.
-Except for the open question about the need, put your recommendation and one-line rationale in the first option.
-Give each candidate its own option, with real alternatives and free text for the user's own answer.
-
 The asking turn ends on the question.
-Use the host's structured input tool if it waits for answers, otherwise the reply.
+Use the host's structured input tool if it supports the question and waits for answers, otherwise the reply.
 Over the tool's question limit, make consecutive calls with nothing in between.
 
 **Answers someone else holds.**
@@ -178,7 +184,7 @@ In the closing reply, list all questions for others.
 
 - Group by who answers.
 - Write each question to stand alone.
-- Recommend an answer for each.
+- Recommend an answer for each requirements choice.
 - Start each follow-up with the earlier answer it assumes.
 
 If the user asks for questions to pass on before writing, end the turn with every open question in that format.
@@ -243,7 +249,7 @@ Spawn a fresh reviewer subagent with the absolute path to [`self-review.md`](../
 - Read `self-review.md` and run the review in context only if nested subagents are unavailable.
 - Run one pass without re-reviewing the edits.
 
-Ask the user every returned Note with your recommendation, except `blocks: no` ones.
+Ask the user about every returned Note except `blocks: no` ones, following Step 2.
 Put each `blocks: no` Note under the PRD's `Assumptions` marked `(from review)` and in the closing reply, where it stands unless the user strikes it.
 A `blocks: requirements` answer reopens Step 2.
 An `architecture` or `empirical` Note left open travels as an Open Question.
@@ -289,7 +295,7 @@ A run another skill invoked returns the PRD path, anchored decisions and evidenc
 
 Choose the first matching handoff.
 
-- **Answers someone else holds** – a required answer still due from a person or team named by `For:` – the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"`, run once they answer.
+- **Answers someone else holds** – if a person or team named by `For:` still owes a required answer, even with an open design fork, use the `andthen:clarify` skill on `"<prd-dir> – <their answers, or where they are>"` once they answer.
 - **The active plan needs revision** – follow § Story revision with the amendment.
 - **The active plan's affected FIS files already state the amended decision**, as for a Preflight answer – apply § Story prerequisites before offering the `andthen:exec-plan` skill on the first dependency-ready story's FIS.
 - **An open design fork** – an explicit request here or in the PRD to compare technical options, or a reversal of an accepted technical decision in `Decisions` – the `andthen:decide` skill on `<prd-dir>` with the fork and full request.

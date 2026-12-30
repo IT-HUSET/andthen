@@ -65,7 +65,7 @@ A reading suggestion gives no approval.
 
 **Questions.** `clarify`, `decide`, `plan`, `exec-plan`, `architecture`, `domain`, `tracker triage`, `retro`, and `ship` wait for your answer when they ask a question.
 Copilot CLI's autopilot mode answers every question itself with "the user is not available", so run these skills in interactive mode, or a skill like `clarify` stops and only lists its questions.
-They recommend answers except when asking what you need to accomplish.
+They recommend choices. `clarify` asks openly about unknown goals and missing facts.
 `plan`'s Preflight reports defensible readings as assumptions and asks about the decisions that still need you.
 Ask `clarify` or `decide` for the complete set of questions to pass on, to a colleague or as a reply on an issue, and you get them in one list, each follow-up naming the earlier answer it assumes.
 Paste the answers back, or point the run at the issue, to continue ([recipe](../COOKBOOK.md#questions-for-someone-else-to-answer)).
@@ -195,7 +195,7 @@ Wireframes, mockups, and a design system count as work in progress only until th
 `--auto <existing PRD path, directory, or tracker item URL> <gaps or decision>`
 
 If the need is unclear, the interview starts by asking what you need to do in your own words.
-When the goal is known, it proposes answers to the questions you can settle now, starting with the most consequential.
+Once the goal is clear, it recommends an answer and explains why for each open requirements choice, most consequential first.
 It checks who relies on current behavior and what the change would mean for them.
 When you name a solution without what it is for, it asks for the need behind it.
 It asks what justifies a consequential answer or tests it against a realistic counterexample, and raises alternatives and boundaries you had not considered.
@@ -208,7 +208,7 @@ It is chosen when you describe the product as a whole and `PRODUCT.md` does not 
 - **You get**: a self-contained PRD with a problem definition and success metrics. Settled domain terms go to the `Ubiquitous Language` document when one exists, and concepts you explicitly reject to the `Product` document's Non-Goals, where a Non-Goal this PRD overturns is narrowed or removed, with every other line there stating it. The `ROADMAP.md` line this PRD starts is removed, and each part you defer as a feature of its own gets a line.
 - **Options**: `--brief` stops at `intent.md` (problem, outcome, affected systems, constraints, open questions, plus a decisions log). Edit or share it, then run `clarify` on its directory: only what is still open is asked. `--brief` is feature scope unless you name product scope, which ignores the flag. `--mode product` or `--mode feature` names the scope outright; neither is needed, since saying it in the request does the same.
 - **Tracker record**: with `Record: tracker` in the `Issue Tracker` document, it asks once and then saves the PRD to its issue, creating one when the input was not an issue. `plan` on that issue takes the PRD back, so the local `prd.md` is optional to keep. `clarify` on the issue amends it and saves it back, unless a plan is under way, whose next `publish` or `ship` carries the change.
-- **Unattended amendments** settle named gaps in an existing PRD, record what would change each choice, then validate and independently review the result.
+- **Unattended amendments** choose among supported options for named gaps in an existing PRD, record what would change each choice, then validate and independently review the result.
   A decision reserved for another person needs their answer unless you explicitly delegate it.
   The local update can return to the original review report or hand off to `plan --auto` if story intent changes.
 - **Shared understanding.** Even with a detailed request, the interview includes a discovery round you answer before you separately confirm the summary.
@@ -378,8 +378,8 @@ Reviews an implementation through one or more lenses: `code` (quality and correc
 
 - **You get**: a report with an executive summary, coverage matrix, findings, verdict, and next steps. It lands beside the reviewed spec, else under `reviews/` in the Agent Temp location, named `<feature>-andthen-<suffix>-<agent>-<YYYY-MM-DD>.md`. Each finding is routed `Fix` (mechanical, safe to auto-apply) or `Note` (surfaced for you).
 - **Options**:
-  - With `--quick --fix`, the reviewer fixes and verifies directly without writing a report.
-    Full `--fix` sends the report to `implement-fix` for one round of fixes and verification.
+  - `--quick --fix` repairs and verifies `Fix` findings directly without a report.
+    Full `--fix` sends selected findings (default all) to `implement-fix` once. It skips an empty selection. Notes alone go through only with `--auto`.
     Standalone review commits verified fixes.
     Within a story, the story commits them.
     On a shared branch it first asks whether to start a feature branch.
@@ -502,11 +502,11 @@ Closes out the current branch and opens its pull request (a merge request on Git
     The reply names the branch and revision at each confirmed stage: commit, push, pull request or merge.
     Merge into a plan branch leaves delivery to the shared branch open.
     Deployment needs separate evidence.
-  - An attended run shows the head and base branches, outgoing commits, title and full PR body in the message asking you to approve the push or handoff.
+  - One approval round lets you choose delivery, tracker updates and cleanup separately. For a push or handoff, the same reply shows the head and base branches, outgoing commits, title and full PR body.
     On a shared branch it first asks whether to start a feature branch; under `--auto` it starts one before editing.
     Commits run unasked, because the branch history keeps them.
-    Commit messages and the PR title and body carry no secret, no path into a home folder, and no `@name` outside a code span.
-  - Your PR template or documented PR process sets the body's layout. The key points come first and per-story detail, each story's acceptance scenarios included, collapses below them, because without published story issues no other record keeps the scenarios after the merge. A flow or structure change gets a diagram where a picture reads faster: Mermaid where the host renders it, and an SVG only when you ask for one. For a UI change it captures screenshots or a recording of the pushed commit when you ask, and otherwise offers them in that one question: screenshots, recommended when the project has a `Visual Validation` document, and a recording when that document's Recording section covers the change. A recording is kept only when its frames show the flow. Images and recordings upload with the PR (`gh pr create --attach`, gh 2.99 or later). One that cannot be uploaded is listed for you to attach, and the PR still opens. The PR links the parent for closure once the plan is ready and each verified open child of a covered story marked `done` or `skipped`, subject to the tracker rules below. Without a plan, it links the tracker item the request cites. A link closes only from a PR into the default branch, so for another base `ship` names the issues left open for you to close after the merge.
+    Commit messages and PRs exclude secrets, home paths and bare `@name` mentions. A secret or home path in an outgoing commit stops delivery.
+  - Your PR template or documented PR process sets the body's layout. The key points come first and per-story detail, each story's acceptance scenarios included, collapses below them, because without published story issues no other record keeps the scenarios after the merge. A flow or structure change gets a diagram where a picture reads faster: Mermaid where the host renders it, and an SVG only when you ask for one. For a UI change it captures screenshots or a recording of the pushed commit when you ask, and otherwise offers them in that round: screenshots, recommended when the project has a `Visual Validation` document, and a recording when that document's Recording section covers the change. A recording is kept only when its frames show the flow. Images and recordings upload with the PR (`gh pr create --attach`, gh 2.99 or later). One that cannot be uploaded is listed for you to attach, and the PR still opens. The PR links the parent for closure once the plan is ready and each verified open child of a covered story marked `done` or `skipped`, subject to the tracker rules below. Without a plan, it links the tracker item the request cites. A link closes only from a PR into the default branch, so for another base `ship` names the issues left open for you to close after the merge.
   - The PR's base is the destination branch your request names, else the base of the branch's open PR, else the branch your written convention says pull requests merge into, else the default branch. The PR covers the stories whose `plan.json` rows the branch's own commits changed, every story when the base has no `plan.json`.
   - `--auto` authorizes the branch push, refreshing a published plan's issues, publishing the PRD under `Record: tracker`, and PR creation with its images without a question.
     It takes the recommendation on the bundle (delete, for a ready plan), the design folders, and captures, and records an `ASSUMPTION:` line in its report.
@@ -561,7 +561,7 @@ Closes out the current branch and opens its pull request (a merge request on Git
 `[--auto] [--plan-only] [scope]`
 
 Investigates, diagnoses, and fixes build failures, configuration errors, runtime bugs, regressions, and test failures.
-It reports whether the original symptom could be reproduced and what happened on retest. Not for sorting tracker items: that is `tracker triage`.
+It reports reproduction and retest results, including who needs to act if your task still fails. Use `tracker triage` to sort tracker items.
 
 - **You get**: a root-cause fix checked against the original symptom and committed once green (on a shared branch, after asking whether to start a feature branch), with other places the same cause appears fixed too or listed. Traps go to `Learnings`. Fixes deliberately deferred go to the `Tech Debt` backlog, created if missing. A discovery too large to be a fix is offered to `clarify --brief`, never opened unprompted.
 - **Options**: `--plan-only` stops at a structured fix plan without applying it.

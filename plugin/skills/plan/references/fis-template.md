@@ -71,7 +71,7 @@
   - **SATISFIES**: {{S<NN> and/or SC<NN> this task advances}}
 
 - **TI02** {{Outcome}}
-  - **Verify**: `cmd: {{command}}` – {{assertion}}   _(or `inspect: {{path:LINE}}` where nothing executable can observe it)_
+  - **Verify**: `cmd: {{command}}` – {{assertion}}   _(Reserve `inspect: {{path:LINE}}` for outcomes no executable check can observe.)_
   - **SATISFIES**: {{S<NN> and/or SC<NN>}}
 
 

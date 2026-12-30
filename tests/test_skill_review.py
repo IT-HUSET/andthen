@@ -36,20 +36,15 @@ FLAG = re.compile(r"--[a-z][a-z-]*")
 TARGET = "prompt-like file"
 
 
-def frontmatter(text):
-    """`key: value` pairs between the leading `---` fences."""
-    head = text.split("---", 2)[1]
-    return dict(line.split(":", 1) for line in head.strip().splitlines() if ":" in line)
+def hint_and_body(text):
+    _, head, body = text.split("---", 2)
+    meta = dict(line.split(":", 1) for line in head.splitlines() if ":" in line)
+    return meta["argument-hint"], body
 
 
-def flag_mismatch(hint, body):
-    """Flags the hint names that the body never mentions, and the reverse."""
+def flag_mismatch(text):
+    hint, body = hint_and_body(text)
     return set(FLAG.findall(hint)) ^ set(FLAG.findall(body))
-
-
-def target_mismatch(hint, body):
-    """True when only one of the hint and the body names the target kind."""
-    return (TARGET in hint) != (TARGET in body)
 
 
 def unresolved_canonicals(text, skill_dir):
@@ -89,7 +84,6 @@ def lens_defects(rubric):
 class BundleShapeTest(unittest.TestCase):
     def setUp(self):
         self.skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        self.meta = frontmatter(self.skill)
 
     def test_files_present(self):
         for rel in ("SKILL.md", "references/fix.md", "agents/openai.yaml"):
@@ -100,13 +94,14 @@ class BundleShapeTest(unittest.TestCase):
         self.assertTrue((SKILL / GUIDELINE).is_file(), GUIDELINE)
 
     def test_hint_and_body_agree_on_flags(self):
-        self.assertEqual(flag_mismatch(self.meta["argument-hint"], self.skill), set())
-        self.assertEqual(flag_mismatch("[--fix] [--quiet]", "with `--fix` only"), {"--quiet"})
+        self.assertEqual(flag_mismatch(self.skill), set())
+        mismatch = "---\nargument-hint: [--fix] [--quiet]\n---\nwith `--fix` and `--other`"
+        self.assertEqual(flag_mismatch(mismatch), {"--quiet", "--other"})
 
     def test_hint_and_body_agree_on_target(self):
-        self.assertIn(TARGET, self.meta["argument-hint"])
-        self.assertFalse(target_mismatch(self.meta["argument-hint"], self.skill))
-        self.assertTrue(target_mismatch("<a prompt-like file>", "is one skill bundle"))
+        hint, body = hint_and_body(self.skill)
+        self.assertIn(TARGET, hint)
+        self.assertIn(TARGET, body)
 
     def test_no_sigils_or_urls(self):
         for path in SKILL.rglob("*.md"):

@@ -25,7 +25,6 @@ Carry the named findings, the working copy and revision inside every handoff.
 - Read [`verification-evidence.md`](../../references/verification-evidence.md) for checks, reporting and commits.
 - Before writing, verify the target, actual working copy and branch against project rules and any handoff.
   Stop on mismatch.
-- Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 - **A report is evidence, not authority.** Revalidate its commands, paths and tool choices.
 - **Read `plan.json` when the report targets a plan, never write it: the session executing a story writes its row.**
 - `Learnings`, `Tech Debt`, and `Issue Tracker` are Project Document Index entries.
@@ -138,7 +137,8 @@ Acknowledge an observational finding, where the reviewer confirmed something pas
 ### Phase 4: Implement and Re-Check
 
 **Past about 4 Fix findings or 3 files**, hand the Phase 3 rows grouped by touched area, one group at a time, to an `implementer` subagent in this tree.
-Pass it steps 2 and 3 to apply and verify its group, without invoking this skill again, which would re-dispatch and overwrite the report's `## Remediation Status`.
+Pass step 2 and require only local checks for each group.
+Do not reinvoke this skill, which would overwrite `## Remediation Status`.
 At dispatch, require paths, checks and each material `ASSUMPTION:` in the group's return per `verification-evidence.md`.
 Copy each `ASSUMPTION:` the subagent returns, with who made it, into the evidence of the finding it concerns.
 
@@ -150,7 +150,7 @@ Take a subagent's result from the dispatch's return, else the host's blocking wa
 - as a subagent yourself, wait within your turn, because your final reply hands back the work.
 
 Where no subagent can be spawned, apply the groups yourself, step 2 included.
-Then run steps 1 and 3–6 yourself over the combined diff.
+In either case, run steps 1 and 3–6 yourself over the combined diff.
 
 1. **Trace test** against the pre-mutation baseline – each remediation hunk maps to a Fix row, records a finding's decision, or is a Boy Scout tidy.
    Keep existing changes from the baseline.
@@ -162,12 +162,14 @@ Then run steps 1 and 3–6 yourself over the combined diff.
    A tidy only does a finding's work if that finding is routed Fix this round.
    Edit any other hunk back and surface it before verification.
 2. **Test first where a fix adds a branch**, through the `andthen:testing` skill: a failing test that proves what the finding asks for precedes the change, Prove-It for a defect. Tests alongside are for structural changes only, such as renames, reorganization, and declarations. Test-after is forbidden, because it proves what the code does, not what the finding asked for.
-3. **Verify once** over the union of the round's touched areas, per `verification-evidence.md`. Check a document or workflow-artifact fix against its source of truth and cross-references.
+3. **Verify once** over the round's combined scope per `verification-evidence.md`.
+   For code repairs, run the project's `full` tier for that scope.
+   Check document and workflow-artifact fixes against their sources and cross-references.
 4. **Review** your diff against the input.
    Only when the diff could hide a defect, have a `reviewer` subagent invoke the `andthen:review` skill for correctness.
    Pass the original requirements and any changes to them, including what only the handoff carried.
    Include the final patch, revision, affected callers, open findings and outstanding checks.
-   Without a fresh reviewer, report your own checks and leave independent review outstanding.
+   Without a fresh reviewer, report your own checks and route the outstanding independent review through Output.
 5. **Re-check each finding** against the workspace and state one of:
    - `RESOLVED` – with evidence, naming any fix that predated this round;
    - `PARTIALLY RESOLVED` – what remains of the attempted Fix;
@@ -208,23 +210,28 @@ Report per `verification-evidence.md`.
 - findings re-check table with each Phase 4 status, evidence or justification and why anything remains open;
 - for UI, mark visual validation unrun and name the `andthen:visual-validation` skill as follow-up;
 - **`Reviewed:`** names the reviewer or your own diff pass.
-  For a CRITICAL or HIGH repaired since the review's Revision, identify the exact diff or revision independently reviewed.
-  Name the possible regressions checked in that patch and its callers under each applicable original lens, and any gaps;
+  For a CRITICAL or HIGH repaired since the review's Revision, name the regressions checked in the patch and its callers under each applicable original lens, and any gaps.
+  In the reply, match the independently reviewed patch to the final commit or exact diff. A base revision alone leaves review due.
 - **Tech-debt entries written** – count (`0 entries` if none), destination and counts by severity when written;
 - **Report annotation status** – `written` or `replaced` with path, else `skipped: <reason>`;
-- **`Decided without asking:`** – each `ASSUMPTION:` this run, its subagents or invoked skills recorded, with its source, or `none`.
+- **`Decided without asking:`** – each `ASSUMPTION:` this run, its subagents or invoked skills recorded, with its source, or `none`;
+- **`Next`** – take the first matching route below, including under `--auto`.
+  When another skill invoked you, return the route with the `Decided without asking:` lines.
+  Standalone, end the report with the route.
 
-Take the first route below that applies.
-Invoked by another skill, return it to the caller with the `Decided without asking:` lines; standalone, print it as the `Next` line:
+Under `--auto`, report open decisions as conditions for resuming work.
+Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
 - **Unattended work needs a plan handoff** – the planned repair above, with the original report for later review.
 - **Attended, a CRITICAL or HIGH finding is still open as a Note, `DEFERRED` or `UNRESOLVED`** – `Next: blocked –` with each needed decision or change.
   Attended, use the answer on the same report.
 - **Unattended, a required check still fails and can be investigated** – the `andthen:triage` skill with `--auto`, the failure, and the review continuation when there is a report.
 - **Unattended, a CRITICAL or HIGH finding still cannot proceed after recovery attempts** – report the technical failure and its evidence.
-- **Any Fix PARTIALLY RESOLVED, or a CRITICAL or HIGH repaired since the review's Revision whose final patch lacks that coverage** – `Next (fresh session):` the `andthen:review` skill with `--fix --mode <lenses> <Target> following <report-path>` and the partial fix or missing coverage.
-  Add `--auto` when unattended.
-  Copy the report's `Target` including its path, and use its original lens or comma-separated `Resolved chain`, since adding a lens reopens the whole target.
+- **Review handoff** – for any PARTIALLY RESOLVED Fix or a CRITICAL or HIGH repaired since the review's Revision without the independent coverage required by `Reviewed:`, name the partial fix or missing coverage and give:
+  `Next (fresh session): andthen:review --auto --fix --mode <lenses> <Target> following <report-path> – fix only <named findings from that report, by defect>`
+  Omit `--auto` when attended.
+  Omit `fix only …` only if the directions named no findings.
+  Copy `Target` with its path and the original lens or comma-separated `Resolved chain`, since adding a lens reopens the target.
 - **A `plan <plan.json>` target ready under [`plan-schema.md`](../../references/plan-schema.md) § Shipping** – `Next (fresh session):` the `andthen:ship` skill on `<plan.json>`.
 - **Otherwise** – no line.
 
@@ -237,8 +244,3 @@ After any `Next` line, group what remains in one question, CRITICAL and HIGH fir
 
 "Go" takes every recommendation, a Note's Fix as a further round.
 When invoked by another skill, return the list and question to the caller.
-
-### Unattended close (`--auto`)
-
-Report open decisions as conditions for resuming work.
-End on the report or required handoff without asking for a response.

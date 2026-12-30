@@ -46,5 +46,13 @@ Role `Findings Filter reviewing outcome findings`; questions: does the PRD state
 
 ## Findings Output
 
-Readiness per `review-verdict.md` § Outcome mode. Classes are the Structured Finding Contract's: an implementation short of the PRD is `code-defect`; a PRD overtaken by a recorded decision the finding cites is `spec-stale`; a PRD that never decided is `ambiguous-intent`. PRD-side findings route `Note` and name the `andthen:clarify` skill against the PRD with the listed gaps in `## Next Steps`; the review's completion decides whether that becomes its `Next` line. `code-defect` takes the normal Fix bar. Its Executive Summary states in one sentence whether the need is met.
+State in the Executive Summary whether the need is met.
+Use `review-verdict.md` § Outcome mode for readiness.
+
+- Implementation short of the PRD → `code-defect`, normal Fix bar.
+- PRD overtaken by a cited decision → `spec-stale`, route `Note`.
+- Decision missing from the PRD → `ambiguous-intent`, route `Note`.
+
+In a full report, list PRD gaps for the `andthen:clarify` skill in `## Next Steps`.
+The report recommends a remedy. Follow `full-review.md` for the full review's handoff.
 

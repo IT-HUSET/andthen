@@ -2,8 +2,8 @@
 
 The two marks Phase 5 writes into the input report: the `## Remediation Status` section and the `**Remediated**:` header line. Both are exact, so a re-run on the same report never duplicates them.
 
-- **When the user selected only some findings**, keep each other finding's prior status, evidence and choices verbatim.
-  Give such a finding `UNRESOLVED` as outside this round only when it has no prior status.
+- **For each unselected finding**, preserve its status, evidence and choices verbatim.
+  Only when it has no prior status, write `UNRESOLVED` with the reason “outside this round”.
   Keep the report's outstanding checks and due reviews in the rewritten section.
 - **Replace the section when it exists**: find the LAST line that starts at column 0 with `## Remediation Status` and is not inside a fenced code block, and overwrite from that line to EOF.
 - **Append it otherwise**, with a leading blank line.

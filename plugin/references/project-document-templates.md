@@ -285,7 +285,7 @@ _No tech debt recorded yet._
 
 ## DEVELOPMENT.md
 
-> The project's checks contract – skills read it instead of guessing, and execute its rows verbatim. Fill every row from what the project already declares: package manifest scripts, `Makefile` / `justfile` targets, `pyproject.toml` / `Cargo.toml` aliases, the CI workflow, README, `CONTRIBUTING.md`.
+> Skills execute each command verbatim. Use the project's documented task or script with its existing environment and prerequisites. Prefer a target that sets up the environment over adding an installation step. Look in the manifest, task runner, CI, README and `CONTRIBUTING.md`.
 >
 > **Regeneration contract** applies. _Derived_: every command table. Hand-added commands with no discoverable source (undocumented scripts, team habits) are judgment – flag them, never drop them.
 >

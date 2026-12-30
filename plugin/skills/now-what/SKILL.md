@@ -140,9 +140,9 @@ Put in it, apart from the target, what the started session cannot read from the 
 
 Prefix plan handoffs and shipping offers with `Next (fresh session):`.
 For shipping, distinguish source branch from PR base and end the run after that line.
-When the selected work is blocked, print `Next: blocked –` in place of its command, naming what is missing, who owes it and what waits.
-That reply prints no command for the blocked work, not even an example for later, because a pasted command starts a fresh session without the warning.
-After it, continue routing other work the user authorized that does not depend on the blocker.
+End each blocked item with `Next: blocked –` naming what is missing, who owes it and what waits.
+Omit its command, even as a later example, because a pasted command starts a fresh session without the warning.
+Continue only with independent work the user authorized.
 
 ## Follow-up
 

@@ -18,21 +18,22 @@ Changes to them, including renames and removals, are listed here.
 - **Permission settings per workflow step.** `extras/permissions/README.md` says how to run research apart from client code and credentials, limit the URL-fetching tools of `clarify`, `decide` and `plan` in a client repository while keeping search, and put `spike` and reviews of outside pull requests in a container.
 
 ### Changed
+- **`implementer` now uses `medium` effort in Claude Code, Codex and Copilot.** Copilot tries Opus 5.6 first and GPT-6.2 Sol second for `implementer`, `reviewer` and `oracle`. Rerun `init` to update installed roles.
 - **Fresh subagents.** Skills now explicitly start subagents without the calling conversation, including on Codex where a new agent can inherit it.
 - **Less repeated work.** A model refresh can run in one session and a targeted repair keeps other findings intact. Plans keep cohesive work together across modules and link requirements once unless an outcome needs clarification.
-- **Review and repair.** A full review reports recurring traps and leaves `Learnings` to `implement-fix`.
+- **Review and repair.** Full review reports recurring traps and leaves `Learnings` to `implement-fix`, which `--fix --auto` now calls even when all findings are Notes.
   An attended `implement-fix` groups repair questions before editing and asks about remaining Notes, decisions and backlog writes at the end.
 - **Start with a request in your own words.** `now-what` carries your request through setup, routes unexplained failures to diagnosis and starts small fixes independently of unrelated plans, with the same verification and local commit as a direct run.
-  `clarify` asks about an unclear goal or proposes answers for a known one, checks who relies on current behavior, then seeks separate confirmation of its summary even with detailed input.
+  `clarify` asks openly about missing facts, recommends choices once the goal is clear, checks who relies on current behavior and seeks separate confirmation of its summary even with detailed input.
 - **A changed requirement keeps what was learned.** An approved change goes to its requirements source, and revisions keep earlier discoveries and unaffected stories even when the whole plan is pending.
 - **Choose where the build stops.** Build through integrated checks or include an independent review without fixes. A whole-plan build carries approvals forward, and `ship` stops while a sign-off required before publishing is missing, even under `--auto`.
 - **Check the evidence for each outcome.** Story results and PRs identify the check, result and revision or gap, cleanup protects cited files, and reviewers check the final change against approved requirements.
   A skipped check is reported as not run and fails the review only when the plan requires it and evidence is missing.
-- **Publish the PR you previewed.** A host using `ship --no-push` needs publication approval for the prepared head, base and commit.
-  Changing any of them requires a fresh preview and handoff.
+- **Publish the PR you previewed.** `ship` offers separate choices for delivery, tracker updates and cleanup in one approval round and withholds delivery if outgoing commits expose secrets or home paths.
+  Under `--no-push` the host needs approval for the prepared head, base and commit, with a fresh preview and handoff if any change.
 - **A started plan stays in place when its requirements change.** `clarify` no longer moves the plan and FIS files into `superseded/`: a change to started work, or a story added to a started plan, is planned as new stories in the same plan, and started stories keep their rows and FIS files.
   `ship`, `now-what` and `review` no longer treat a `superseded/` folder specially, so if a plan in progress has one, copy what its FIS Implementation Observations should teach into Learnings and delete it, or move its files back where no replacement plan exists yet.
-- **See what changed and who acts next.** Results lead with checks and risks, and delivery reports name the confirmed branch and revision. The PR gives the planner’s and fixer’s choices, reasons and consequences and lists your corrections separately.
+- **See what changed and who acts next.** Results lead with checks and risks, including who can unblock your task after a `triage` fix. Delivery reports name the confirmed branch and revision, and the PR gives the planner’s and fixer’s choices, reasons and consequences and lists your corrections separately.
 
 ### Removed
 - **0.x document migrations.** Skills no longer read an Index entry named `Context Map` as the `Domain Map`, `domain` no longer imports `context-map.json`, and `visual-validation --mode setup` no longer moves a `Visual Validation Workflow` section. Rename and move them by hand as [MIGRATING-FROM-0.x.md](MIGRATING-FROM-0.x.md) says.

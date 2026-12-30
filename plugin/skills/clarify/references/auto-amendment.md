@@ -1,19 +1,25 @@
 # Auto Amendment
 
-Deltas to the `andthen:clarify` skill's steps under `--auto`; everything the body states and this file does not override still holds.
+Under `--auto` the `andthen:clarify` skill follows its usual steps with these overrides.
 
-**Input** – the run only amends an existing feature-scope PRD for the gaps or decisions the call names.
+**Input** – amend only named gaps or decisions in an existing feature PRD.
 Return `BLOCKED:` for discovery, `--brief`, a target without an existing PRD or named amendment, or a failed tracker fetch.
 
 **Rules** – the body's interview rule does not apply.
 
-**Step 1** – the target is a named `prd.md`, its directory, or a tracker item URL, in place of the body's amendment routes. The body's mode resolution does not run.
-For a review-backed amendment, take the original report path and finding IDs with the gaps.
-For a named gap reserved for someone else, use their answer or return `BLOCKED:` naming what they still owe, unless the request explicitly delegates that decision to you.
-For each remaining gap, take the supported recommendation within the existing feature's outcome and constraints.
-State the resulting requirement where it applies, and record the assumption with its rationale in the affected PRD decision or requirement.
+**Step 1** – take `prd.md`, its directory or a tracker item URL directly.
+Skip mode resolution and amendment routing.
+For review gaps, take the original report path and finding IDs.
+Where the request or project names a person or team to decide a gap (e.g. via `For:`), use their answer or return `BLOCKED:` naming what they owe, unless the request explicitly delegates it to you.
+`--auto` delegates each remaining gap to you.
+Take the recommendation you would offer the user and justify it against the stated outcome and constraints, even if several choices fit.
 
-**Step 2 does not run** – Step 1 settles each named gap from evidence.
+**Step 2 does not run**.
+
+**Step 3** – state the requirement where it applies.
+For delegated choices, cite the `--auto` request and named gap as authority there.
+Record `ASSUMPTION:` with the rationale and what would change it.
+Distinguish that condition from facts the choice requires, which need evidence.
 
 **Step 5** – in place of asking, disposition Notes that bear on the amendment and cite evidence that already settles them.
 

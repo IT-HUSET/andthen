@@ -24,7 +24,8 @@ For each source, extract domain terms across the usual DDD categories – entiti
 - Qualify **overloaded terms** by bounded context, e.g. "account" as user, billing or bank account.
 - **Merge** new terms into the existing glossary, marking additions `(new)` and changes `(updated)`.
 
-**Gate**: every extracted term sits in one cluster or is marked overloaded, and every Step 2 inconsistency is resolved or listed.
+**Gate**: each term belongs to one cluster, is marked overloaded or stands alone with its meaning unconfirmed.
+Keep unconfirmed terms out of synonym lists. Resolve or list every Step 2 inconsistency.
 
 ### 4. Write the glossary
 

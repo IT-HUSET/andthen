@@ -92,7 +92,8 @@ Record each decision at its weight:
   - When a `Proposed` ADR becomes `Accepted`, update its file and row under the same ID.
   - For a new ADR, use [`adr-template.md`](references/adr-template.md) in the `ADRs` location, else the project's ADR directory or `docs/adrs/`.
     Follow that directory's numbering scheme or start at `ADR-001`.
-  - Use the user's status when attended and `Accepted` when unattended.
+  - Use the user's status when attended.
+    Unattended, mark the ADR `Accepted` and record the choice under *Decision* as an `ASSUMPTION:` per `unattended-runs.md`.
   - Record any retained second-opinion objection and your reason under *Consequences*.
 - **A Still Current line** for a load-bearing choice with no real alternative: `**<Topic>**: <decision + brief rationale>` under the `Decisions` document's **Still Current**.
 - **A Pending bullet** for an attended decision parked as open or a choice still missing a technical prerequisite after investigation.

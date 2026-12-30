@@ -23,7 +23,9 @@ Otherwise mark an unresolved reference, or one conflicting with Intent or Expect
 
 ## Acceptance Scenario Shape
 
-**Canonical shape** – one top-level bullet whose bold label carries the scenario ID, then `[OC<NN>(,OC<NN>)*]`, then optionally `[runtime]`. Given/When/Then lines and a ``- **Proof**: `<runnable target>` – <state>`` line nest under it. Never use `### S<NN>`: the bullet grammar is the scanned surface.
+**Canonical shape** – one top-level bullet whose bold label carries the scenario ID, then `[OC<NN>(,OC<NN>)*]`, then optionally `[runtime]`. Never use `### S<NN>` because readers scan the bullets.
+
+Nest any Given/When/Then lines under the bullet. Append ``- **Proof**: `<runnable target>` – <state>`` there only for a bound scenario.
 
 **Proof-of-Work** – title plus any GWT is the complete articulated contract. Proof is executable evidence and never owns acceptance semantics.
 
@@ -52,5 +54,5 @@ A trailing ` – <assertion>` names what must be true. **Free prose is not a for
 
 **Proof Binding** – a Proof binds an existing test or bare suite in the test form (a `Verify` may name one its task writes), in one of two states:
 
-- `red at spec time` – new behavior or a bug repro, failing for the scenario contract or expected symptom, with a suite naming the covering failure;
+- `red at spec time` – the test runs and fails for the new behavior or expected bug symptom. For a suite, name the failing test.
 - `green – parity/regression` – behavior-preservation only (ports, refactors, conformance), which cannot prove new behavior.

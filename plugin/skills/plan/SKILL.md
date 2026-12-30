@@ -110,15 +110,16 @@ A source too thin to draft them is requirements work: the run stops and closes o
 
 #### 5. Write the FIS
 
-Record each open item marked `blocks: no` as an `ASSUMPTION:` line, story-local in the FIS, cross-story in `sharedDecisions` through the plan's writer.
-Return them in your first reply or report, keeping unresolved forks and scope trades open for Preflight.
-
-Each open item carries a `blocks: requirements | architecture | empirical | no` value.
+Carry explicit requirements into the FIS as given. Classify only open items by `blocks: requirements | architecture | empirical | no`.
 
 - `requirements`: the source leaves a requirement unsettled, or the FIS would narrow one.
 - `architecture`: a design choice that binds beyond the story or is costly to reverse.
 - `empirical`: an unverified claim about how existing code or tools behave.
-- `no`: a defensible reading left to the author.
+- `no`: a defensible choice the source leaves to the author.
+
+Record each `blocks: no` choice as an `ASSUMPTION:` per `verification-evidence.md`.
+Put story-local choices in the FIS and cross-story ones in `sharedDecisions` through the plan's writer.
+Return them in your first reply or report, keeping unresolved forks and scope trades open for Preflight.
 
 With no existing test to bind, leave the scenario unbound with complete Given/When/Then, and give its implementing task a Verify in one of `fis-contract.md`'s Runnable Proof Forms. Write the FIS from `fis-template.md` to the destination in Output, held to `fis-authoring-guidelines.md`.
 
@@ -144,7 +145,7 @@ Give one fresh reviewer subagent the following inputs.
 
 Without nested subagents, run it in context.
 Its `Applied:` edits are already in the FIS, so do not re-review them.
-A `Notes:` entry with `blocks: no` becomes an `ASSUMPTION:` line where it bites, listed under `Assumed:`.
+Record each `blocks: no` Note where it bites per Step 5 and list it under `Assumed:`.
 
 #### 8. Preflight _(skip under `--batch`)_
 

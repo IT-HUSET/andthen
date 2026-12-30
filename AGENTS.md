@@ -23,12 +23,12 @@ One `plugin/` directory ships to Claude Code, Codex, and Copilot under dual mani
 AndThen's own requirements stand in four Project Document Index documents, one question each:
 
 - **Product** § User Needs – what a user must be able to do, whichever skills serve it.
-- **Plugin reference** – what each skill promises its user.
-- **Skill contracts** – which skill decides what, what it leaves to another skill or to the user, and the main-path rules a change must keep.
+- **Skill contracts** – the source of truth for each skill's requirements, behaviour and boundaries.
+- **Plugin reference** – how users invoke each skill and what they receive.
 - **Testing Strategy** § Promises and Their Proof – which eval criterion proves each promise, grouped by the Product needs.
 
 **Decisions** records why a choice was made.
-A skill's `SKILL.md` is the authority on what it does, and these four record what a change to it must keep.
+Each `SKILL.md` and its references implement the contract. Report pre-existing disagreements for a decision.
 Write a fact in the document whose question it answers, and point to it from the others.
 A PRD under **Specs & Plans** is gitignored and lasts one release, so a requirement holds after that release only through these four.
 
@@ -44,7 +44,7 @@ Create a missing document or folder and its entry here from `project-document-te
 
 - **Product** – `docs/PRODUCT.md`: vision, user needs, principles, non-goals, and the Proportionality facts that assess added machinery. Read before proposing or changing product scope, skills, workflows, or architecture, or triaging an issue or feature request; update when goals, needs, non-goals, or scale facts change.
 - **Architecture** – `docs/ARCHITECTURE.md`: how the plugin is built (skill loading, shared references, install-time propagation, conversation boundaries). Read for a change to skill structure, shared references, or install-time propagation.
-- **Skill contracts** – `docs/SKILL-CONTRACTS.md`: what each skill owns, leaves to others, and must keep. Read before changing what a skill does or moving a decision or artifact between skills; change it only as a design change or to correct a misstatement.
+- **Skill contracts** – `docs/SKILL-CONTRACTS.md`: required behaviour and ownership. Read before changing or evaluating a skill or moving a decision or artifact between skills. Change requirements only by design decision.
 - **Specs & Plans** – `docs/temp/specs/<feature>/`: gitignored PRD, `plan.json`, and one FIS per story, written by the `clarify` and `plan` skills. Read the governing FIS before implementing a story, and update the plan and FIS as execution proceeds, never the PRD. `plan.json` has one writer per copy at a time: the session executing a story writes its row, and a `plan` breakdown's story subagents never write it. An oversized FIS is a story too big: decompose it (`OVERSIZE:`), never trim it.
 - **Key Dev Commands** – `DEVELOPMENT.md`: test tiers, live evals, the shipped-surface word count, release and version-bump steps, install-script cautions. Read before running any check, run its rows verbatim, and update it when a command changes.
 - **Testing Strategy** – `docs/TESTING-STRATEGY.md`: test levels and conventions. Read before authoring a test, or cutting or rewriting shipped skill text; update when a convention, a promise, or a criterion changes.

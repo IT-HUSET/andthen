@@ -84,7 +84,7 @@ Where any story failed or was skipped, add `Completed`, `Failed`, `Skipped`, and
 Leave `plan.json` and the FIS files in place: the `andthen:ship` skill deletes or keeps them, on the user's answer, when the plan's branch ships.
 Close on the first case that applies.
 
-- A missing story prerequisite → the blocker per `plan-schema.md` § Story prerequisites.
+- A missing story prerequisite → end on the blocker per `plan-schema.md` § Story prerequisites, without a review handoff even if other stories are `done`.
 - Nothing `done` → `Next: no completed stories – nothing to review.`
 - A whole-plan build the user ordered together with its review, with `Scope: complete` and `Verification: passed` → start the plan-level review per Follow-up.
 - Otherwise → one `Next (fresh session):` line for the plan-level review on `{PLAN_PATH}`, subject to Follow-up's carried report or chosen revision.

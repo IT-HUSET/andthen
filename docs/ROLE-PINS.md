@@ -3,6 +3,15 @@
 The last recalibration's sources, margins, and scored shortlist behind the role templates in `plugin/skills/init/templates/agents/`, chosen by `docs/MODEL-EFFORT-SELECTION-GUIDE.md` § Choosing a role's pin.
 The `recalibrate-roles` skill overwrites this file on each run; earlier records are in git history.
 
+## 2026-12-26 – Maintainer override
+
+The maintainer chose `medium` for `implementer` on all three hosts, overriding the November change threshold.
+Claude Code’s [`opus` alias](https://code.claude.com/docs/en/model-config) now defaults to Opus 5.6 on the Anthropic API.
+Codex already uses GPT-6.2 Sol for implementation and review.
+Copilot’s `oracle`, `implementer` and `reviewer` now try Opus 5.6 followed by GPT-6.2 Sol.
+GitHub [announced Opus 5.6 for CLI](https://github.blog/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/) and [lists Sol 6.2](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#supported-models).
+The scores below belong to the November run.
+
 ## 2026-11-17
 
 Run on OpenAI shipping GPT-6.2 Astra and GPT-6.2 Sol that day.

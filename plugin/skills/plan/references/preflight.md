@@ -18,6 +18,8 @@ The calling skill names where each answer lands.
 - for a scope trade, only a line that weighed its floor and rejected it.
 
 A reading you drew is your recommendation, never the source's: ask it, or state it as yours.
+When the user explicitly delegates a choice, cite the delegation and record your recommendation as settled, even for later reviewer questions.
+Delegation cannot prove a fact, give sign-off or approve a scope cut.
 Ask what survives once, in one sitting:
 
 - Before asking, clear any `ASSUMPTION:` lines for the items you ask.

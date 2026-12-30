@@ -1,11 +1,15 @@
-"""Run Stop as the hosts do, with local stand-ins for the model CLI and notification service."""
+"""Exercise Stop with local stand-ins for the model CLI and notification service."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HOOK = Path(__file__).resolve().parents[1] / "extras/hooks/scripts/next-step-hint.py"
 
@@ -107,6 +111,17 @@ class NextStepTest(unittest.TestCase):
         self.assertEqual(self.stop("--inline", TOOL="1"), "")
 
     def test_no_model_for_closed_gated_or_unattended_work(self):
+        # The matrix varies only the event and transcript. Keep the child guard
+        # and malformed input below at the process boundary.
+        def suppressed():
+            output = io.StringIO()
+            with mock.patch.dict(os.environ, self.env, clear=True), \
+                    mock.patch.object(sys, "stdin", io.StringIO(json.dumps(self.event))), \
+                    mock.patch.object(sys, "argv", [str(HOOK), "--inline"]), \
+                    contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                runpy.run_path(str(HOOK), run_name="__main__")
+            return output.getvalue()
+
         for fields in (dict(hook_event_name="SubagentStop"), dict(stop_hook_active=True),
                        dict(background_tasks=[{"status": "running"}]), dict(session_id="other"),
                        dict(prompt_id="before"), dict(last_assistant_message="Continue?"),
@@ -119,20 +134,20 @@ class NextStepTest(unittest.TestCase):
                        dict(last_assistant_message="Nothing remains.")):
             original = self.event
             self.event = {**original, **fields}
-            self.assertEqual(self.stop("--inline"), "", fields)
+            self.assertEqual(suppressed(), "", fields)
             self.event = original
         self.assertEqual(self.stop("--inline", ANDTHEN_HINT_CHILD="1"), "")
         for prompt in ("Återge ordagrant", "Print verbatim", "Tack!", "plan --auto", "Inga fler råd",
                        "Reply only with valid JSON.", "Svara endast med siffran."):
             self.write(human(prompt))
-            self.assertEqual(self.stop("--inline"), "")
+            self.assertEqual(suppressed(), "", prompt)
         for entry in ("sdk-cli", "mcp", "unknown"):
             self.write({**human("test"), "entrypoint": entry})
-            self.assertEqual(self.stop("--inline"), "")
+            self.assertEqual(suppressed(), "", entry)
         self.event.update(turn_id="t")
         for source in ("exec", {"subagent": {}}, "mcp", None):
             self.write(dict(type="session_meta", payload=dict(source=source, id="s")), codex("test"))
-            self.assertEqual(self.stop("--inline"), "")
+            self.assertEqual(suppressed(), "", source)
         self.path.write_text("{", encoding="utf-8")
         self.assertEqual(self.stop("--inline"), "")
         self.assertFalse((self.root / "calls").exists())

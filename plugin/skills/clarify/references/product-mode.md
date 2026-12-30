@@ -5,7 +5,7 @@ Deltas to the `andthen:clarify` skill's steps at product scope; everything the b
 **Step 1** – `OUTPUT_DIR` is not under the Specs & Plans root and the input dispatch is skipped: product mode writes the **Project Document Index** `Product` row, default `<project_root>/docs/PRODUCT.md`. A document there that is absent, or does not yet say what the product is, is written fresh, keeping every section it already fills. Anything else is a baseline: `INPUT` is the delta, and Step 3 updates it in place.
 
 **Step 2** – the questions are the product template's sections.
-The playback round recommends cutting the first unbuilt theme into features in build order, in place of the body's which-feature-first question.
+At playback, replace the which-feature-first question with a proposed split of the first unbuilt theme into features in build order, smallest useful feature first.
 
 **Step 3** – write the product template in product-template.md at the resolved `Product` path, in place of a `prd.md`.
 For a missing local `Roadmap`, write one line per feature of that theme, then one per later theme.

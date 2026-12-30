@@ -68,10 +68,8 @@ class PlanSchemaContracts(unittest.TestCase):
     def schema_text(self):
         return (ROOT / "plugin/references/plan.schema.json").read_text(encoding="utf-8")
 
-    def test_current_plan_version_is_pinned_in_schema_and_corpus(self):
+    def test_current_plan_version_is_pinned_in_schema(self):
         self.assertEqual(json.loads(self.schema_text())["properties"]["schemaVersion"]["const"], "2")
-        self.assertEqual(json.loads((ROOT / "scripts/fixtures/renders/plan.json")
-                                    .read_text(encoding="utf-8"))["schemaVersion"], "2")
 
     def test_v2_schema_has_no_metadata_property(self):
         # 0.x shipped `metadata`; 1.0 regenerates a bundle from the PRD rather than

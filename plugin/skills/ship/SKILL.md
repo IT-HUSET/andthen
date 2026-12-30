@@ -25,11 +25,13 @@ Draft the request before approved cleanup so intent and proof outlive the plan b
 
 - Print each recommended skill invocation as a complete, paste-ready line in the host's syntax, including its target path or request and required arguments.
 
-- **Get the user's approval for each external publish or update.**
+- **Outside `--auto`, a ship request grants no publication approval.**
+  Publish only what the user approves in step 5, including pushes to any remote.
   `--auto` authorizes refreshing a published plan's issues and publishing the PRD under `Record: tracker`.
   Unless `--no-push` applies, it also authorizes this run's push and PR with images.
-- **What the run publishes holds nothing private.**
+- **Keep private data out of publications.**
   Exclude secrets and absolute home-folder paths from commit messages and PRs.
+  If an outgoing commit exposes either, name the commit and source and stop. Never offer to publish it, even with approval. A later deletion leaves history intact.
   Keep `@name` inside code spans because the host notifies mentioned users.
 - **Read [`verification-evidence.md`](../../references/verification-evidence.md) from What the report names through The commit rule.**
   Under `--auto` on a shared branch as defined there, start a feature branch before step 2 so the push can open a PR.
@@ -84,6 +86,7 @@ A conflicting parent projection or unverifiable checklist fails lookup.
 On failure, skip tracker writes.
 
 Follow the project's PR template or process.
+Read [`pr-section.md`](references/pr-section.md) and fill both templates exactly.
 Write for the merge decision, with Intent and outcomes through Pictures first in this order, then any per-story detail, then Ship summary.
 Where supported, collapse story detail, including Acceptance Scenarios without Proof lines, in `<details>` with a blank line after `</summary>`.
 
@@ -93,7 +96,7 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
     Attribute each FR only to its defining source.
 
   Link the following issues for closure only in PRs into the remote's default branch.
-  For other bases, name the issues to close manually in the step 5 question and output.
+  For other bases, name the issues to close manually in the step 5 preview and output.
 
   - Ready plan – its open parent or the parent previewed for creation.
   - Whole-plan refresh – also verified open children of covered `done` or `skipped` stories.
@@ -117,8 +120,8 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
     With no report, say so.
 - **What stays open**: outstanding stories, findings and proposals with their sources, who decides and what waits.
   Never link an open proposal's issue with a closing keyword.
-- **Decided without asking** per [`pr-section.md`](references/pr-section.md) § Decided without asking, visible outside `<details>`.
-  - List each current `ASSUMPTION:` and each Drift Note or Discovered Requirement Interpretation a run chose, once, requirements and ADR choices first.
+- **Decided without asking** stays visible outside `<details>`.
+  - List every current choice from an `ASSUMPTION:`, Drift Note or Discovered Requirement Interpretation, requirements and ADR choices first.
   - Check each against current sources before listing it.
     Read covered FIS files, applicable `sharedDecisions`, branch review reports, commit messages and lines the commits added.
   - State each person's correction and source in the body's prose, including on PR updates.
@@ -159,14 +162,14 @@ Where supported, collapse story detail, including Acceptance Scenarios without P
 
 **Ask**
 
-Outside `--auto`, if any choices apply, end the turn with one approval question.
+Outside `--auto`, when actions apply, end the preview with one approval round.
+Let the user choose delivery, tracker writes and cleanup separately.
 
-- Under `--no-push`, ask to hand off the PR even without a remote.
-  Otherwise, with a remote, ask to push and open the PR.
-- For either delivery, show head, base, outgoing commits, title and full PR body verbatim in that reply.
-- For either delivery with visible UI changes and no capture request, offer screenshots.
+- Offer PR handoff under `--no-push` even without a remote, otherwise push and PR with a remote.
+- For either delivery, include head, base, outgoing commits, title and the full verbatim PR body before asking in the same reply.
+  For visible UI changes without a capture request, offer screenshots.
   Recommend them if `Visual Validation` exists and a recording too if its **Recording** section covers the change.
-- With neither delivery, ask only about applicable cleanup and tracker changes.
+- Include previewed tracker writes even without delivery.
 - Offer and recommend deleting the bundle only if it qualifies after previewed changes.
 - Name and offer to delete each feature folder under `Wireframes` or `Mockups` that the branch added or the plan cites (`assetRefs`, its FIS files), never the location itself.
   Recommend deletion unless the plan is unfinished or the branch changed only design and spec folders.
@@ -174,7 +177,7 @@ Outside `--auto`, if any choices apply, end the turn with one approval question.
 **Write**
 - Before writes and again before delivery, recheck the preview's head, base and tip, even under `--auto`.
   Only this run's approved cleanup and `shipped` marker commits may advance the tip, in an unbroken chain of direct children from the previewed tip.
-  Preview again on any other change to the three.
+  On any other change, repeat the preview and, outside `--auto`, seek fresh approval.
 - For approved tracker writes, send the previewed inputs, mapping and changes without `--dry-run`.
   On success keep disclosed links to issues returned open, filling any disclosed new parent link from its returned ID.
   Under `Record: tracker`, put the verified parent URL on the `PRD:` line for the PRD that parent issue carries, and in each PRD and Where cell naming that PRD.

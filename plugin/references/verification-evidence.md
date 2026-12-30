@@ -3,7 +3,8 @@
 ## Where the commands come from
 
 Resolve `Key Dev Commands` by its **Project Document Index** entry, else commands under the instruction file's § Key Development Commands, else existing `docs/KEY_DEVELOPMENT_COMMANDS.md`, else `DEVELOPMENT.md`.
-Run the documented commands as written for the selected scope, filling in the project's selectors.
+Run the documented commands as written with the project's scope selectors.
+Preserve each test command's verdict and exit status, because a count alone can hide failures.
 
 Its Testing section declares two tiers plus one single-test row:
 
@@ -48,7 +49,7 @@ Report those lines, and save them in the FIS or review report the work belongs t
 ## The commit rule
 
 A skill that commits its work does so unasked, because the branch history keeps it and a revert undoes it.
-A push or a pull request leaves the machine, so it waits for the user's yes.
+Pushes and pull requests require the user's approval.
 
 - Before the first edit of a run that will commit, outside `--auto`, when the current branch is a **shared branch**, ask once whether to start a feature branch, because commits land on the current branch and the pull request opens from it.
   A shared branch is the remote's default branch or one the project's written convention (the `Contributing` document, the instruction file) says pull requests merge into.

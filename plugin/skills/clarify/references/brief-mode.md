@@ -9,7 +9,7 @@ The subject is whatever needs sharpening: a feature before its PRD, or a decisio
 **Step 2** – the interview may stop earlier than a PRD's, where the user says the picture is clear enough to share. What is still open becomes the intent doc's Open Questions, not a gap to close here, and the gate takes each one recorded there in place of "no blocking ambiguity". The document replaces only the closing confirmation, never the rounds before it: its edit is the correction.
 
 **Step 3** – write `OUTPUT_DIR/intent.md` from intent-template.md, including the `Decisions Log`, with `> **Source**:` as the body states.
-Include a recommendation and alternatives for each Open Question.
+Include a recommendation and alternatives for each open requirements choice.
 
 **Steps 4–8 do not run.** Verify only the `Source` line and the body's sharpness test on Open Questions.
 

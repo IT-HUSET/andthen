@@ -88,10 +88,10 @@ At publication require that exact parent marker on the named project issue, even
 Use the source as identity only and omit the header from the projection.
 
 For a restored PRD use its verified open parent, else search by exact marker.
-Otherwise find the first open parent by PRD header, plan `sourceRefs`, then exact marker search.
-An open issue explicitly named by the PRD header qualifies even when unmarked.
+Otherwise the open issue named as `> **Source**:` or parent in the PRD header is the parent, even unmarked.
+If none is open, try plan `sourceRefs`, then exact marker search.
 Limit all candidates to the configured tracker and project.
-An open candidate with a conflicting marker stops the publish.
+Stop at a conflicting marker on an open candidate, without trying another parent.
 With none open, plan a new parent and link any closed candidate above the marker.
 Use only a terminal Stories checklist in the matching parent projection.
 Fetch each referenced issue, including closed ones, and verify a one-to-one mapping by its exact child marker for the story and source.

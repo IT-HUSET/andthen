@@ -49,8 +49,9 @@ Then write a compact comparison: strengths, weaknesses, and best-fit scenario pe
 
 ## Step 4 – Recommendation _(gate – opens only after the Findings Filter)_
 
-Spawn a fresh reviewer subagent that runs `review-calibration.md` § Findings Filter, whose path its prompt names, as `Findings Filter reviewing decision recommendations`.
-Its prompt carries the decision, the scored comparison with the research evidence it cites, the project's description, scale, stage, and primary language, and these questions:
+Spawn a fresh reviewer subagent as `Findings Filter reviewing decision recommendations` with the path to `review-calibration.md` § Findings Filter.
+Include the decision, scored comparison and supporting evidence directly in the prompt because the report and ADR come later.
+Give the project's description, scale, stage and primary language, then ask:
 
 1. Is each finding or rationale based on collected evidence or a named framework – or on opinion?
 2. Is its confidence proportional – could the decision legitimately go the other way given the project's constraints?

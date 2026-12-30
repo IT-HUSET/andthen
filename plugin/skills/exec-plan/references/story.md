@@ -69,10 +69,12 @@ A missing link in that chain is unfinished work.
 
 ## Step 3: Verify and review
 
-1. **Run the proofs yourself** per Step 2 and `fis-contract.md` § Runnable Proof Forms.
-   Run full once (fast under `--no-full-tier`), then every `Proof`, `Verify` and Final Validation Checklist item.
-   In `## Implementation Observations` link each outcome to its proof lines per `verification-evidence.md`.
-   Keep the tier result and one line per ID and checklist item with command, exit and runner result or observation.
+1. **Run the proofs yourself** per `fis-contract.md` § Runnable Proof Forms.
+   Dispatched: only Step 2's local checks.
+   Direct: full once (fast under `--no-full-tier`), then every `Proof`, `Verify` and Final Validation Checklist item.
+   In `## Implementation Observations` link outcomes to proofs per `verification-evidence.md`.
+   Capture each check's exit and result before filtering output, because a pipeline can hide the runner's failure.
+   Keep the tier result and one line per ID and checklist item with command, exit and result or observation.
 2. **One fresh reviewer.** Spawn a reviewer subagent invoking the `andthen:review` skill with `--quick --fix` (add `--auto` unattended).
    Pass:
    - the story diff, root, revision and absolute FIS path;
@@ -91,7 +93,7 @@ A missing link in that chain is unfinished work.
      - fix each P1 Critical and P2 Major finding and re-validate;
      - recover evidence marked `not judged` or missing, or return the Failed Story Report with the blocker.
    - The fixes the review applied are the story's one repair round.
-     Re-run every check they invalidated, also when you reviewed the diff yourself.
+     Re-run every check from Step 3.1 the fixes invalidated, even after self-review.
      A further review needs a separate request.
    - Record everything else under `## Implementation Observations`, its location and `Routing:` kept, and report it without gating on it.
    - Save any unrecorded material choices from subagents there with original attribution.

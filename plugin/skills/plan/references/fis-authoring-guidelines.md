@@ -80,10 +80,18 @@ Where the FIS would let a user do less through the shipped interface than a sour
 
 ## Reverse Coverage Check
 
-Every scenario and Structural Criterion traces to a plan story's scope, a source ref, a Binding Constraint (its `anchor` resolved against the PRD), a PRD outcome, or, standalone, an element of the request. One that traces to none is phantom scope: remove it, or raise it with the user and on approval add a scope note for amendment; a `--batch` run reports it as `PHANTOM_SCOPE`. With no plan or PRD, only a user- or business-observable outcome counts: "uses X library" is phantom absent a user-facing reason.
+Trace each scenario and Structural Criterion to the story's scope, a source ref, a Binding Constraint (resolve its `anchor` against the PRD), a PRD outcome or, standalone, the request.
+Drop any restriction that rules out an option the source explicitly allows.
+If a stricter reading settles a story-local choice the source leaves open, mark that choice as an `ASSUMPTION:`.
+
+An item with no source is phantom scope.
+Remove it or ask the user and, on approval, add a scope note for amendment.
+A `--batch` run reports it as `PHANTOM_SCOPE`.
+With no plan or PRD, only a user- or business-observable outcome counts.
+"Uses X library" is phantom absent a user-facing reason.
 
 ## Self-Check
 
 - **Task ↔ Scenario coverage** – every task's `SATISFIES` names ≥1 existing `S<NN>` or `SC<NN>`: a task naming nothing is unproven scope, one naming a missing target is broken wiring.
 - **Verify lines stay unrun** – they are exec-time checks; authoring proves the design of the surface, never its result. A `cmd:` absence check is `test -z "$(<search>)"`, which exits 1 on a match, since `! a | grep -qv b` misreads the pipeline's status.
-- **Prose-vs-Verify scope** – "rename all X" gets a Verify enforcing that whole scope, not a sample.
+- **Prose-vs-Verify scope** – Verify covers the whole stated scope ("rename all X" needs more than a sample) without imposing extra restrictions.

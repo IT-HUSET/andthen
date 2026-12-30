@@ -2,7 +2,10 @@
 
 Rubric for reviewing implementation, config, tests, and code changes, excluding generated, vendored, and lockfile noise.
 
-**Causal scope** – the change under review, the spec or request it answers, confirmed-finding fixes, and their regressions. Unchanged files a proof binds are context: pre-existing coverage gaps and adjacent defects route `Note` unless this change broke the proof or a confirmed defect needs a regression test there.
+**Causal scope** – the change under review, the spec or request it answers, confirmed-finding fixes, and their regressions.
+On a narrowed follow-up, apply Step 1’s scope to Notes too.
+Unchanged files a proof binds are context.
+Within scope, pre-existing coverage gaps and adjacent defects route `Note` unless this change broke the proof or a confirmed defect needs a regression test there.
 
 
 ## Proof Falsifiers
@@ -50,4 +53,5 @@ Project build, test, lint/type, and format checks are review evidence, per `veri
 
 ## Findings Output
 
-Obsolete files, unmotivated complexity, and cleanup candidates are findings too. A pre-existing-issue disclaimer anywhere in a changed file is a HIGH finding when the issue is a correctness or security defect.
+Obsolete files, unmotivated complexity, and cleanup candidates are findings too.
+If the change dismisses a correctness or security defect in a changed file as pre-existing, flag the dismissal as HIGH.

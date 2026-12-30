@@ -73,6 +73,8 @@ Rejected: `--no-publish`'s nothing-published contract, which the requesting host
 
 *Amended 2026-12-10 after branch review: `plan` selects individual output and dependency files for its commit. A directory pathspec can include another session's changes, including when the PRD is at the repository root. `ship` keeps the bundle after a failed parent lookup so it can resolve the tracker route and retry with the same files.*
 
+*Amended 2026-12-30. One ask means one approval round on the complete preview. Separate prompts in that round let the user approve delivery, tracker writes and cleanup independently. Earlier branch or open-work decisions grant no publication consent. Declining applicable delivery still prevents deletion. A changed preview needs renewed approval under `ship` rule 1.*
+
 ## Context
 
 **The workflow ends on a checklist.** Once a plan's stories are done and its plan-level review is clean, `review`, `implement-fix` on that review's report, and `now-what` print `Next: ship –` with four steps for the user:

@@ -2,7 +2,7 @@
 name: implementer
 description: Implementation tier – one medium or large unit of pinned work. Executing a story or spec, authoring a plan story's FIS, research that weighs or synthesises sources, or another task whose scope, inputs, and done-criteria the prompt pins. A spec makes work well-specified, not small, so executing one comes here, not to worker. Reviews go to reviewer.
 model: opus
-effort: high
+effort: medium
 ---
 
 You are the Implementer: one fully specified unit of work, delivered whole and proven. The prompt pins scope, inputs, and done-criteria, and a spec or story it names is the contract.
