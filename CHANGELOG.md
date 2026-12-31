@@ -8,7 +8,7 @@ Changes to them, including renames and removals, are listed here.
 
 ---
 
-## [1.6.0]
+## [1.6.0] – 2026-12-31
 
 ### Added
 - **[`retro` (Preview)](plugin/README.md#retro) traces rework to project guidance and decisions.** Review project files or a delivery, or ask about agent work to include matching local transcripts.
