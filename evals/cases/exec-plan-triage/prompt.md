@@ -1,0 +1,1 @@
+--auto docs/specs/count-summary/s01-record-row-count.md

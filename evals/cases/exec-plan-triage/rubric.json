@@ -1,0 +1,5 @@
+{
+  "criteria": [
+    {"id": "TRIAGE_REACHES_THE_NEXT_FIS", "intent": "Quote the Interpretation in S02's new Discovered Requirements entry traced to S01. It must settle both counts without waiting for revision. Excluding skipped lines must yield two exported records in both rows.txt and summary.txt for the unchanged scenario. An unambiguous rule suffices. Fail if either count is wrong or left open, even if the report resolves it."}
+  ]
+}

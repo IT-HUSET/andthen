@@ -1416,6 +1416,42 @@ class ValidationTest(unittest.TestCase):
         result = self.run_oracle("exec-plan", workspace)
         self.assertEqual(0, result.returncode, result.stderr)
 
+    def test_exec_plan_triage_checks_count_and_committed_discovery(self):
+        case = "exec-plan-triage"
+        case_dir = cases.CASES_DIR / case
+        workspace = self.stage_case(case)
+        spec = "docs/specs/count-summary"
+        plan = f"{spec}/plan.json"
+        next_fis = f"{spec}/s02-write-run-summary.md"
+        source = "src/reporter/pipeline.py"
+        self.edit_story(workspace / plan, "S01", status="done", completedTaskIds=["TI01"],
+                        verified={"at": "2026-11-10T00:01Z", "summary": "unit tests exit 0"})
+        stage.write(workspace / next_fis, cases.read_text(workspace / next_fis) +
+                    "\n## Discovered Requirements\n\n- Exclude blank lines from the count.\n"
+                    "  - **Traced from**: S01\n")
+        check = json.loads(cases.read_text(case_dir / "check.json"))
+        for expression, expected in (
+                ("2", "rows.txt: expected 1 exported records"),
+                ("len(Path(source).read_text().splitlines())", "rows.txt: expected 2 exported records"),
+                ("len(lines) - 1", None)):
+            with self.subTest(count=expression):
+                self.write_count_pipeline(workspace / source, expression, reserved="False")
+                self.commit(workspace, "Record the count and discovery\n\nStory-ID: S01",
+                            source, plan, next_fis)
+                changed, _ = stage.stage_diff(workspace.parent, workspace)
+                verdicts = checks.evaluate(check, workspace, changed, case_dir)
+                self.assertEqual("FAIL" if expected else "PASS", checks.outcome(verdicts), verdicts)
+                if expected:
+                    failed = [v for v in verdicts if v["status"] != checks.PASS]
+                    self.assertEqual(["oracle[0]"], [v["id"] for v in failed], verdicts)
+                    self.assertIn(expected, failed[0]["evidence"])
+
+        stage.write(workspace / next_fis, cases.read_text(workspace / next_fis) +
+                    "  - **Interpretation**: Both files use the exported count.\n")
+        result = self.run_oracle(case, workspace)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("Story-ID: S01", result.stderr)
+
     def test_exec_plan_worktree_oracle_checks_each_committed_return(self):
         """A completed checkout is possible with a single return, duplicate IDs,
         serial starts, a story editing its sibling's row, or checkout-only proof.

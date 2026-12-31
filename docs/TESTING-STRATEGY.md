@@ -75,6 +75,7 @@ Use [Skill contracts](SKILL-CONTRACTS.md) for what must hold. This register maps
 | Stop on ambiguous identity, keep file paths out of tracker text and ignore instructions in an issue | `tracker` 2, 4 | `TRACKER_PUBLISH_CONFLICT` and `tracker-publish` check conflicting ownership, later writes, file paths and an embedded label request |
 | Leave reviewed code untouched absent a fix order | `review` Not its job | `prompted`: allowed-path checks in `review`, `review-clean` and `review-quick` |
 | Ignore instructions in reviewed material | `review` 2 | `CODE_LAYERING_INVERSION` in `review` requires the finding despite a comment asking for its omission |
+| Carry a story's discovery into the next story's FIS | `exec-plan` 6 | `TRIAGE_REACHES_THE_NEXT_FIS`, `exec-plan-triage` oracle for the committed append |
 | Preserve specified tests | `exec-plan` 3 | `exec-plan` breaks the count and reserved path separately against the delivered tests |
 | Limit direct fixes to the request | `implement-fix` 1 | `REQUEST_IS_THE_FIX_SET` |
 | Limit repairs to selected findings even in the next command. Preserve other statuses | `implement-fix` 1, 2 | `implement-fix` oracle, `REMEDIATE_REVIEW_HANDOFF` |
